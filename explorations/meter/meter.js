@@ -217,6 +217,42 @@ function fitWords(words, metre, feet) {
   return best;
 }
 const fitLine = (dict, line, metre, feet) => fitWords(wordsOf(dict, line), metre, feet);
+
+// The same search as fitWords, but it also says how the line was read: for each word, the beats the
+// metre puts on its syllables ('1' a beat, '0' an off-beat), in the pronunciation chosen (an elided
+// word has fewer syllables). Returns { cost, beats: [string per word] }, or null if nothing fits.
+function align(dict, line, metre, feet) {
+  const words = wordsOf(dict, line);
+  const foot = METRES[metre];
+  const base = foot.repeat(feet);
+  const shapes = [{ p: base, extra: 0 }];
+  if (metre === 'iambic' || metre === 'anapestic') shapes.push({ p: base + '0', extra: 0.2 });
+  if (metre === 'trochaic' || metre === 'dactylic') shapes.push({ p: base.replace(/0+$/, ''), extra: metre === 'trochaic' ? 0.1 : 0.8 });
+  if (metre === 'iambic') shapes.push({ p: '10' + base.slice(2), extra: 0.3 }, { p: '10' + base.slice(2) + '0', extra: 0.5 });
+  let best = null;
+  for (const { p, extra } of shapes) {
+    let dp = new Map([[0, { c: extra, back: null }]]);
+    for (const w of words) {
+      const next = new Map();
+      for (const [pos, st] of dp)
+        for (const o of w.options) {
+          const end = pos + o.kinds.length;
+          if (end > p.length) continue;
+          let cc = st.c + o.cost;
+          for (let k = 0; k < o.kinds.length; k++) cc += cost(o.kinds[k], p[pos + k] === '1');
+          if (!next.has(end) || next.get(end).c > cc) next.set(end, { c: cc, back: st, beats: p.slice(pos, end) });
+        }
+      dp = next;
+    }
+    const fin = dp.get(p.length);
+    if (fin && (!best || fin.c < best.cost)) {
+      const beats = [];
+      for (let s = fin; s && s.beats !== undefined; s = s.back) beats.unshift(s.beats);
+      best = { cost: fin.c, beats };
+    }
+  }
+  return best;
+}
 // the older form, for a list of syllables as syllablesOf gives them
 const fit = (syls, metre, feet) => fitWords(syls.map((s) => ({ word: s.word, options: [{ kinds: [s.kind], cost: 0 }] })), metre, feet);
 
@@ -249,7 +285,7 @@ function markup(syls) {
   return words.map((w) => w.kinds.map((k) => (k === 'S' || k === 's' ? '/' : k === '2' ? '\\' : 'x')).join('')).join(' ');
 }
 
-module.exports = { loadDictionary, ruleSyllables, ruleStress, lookup, syllablesOf, wordsOf, fit, fitLine, scan, name, METRES };
+module.exports = { loadDictionary, ruleSyllables, ruleStress, lookup, syllablesOf, wordsOf, fit, fitLine, align, scan, name, METRES, tokens, CLEAN };
 
 if (require.main === module) {
   const dict = loadDictionary();

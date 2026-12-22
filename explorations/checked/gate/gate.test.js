@@ -126,6 +126,11 @@ test('keyboard: a control Tab can never reach is caught', { skip: !HAS_BROWSER &
   assert.ok(res.results.find((r) => r.id === 'keyboard').findings.some((f) => /Tab never reaches button#c|focus is stuck/.test(f)), JSON.stringify(res.results.find((r) => r.id === 'keyboard').findings));
 });
 
+test('keyboard: links inside a closed <details> are not counted as unreachable', { skip: !HAS_BROWSER && 'no browser' }, async () => {
+  const res = await gate(page('good-details', { 'index.html': GOOD['index.html'].replace('</h1>', '</h1><details><summary>About</summary><p><a href="../other/index.html">inside</a></p></details>') }), { tools: OK_TOOLS() });
+  assert.deepStrictEqual(failing(res), []);
+});
+
 test('keyboard: a focus trap is caught', { skip: !HAS_BROWSER && 'no browser' }, async () => {
   const res = await gate(page('bad-trap', { 'app.js': GOOD['app.js'] + "\ndocument.getElementById('b').addEventListener('keydown', (e) => { if (e.key === 'Tab') e.preventDefault(); });" }), { tools: OK_TOOLS() });
   assert.deepStrictEqual(failing(res), ['keyboard']);
@@ -148,6 +153,14 @@ test('a checker that cannot run on this folder (exit 2) is skipped, not counted 
   const res = await gate(page('good-static2'), { staticOnly: true, tools: tools({ a11y: 0, sentences: 2, ledger: 0 }) });
   assert.strictEqual(res.results.find((r) => r.id === 'sentences').skipped, 'no checked sentences registered for this folder');
   assert.deepStrictEqual(res.blocked, []);
+});
+
+test('a folder with no ledger of its own: the ledger is skipped', async () => {
+  const t = tools({ a11y: 0, sentences: 0, ledger: 1 });
+  fs.mkdirSync(path.join(t, 'ledger', 'claims'), { recursive: true }); // a ledger with claims for other folders only
+  const res = await gate(page('no-ledger'), { staticOnly: true, tools: t });
+  assert.strictEqual(res.results.find((r) => r.id === 'ledger').skipped, 'no ledger for this folder');
+  fs.rmSync(path.join(t, 'ledger', 'claims'), { recursive: true });
 });
 
 test('a missing browser makes the gate say it could not run, never "allowed"', async () => {

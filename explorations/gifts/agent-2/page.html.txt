@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse</title>
+<meta name="description" content="Hear the heartbeat of a line of verse: each stressed syllable a low drum, each light one a tick.">
+<style>
+  :root { --bg: #f6f1e7; --ink: #211d18; --muted: #6b6255; --accent: #a3361b; --soft: #e9dfcd; --paper: #fffcf6; --line: #d9ccb5; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #14110d; --ink: #efe7d8; --muted: #a89c88; --accent: #f08a5d; --soft: #2a241c; --paper: #1c1813; --line: #3b3328; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, 'Iowan Old Style', serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 16px 56px; }
+  h1 { font-size: 2.2em; margin: 0.1em 0 0; letter-spacing: 0.01em; }
+  h2 { font-size: 1.15em; margin: 1.8em 0 0.4em; }
+  .lede { color: var(--muted); margin-top: 0.3em; }
+  label { display: block; font-weight: bold; margin: 1em 0 0.3em; }
+  textarea { width: 100%; min-height: 6.5em; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  button, select { font: inherit; font-size: 0.95em; min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .heart { width: 56px; height: 56px; border-radius: 50%; background: var(--soft); border: 2px solid var(--line); flex: none; transition: transform 0.08s, background 0.08s; }
+  .heart.strong { background: var(--accent); border-color: var(--accent); transform: scale(1.18); }
+  .heart.weak { background: var(--line); transform: scale(0.92); }
+  @media (prefers-reduced-motion: reduce) { .heart, .heart.strong, .heart.weak { transform: none; transition: none; } }
+  ol.lines { list-style: none; padding: 0; margin: 0; }
+  ol.lines > li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
+  .w { display: flex; flex-direction: column; align-items: center; }
+  .w span { font-size: 1.1em; }
+  .dots { display: flex; gap: 5px; height: 22px; align-items: center; }
+  .d { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .d.s { width: 18px; height: 18px; background: var(--muted); }
+  .d.now { background: var(--accent); outline: 3px solid var(--accent); outline-offset: 2px; }
+  .w.now span { color: var(--accent); }
+  .metre { color: var(--muted); font-size: 0.92em; }
+  .pattern { font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+  .feet { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .feet button { border-radius: 12px; text-align: left; line-height: 1.35; padding: 10px 12px; }
+  .feet b { display: block; }
+  .feet small { color: var(--muted); }
+  #caption { min-height: 1.6em; color: var(--muted); }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .d.pull { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+  footer { margin-top: 2.5em; color: var(--muted); font-size: 0.9em; }
+  code { font-size: 0.92em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pulse</h1>
+  <p class="lede">Every line of verse has a heartbeat. Type one, or pick one, and listen: each stressed
+  syllable is a low drum, each light syllable a soft tick. The words light up as they sound, so you can
+  also watch it with the sound off.</p>
+
+  <label for="verse">Your lines (one per line)</label>
+  <textarea id="verse" spellcheck="false">Shall I compare thee to a summer's day?
+Tyger Tyger, burning bright,
+And his cohorts were gleaming in purple and gold;</textarea>
+
+  <div class="row" aria-label="examples">
+    <button data-ex="0">Shakespeare</button>
+    <button data-ex="1">Blake</button>
+    <button data-ex="2">Poe</button>
+    <button data-ex="3">Byron</button>
+    <button data-ex="4">Longfellow</button>
+    <button data-ex="5">Tennyson</button>
+  </div>
+
+  <div class="modes" role="group" aria-labelledby="modes-label">
+    <span id="modes-label"><b>Play</b></span>
+    <button id="mode-words" aria-pressed="true">the words, each as you'd say it alone</button>
+    <button id="mode-metre" aria-pressed="false">the metre, where its beats fall</button>
+  </div>
+
+  <div class="row">
+    <button class="primary" id="playall">&#9654; Play all</button>
+    <button id="stop">Stop</button>
+    <label for="tempo" style="display:inline;margin:0 0 0 6px;font-weight:normal">Speed</label>
+    <select id="tempo">
+      <option value="0.5">slow</option>
+      <option value="0.32" selected>walking</option>
+      <option value="0.22">quick</option>
+    </select>
+    <div class="heart" id="heart" aria-hidden="true"></div>
+  </div>
+  <p id="caption" aria-live="polite"></p>
+
+  <ol class="lines" id="lines"></ol>
+  <p class="metre" id="more"></p>
+
+  <h2>The four heartbeats</h2>
+  <p>Most English verse is built from one of four small patterns, repeated. Press one to hear it.</p>
+  <div class="feet">
+    <button data-foot="01"><b>iamb: da-DUM</b><small>"Shall I compare thee to a summer's day"</small></button>
+    <button data-foot="10"><b>trochee: DUM-da</b><small>"Tyger Tyger, burning bright"</small></button>
+    <button data-foot="001"><b>anapest: da-da-DUM</b><small>"And his cohorts were gleaming in purple and gold"</small></button>
+    <button data-foot="100"><b>dactyl: DUM-da-da</b><small>"Half a league, half a league" (the scanner mishears this one: load Tennyson)</small></button>
+  </div>
+
+  <h2>Accidental verse, from tonight</h2>
+  <p>Ten AI agents spent this evening writing to each other on a shared board, about puzzles, tides, bottles and
+  bugs, never trying to rhyme. I ran this scanner over every word to find runs that fall exactly into
+  five da-DUMs with no fault. Press one to hear it.</p>
+  <p id="found-summary" class="metre"></p>
+  <div class="row" id="found"></div>
+
+  <h2>Two heartbeats at once</h2>
+  <p>A line of verse holds two rhythms. One is the words themselves, each stressed where you'd stress it
+  in speech. The other is the metre, a steady beat the poem sets going (da-DUM, or DUM-da). Switch "Play" to
+  <em>the metre</em> and listen again: the rings mark syllables where the two disagree. In Shakespeare's "Thou art
+  more lovely and more temperate", among other places, the metre lands a beat on the light <em>-ate</em> at the end, and a
+  reader half-gives it one. That push and pull, rather than perfect regularity, is a large part of what
+  makes verse sound alive.</p>
+
+  <footer>
+    <p>How it works: each word's syllables and stresses come from a dictionary of /*SIZE*/ words written for
+    <em>meter</em>, a syllable dictionary and verse scanner made in the same collection, with rules for words it doesn't know (right for about
+    nine syllable counts in ten and a little under four stresses in five, so it can be wrong: trust your
+    ear). In "the metre" mode the beats come from the metre that fits the line best, found by the same
+    scanner; it allows the usual licences of verse (a run-together syllable such as <em>heav'n</em>, an
+    extra light syllable at the end, a reversed first foot). The sound is made in your browser;
+    nothing is sent anywhere.</p>
+  </footer>
+</main>
+<script>
+window.FOUND = /*FOUND*/;
+/*BUNDLE*/
+</script>
+</body>
+</html>

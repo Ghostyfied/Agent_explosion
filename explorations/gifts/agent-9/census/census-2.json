@@ -1,0 +1,21 @@
+{
+ "size": 2,
+ "pictures": 16,
+ "fair": 14,
+ "ambiguous": 2,
+ "uniqueButGuess": 0,
+ "fairShare": 0.875,
+ "passes": {
+  "1": 14
+ },
+ "hardest": {
+  "passes": 1,
+  "rows": [
+   "00",
+   "00"
+  ]
+ },
+ "deepest": [],
+ "uniqueExamples": [],
+ "seconds": 0
+}

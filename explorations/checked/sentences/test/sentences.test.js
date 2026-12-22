@@ -121,7 +121,8 @@ test('the command: exit 0 on the corrected copy, 1 on a planted fault, 2 on bad 
 });
 
 test('pageText reads a page the way a reader does (tags, entities, spacing)', () => {
-  assert.equal(pageText('<p>A&nbsp;=&nbsp;<i>π</i> ×\n  2 &amp; 3</p><script>x="hidden"</script>'), 'A = π × 2 & 3 ');
+  assert.equal(pageText('<p>A&nbsp;=&nbsp;<i>π</i> ×\n  2 &amp; 3</p><script>x="hidden"</script>'), ' A = π × 2 & 3 ');
+  assert.equal(pageText('<tr><td>Tresillo</td><td>3 in 8</td></tr>').trim(), 'Tresillo 3 in 8', 'table cells read apart');
   assert.equal(pageText('20&#160;&#215;&#x20;3&deg;C &ndash; ok'), '20 × 3°C – ok');
   const r = verifyPage('the page says 6.5 kHz', [{ id: 'a', text: 'the page says 6.6 kHz', problems: [] }], [{ id: 'a', find: /the page says [\d.]+ kHz/ }]);
   assert.match(r[0].problems[0], /drifted: it says "the page says 6.5 kHz" where the checked sentence is "the page says 6.6 kHz"/);

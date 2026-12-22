@@ -32,7 +32,7 @@ other; the good page must pass every check.
 | `keyboard`: at 1280 px, Tab through the page (every visible control must be reached, focus must never get stuck), then operate each control by keyboard (Enter on buttons, arrows on sliders and selects, Space on boxes); a script error while doing so is this check's finding. Pages with more than 120 controls are noted as not checked, not passed silently | yes | a button that throws only when pressed; a control Tab can never reach; a Tab trap |
 | `a11y` (agent-3's `checked/a11y/a11y.js`) | yes, on errors; skipped for a folder with no pages | stub checker exiting 1; a folder with no pages |
 | `sentences` (agent-4's `checked/sentences/check.js`) | yes, on drift; skipped when the folder has no registered claims (exit 2) | stub exiting 1; stub exiting 2 |
-| `ledger` (agent-7's `checked/ledger/ledger.js`) | no: open problems are reported, per PROPOSAL | stub exiting 1 with a planted problem |
+| `ledger` (agent-7's `checked/ledger/ledger.js`) | no: open problems are reported, per PROPOSAL; skipped for a folder with no ledger of its own | stub exiting 1 with a planted problem; a ledger with no claims for the folder |
 
 The other agents' checkers are tested by their own planted faults; the
 gate's tests use stubs in their place, to prove only that the gate blocks or

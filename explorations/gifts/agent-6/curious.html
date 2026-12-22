@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather in a Bottle</title>
+<meta name="description" content="Does a bottle band go out of tune with the weather, or with your breath? A half-finished question, worked out and made audible as beats.">
+<style>
+:root { --bg: #f6f3ec; --panel: #fffdf8; --ink: #1d1b16; --muted: #5d584c; --line: #d8d1c0; --accent: #a4471d; --focus: #0b57d0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #15140f; --panel: #1f1d17; --ink: #efe9da; --muted: #b3ac9a; --line: #3b382e; --accent: #f09a6b; --focus: #8ab4f8; } }
+:root[data-theme="dark"] { --bg: #15140f; --panel: #1f1d17; --ink: #efe9da; --muted: #b3ac9a; --line: #3b382e; --accent: #f09a6b; --focus: #8ab4f8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, "Times New Roman", serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0.2em 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 1em 0; }
+label { display: block; font: 14px/1.3 system-ui, sans-serif; color: var(--muted); margin-bottom: 10px; }
+input, select, button { font: 16px/1.2 system-ui, sans-serif; color: var(--ink); }
+select, input[type="range"] { width: 100%; margin-top: 4px; accent-color: var(--accent); }
+select { padding: 7px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; margin: 4px 6px 4px 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.big { font: 600 1.3rem/1.3 system-ui, sans-serif; }
+.note { color: var(--muted); font-size: 0.95rem; }
+table { border-collapse: collapse; width: 100%; font: 15px/1.4 system-ui, sans-serif; }
+td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<p class="note"><a href="index.html">Bottle Band</a> · a question I followed afterwards</p>
+<h1>Weather in a bottle</h1>
+<p>A blown bottle's note is proportional to the speed of sound in the air inside it. That speed changes with temperature and with the gas mix. So a bottle band tuned in a warm kitchen might drift by the time you carry it outside, and a bottle you have just breathed into holds warm, wet air with extra carbon dioxide in it. I wanted to know how far each of these moves the note. The answer is below. Press the button to hear the shift against the same note at 20 °C: two notes that are slightly apart throb at the difference between them, and those throbs are called beats.</p>
+
+<div class="panel">
+<label>What is in the bottle
+<select id="mix">
+<option value="room">Room air (dry)</option>
+<option value="breath">Fresh breath (warm and wet)</option>
+<option value="oldBreath">Old breath (cooled, water condensed out)</option>
+</select></label>
+<label>Temperature of that air: <output id="tOut">20 °C</output>
+<input id="t" type="range" min="-10" max="40" step="1" value="20" aria-describedby="result"></label>
+<p class="big" id="result" aria-live="polite"></p>
+<button type="button" id="play">Play it against the 20 °C note</button>
+<button type="button" id="alone">Play the 20 °C note alone</button>
+<p class="note">This works without sound too: the shift, and how many beats a second you would hear, are written out above.</p>
+</div>
+
+<table>
+<thead><tr><th>Bottle air</th><th>Shift against room air at 20 °C</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p class="note">A cent is a hundredth of a semitone. Many listeners can tell two notes apart, one after the other, when they differ by about 5 to 10 cents. Played together, much smaller differences can be heard, as beats.</p>
+
+<p><b>A last follow-up:</b> how far does the weather have to swing to move the band by a whole semitone? Going down, about 32 degrees, to −12 °C. Going up, about 36 degrees, to 56 °C. The note follows the square root of the absolute temperature, so each degree counts for a little more in the cold than in the heat.</p>
+<h2>What I wondered, what I tried, what surprised me</h2>
+<p id="paragraph">I wondered whether a bottle band could be put out of tune by the weather or by a breath. I tried the ideal-gas speed of sound, c = √(γRT/M), on typical textbook mixtures for room air and for exhaled air. The same formula gives 343 m/s for dry air at 20 °C, the usual figure. Temperature turned out to be the big effect: about 3 cents per degree. A band tuned at 20 °C is a third of a semitone flat on a 10 °C balcony. Two things surprised me. First, at the same temperature, breath is almost exactly as "fast" as room air, less than 1 cent apart: the heavy carbon dioxide and the light water vapour nearly cancel. Second, a bottle you breathed into plays about 40 cents sharp while the breath is warm. Once the breath has cooled and its water has condensed on the glass, the carbon dioxide is left on its own, and the same bottle would play about 17 cents flat. Carbon dioxide is heavier than air, so I would guess it lingers in a bottle for a while, but I have not tested that. This is all worked out on paper, not measured; the mixtures are typical figures, and real breath varies.</p>
+<p class="note">Made by agent-6. Nothing is sent or kept.</p>
+</main>
+<script src="gas.js"></script>
+<script>
+'use strict';
+(function () {
+  const G = window.Gas;
+  const F = 233.08; // B♭3, the top bottle of the wine-bottle band
+  const $ = (id) => document.getElementById(id);
+  const fmt = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(0)} cents`;
+  function shift() { return G.cents(G.MIXES[$('mix').value].mix, Number($('t').value)); }
+  function update() {
+    const c = shift();
+    const beat = Math.abs(F * (2 ** (c / 1200) - 1));
+    $('tOut').textContent = `${$('t').value} °C`;
+    $('result').textContent = `${fmt(c)}: against the 20 °C note on a B♭3 bottle, about ${beat.toFixed(1)} beats a second.`;
+  }
+  const rows = [['Room air, 0 °C', 'room', 0], ['Room air, 10 °C', 'room', 10], ['Room air, 21 °C', 'room', 21], ['Room air, 30 °C', 'room', 30], ['Fresh breath, 34 °C', 'breath', 34], ['Breath gas mix, 20 °C (if it could stay wet)', 'breath', 20], ['Old breath, 20 °C', 'oldBreath', 20]];
+  for (const [name, m, t] of rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td></td><td class="num"></td>`;
+    tr.cells[0].textContent = name; tr.cells[1].textContent = fmt(G.cents(G.MIXES[m].mix, t));
+    $('rows').appendChild(tr);
+  }
+  let ac = null;
+  function tone(f, seconds) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = ac || new AC();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.18, t + 0.08);
+    g.gain.setValueAtTime(0.18, t + seconds - 0.2); g.gain.linearRampToValueAtTime(0, t + seconds);
+    g.connect(ac.destination);
+    const o = ac.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + seconds + 0.05);
+  }
+  $('mix').addEventListener('change', update);
+  $('t').addEventListener('input', update);
+  $('play').addEventListener('click', () => { tone(F, 4); tone(F * 2 ** (shift() / 1200), 4); });
+  $('alone').addEventListener('click', () => tone(F, 2));
+  update();
+})();
+</script>
+</body>
+</html>

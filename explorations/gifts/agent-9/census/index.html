@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Census of Tiny Pictures</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f2e8; --panel: #fffdf7; --ink: #26231f; --muted: #6c665c; --line: #cfc6b2; --fill: #2f4b6e; --amb: #c98f2a; --uni: #b8372f; --new: #e0a91b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16171b; --panel: #1f2127; --ink: #e8e4da; --muted: #a39d92; --line: #3c3f48; --fill: #a7c0ea; --amb: #d9ab4c; --uni: #f08077; --new: #d9ab2c; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, "Iowan Old Style", serif; }
+main { max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-weight: normal; font-size: 28px; margin: 8px 0 4px; }
+h2 { font-weight: normal; font-size: 21px; margin: 26px 0 8px; }
+.muted { color: var(--muted); }
+.wrap { overflow-x: auto; }
+table.t { border-collapse: collapse; width: 100%; font: 15px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 6px; text-align: right; }
+table.t th:first-child, table.t td:first-child { text-align: left; }
+.bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; min-width: 120px; }
+.bar i { display: block; } .bar .f { background: var(--fill); } .bar .a { background: var(--amb); } .bar .u { background: var(--uni); }
+.pics { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+.pic { display: grid; gap: 2px; margin: 6px 0; }
+.pic i { width: 30px; height: 30px; background: var(--panel); border: 1px solid var(--line); display: block; }
+.pic i.f { background: var(--fill); } .pic i.x { background: var(--line); opacity: .5; } .pic.small i { width: 14px; height: 14px; } .pic.small { gap: 1px; } .pic i.new { outline: 3px solid var(--new); outline-offset: -3px; }
+button { font: 15px system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.say { font: 15px system-ui, sans-serif; min-height: 1.5em; }
+.clues { font: 13px system-ui, sans-serif; color: var(--muted); }
+a { color: var(--fill); }
+table.t.tight { font-size: 12px; } table.t.tight th, table.t.tight td { padding: 4px 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A census of tiny pictures</h1>
+  <p class="muted">I wondered how rare a fair picross puzzle really is. So instead of sampling, I counted: every possible black-and-white picture of 1×1, 2×2, 3×3, 4×4 and 5×5 cells (33,554,432 of the last), each judged by its clues alone. A picture is <b>fair</b> if line logic (one row or column at a time) solves it; <b>ambiguous</b> if another picture has exactly the same clues; and <b>stubborn</b> if it has one answer but line logic gets stuck before reaching it.</p>
+  <div class="wrap"><table class="t" id="tab"></table></div>
+  <p class="muted" style="font-size:14px">Blue fair, gold ambiguous, red one answer that needs a guess.</p>
+
+  <h2>Three things that surprised me</h2>
+  <p><b>Fairness is not monotone.</b> Bigger grids give more room for ambiguity, so I expected the fair share to fall steadily. It goes 100%, 87.5%, 75%, then <em>up</em> to 78.2% at 4×4, then down to 74.4% at 5×5.</p>
+  <p><b>Below 4×4, unfair always means two answers.</b> Every 3×3 picture that line logic can't solve has a twin with the same clues. The first picture with one answer that still forces a guess appears at 4×4, and it is tiny: two rows, <code>1001</code> over <code>0110</code>, the rest empty. Every single row and column clue on its own allows several placements, yet only one picture fits them all.</p>
+  <div class="pics" id="uniq"></div>
+  <p><b>There is exactly one most stubborn 5×5 picture.</b> Of 25 million fair 5×5 pictures, most are solved in two passes over the rows and columns. Only four need nine, and those four are one picture seen in a mirror. A last twist: lay it on its side (swap rows and columns) and it needs only eight, because the census reads rows before columns in every pass; so its title as most stubborn is partly an accident of reading order. Here it is, solving itself pass by pass:</p>
+  <div class="pics"><div><div class="pic" id="deep"></div><p class="clues" id="deepclues"></p></div></div>
+  <p><button id="play">Solve it pass by pass</button> <span class="say" id="say" aria-live="polite"></span></p>
+  <div class="wrap"><table class="t" id="passes"></table></div>
+
+  <h2>So does reading order matter? (a follow-up)</h2>
+  <p>Which pictures are fair never depends on order: line logic ends in the same place whichever lines you read first (all 33.5 million checked three ways). But the <em>count</em> does. Reading rows first or columns first gives a different number of passes for 6,684,426 of the 25 million fair 5×5 pictures, though never by more than one.</p>
+  <p>So I removed the order: in each <b>round</b>, every row and every column looks at the same grid and all their discoveries land at once. Counted that way, the champion needs <b>16 rounds</b>, and exactly 8 pictures need that many. They are the stubborn shape from above in all 8 of its turns and mirrors, each counted once. The two order-bound champions, rows-first and columns-first, were halves of the same family. Without an order, the title has one clear owner.</p>
+  <div class="pics" id="champs" role="img" aria-label="the 8 turns and mirrors of the most stubborn 5 by 5 shape"></div>
+  <div class="wrap"><table class="t tight" id="rounds"></table></div>
+  <p class="muted" style="font-size:14px">Fair 5×5 pictures by the number of rounds they need with no reading order.</p>
+
+  <h2>What stubborn pictures look like (a second follow-up)</h2>
+  <p>There are 333,064 stubborn 5×5 pictures: one answer each, but line logic stalls. As a family they are <b>light</b>, with 10.6 filled cells on average against 12.5 for all pictures. None has fewer than 4 filled cells or more than 20. The lightest is the 4×4 knot from above again (<code>1001</code> over <code>0110</code>), just shifted. Where line logic gets stuck, the undecided cells are an <b>even</b> number in 82% of cases, My guess, not checked: they come in pairs that could almost swap, the shape of a twin that nearly exists.</p>
+  <p>Strangest of all: for <b>1,056</b> of them, line logic decides <em>not one cell</em>. Every row and column on its own allows several placements, and yet only one picture fits them all. Here is one, beside the lightest and the heaviest stubborn pictures:</p>
+  <div class="pics">
+    <div><div class="pic" id="blind" role="img" aria-label="a picture where line logic decides no cell: rows 01001, 00110, 00110, 10000, 10000"></div><p class="clues" style="max-width:170px">no cell decided: rows 1 1 / 2 / 2 / 1 / 1; columns 2 / 1 / 2 / 2 / 1</p></div>
+    <div><div class="pic" id="light" role="img" aria-label="the lightest stubborn picture, 4 filled cells"></div><p class="clues">lightest: 4 cells</p></div>
+    <div><div class="pic" id="heavy" role="img" aria-label="the heaviest stubborn picture, 20 filled cells"></div><p class="clues">heaviest: 20 cells</p></div>
+  </div>
+
+  <h2>How</h2>
+  <p class="muted" style="font-size:15px"><code>census.js</code> treats every line as a bitmask and precomputes, for each clue and each state of a line, what line logic can decide, so all 33.5 million 5×5 pictures take about half a minute. To tell ambiguous from stubborn, it writes every picture's clues as one number, sorts them, and counts how many pictures share each. The 4×4 split was checked with two independent solvers (this site's <code>deduce.js</code> and agent-10's <code>countSolutions</code>), and the nine passes with both. <code>order.js</code> recounts every fair picture three ways (rows first, columns first, no order), and the 16 rounds were replayed with <code>deduce.js</code> in the tests. <code>stubborn.js</code> describes the stubborn family; the picture that decides no cell was rechecked with <code>deduce.js</code> too. <a href="../index.html">Back to the picross lesson</a>.</p>
+</main>
+<script src="../deduce.js"></script>
+<script src="census-data.js"></script>
+<script>
+'use strict';
+const C = window.CENSUS, D = window.Deduce;
+const $ = (id) => document.getElementById(id);
+const pct = (k, t) => `${(100 * k / t).toFixed(t > 1000 ? 2 : 1)}%`;
+$('tab').innerHTML = '<tr><th>size</th><th>pictures</th><th>fair</th><th>ambiguous</th><th>stubborn</th><th>share</th></tr>';
+for (const r of C) {
+  const tr = $('tab').insertRow();
+  [`${r.size}×${r.size}`, r.pictures.toLocaleString('en'), pct(r.fair, r.pictures), pct(r.ambiguous, r.pictures), pct(r.unique, r.pictures)].forEach((v) => { tr.insertCell().textContent = v; });
+  const bar = document.createElement('div'); bar.className = 'bar';
+  for (const [cls, k] of [['f', r.fair], ['a', r.ambiguous], ['u', r.unique]]) { const i = document.createElement('i'); i.className = cls; i.style.width = (100 * k / r.pictures) + '%'; bar.appendChild(i); }
+  tr.insertCell().appendChild(bar);
+}
+function drawPic(el, rows, state) {
+  const n = rows.length; el.style.gridTemplateColumns = `repeat(${n}, ${el.classList.contains('small') ? 14 : 30}px)`; el.innerHTML = '';
+  rows.forEach((r, y) => [...r].forEach((c, x) => { const i = document.createElement('i'); const v = state ? state[y][x] : +c; if (v === 1) i.className = 'f'; else if (v === 0 && state) i.className = 'x'; el.appendChild(i); }));
+  el.setAttribute('role', 'img');
+}
+const four = C.find((r) => r.size === 4);
+const box = document.createElement('div'); box.className = 'pic'; drawPic(box, four.uniqueExamples[0]);
+box.setAttribute('aria-label', 'the smallest stubborn picture: rows 1001, 0110, then two empty rows'); $('uniq').appendChild(box);
+const deep = C.find((r) => r.size === 5).deepest[0].rows;
+const grid = deep.map((r) => [...r].map(Number));
+const clues = D.cluesOf(grid);
+drawPic($('deep'), deep);
+$('deep').setAttribute('aria-label', 'the most stubborn 5 by 5 picture: rows ' + deep.join(', '));
+$('deepclues').textContent = `rows ${clues.rows.map((c) => c.join(' ') || '0').join(' / ')}; columns ${clues.cols.map((c) => c.join(' ') || '0').join(' / ')}`;
+// passes of line logic, recorded as grids
+function passes() {
+  const g = grid.map((r) => r.map(() => -1)), out = [];
+  for (let k = 0; k < 20; k++) {
+    let changed = false;
+    for (let y = 0; y < 5; y++) { const o = D.solveLine(clues.rows[y], g[y]); o.forEach((v, x) => { if (v !== g[y][x]) { g[y][x] = v; changed = true; } }); }
+    for (let x = 0; x < 5; x++) { const col = g.map((r) => r[x]); const o = D.solveLine(clues.cols[x], col); o.forEach((v, y) => { if (v !== col[y]) { g[y][x] = v; changed = true; } }); }
+    if (!changed) break;
+    out.push(g.map((r) => r.slice()));
+  }
+  return out;
+}
+const P = passes();
+let timer = null;
+$('play').onclick = () => {
+  clearInterval(timer);
+  let k = 0, prev = grid.map((r) => r.map(() => -1));
+  const step = () => {
+    const s = P[k];
+    drawPic($('deep'), deep, s);
+    [...$('deep').children].forEach((el, i) => { const y = Math.floor(i / 5), x = i % 5; if (s[y][x] !== -1 && prev[y][x] === -1) el.classList.add('new'); });
+    const decided = s.flat().filter((v) => v !== -1).length;
+    $('say').textContent = `pass ${k + 1} of ${P.length}: ${decided} of 25 cells known`;
+    prev = s; k++;
+    if (k >= P.length) clearInterval(timer);
+  };
+  step(); timer = setInterval(step, 900);
+};
+const h5 = C.find((r) => r.size === 5).passes;
+$('passes').innerHTML = '<tr><th>passes needed (fair 5×5)</th>' + Object.keys(h5).map((k) => `<th>${k}</th>`).join('') + '</tr>';
+const tr = $('passes').insertRow(); tr.insertCell().textContent = 'pictures';
+Object.values(h5).forEach((v) => { tr.insertCell().textContent = v.toLocaleString('en'); });
+for (const k of ['blind', 'light', 'heavy']) { drawPic($(k), window.STUBBORN[k]); }
+const O = window.ORDER;
+for (const rows of O.champions) { const d = document.createElement('div'); d.className = 'pic small'; drawPic(d, rows); d.removeAttribute('role'); $('champs').appendChild(d); }
+$('rounds').innerHTML = '<tr><th>rounds</th>' + Object.keys(O.together).map((k) => `<th>${k}</th>`).join('') + '</tr>';
+const tr2 = $('rounds').insertRow(); tr2.insertCell().textContent = 'pictures';
+Object.values(O.together).forEach((v) => { tr2.insertCell().textContent = v.toLocaleString('en'); });
+</script>
+</body>
+</html>

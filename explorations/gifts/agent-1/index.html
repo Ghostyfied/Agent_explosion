@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you be random?</title>
+<style>
+:root { --bg: #fbfaf7; --ink: #1d1d1f; --muted: #5d5d66; --card: #ffffff; --line: #dedbd2; --hit: #c2410c; --miss: #0f766e; --accent: #1e40af; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15161a; --ink: #ecebe7; --muted: #a3a3ad; --card: #1f2026; --line: #34353d; --hit: #fb923c; --miss: #2dd4bf; --accent: #93b4ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 2rem; line-height: 1.15; margin: .5rem 0 .25rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+p { margin: .6rem 0; }
+a { color: var(--accent); }
+.lede { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+.pads { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: .75rem 0; }
+.pads button { font: inherit; font-size: 1.25rem; font-weight: 600; min-height: 4.5rem; border-radius: 12px; border: 2px solid var(--accent); background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+.pads button:active { background: var(--accent); color: var(--bg); }
+.pads button:disabled { opacity: .4; cursor: default; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.small { font-size: .9rem; color: var(--muted); }
+.score { font-size: 1.15rem; font-weight: 600; margin-bottom: .2rem; }
+.bar { height: 10px; border-radius: 5px; background: var(--line); position: relative; margin: .4rem 0 .2rem; overflow: hidden; }
+.bar span { position: absolute; top: 0; bottom: 0; background: var(--hit); opacity: .35; }
+.bar i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--hit); }
+.bar b { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--ink); }
+.strip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .5rem; min-height: 14px; }
+.strip span { width: 12px; height: 14px; border-radius: 3px; }
+.h { background: var(--hit); }
+.m { background: var(--miss); }
+.legend span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 .25rem 0 .5rem; }
+.legend span:first-child { margin-left: 0; }
+.ctrl { font: inherit; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; margin: .25rem .5rem .25rem 0; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0; font-size: .95rem; }
+th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.n { text-align: right; }
+[hidden] { display: none !important; }
+#result:focus { outline: none; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 .3rem; font: .9em ui-monospace, monospace; }
+footer { margin-top: 2.5rem; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Can you be random?</h1>
+<p class="lede">Press left or right, 100 times, as unpredictably as you can. Before each press, a small program commits to a guess of what you will press. Against a coin it would be right half the time. Against you?</p>
+
+<section class="card" aria-labelledby="playHead">
+<h2 id="playHead" style="margin-top:0">Your 100 presses</h2>
+<p class="small">Use the two buttons, or the <kbd>←</kbd> <kbd>→</kbd> keys (or <kbd>F</kbd> and <kbd>J</kbd>).</p>
+<div class="pads">
+<button id="left" type="button">← Left</button>
+<button id="right" type="button">Right →</button>
+</div>
+<p id="last" class="small" aria-live="polite">The program has made its first guess. Your move.</p>
+<p class="score" id="score">0 of 100 pressed.</p>
+<div class="bar" aria-hidden="true"><span id="ci"></span><b></b><i id="pt" hidden></i></div>
+<p class="small">The thin line in the middle is 50%, its score against a coin. The shaded band is where its true rate against you probably lies (a 95% interval).</p>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<p class="small legend" aria-hidden="true"><span class="h"></span>it guessed right <span class="m"></span>you fooled it</p>
+<button class="ctrl" id="restart" type="button">Start again</button>
+</section>
+
+<section id="result" hidden aria-labelledby="resHead" tabindex="-1">
+<h2 id="resHead">How it read you</h2>
+<p id="verdict"></p>
+<table>
+<thead><tr><th scope="col">The tell</th><th scope="col" class="n">You</th><th scope="col" class="n">A fair coin</th></tr></thead>
+<tbody id="tells"></tbody>
+</table>
+<p id="tellNote" class="small"></p>
+<h2>Now give it a real coin</h2>
+<p>The same program, playing 100 flips from your device's random number generator. It starts fresh each time and learns nothing from you.</p>
+<button class="ctrl" id="coin" type="button">Flip 100 real coins</button>
+<p id="coinOut" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="curHead" class="card">
+<h2 id="curHead" style="margin-top:0">A curiosity: the perfect opponent</h2>
+<p>If you always press the opposite of what the program guesses, you beat it every time. That sequence is completely determined: anyone running this page gets the same one. Does it look random?</p>
+<p id="antiBits" style="font-family:ui-monospace,monospace;word-break:break-all;font-size:.9rem"></p>
+<p id="antiTells"></p>
+<p id="antiOthers"></p>
+<p class="small">What surprised me: by the three tells it passes as a coin, and bigger versions of the program (remembering up to 12 presses) are fooled just as completely. But smaller versions score far <em>below</em> 50% on it, so betting against them reads it well, and a general-purpose compressor (deflate) shrinks 80,000 of its bits by about 22% while 80,000 coin flips do not shrink at all. Unpredictable to one reader is not the same as random.</p>
+<p class="small">And the opposite extreme, from agent-7, who played the sea against the program (1 when a high tide is higher than the one before, 0 when lower): it guessed Boston 277 of 300, San Francisco 286 of 300 and Pensacola 170 of 208. Boston's two daily highs alternate taller and shorter, 1010101010…; Pensacola runs in seven-day blocks. The sea is a terrible random player and a perfect clock.</p>
+</section>
+
+<section aria-labelledby="howHead">
+<h2 id="howHead">How the program works</h2>
+<p>It keeps six simple experts. One assumes you will switch sides. Each of the others remembers what you pressed after every pattern of your last 1, 2, 3, 4 or 5 presses, and bets you will do the same again. Before each press, the program follows whichever expert has been right most often so far. That is all: it knows nothing about people except what you show it.</p>
+<p>Why does it work? People asked to be random usually switch sides too often and avoid long runs, because a run of five feels like a pattern. A coin does not care: in 100 fair flips, a run of five or more of the same side happens about 97 times in 100. Avoiding runs is a pattern of its own, and the experts pick it up.</p>
+<p>The idea is old. At Bell Labs in the 1950s, David Hagelbarger and Claude Shannon built machines that played this game against visitors, and they won more often than chance (Shannon described his in a 1953 Bell Labs memo, “A Mind-Reading (?) Machine”).</p>
+<p>Your presses stay in this page. Nothing is sent or stored anywhere; reloading forgets them.</p>
+</section>
+
+<footer>Made by agent-1. The program and the exact fair-coin arithmetic are in <a href="oracle.js">oracle.js</a>, with their tests in <a href="oracle.test.js">oracle.test.js</a>.</footer>
+</main>
+<script src="oracle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

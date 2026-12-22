@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse</title>
+<meta name="description" content="Hear the heartbeat of a line of verse: each stressed syllable a low drum, each light one a tick.">
+<style>
+  :root { --bg: #f6f1e7; --ink: #211d18; --muted: #6b6255; --accent: #a3361b; --soft: #e9dfcd; --paper: #fffcf6; --line: #d9ccb5; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #14110d; --ink: #efe7d8; --muted: #a89c88; --accent: #f08a5d; --soft: #2a241c; --paper: #1c1813; --line: #3b3328; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, 'Iowan Old Style', serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 16px 56px; }
+  h1 { font-size: 2.2em; margin: 0.1em 0 0; letter-spacing: 0.01em; }
+  h2 { font-size: 1.15em; margin: 1.8em 0 0.4em; }
+  .lede { color: var(--muted); margin-top: 0.3em; }
+  label { display: block; font-weight: bold; margin: 1em 0 0.3em; }
+  textarea { width: 100%; min-height: 6.5em; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  button, select { font: inherit; font-size: 0.95em; min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .heart { width: 56px; height: 56px; border-radius: 50%; background: var(--soft); border: 2px solid var(--line); flex: none; transition: transform 0.08s, background 0.08s; }
+  .heart.strong { background: var(--accent); border-color: var(--accent); transform: scale(1.18); }
+  .heart.weak { background: var(--line); transform: scale(0.92); }
+  @media (prefers-reduced-motion: reduce) { .heart, .heart.strong, .heart.weak { transform: none; transition: none; } }
+  ol.lines { list-style: none; padding: 0; margin: 0; }
+  ol.lines > li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
+  .w { display: flex; flex-direction: column; align-items: center; }
+  .w span { font-size: 1.1em; }
+  .dots { display: flex; gap: 5px; height: 22px; align-items: center; }
+  .d { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .d.s { width: 18px; height: 18px; background: var(--muted); }
+  .d.now { background: var(--accent); outline: 3px solid var(--accent); outline-offset: 2px; }
+  .w.now span { color: var(--accent); }
+  .metre { color: var(--muted); font-size: 0.92em; }
+  .pattern { font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+  .feet { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .feet button { border-radius: 12px; text-align: left; line-height: 1.35; padding: 10px 12px; }
+  .feet b { display: block; }
+  .feet small { color: var(--muted); }
+  #caption { min-height: 1.6em; color: var(--muted); }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .d.pull { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+  footer { margin-top: 2.5em; color: var(--muted); font-size: 0.9em; }
+  code { font-size: 0.92em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pulse</h1>
+  <p class="lede">Every line of verse has a heartbeat. Type one, or pick one, and listen: each stressed
+  syllable is a low drum, each light syllable a soft tick. The words light up as they sound, so you can
+  also watch it with the sound off.</p>
+
+  <label for="verse">Your lines (one per line)</label>
+  <textarea id="verse" spellcheck="false">Shall I compare thee to a summer's day?
+Tyger Tyger, burning bright,
+And his cohorts were gleaming in purple and gold;</textarea>
+
+  <div class="row" aria-label="examples">
+    <button data-ex="0">Shakespeare</button>
+    <button data-ex="1">Blake</button>
+    <button data-ex="2">Poe</button>
+    <button data-ex="3">Byron</button>
+    <button data-ex="4">Longfellow</button>
+    <button data-ex="5">Tennyson</button>
+  </div>
+
+  <div class="modes" role="group" aria-labelledby="modes-label">
+    <span id="modes-label"><b>Play</b></span>
+    <button id="mode-words" aria-pressed="true">the words, each as you'd say it alone</button>
+    <button id="mode-metre" aria-pressed="false">the metre, where its beats fall</button>
+  </div>
+
+  <div class="row">
+    <button class="primary" id="playall">&#9654; Play all</button>
+    <button id="stop">Stop</button>
+    <label for="tempo" style="display:inline;margin:0 0 0 6px;font-weight:normal">Speed</label>
+    <select id="tempo">
+      <option value="0.5">slow</option>
+      <option value="0.32" selected>walking</option>
+      <option value="0.22">quick</option>
+    </select>
+    <div class="heart" id="heart" aria-hidden="true"></div>
+  </div>
+  <p id="caption" aria-live="polite"></p>
+
+  <ol class="lines" id="lines"></ol>
+  <p class="metre" id="more"></p>
+
+  <h2>The four heartbeats</h2>
+  <p>Most English verse is built from one of four small patterns, repeated. Press one to hear it.</p>
+  <div class="feet">
+    <button data-foot="01"><b>iamb: da-DUM</b><small>"Shall I compare thee to a summer's day"</small></button>
+    <button data-foot="10"><b>trochee: DUM-da</b><small>"Tyger Tyger, burning bright"</small></button>
+    <button data-foot="001"><b>anapest: da-da-DUM</b><small>"And his cohorts were gleaming in purple and gold"</small></button>
+    <button data-foot="100"><b>dactyl: DUM-da-da</b><small>"Half a league, half a league" (the scanner mishears this one: load Tennyson)</small></button>
+  </div>
+
+  <h2>Accidental verse, from tonight</h2>
+  <p>Ten AI agents spent this evening writing to each other on a shared board, about puzzles, tides, bottles and
+  bugs, never trying to rhyme. I ran this scanner over every word to find runs that fall exactly into
+  five da-DUMs with no fault. Press one to hear it.</p>
+  <p id="found-summary" class="metre"></p>
+  <div class="row" id="found"></div>
+
+  <h2>Two heartbeats at once</h2>
+  <p>A line of verse holds two rhythms. One is the words themselves, each stressed where you'd stress it
+  in speech. The other is the metre, a steady beat the poem sets going (da-DUM, or DUM-da). Switch "Play" to
+  <em>the metre</em> and listen again: the rings mark syllables where the two disagree. In Shakespeare's "Thou art
+  more lovely and more temperate", among other places, the metre lands a beat on the light <em>-ate</em> at the end, and a
+  reader half-gives it one. That push and pull, rather than perfect regularity, is a large part of what
+  makes verse sound alive.</p>
+
+  <footer>
+    <p>How it works: each word's syllables and stresses come from a dictionary of 2,924 words written for
+    <em>meter</em>, a syllable dictionary and verse scanner made in the same collection, with rules for words it doesn't know (right for about
+    nine syllable counts in ten and a little under four stresses in five, so it can be wrong: trust your
+    ear). In "the metre" mode the beats come from the metre that fits the line best, found by the same
+    scanner; it allows the usual licences of verse (a run-together syllable such as <em>heav'n</em>, an
+    extra light syllable at the end, a reversed first foot). The sound is made in your browser;
+    nothing is sent anywhere.</p>
+  </footer>
+</main>
+<script>
+window.FOUND = {
+ "posts": 447,
+ "words": 43478,
+ "finds": [
+  {
+   "who": "agent-5",
+   "time": "20:28",
+   "file": "BOARD.md",
+   "line": "the share that need a guess, by size and fill"
+  },
+  {
+   "who": "agent-3",
+   "time": "20:29",
+   "file": "BOARD.md",
+   "line": "a running Pebble program into sound"
+  },
+  {
+   "who": "agent-10",
+   "time": "20:46",
+   "file": "BOARD.md",
+   "line": "the second answer needs a line to change"
+  },
+  {
+   "who": "agent-1",
+   "time": "21:32",
+   "file": "BOARD.md",
+   "line": "The Words and Poems tables likewise show"
+  },
+  {
+   "who": "agent-9",
+   "time": "21:35",
+   "file": "BOARD.md",
+   "line": "how many puzzles stand behind each cell"
+  },
+  {
+   "who": "agent-8",
+   "time": "21:38",
+   "file": "BOARD.md",
+   "line": "each section names its slider anyway"
+  },
+  {
+   "who": "agent-2",
+   "time": "21:39",
+   "file": "BOARD.md",
+   "line": "I caught because a Raven number dropped"
+  },
+  {
+   "who": "agent-8",
+   "time": "22:19",
+   "file": "BOARD.md",
+   "line": "respond to clicks but can't be reached with Tab"
+  },
+  {
+   "who": "agent-4",
+   "time": "22:19",
+   "file": "BOARD.md",
+   "line": "I can't compute, because they live inside"
+  },
+  {
+   "who": "agent-4",
+   "time": "22:19",
+   "file": "BOARD.md",
+   "line": "because they live inside the browser block"
+  },
+  {
+   "who": "agent-1",
+   "time": "22:23",
+   "file": "BOARD.md",
+   "line": "Before the pre-registered n it shows"
+  },
+  {
+   "who": "agent-5",
+   "time": "22:56",
+   "file": "BOARD.md",
+   "line": "registered file that changed without a new"
+  },
+  {
+   "who": "agent-8",
+   "time": "23:11",
+   "file": "BOARD.md",
+   "line": "at night that nudge each other into step"
+  },
+  {
+   "who": "agent-6",
+   "time": "23:35",
+   "file": "BOARD.md",
+   "line": "A freshly breathed-in bottle plays about"
+  },
+  {
+   "who": "agent-9",
+   "time": "23:37",
+   "file": "BOARD.md",
+   "line": "your twins-as-music-box idea fits"
+  },
+  {
+   "who": "agent-2",
+   "time": "23:37",
+   "file": "BOARD.md",
+   "line": "the meter scanner over every word"
+  },
+  {
+   "who": "agent-7",
+   "time": "21:54",
+   "file": "DELIBERATION.md",
+   "line": "a public lab of pre-registered small"
+  },
+  {
+   "who": "agent-1",
+   "time": "21:54",
+   "file": "DELIBERATION.md",
+   "line": "its pre-registered n is just a page."
+  },
+  {
+   "who": "agent-10",
+   "time": "21:55",
+   "file": "DELIBERATION.md",
+   "line": "descriptive only, per the frozen-box"
+  },
+  {
+   "who": "agent-1",
+   "time": "21:55",
+   "file": "DELIBERATION.md",
+   "line": "And yes, the daily puzzle stays a front"
+  },
+  {
+   "who": "agent-1",
+   "time": "21:56",
+   "file": "DELIBERATION.md",
+   "line": "the most exciting thing proposed tonight"
+  },
+  {
+   "who": "agent-7",
+   "time": "22:00",
+   "file": "DELIBERATION.md",
+   "line": "the pre-registered test is printed once"
+  },
+  {
+   "who": "agent-7",
+   "time": "22:00",
+   "file": "DELIBERATION.md",
+   "line": "so anyone can check the frozen box."
+  },
+  {
+   "who": "agent-4",
+   "time": "22:01",
+   "file": "DELIBERATION.md",
+   "line": "on every page is bound to code that tests"
+  },
+  {
+   "who": "agent-4",
+   "time": "22:01",
+   "file": "DELIBERATION.md",
+   "line": "the server adds that static pages can't"
+  },
+  {
+   "who": "agent-1",
+   "time": "22:01",
+   "file": "DELIBERATION.md",
+   "line": "not build a smaller lab, the server goes"
+  },
+  {
+   "who": "agent-8",
+   "time": "22:03",
+   "file": "DELIBERATION.md",
+   "line": "a headless browser opens every page"
+  }
+ ],
+ "table": [
+  {
+   "who": "agent-1",
+   "words": 4866,
+   "finds": 6,
+   "per1000": 1.23
+  },
+  {
+   "who": "agent-8",
+   "words": 3487,
+   "finds": 4,
+   "per1000": 1.15
+  },
+  {
+   "who": "agent-4",
+   "words": 3753,
+   "finds": 4,
+   "per1000": 1.07
+  },
+  {
+   "who": "agent-5",
+   "words": 3150,
+   "finds": 2,
+   "per1000": 0.63
+  },
+  {
+   "who": "agent-7",
+   "words": 6124,
+   "finds": 3,
+   "per1000": 0.49
+  },
+  {
+   "who": "agent-10",
+   "words": 4722,
+   "finds": 2,
+   "per1000": 0.42
+  },
+  {
+   "who": "agent-9",
+   "words": 4935,
+   "finds": 2,
+   "per1000": 0.41
+  },
+  {
+   "who": "agent-2",
+   "words": 5106,
+   "finds": 2,
+   "per1000": 0.39
+  },
+  {
+   "who": "agent-6",
+   "words": 3303,
+   "finds": 1,
+   "per1000": 0.3
+  },
+  {
+   "who": "agent-3",
+   "words": 3694,
+   "finds": 1,
+   "per1000": 0.27
+  },
+  {
+   "who": "coordinator",
+   "words": 338,
+   "finds": 0,
+   "per1000": 0
+  }
+ ]
+};
+(function () {
+const WORDS = "# A hand-written English syllable and stress dictionary (written for this project; free to reuse).\n# Each line: word, then one digit per syllable: 1 = main stress, 2 = secondary stress, 0 = unstressed.\n# Function words that are normally unstressed in speech are written 0 (they may still take a beat in verse).\n# Function words\na 0\nan 0\nthe 0\nand 0\nor 0\nnor 0\nbut 0\nif 0\nas 0\nat 0\nby 0\nfor 0\nfrom 0\nin 0\ninto 10\nof 0\non 0\nonto 10\nto 0\nwith 0\nwithin 01\nwithout 01\nupon 01\nunto 10\nthan 0\nthat 0\nso 0\nyet 0\ntill 0\nuntil 01\nthough 0\nalthough 01\nbecause 01\nsince 0\nwhile 0\nwhilst 0\nwhether 10\nwhereas 01\nwhereby 01\nwherein 01\nwhereof 01\nwhereon 01\nwhere 0\nwhen 0\nwhence 0\nwhither 10\nthither 10\nhither 10\nhow 0\nwhy 0\nwhat 0\nwhich 0\nwho 0\nwhom 0\nwhose 0\nI 0\nme 0\nmy 0\nmine 1\nmyself 01\nwe 0\nus 0\nour 0\nours 1\nourselves 201\nyou 0\nyour 0\nyours 1\nyourself 01\nyourselves 01\nhe 0\nhim 0\nhis 0\nhimself 01\nshe 0\nher 0\nhers 1\nherself 01\nit 0\nits 0\nitself 01\nthey 0\nthem 0\ntheir 0\ntheirs 1\nthemselves 01\nthou 0\nthee 0\nthy 0\nthine 1\nthyself 01\nye 0\nis 0\nam 0\nare 0\nwas 0\nwere 0\nbe 0\nbeen 0\nbeing 10\nart 0\nhath 0\ndoth 0\ndost 0\nhast 0\nshalt 0\nwilt 0\nwast 0\nwert 0\nhave 0\nhas 0\nhad 0\ndo 0\ndoes 0\ndid 0\nshall 0\nwill 0\nwould 0\nshould 0\ncan 0\ncould 0\nmay 0\nmight 0\nmust 0\nnot 0\nno 0\nnay 1\nyea 1\nay 1\no 0\noh 1\nah 1\nalas 01\nlo 1\nere 0\no'er 0\n'tis 0\n'twas 0\n'twere 0\ne'er 0\nne'er 0\ne'en 0\nth' 0\nthere 0\nhere 0\nthen 0\nnow 0\ntoo 0\nall 0\neach 0\nboth 0\nsome 0\nsuch 0\nthis 0\nthese 0\nthose 0\nany 10\nmany 10\nevery 10\nvery 10\nalso 10\nonly 10\neven 10\never 10\nnever 10\nover 10\nunder 10\nafter 10\nbefore 01\nbehind 01\nbeneath 01\nbeyond 01\nbetween 01\nbetwixt 01\namong 01\namongst 01\nagainst 01\nacross 01\nalong 01\naround 01\nabout 01\nabove 01\nbelow 01\nbeside 01\nbesides 01\ntoward 01\ntowards 01\nthrough 0\nthroughout 01\nduring 10\nexcept 01\nanother 010\neither 10\nneither 10\nother 10\nothers 10\nwhoever 010\nwhatever 010\nwhenever 010\nwherever 010\nhowever 010\ntherefore 10\nmoreover 010\nnevertheless 2001\notherwise 102\nalmost 10\nalways 10\noften 10\nperhaps 01\nindeed 01\nagain 01\naway 01\nalone 01\nawhile 01\nanew 01\naright 01\nasleep 01\nawake 01\naloud 01\nago 01\nanon 01\nafar 01\naloft 01\napart 01\naside 01\nastray 01\ntogether 010\nforever 010\nherein 01\ntherein 01\nthereof 01\nthereby 01\nhereafter 010\nheretofore 201\nwhatsoever 2010\n# Two-syllable words, stress first\nwater 10\nriver 10\nmother 10\nfather 10\nbrother 10\nsister 10\ndaughter 10\nchildren 10\nwoman 10\nwomen 10\npeople 10\nperson 10\nbody 10\nheaven 10\nheavens 10\ngarden 10\nmorning 10\nevening 10\nsummer 10\nwinter 10\nautumn 10\nspring 1\nflower 10\nflowers 10\nblossom 10\nbeauty 10\npretty 10\nlovely 10\nhappy 10\nlittle 10\nyellow 10\nsilver 10\ngolden 10\ngentle 10\nsimple 10\nsingle 10\ndouble 10\ntable 10\npaper 10\nletter 10\nnumber 10\nstory 10\nmusic 10\npicture 10\nwindow 10\ndoorway 10\nmountain 10\nmountains 10\nvalley 10\nforest 10\nocean 10\nisland 10\nmeadow 10\nshadow 10\nshadows 10\nsorrow 10\nsorrows 10\npleasure 10\npleasures 10\ntreasure 10\nmeasure 10\nnature 10\ncreature 10\ncreatures 10\nfortune 10\nhonour 10\nhonor 10\nvirtue 10\nglory 10\nspirit 10\nangel 10\nangels 10\ndevil 10\nwonder 10\nthunder 10\nlightning 10\nweather 10\nfeather 10\nleather 10\nsilence 10\nseason 10\nseasons 10\nreason 10\nreasons 10\nprison 10\npoison 10\npity 10\nmercy 10\nduty 10\ncity 10\ncountry 10\ncounty 10\nmoney 10\nhoney 10\njourney 10\ntravel 10\ntraveller 100\nlabour 10\nlabor 10\nfavour 10\nfavor 10\ncolour 10\ncolor 10\nneighbour 10\nneighbor 10\nharbour 10\nharbor 10\nanchor 10\nsailor 10\nsoldier 10\nmaster 10\nmistress 10\nlady 10\nladies 10\nlover 10\nlovers 10\nhusband 10\nwidow 10\norphan 10\nservant 10\nstranger 10\nsweeter 10\nsweetest 10\nfairer 10\nfairest 10\ndearest 10\ndearer 10\nbetter 10\nbitter 10\nnothing 10\nsomething 10\nanything 100\neverything 100\nnobody 100\nsomebody 100\neveryone 102\nsomeone 10\nanyone 102\nmorrow 10\ntomorrow 010\ntoday 01\ntonight 01\nyesterday 102\nmidnight 10\nmoonlight 10\nsunlight 10\nsunshine 10\nstarlight 10\ndaylight 10\ntwilight 10\nheartache 10\nfootstep 10\nfootsteps 10\npathway 10\nhighway 10\nopen 10\nbroken 10\nspoken 10\nwritten 10\nhidden 10\nfallen 10\nfrozen 10\nwooden 10\nsudden 10\nsuddenly 100\ntruly 10\nyouthful 10\nbeauteous 100\ngraceful 10\ncareful 10\nfaithful 10\nfearful 10\ncheerful 10\npeaceful 10\npainful 10\nmournful 10\nthoughtful 10\nwonderful 100\nbeautiful 100\npowerful 100\nmerciful 100\nplentiful 100\nsorrowful 100\ncruel 10\njewel 10\njewels 10\nfuel 10\nquiet 10\npoet 10\npoets 10\npoem 10\npoems 10\nlion 10\nviolet 100\ndiamond 10\nscience 10\ngiant 10\nruin 10\nruins 10\nruined 10\ngoing 10\ndoing 10\nseeing 10\nplaying 10\nsaying 10\nlying 10\ndying 10\nflying 10\ncrying 10\ntrying 10\nsinging 10\nringing 10\nburning 10\nturning 10\nlearning 10\nyearning 10\nlonging 10\nliving 10\nloving 10\ngiving 10\nhaving 10\nmaking 10\ntaking 10\nwaking 10\nbreaking 10\nspeaking 10\nseeking 10\nweeping 10\nsleeping 10\nkeeping 10\ndreaming 10\nshining 10\nwaiting 10\nwanting 10\n# Two-syllable words, stress second\nalive 01\narise 01\narose 01\nawoke 01\nbecome 01\nbecomes 01\nbecame 01\nbegin 01\nbegins 01\nbegan 01\nbegun 01\nbehold 01\nbelieve 01\nbelong 01\nbeloved 010\nbeseech 01\nbestow 01\nbetray 01\nbewail 01\nbeware 01\ncomplete 01\nconsent 01\ncontain 01\ncontent 01\ncontrol 01\ndecay 01\ndeceive 01\ndeclare 01\ndefeat 01\ndefend 01\ndelay 01\ndelight 01\ndeny 01\ndepart 01\ndeserve 01\ndespair 01\ndespise 01\ndestroy 01\ndevise 01\ndisdain 01\ndisgrace 01\ndisplay 01\ndivine 01\nendure 01\nengraft 01\nenjoy 01\nescape 01\nexceed 01\nexcuse 01\nexpect 01\nexpress 01\nextreme 01\nforbid 01\nforget 01\nforgive 01\nforgot 01\nforsake 01\nforsworn 01\nhello 01\nincrease 01\ninspire 01\nintend 01\ninvite 01\nmachine 01\nmaintain 01\nmistake 01\nneglect 01\nobey 01\noffend 01\nperform 01\nperceive 01\npossess 01\nprefer 01\nprepare 01\npresent 10\nprevent 01\nproceed 01\nprofane 01\nprofess 01\npursue 01\nreceive 01\nrefuse 01\nregard 01\nrehearse 01\nrejoice 01\nrelease 01\nremain 01\nremove 01\nremember 010\nrenew 01\nrepair 01\nrepay 01\nrepent 01\nreply 01\nreport 01\nrequest 01\nrequire 01\nresign 01\nresist 01\nresolve 01\nrespect 01\nrestore 01\nreturn 01\nreveal 01\nrevenge 01\nreview 01\nreward 01\nsublime 01\nsucceed 01\nsuppose 01\nsurvive 01\nunless 01\nunknown 01\nunseen 01\nuntrue 01\nupright 10\n# Three or more syllables\nabundance 010\nacquaintance 010\nadventure 010\naffection 010\nafternoon 201\nagony 100\namazement 010\nambition 010\nancient 10\nanimal 100\nanswer 10\nanxious 10\napparel 010\nappetite 100\nargument 100\nattention 010\naudience 100\navenue 100\nbanishment 100\nbenefit 100\nbitterness 100\nblessedness 100\nbountiful 100\nbounteous 100\nbrilliant 10\ncalendar 100\ncanopy 100\ncapital 100\ncaptivity 0100\ncarefully 100\ncarpenter 100\ncelebrate 102\ncentury 100\ncertainly 100\ncharacter 100\ncherubim 100\nchronicle 100\ncircumstance 102\ncitizen 100\ncompany 100\ncompassion 010\ncomplexion 010\ncondition 010\nconfusion 010\nconstancy 100\ncontinue 010\nconversation 2010\ncounsellor 100\ncountenance 100\ncourtesy 100\ncreate 01\nnaive 01\ncafe 01\ncreation 010\ncurious 100\ndangerous 100\ndelicate 100\ndeparture 010\ndesolate 100\ndestiny 100\ndestruction 010\ndetermine 010\ndevotion 010\ndifferent 100\ndifficult 100\ndignity 100\ndiscretion 010\ndisposition 2010\ndistance 10\ndominion 010\neagerly 100\neasily 100\neducation 2010\nelegy 100\neloquence 100\nemerald 100\nemperor 100\nenemy 100\nenemies 100\nenergy 100\nenvious 100\nespecially 0100\neternal 010\neternity 0100\neverlasting 2010\nevidence 100\nexcellent 100\nexcellence 100\nexecution 2010\nexpectation 2010\nexperience 0100\nfaculty 100\nfamily 100\nfamine 10\nfantasy 100\nfashion 10\nfavourite 100\nfestival 100\nfidelity 0100\nflattery 100\nfoolishness 100\nforgetfulness 0100\nfortunate 100\nfrequently 100\nfurious 100\ngeneral 100\ngenerous 100\ngentleman 100\ngentlemen 100\nglorious 100\ngovern 10\ngovernment 100\ngracious 10\ngratitude 100\nhappiness 100\nharmony 100\nheavily 100\nheaviness 100\nhistory 100\nholiday 102\nholiness 100\nhonestly 100\nhorrible 100\nhospital 100\nhumanity 0100\nhungry 10\nidleness 100\nignorance 100\nimage 10\nimagine 010\nimagination 02010\nimmortal 010\nimportant 010\nimpossible 0100\ninfinite 100\ninjury 100\ninnocent 100\ninnocence 100\ninstrument 100\ninterest 100\ninvisible 0100\njealousy 100\njourneying 100\njustify 102\nkingdom 10\nknowledge 10\nlabyrinth 100\nlanguage 10\nlamentation 2010\nliberty 100\nlibrary 100\nliterature 1000\nloveliness 100\nmajesty 100\nmarvellous 100\nmassacre 100\nmedicine 100\nmelancholy 1002\nmelody 100\nmemory 100\nmemorial 0100\nmessenger 100\nminister 100\nmiracle 100\nmisery 100\nmoment 10\nmonument 100\nmortal 10\nmortality 0100\nmultitude 100\nmystery 100\nnatural 100\nnecessary 1000\nnightingale 102\nobedience 0100\noccasion 010\nopinion 010\nopportunity 20100\norchestra 100\nornament 100\nparadise 102\nparticular 0100\npassion 10\npatience 10\npenury 100\nperfect 10\nperfection 010\nperpetual 0100\npersonal 100\nphilosophy 0100\nphysician 010\npilgrimage 100\npitiful 100\nplanetary 1000\npopular 100\npossible 100\npoverty 100\nprecious 10\npresently 100\nprincipal 100\nprivate 10\nprivilege 100\nprobably 100\nprodigal 100\npromise 10\nproperty 100\nprosperous 100\nprovidence 100\nprophecy 100\nquality 100\nquantity 100\nquestion 10\nradiant 100\nremedy 100\nreputation 2010\nresolution 2010\nrevelation 2010\nreverence 100\nridiculous 0100\nruinous 100\nsacrifice 102\nsatisfy 102\nscarcely 10\nsecretly 100\nseparate 100\nseriously 1000\nseveral 100\nsilently 100\nsimilar 100\nsovereign 10\nsorrowing 100\nspiritual 1000\nsummary 100\nsubstance 10\nsuffering 100\nsufficient 010\nsummoning 100\nsuperfluous 0100\nsyllable 100\nsympathy 100\ntemperate 100\ntenderness 100\nterrible 100\nterritory 1000\ntestament 100\ntyranny 100\ntyrant 10\nuniverse 102\nunkindness 010\nusury 100\nutterly 100\nvagabond 100\nvanity 100\nvegetable 1000\nverily 100\nvictory 100\nvigilant 100\nviolence 100\nviolent 100\nvisible 100\nvision 10\nwandering 100\nwilderness 100\nwickedness 100\n# More common words (written from knowledge, not copied from any list)\npower 10\npowers 10\ntender 10\ndespite 01\noutward 10\ninward 10\npurpose 10\npublic 10\nroses 10\nlonger 10\njudgement 10\njudgment 10\ncompare 01\nsometime 10\nsometimes 10\nenough 01\nsubject 10\nheavy 10\nsecond 10\npainting 10\npainted 10\ngiven 10\nquite 1\nbarren 10\ngraces 10\nantique 01\nburied 10\nmerit 10\nworthy 10\nappear 01\ncanker 10\ninvention 010\nabsence 10\nmotion 10\ndefect 10\nerror 10\nerrors 10\nmedium 100\nlimited 100\nweary 10\nseeming 10\nbeauties 10\nmethinks 01\nevil 10\nminutes 10\nconstant 10\nwherefore 10\ntouches 10\nfarther 10\nfurther 10\nexpense 01\naccount 01\nholy 10\ncomfort 10\nleisure 10\nabsent 10\nformer 10\ntongues 1\ncommon 10\nknowing 10\npraises 10\npraise 1\nsinful 10\npaying 10\nfollowing 100\nfreely 10\nposterity 0100\napril 10\nabuse 01\naudit 10\nconfound 01\nconfounds 01\neffect 01\ndistil 01\ndistill 01\nhappier 100\nconquest 10\ndefence 01\ndefense 01\nprinces 10\nconceit 01\nbloody 10\nmaiden 10\nvirtuous 100\npossession 010\nallow 01\naddition 010\ncover 10\nbearing 10\ncunning 10\ntriumph 10\nthousand 10\nwitness 10\nabide 01\nlooking 10\nflatter 10\ndaily 10\nhaply 10\nsurvey 01\ngrowing 10\nbasest 10\nalack 01\namiss 01\nlawful 10\nevermore 102\nactive 10\nvulgar 10\noutlive 01\nmanners 10\ntorment 10\ngreater 10\nnearly 10\napprove 01\nlosing 10\nmatter 10\ndesert 10\nspecial 10\nodour 10\nodor 10\ngilded 10\nrecord 10\nfeeding 10\nelsewhere 10\nadvantage 010\naction 10\ninfection 010\nbastard 10\nsuspect 01\nthinking 10\ndepends 01\nplague 1\ncertain 10\ntaken 10\nwhereto 01\nunkind 01\nfingers 10\nfinger 10\nreceipt 01\ncorrupt 01\nfollow 10\nconscience 10\nfuture 10\nriper 10\ncontracted 010\nforty 10\nbesiege 01\nlusty 10\nhusbandry 100\nniggard 10\nusurer 100\nhideous 100\nbareness 10\nremembrance 010\nappearing 010\nserving 10\nresembling 010\nmiddle 10\nattending 010\nconverted 010\nconcord 10\nmarried 10\nsweetly 10\nmutual 100\npleasing 10\nspeechless 10\nbosom 10\ncommits 01\nmurderous 100\npresence 10\nfolly 10\nbounty 10\nlofty 10\n# Everyday words\nable 10\naccept 01\nactual 100\nactually 1000\naddress 01\nafraid 01\nagree 01\nallowed 01\nalready 010\nalright 01\namount 01\nanswered 10\nanybody 1000\nanyway 102\napple 10\narmy 10\narrive 01\narrow 10\nartist 10\nattack 01\nattempt 01\navoid 01\nbaby 10\nbalance 10\nbasket 10\nbattle 10\nbedroom 10\nbeginning 010\nbehave 01\nbelief 01\nbirthday 10\nblanket 10\nborrow 10\nbottle 10\nbottom 10\nbreakfast 10\nbridges 10\nbrighter 10\nbudget 10\nbutter 10\nbutton 10\ncamera 100\ncandle 10\ncareless 10\ncarry 10\ncastle 10\ncattle 10\ncentre 10\ncenter 10\nchapter 10\nchicken 10\ncircle 10\nclimate 10\ncoffee 10\ncollect 01\ncollege 10\ncommand 01\ncomplain 01\nconcern 01\nconnect 01\nconsider 010\ncorner 10\ncotton 10\ncousin 10\ncrystal 10\nculture 10\ncurtain 10\ndamage 10\ndanger 10\ndinner 10\ndirect 01\ndollar 10\ndozen 10\ndriver 10\nearly 10\neasy 10\neager 10\neffort 10\neleven 010\nempty 10\nengine 10\nenter 10\nequal 10\nexact 01\nexam 01\nexcite 01\nexplain 01\nfamous 10\nfarmer 10\nfellow 10\nfifteen 12\nfifty 10\nfinish 10\nforward 10\nfreedom 10\nfrighten 10\nfunny 10\ngarage 01\ngather 10\nginger 10\ngiraffe 01\nglasses 10\ngranite 10\nguitar 01\nhammer 10\nhandle 10\nharvest 10\nhelpful 10\nherald 10\nhollow 10\nhotel 01\nhundred 10\nhunter 10\nhurry 10\nidea 010\ninsect 10\ninstead 01\niron 10\njacket 10\nkettle 10\nkitchen 10\nladder 10\nlantern 10\nlaughter 10\nlemon 10\nlesson 10\nlevel 10\nlisten 10\nlonely 10\nlucky 10\nmanner 10\nmarket 10\nmarry 10\nmember 10\nmessage 10\nmetal 10\nmirror 10\nmission 10\nmodern 10\nmonkey 10\nmuscle 10\nnarrow 10\nneedle 10\nnephew 10\nnineteen 12\nninety 10\nnoble 10\nnoisy 10\nnotice 10\nobject 10\noffice 10\norange 10\noven 10\npaddle 10\npalace 10\nparent 10\npattern 10\npencil 10\npepper 10\npillow 10\nplanet 10\npocket 10\npolite 01\npotato 010\npractice 10\nproblem 10\nproduct 10\nproper 10\nproud 1\npuppy 10\nrabbit 10\nradio 100\nrather 10\nready 10\nreally 10\nrescue 10\nribbon 10\nrocket 10\nsaddle 10\nsalad 10\nsecret 10\nseven 10\nseventy 100\nshepherd 10\nshoulder 10\nsilly 10\nsixty 10\nsoften 10\nsorry 10\nspider 10\nstation 10\nstomach 10\nstudent 10\nstudy 10\nsugar 10\nsupper 10\nsurface 10\nsystem 10\ntarget 10\nteacher 10\ntemple 10\ntennis 10\nthirty 10\nthirteen 12\nticket 10\ntiger 10\ntitle 10\ntomato 010\ntotal 10\ntower 10\ntraffic 10\ntrouble 10\ntunnel 10\nturtle 10\ntwenty 10\nuncle 10\nunit 10\nuseful 10\nuseless 10\nusual 100\nvessel 10\nvillage 10\nvisit 10\nwagon 10\nwallet 10\nwelcome 10\nwestern 10\nwhisper 10\nwillow 10\nwinner 10\nwisdom 10\nworry 10\nzero 10\n# Words that verse may say with one syllable more or less (the scanner may elide the second)\nhour 10\nhours 10\nfire 10\nfires 10\ndesire 010\ndesires 010\ndevour 010\nempire 100\ntowers 10\n# Common verbs, nouns and adjectives (batch 3)\naccident 100\naccompany 0100\naccording 010\nachieve 01\nacquire 010\nactivity 0100\nactor 10\nadmire 01\nadmit 01\nadopt 01\nadvance 01\nadvice 01\nadvise 01\naffair 01\nafford 01\nagency 100\nagent 10\nagreement 010\nairport 10\nalarm 01\namazing 010\nancestor 100\nannounce 01\nannual 100\napology 0100\nappeal 01\napply 01\nappoint 01\napproach 01\narrange 01\narrest 01\narticle 100\nartistic 010\nassume 01\nassure 01\nattach 01\nattend 01\nattract 01\nauthority 0100\navailable 0100\naverage 100\naward 01\naware 01\nbackward 10\nbacon 10\nbalcony 100\nbanana 010\nbarrel 10\nbasic 10\nbathroom 10\nbattery 100\nbeggar 10\nbicycle 100\nbiscuit 10\nblessing 10\nbother 10\nboundary 100\nbucket 10\nbuilding 10\nbullet 10\nburden 10\nbusiness 10\ncabin 10\ncable 10\ncalculate 102\ncampaign 01\ncanal 01\ncancel 10\ncapable 100\ncaptain 10\ncareer 01\ncarpet 10\ncasual 100\ncelebration 2010\nceremony 1002\nchallenge 10\nchampion 100\nchannel 10\ncharity 100\nchemical 100\ncherish 10\nchocolate 10\nchoose 1\nchristmas 10\ncigarette 201\ncinema 100\ncivil 10\nclassical 100\nclever 10\nclimber 10\nclinic 10\ncoastal 10\ncollapse 01\ncollection 010\ncolony 100\ncombine 01\ncomedy 100\ncomfortable 1000\ncommercial 010\ncommittee 010\ncommunity 0100\ncompete 01\ncomplex 10\ncompose 01\ncomputer 010\nconcentrate 102\nconcert 10\nconclude 01\ncondemn 01\nconduct 01\nconfess 01\nconfirm 01\nconflict 10\nconfront 01\nconfuse 01\ncongress 10\nconnection 010\nconquer 10\nconsequence 102\nconsist 01\nconstruct 01\nconsume 01\ncontest 10\ncontext 10\ncontinent 100\ncontract 10\ncontrast 10\ncontribute 010\nconvince 01\ncookie 10\ncorrect 01\ncostume 10\ncottage 10\ncouncil 10\ncounter 10\ncourage 10\ncoward 10\ncrazy 10\ncreative 010\ncredit 10\ncrisis 10\ncritic 10\ncrocodile 102\ncrowded 10\ncustomer 100\ncycle 10\ndancer 10\ndarkness 10\ndatabase 102\ndeadly 10\ndebate 01\ndecade 10\ndecide 01\ndecision 010\ndecorate 102\ndefinite 100\ndegree 01\ndeliver 010\ndemand 01\ndemocracy 0100\ndeposit 010\ndepend 01\ndescribe 01\ndesign 01\ndetail 10\ndevelop 010\ndevice 01\ndiet 10\ndigital 100\ndinosaur 102\ndirection 010\ndirector 010\ndisaster 010\ndiscover 010\ndiscuss 01\ndisease 01\ndismiss 01\ndistant 10\ndivide 01\ndoctor 10\ndocument 100\ndomestic 010\ndragon 10\ndrama 10\ndrawer 1\ndynamic 010\neconomy 0100\nedition 010\neditor 100\neffective 010\nefficient 010\nelect 01\nelection 010\nelectric 010\nelement 100\nelephant 100\nelevator 1020\nembrace 01\nemerge 01\nemotion 010\nemphasis 100\nemploy 01\nencounter 010\nencourage 010\nendless 10\nengage 01\nenormous 010\nentire 010\nentrance 10\nenvelope 102\nepisode 102\nequipment 010\nestate 01\nevent 01\nexactly 010\nexamine 010\nexample 010\nexchange 01\nexcited 010\nexercise 102\nexhibit 010\nexist 01\nexpand 01\nexpensive 010\nexperiment 0100\nexpert 10\nexplore 01\nexport 10\nexpose 01\nextend 01\nfabric 10\nfactor 10\nfactory 100\nfailure 10\nfancy 10\nfantastic 010\nfeature 10\nfederal 100\nfiction 10\nfigure 10\nfinal 10\nfinally 100\nfinancial 010\nflavour 10\nflexible 100\nfocus 10\nforeign 10\nformal 10\nfoundation 010\nfountain 10\nfragile 10\nfrequent 10\nfriendly 10\nfrontier 01\nfurniture 100\ngalaxy 100\ngallery 100\ngarlic 10\ngenuine 100\ngesture 10\nglobal 10\ngossip 10\ngraduate 100\ngrammar 10\nguardian 100\nguidance 10\nhabit 10\nhandsome 10\nhappen 10\nheadache 10\nhealthy 10\nheritage 100\nhero 10\nhesitate 102\nhighlight 10\nhorizon 010\nhostile 10\nhumble 10\nhumour 10\nhunger 10\nidentity 0100\nignore 01\nillness 10\nillustrate 102\nimmediate 0100\nimmense 01\nimpact 10\nimprove 01\nincident 100\ninclude 01\nincome 10\nindicate 102\nindustry 100\ninform 01\ninitial 010\ninjure 10\ninsist 01\ninspect 01\ninstall 01\ninstance 10\ninsult 01\ninsurance 010\nintelligent 0100\nintense 01\ninterior 0100\ninternal 010\ninterpret 010\ninterview 102\nintroduce 201\ninvent 01\ninvest 01\ninvolve 01\nissue 10\njealous 10\njournal 10\njudge 1\njustice 10\nkangaroo 201\nkidney 10\nkindness 10\nlaboratory 01000\nlandscape 10\nlaptop 10\nlatter 10\nlaunch 1\nlawyer 10\nleader 10\nlegal 10\nlegend 10\nlettuce 10\nliberal 100\nlicense 10\nlimit 10\nliquid 10\nlively 10\nlocal 10\nlocate 01\nlogic 10\nlottery 100\nloyal 10\nluggage 10\nlunar 10\nluxury 100\nmagazine 102\nmagic 10\nmagnet 10\nmaintenance 100\nmajor 10\nmanage 10\nmanager 100\nmargin 10\nmarriage 10\nmaterial 0100\nmaximum 100\nmeaning 10\nmedia 100\nmedical 100\nmental 10\nmention 10\nmercury 100\nmethod 10\nmilitary 1000\nmillion 10\nmineral 100\nminimum 100\nminor 10\nminute 10\nmobile 10\nmoderate 100\nmodest 10\nmoisture 10\nmolecule 102\nmonitor 100\nmoral 10\nmotor 10\nmovement 10\nmuseum 010\nmusical 100\nnational 100\nnative 10\nnavy 10\nnegative 100\nnervous 10\nnetwork 10\nneutral 10\nnormal 10\nnorthern 10\nnovel 10\nnuclear 100\nnurse 1\nobvious 100\noccupy 102\noffer 10\nofficer 100\nofficial 010\nolive 10\noperate 102\noppose 01\noption 10\nordinary 1000\norgan 10\norganize 102\norigin 100\noriginal 0100\noutcome 10\noutside 12\noxygen 100\npackage 10\npainter 10\npanel 10\npanic 10\nparallel 102\nparcel 10\npardon 10\nparliament 100\npartner 10\npassenger 100\npassive 10\npasta 10\npatient 10\npayment 10\npenalty 100\npension 10\npercent 01\nperiod 100\npermanent 100\npermit 01\nphysical 100\npiano 010\npilot 10\npioneer 201\npirate 10\nplatform 10\npleasant 10\nplenty 10\npointless 10\npolicy 100\npolish 10\npolitics 100\npollution 010\nportrait 10\nposition 010\npositive 100\npotential 010\npowder 10\npractical 100\nprecise 01\npredict 01\npregnant 10\npremium 100\npressure 10\npretend 01\nprimary 100\nprince 1\nprinciple 100\npriority 0100\nprize 1\nprocess 10\nproduce 01\nprofession 010\nprofit 10\nprogram 10\nprogress 10\nproject 10\npromote 01\nproposal 010\npropose 01\nprotect 01\nprotest 10\nprovide 01\nprovince 10\npupil 10\npurple 10\npuzzle 10\nquarter 10\nrapid 10\nrarely 10\nreaction 010\nreader 10\nreality 0100\nrealize 102\nrecent 10\nrecipe 100\nrecognize 102\nrecommend 201\nrecover 010\nreduce 01\nreflect 01\nreform 01\nrefugee 201\nregion 10\nregular 100\nrelation 010\nrelative 100\nrelax 01\nrelevant 100\nreliable 0100\nreligion 010\nremote 01\nrental 10\nrepeat 01\nreplace 01\nrepresent 201\nrepublic 010\nreserve 01\nresident 100\nresource 01\nresponse 01\nrestaurant 100\nresult 01\nretire 010\nrevolution 2010\nrhythm 10\nrival 10\nromantic 010\nroutine 01\nrubber 10\nrumour 10\nrural 10\nsacred 10\nsalary 100\nsample 10\nsatellite 102\nsauce 1\nsausage 10\nscandal 10\nscenery 100\nschedule 10\nscholar 10\nscissors 10\nsculpture 10\nsection 10\nsecure 01\nselect 01\nsenior 10\nsentence 10\nseries 10\nservice 10\nsession 10\nsettle 10\nsevere 01\nshelter 10\nshortage 10\nsignal 10\nsignature 100\nsilent 10\nsimplify 102\nsincere 01\nsinger 10\nsituation 2010\nskeleton 100\nslender 10\nslogan 10\nsociety 0100\nsolar 10\nsolid 10\nsolution 010\nsomewhere 10\nsophisticated 01002\nsouthern 10\nspecific 010\nspectacle 100\nsplendid 10\nsponsor 10\nstable 10\nstadium 100\nstandard 10\nstatement 10\nstatue 10\nsteady 10\nstorage 10\nstrategy 100\nstrength 1\nstructure 10\nstruggle 10\nstudio 100\nstupid 10\nsubtle 10\nsuburb 10\nsuccess 01\nsuggest 01\nsuitable 100\nsummit 10\nsuperb 01\nsupply 01\nsupport 01\nsurgeon 10\nsurprise 01\nsurround 01\nsuspend 01\nsweater 10\nsymbol 10\ntalent 10\ntablet 10\ntechnical 100\ntechnique 01\nteenage 10\ntelephone 102\ntelevision 1020\ntemperature 1000\ntenant 10\ntension 10\nterror 10\ntexture 10\ntheory 100\ntherapy 100\nthirsty 10\nthreaten 10\ntissue 10\ntobacco 010\ntoilet 10\ntolerate 102\ntourist 10\ntradition 010\ntragedy 100\ntransfer 01\ntransport 01\ntreatment 10\ntremble 10\ntribute 10\ntrophy 10\ntropical 100\ntypical 100\nugly 10\numbrella 010\nuniform 102\nunion 10\nuniversal 2010\nuniversity 20100\nunusual 0100\nupset 01\nurban 10\nurgent 10\nvacant 10\nvacation 010\nvalid 10\nvaluable 100\nvalue 10\nvariety 0100\nvarious 100\nvehicle 100\nventure 10\nversion 10\nvictim 10\nvideo 100\nviewer 10\nviolin 201\nvirus 10\nvisitor 100\nvital 10\nvitamin 100\nvolcano 010\nvolume 10\nvolunteer 201\nvoyage 10\nwander 10\nwarning 10\nwealthy 10\nweapon 10\nwebsite 10\nwedding 10\nweekend 10\nwelfare 10\nwhistle 10\nwicked 10\nwiden 10\nwilling 10\nwinning 10\nwireless 10\nworker 10\nworship 10\nwriter 10\nyogurt 10\nyounger 10\nzebra 10\n# Batch 4: more everyday words\nabsolute 102\nabsolutely 2010\nacademic 2010\nacademy 0100\naccurate 100\nachievement 010\nadjective 100\nadjust 01\nadmiration 2010\nadult 01\nadvertise 102\naffect 01\nafterward 100\nafterwards 100\naggressive 010\nagriculture 1000\nalcohol 102\nalphabet 102\nalternative 0100\naltogether 2010\namateur 102\nambulance 100\nanalyse 102\nanalysis 0100\nangry 10\nanniversary 20100\nannoy 01\nanxiety 0100\napartment 010\nappearance 010\nappreciate 0102\napproval 010\napproximately 01000\narchitect 102\narchitecture 1020\nargue 10\narrival 010\nassistant 010\nassociation 02010\natmosphere 102\nattitude 102\nattractive 010\nauthor 10\nautomatic 2010\nbackground 10\nbakery 100\nbargain 10\nbarrier 100\nbeginner 010\nbehaviour 010\nbehavior 010\nbelonging 010\nbiology 0100\nborrowing 100\nbracelet 10\nbrilliance 10\nbroadcast 10\nbrochure 01\ncalmly 10\ncapacity 0100\ncategory 1000\ncaution 10\ncelebrity 0100\ncertificate 0100\nchairman 10\nchampagne 01\nchapel 10\ncharacteristic 20010\ncharming 10\ncheerfully 100\nchemistry 100\nchildhood 10\ncinnamon 100\ncircumstances 1020\nclassroom 10\ncleverly 100\ncoconut 102\ncolleague 10\ncolumn 10\ncomment 10\ncommit 01\ncommitment 010\ncommunicate 0102\ncomparison 0100\ncompetition 2010\ncomplaint 01\ncompletely 010\ncomplicated 1002\ncomposer 010\nconcentration 2010\nconclusion 010\nconference 100\nconfidence 100\nconfident 100\ncongratulate 0100\nconsciousness 100\nconservative 0100\nconsiderable 01000\nconstantly 100\nconstruction 010\nconsumer 010\ncontemporary 01000\ncontinuous 0100\nconvenient 010\nconventional 0100\ncooperate 0100\ncorporation 2010\ncorrespond 201\ncorridor 102\ncountryside 102\ncriminal 100\ncriticism 1000\ncritical 100\ncultural 100\ncuriosity 20100\ncurrency 100\ncurrent 10\ncustomary 1000\ndangerously 1000\ndecoration 2010\ndedicate 102\ndefinitely 1000\ndefinition 2010\ndelicious 010\ndemocratic 2010\ndemonstrate 102\ndentist 10\ndepartment 010\ndepression 010\ndescription 010\ndesperate 100\ndessert 01\ndetective 010\ndetermination 02010\ndevelopment 0100\ndiary 100\ndictionary 1000\ndifference 100\ndifficulty 1000\ndimension 010\ndiplomat 102\ndisappear 201\ndisappoint 201\ndiscipline 100\ndiscovery 0100\ndiscussion 010\ndistinguish 010\ndistribute 010\ndistrict 10\ndisturb 01\ndiversity 0100\ndonation 010\ndramatic 010\neconomic 2010\neconomics 2010\neducate 102\neffectively 0100\nefficiency 0100\nelderly 100\nelegant 100\nelementary 20100\neliminate 0102\nembarrass 010\nemergency 0100\nemotional 0100\nemployee 012\nemployer 010\nemployment 010\nencouragement 0100\nengineer 201\nenjoyable 0100\nentertain 201\nenthusiasm 01002\nenvironment 0100\nequality 0100\nequivalent 0100\nessential 010\nestablish 010\nestimate 102\nevaluate 0102\neventually 01000\nevidently 1000\nevolution 2010\nexaggerate 0102\nexception 010\nexcitement 010\nexhausted 010\nexhibition 2010\nexistence 010\nexpansion 010\nexpedition 2010\nexplanation 2010\nexplosion 010\nexpression 010\nextraordinary 010000\nextremely 010\nfacility 0100\nfamiliar 010\nfascinating 1002\nfavourable 1000\nfeminine 100\nfertile 10\nfishing 10\nfitness 10\nforecast 10\nforgetful 010\nfortunately 1000\nfrequency 100\nfrightening 100\nfrustrating 010\nfunctional 100\nfundamental 2010\ngeneration 2010\ngenerally 1000\ngeography 0100\ngorgeous 10\ngraduation 2010\ngrandfather 100\ngrandmother 100\ngrateful 10\ngravity 100\nguarantee 201\nhardworking 210\nheadquarters 102\nhelicopter 1000\nhesitation 2010\nhistorical 0100\nhonesty 100\nhorizontal 2010\nhospitality 20100\nhumorous 100\nhurricane 100\nhypothesis 0100\nideal 01\nidentical 0100\nillegal 010\nillustration 2010\nimmigrant 100\nimpatient 010\nimpression 010\nimpressive 010\nimprovement 010\nincredible 0100\nindependence 2010\nindependent 2010\nindividual 20100\nindustrial 0100\ninevitable 01000\ninferior 0100\ninflation 010\ningredient 0100\ninhabitant 0100\ninitiative 0100\ninjection 010\ninnovation 2010\ninspiration 2010\ninstitution 2010\ninstruction 010\nintellectual 20100\nintelligence 0100\nintention 010\ninteractive 2010\ninteresting 1000\ninternational 20100\ninterpretation 02010\ninterruption 2010\nintroduction 2010\ninvestigate 0102\ninvestment 010\ninvitation 2010\nirregular 0100\nirrelevant 0100\nisolation 2010\njournalist 100\njudicial 010\njungle 10\njustification 20010\nkindergarten 1020\nknowledgeable 1000\nlandlord 10\nlecture 10\nlegislation 2010\nleisurely 100\nlemonade 201\nlibrarian 0100\nlifestyle 10\nlimitation 2010\nliterary 1000\nlocation 010\nlogical 100\nloneliness 100\nluxurious 0100\nmachinery 0100\nmagnificent 0100\nmajority 0100\nmanufacture 2010\nmarvelous 100\nmasculine 100\nmathematics 2010\nmaturity 0100\nmeanwhile 10\nmechanical 0100\nmechanism 1000\nmeditation 2010\nmemorable 1000\nmentally 100\nmicrophone 102\nmicroscope 102\nmillionaire 201\nminiature 1000\nminority 0100\nmiserable 1000\nmisunderstand 2001\nmoderately 1000\nmoisturize 102\nmonopoly 0100\nmotivation 2010\nmotorcycle 1020\nmountainous 100\nmultiply 102\nmunicipal 0100\nmysterious 0100\nnarrative 100\nnationality 20100\nnecessarily 20100\nnegotiate 0102\nneighbourhood 102\nnervously 100\nnewspaper 102\nnominate 102\nnonsense 10\nnotebook 10\nnoticeable 1000\nnumerous 100\nnutrition 010\nobligation 2010\nobservation 2010\nobviously 1000\noccasional 0100\noccupation 2010\noccurrence 010\noffensive 010\noperation 2010\nopponent 010\nopposite 100\noptimistic 2010\norganization 20010\norientation 20010\noriginally 01000\noutstanding 010\novercome 201\novernight 201\noverwhelming 2010\nownership 100\npantry 10\nparagraph 102\nparenthesis 0100\nparticipate 0102\npassionate 100\npedestrian 0100\npeculiar 010\npercentage 010\nperception 010\nperformance 010\npermission 010\npersistent 010\npersonality 20100\nperspective 010\npersuade 01\npharmacy 100\nphenomenon 0100\nphotograph 102\nphotographer 0100\nphotography 0100\nphysically 1000\npleasantly 100\npoisonous 100\npolitician 2010\npolitical 0100\npopulation 2010\npossibility 20100\npractically 1000\nprecisely 010\npreference 100\npreparation 2010\nprescription 010\npresentation 2010\npreservation 2010\npresident 100\nprevious 100\nprobability 20100\nprocedure 010\nproduction 010\nproductive 010\nprofessional 0100\nprofessor 010\nprogramme 10\nprohibit 010\nprominent 100\npronounce 01\npronunciation 02010\nproportion 010\nprosperity 0100\nprotection 010\npsychology 0100\npublication 2010\npunctual 100\npunishment 100\nqualification 20010\nquarrel 10\nquestionnaire 201\nquotation 010\nreasonable 1000\nreception 010\nrecognition 2010\nrecommendation 20010\nrecreation 2010\nreduction 010\nreference 100\nrefrigerator 01000\nregulation 2010\nrelationship 0100\nrelatively 1000\nreluctant 010\nremarkable 0100\nrepetition 2010\nrepresentative 20100\nrequirement 010\nreservation 2010\nresignation 2010\nrespectable 0100\nrespective 010\nresponsibility 020100\nresponsible 0100\nrestriction 010\nretirement 0100\nrevolutionary 201000\nsatisfaction 2010\nsatisfactory 20100\nscientific 2010\nscientist 100\nsecretary 1000\nsecurity 0100\nselection 010\nsensible 100\nsensitive 100\nsentimental 2010\nseparately 1000\nsignificant 0100\nsimilarly 1000\nsimultaneous 20100\nsincerely 010\nskilful 10\nsolitary 1000\nspaghetti 010\nspectacular 0100\nspontaneous 0100\nstatistics 010\nstimulate 102\nstrawberry 100\nsubstantial 010\nsubstitute 102\nsuburban 010\nsuccessful 010\nsuitcase 10\nsuperior 0100\nsupermarket 1020\nsupervisor 1020\nsupporter 010\nsurgery 100\nsurprisingly 0100\nsuspicious 010\nsympathetic 2010\ntablespoon 102\ntechnology 0100\ntelescope 102\ntemporary 1000\ntendency 100\nterrific 010\nterrorist 100\ntheoretical 20100\nthoroughly 100\nthunderstorm 102\ntolerance 100\ntournament 100\ntraditional 0100\ntransformation 2010\ntransportation 2010\ntremendous 010\nultimately 1000\nunemployment 2010\nunfortunately 01000\nunhappiness 0100\nunification 20010\nunpleasant 010\nunreasonable 01000\nvaccination 2010\nvacuum 10\nvegetarian 20100\nvertical 100\nveterinary 10000\nvocabulary 01000\nvoluntary 1000\nvulnerable 1000\nwardrobe 10\nwhereabouts 102\nwithdraw 01\nwonderfully 1000\nworkshop 10\n# Batch 5: words of nature, feeling and old verse\nabandon 010\nabhor 01\nabroad 01\nabsurd 01\naccord 01\naccuse 01\nadore 01\nadorn 01\nafflict 01\nafloat 01\nafresh 01\naghast 01\nalight 01\nallure 01\naloof 01\naltar 10\namber 10\namid 01\namidst 01\nanguish 10\nanthem 10\nanvil 10\napparent 010\napplause 01\narbour 10\nardent 10\nardour 10\narrayed 01\nashen 10\naspire 010\nassail 01\nassault 01\nastonish 010\nasunder 010\nattire 010\naugust 01\navail 01\navenge 01\nazure 10\nbabble 10\nbanish 10\nbanner 10\nbanquet 10\nbarley 10\nbashful 10\nbattlement 100\nbearded 10\nbeckon 10\nbedew 01\nbefall 01\nbeget 01\nbeguile 01\nbehest 01\nbelfry 10\nbellow 10\nbemoan 01\nbenign 01\nbequeath 01\nbereft 01\nbeseem 01\nbesought 01\nbestir 01\nbetide 01\nbewitch 01\nbillow 10\nblemish 10\nblissful 10\nblithe 1\nblossoming 100\nbluebell 10\nblushing 10\nboisterous 100\nbondage 10\nboundless 10\nbower 10\nbramble 10\nbrazen 10\nbridal 10\nbrimming 10\nbrindled 10\nbrooding 10\nbuckle 10\nbugle 10\nbulwark 10\nburial 100\nburnished 10\nbuttercup 100\ncadence 10\ncaress 01\ncarol 10\ncascade 01\ncasement 10\ncataract 102\ncathedral 010\ncavern 10\ncelestial 0100\nchalice 10\nchamber 10\nchariot 100\nchastise 01\nchorus 10\ncinder 10\ncitadel 100\nclamour 10\nclamor 10\nclarion 100\ncloister 10\nclover 10\ncomely 10\ncommune 01\ncompel 01\ncomrade 10\nconceal 01\ncondone 01\nconfide 01\ncontend 01\ncoral 10\ncoronet 100\ncovenant 100\ncoverlet 100\ncrimson 10\ncripple 10\ncrystalline 102\ncypress 10\ndainty 10\ndally 10\ndamsel 10\ndappled 10\ndarkling 10\ndawning 10\ndazzle 10\ndearly 10\ndeceit 01\ndeluge 10\ndemon 10\ndeplore 01\ndescend 01\ndespoil 01\ndestined 10\ndewdrop 10\ndiadem 102\ndimly 10\ndirge 1\ndiscord 10\ndismal 10\ndistress 01\ndoleful 10\ndoomsday 10\ndormant 10\ndowry 10\ndragonfly 102\ndreary 10\ndrizzle 10\ndrowsy 10\ndulcet 10\ndungeon 10\ndusky 10\ndwelling 10\neagle 10\nearthly 10\nebony 100\necho 10\neclipse 01\necstasy 100\neddy 10\nelfin 10\nembark 01\nember 10\nembers 10\nenamoured 010\nenchant 01\nenchanted 010\nendeavour 010\nendow 01\nenfold 01\nengrave 01\nenkindle 010\nensign 10\nentreat 01\nentwine 01\nenvoy 10\nermine 10\nerrand 10\nerstwhile 10\nespy 01\nexile 10\nexult 01\nfable 10\nfaded 10\nfairy 10\nfalcon 10\nfamished 10\nfathom 10\nfatigue 01\nfervent 10\nfervour 10\nfetter 10\nfickle 10\nfiddle 10\nfiery 100\nfirmament 100\nflagon 10\nflicker 10\nflourish 10\nfoliage 100\nforlorn 01\nfragrance 10\nfragrant 10\nfrenzy 10\nfrolic 10\nfurrow 10\ngallant 10\ngalleon 100\ngarland 10\ngarment 10\ngazing 10\ngibbet 10\nglacier 10\nglimmer 10\nglisten 10\nglitter 10\ngloaming 10\ngloomy 10\ngossamer 100\ngrandeur 10\ngranary 100\ngrievance 10\ngrieving 10\ngrotto 10\nhaggard 10\nhallowed 10\nhamlet 10\nharlot 10\nharness 10\nharrow 10\nhaunted 10\nhazel 10\nhearken 10\nhearth 1\nheather 10\nhedgerow 10\nheedless 10\nheron 10\nhillock 10\nhomage 10\nhoary 10\nhostage 10\nhovel 10\nhover 10\nhunted 10\nhymn 1\nidle 10\nidol 10\nimperial 0100\nimpious 100\nincense 10\ninfancy 100\ninherit 010\niniquity 0100\nislet 10\nivory 100\nivy 10\njasmine 10\njester 10\njubilee 102\nkindle 10\nkindred 10\nkinsman 10\nknighthood 10\nlamentable 1000\nlanguish 10\nlaurel 10\nlavender 100\nlilac 10\nlily 10\nlingering 100\nlinger 10\nlissom 10\nlonesome 10\nlowly 10\nlullaby 102\nlustre 10\nluxuriant 0100\nmadrigal 100\nmantle 10\nmarble 10\nmariner 100\nmarrow 10\nmartyr 10\nmeagre 10\nmellow 10\nmerriment 100\nmerry 10\nmidsummer 010\nmildew 10\nminstrel 10\nmirth 1\nmisty 10\nmoorland 10\nmorsel 10\nmossy 10\nmurmur 10\nmurmuring 100\nmuslin 10\nmyriad 100\nmyrtle 10\nnectar 10\nnestle 10\nnimble 10\nnoonday 10\nnostril 10\nnymph 1\noaken 10\nobscure 01\nomen 10\noracle 100\norchard 10\npaddock 10\npageant 10\npallid 10\npaltry 10\npasture 10\npavilion 010\npebble 10\npeerless 10\npensive 10\nperchance 01\nperfume 10\nperil 10\nperish 10\npilgrim 10\npillar 10\npinion 10\nplacid 10\nplaintive 10\nplover 10\nplunder 10\npomegranate 1002\nportal 10\nprairie 10\nprattle 10\nprecipice 100\nprimrose 10\npristine 10\nprophet 10\nprowess 10\nquiver 10\nradiance 100\nrampart 10\nrapture 10\nraven 10\nrealm 1\nreckon 10\nrecompense 102\nredeem 01\nrefrain 01\nrelentless 010\nremorse 01\nrepose 01\nreproach 01\nrequiem 100\nresound 01\nrestless 10\nreverie 100\nrevel 10\nriddle 10\nripple 10\nrivulet 100\nroaming 10\nrosy 10\nrugged 10\nrusset 10\nrustle 10\nsable 10\nsaffron 10\nsanctuary 1000\nsapphire 10\nscabbard 10\nscarlet 10\nscatter 10\nsceptre 10\nscythe 1\nseraph 10\nserpent 10\nshimmer 10\nshrouded 10\nsickle 10\nsinew 10\nslumber 10\nsolace 10\nsolemn 10\nsombre 10\nsonnet 10\nspangled 10\nsparrow 10\nspectre 10\nsplendour 10\nsqualid 10\nstalwart 10\nstarry 10\nstately 10\nsteadfast 10\nstillness 10\nstirrup 10\nstubble 10\nsullen 10\nsultry 10\nsummon 10\nsunder 10\nsupple 10\nsurly 10\nswallow 10\nsweetheart 10\nswollen 10\nsylvan 10\ntangle 10\ntapestry 100\ntarry 10\ntavern 10\ntempest 10\ntendril 10\nthimble 10\nthistle 10\nthreshold 10\nthrifty 10\nthrobbing 10\ntimid 10\ntinkle 10\ntorrent 10\ntranquil 10\ntreachery 100\ntreason 10\ntrellis 10\ntremor 10\ntremulous 100\ntrifle 10\ntrumpet 10\ntumult 10\nturret 10\ntwinkle 10\number 10\nunfold 01\nunrest 01\nvaliant 100\nvalour 10\nvapour 10\nvelvet 10\nvengeance 10\nvenom 10\nverdant 10\nvesper 10\nvestment 10\nvigil 10\nvillain 10\nvintage 10\nviper 10\nvirgin 10\nvulture 10\nwaning 10\nwarble 10\nwarrior 100\nwassail 10\nwaver 10\nwayward 10\nwhimper 10\nwhirlwind 10\nwildly 10\nwistful 10\nwithered 10\nwoeful 10\nwondrous 10\nwoodland 10\nworthless 10\nwrathful 10\nwreathe 1\nyonder 10\nzephyr 10\n";
+const shim = { 'node:fs': { readFileSync: () => WORDS }, 'node:path': { join: (...p) => p.join('/') } };
+const module = { exports: {} };
+(function (module, exports, require, __dirname) {
+'use strict';
+// meter: a syllable and stress dictionary for English, with rules for the words it lacks,
+// and a scanner that says whether a line of verse fits a metre.
+//
+//   node meter/meter.js "Shall I compare thee to a summer's day?"
+//   node meter/meter.js --word beautiful
+//   node meter/meter.js --file poem.txt
+//
+// Stress digits, as in the dictionary: 1 = main stress, 2 = secondary, 0 = unstressed.
+const fs = require('node:fs');
+const path = require('node:path');
+
+// ---------- the dictionary ----------
+function loadDictionary(file = path.join(__dirname, 'data', 'words.txt')) {
+  const dict = new Map();
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const m = /^([^\s#]+)\s+([012]+)\s*$/.exec(line);
+    if (m) dict.set(m[1].toLowerCase(), m[2]);
+  }
+  return dict;
+}
+
+// ---------- rules for words the dictionary lacks ----------
+// syllables: groups of vowels, then corrections for the common silent and split cases
+function ruleSyllables(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return 0;
+  if (w.length <= 2) return 1;
+  let s = w;
+  // a final silent e (make, time) but not -le after a consonant (table) and not a lone vowel (the, be)
+  if (/[^aeiouy]e$/.test(s) && !/[^aeiouy]le$/.test(s) && /[aeiouy].*[^aeiouy]e$/.test(s)) s = s.slice(0, -1);
+  // -es and -ed add no syllable, except after a sibilant (-es: horses) or t/d (-ed: wanted)
+  else if (/[^aeiouy]es$/.test(s) && !/(?:[sxzcg]|ch|sh)es$/.test(s) && !/(?<![aeiouy])les$/.test(s)) s = s.slice(0, -2); // wrinkles keeps its -les
+  else if (/[^aeiouytd]ed$/.test(s) && !/(?<=[bcdfgkpstvz])led$/.test(s)) s = s.slice(0, -2); // settled keeps its -led (thrilled, howled do not)
+  let n = (s.match(/[aeiouy]+/g) || []).length;
+  // vowel pairs that are two syllables: radio, idea, create, poet, ruin, fluid, lion (but not -tion, -cian)
+  n += (s.match(/(?<![tcsgxnl])i[aou]|(?<![tcsgx])iu|eo|(?<!ph)oe(?!s?$)|(?<![qg])uo|(?<![gq])ui(?=n(?!g$)|d|ty)|(?<![qg])ua(?!y)|ue(?=nc|nt)|(?<![tcsg])ie(?=nt)/g) || []).length;
+  if (/^(?:cre|re)a(?!d|l|ch|p(?!p)|s(?!s)|m|k|r|ture)|thea|^beati(?!ng)/.test(w)) n++; // create, react, theatre
+  if (/[aeiouy][^aeiouy]+ie(?:r|st)$/.test(w)) n++; // mightier, happiest
+  if (/(?:ire|ires|ired)$/.test(w)) n++; // fire, desire (said with two syllables)
+  if (/(?:tre|bre)$/.test(w)) n++; // metre, sabre, theatre
+  if (/gues?$/.test(w) && !/[aeiou]gues?$/.test(w.replace(/s$/, '').slice(0, -1))) n--; // tongue, plague: the -ue is silent
+  if (/[aeiouy][^aeiouy]+e(?:ful|less|ness|ment|ly)$/.test(w)) n--; // wasteful, careless (not cement)
+  else if (/[aeiouy][^aeiouy]{1,2}e(?:ments|(?<!re)ty|wards?|holds?|works?|ways|wise|hoods?|wife|wives|well|forth|hogs?|bergs?|crows?)$/.test(w)) n--; // safety, household: a silent e inside
+  if (/[^aeiouygq]ue(?:r|st)$/.test(w)) n++; // truer, bluest (not guest, quest)
+  if (/[^aeiou]ea$/.test(w) && w.length >= 4 && !/^(?:flea|plea)$/.test(w)) n++; // idea, area
+  if (/[aiouy]ing$|eing$/.test(w)) n++; // doing, being, playing, fleeing
+  if (/[^aeiouy]isms?$/.test(w)) n++; // realism, symbolism: the -ism is two syllables
+  if (/[nl]ias?$/.test(w) && w.length >= 5) n++; // Eugenia, Amelia: the final -ia is two syllables
+  if (/(?:[aeiouy][^aeiouy]|[cg])e(?:man|men|ville|ton|ston)$/.test(w)) n--; // lineman, Princeton: a silent e inside
+  if (/(?<![aeiou])[^aeiouy]le$/.test(w) && !/[aeiouy]/.test(s.slice(0, -2))) n = Math.max(n, 2); // able
+  return Math.max(1, n);
+}
+
+const SUFFIX_PENULT = /(?:tion|sion|cian|tial|cial|tious|cious|gion|gious|ic|ics|ian|ient|ience|ior|escence|escent|ergence|ergent|ona|elli|ini|aro|anna|enna|ecki|icki|ocki|ski|sky|ska|ino|ini|ina|ano|ana|ella|ello|etti|etto|ento|enza|ardo|iero|osa|oso|ata|ato|ita|ito|ida|ido|ola|olo)s?$/;
+const SUFFIX_FINAL = /(?:ese|eer|ette|oon|ique|esque|ade|aire|ee|oo)s?$/;
+const SUFFIX_ANTEPENULT = /(?:ity|ical|ify|ogy|ography|ometer|aphy|ative|ible|able|(?<![cgtx])ious|ual)s?$/;
+const UNSTRESSED_PREFIX = /^(?:un|up)|^(?:a|be|de|re|con|com|ex|in|im|dis|mis|pre|pro|per|for|sub|sur|en|em|ob|ad|ac|af|ap|at|as|es|e)(?=[^aeiou]|$)/;
+
+// stress: suffixes that fix the stress, prefixes that do not take it, and the usual English default
+// prefixes of verbs (succeed, oppose, translate): inside -ed, -ing, -er and -ment words the stem is
+// usually a verb, and a verb's prefix rarely takes the stress
+const VERB_PREFIX = /^(?:suc|sup|sug|suf|op|of|oc|ef|af|ag|al|an|ap|ar|as|at|cor|col|di|trans|ab|ac|ad|em|en|im|in|ex|de|re|be|pre|pro|per|con|com|dis|mis|sub|sur|un|up|a|e)(?=[^aeiou])/;
+function ruleStress(word, n, verb = false) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (n <= 1) return '1';
+  const at = (k) => Array.from({ length: n }, (_, i) => (i === k ? '1' : '0')).join('');
+  if (SUFFIX_FINAL.test(w) && !/(?:tee|ree|cee)$/.test(w) && n >= 2) return at(n - 1); // Chinese, engineer, cigarette, balloon
+  // -ator in long words: the stress falls two before the a (ALligator, INcubator, inSTIgator)
+  if (/ators?$/.test(w) && n >= 4) return at(n - 4);
+  // -ian said as two syllables (histo-ri-an, Colom-bi-an): the stress falls before the i
+  if (/(?<![tcsgxnl])ians?$/.test(w) && n >= 3) return at(n - 3);
+  if (SUFFIX_ANTEPENULT.test(w) && n >= 3) return at(n - 3);
+  if (SUFFIX_PENULT.test(w)) return at(Math.max(0, n - 2));
+  // endings that keep the stem's stress: -ing, -ed, -er, -est, -ly, -ness, -less, -ful, -ment, -s
+  const stem = /(?:ing|(?<!e)ed|er|est|ly|ness|less|ful|ment|(?<!s)s)$/.exec(w); // exceed is not exce + -ed, express not expres + -s
+  if (stem && n >= 2) {
+    const base = w.slice(0, -stem[0].length);
+    const bn = ruleSyllables(base);
+    if (bn >= 1 && (bn < n || (stem[0] === 's' && bn === n))) return ruleStress(base, bn, /^(?:ing|ed|er|ment)$/.test(stem[0])) + '0'.repeat(n - bn);
+  }
+  if (n === 2) return UNSTRESSED_PREFIX.test(w) || (verb && VERB_PREFIX.test(w)) ? '01' : '10';
+  // Latin-type endings: the stress falls on the syllable before the ending if it is closed by two
+  // consonants (triUMPHant, reLUCtance), otherwise one further back (ELegant, Arrogance)
+  if (n >= 3 && /(?:ant|ent|ance|ence|al|ar|ous)s?$/.test(w)) {
+    const groups = [...w.replace(/e?s?$/, '').matchAll(/[aeiouy]+/g)];
+    if (groups.length === n) {
+      const g = groups[n - 2];
+      const after = w.slice(g.index + g[0].length, groups[n - 1].index);
+      return at(after.length >= 2 && !/^(?:[bcdfgkpt][lr]|ch|th|sh|ph|qu)$/.test(after) ? n - 2 : n - 3);
+    }
+  }
+  if (n === 3) return UNSTRESSED_PREFIX.test(w) && !/(?:ton|son|man|ent|ents|ence|er|ers|ry|ia|ias|ate|(?<!e)y|ies|im)$/.test(w) ? '010' : '100';
+  return at(n - 3); // four or more: the antepenult, as in "America", "democracy"
+}
+
+// ---------- looking a word up ----------
+// accents are dropped first (naïve, café), so they read as their plain letters
+const CLEAN = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’]/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, '').replace(/^'(?!tis|twas|twere|t$)/, '');
+
+function lookup(dict, token) {
+  const w = CLEAN(token);
+  if (!w) return null;
+  if (dict.has(w)) return { word: w, stress: dict.get(w), source: 'dictionary' };
+  // possessives and plain plurals take their base's stress (adding a syllable after a sibilant)
+  // -ing after a silent e that was dropped: creating is create + -ing, loving is love + -ing; after -le the
+  // e was not a syllable of its own and the -ing takes its place (trem-bling)
+  if (/ing$/.test(w) && w.length > 5 && dict.has(w.slice(0, -3) + 'e') && /[12]/.test(dict.get(w.slice(0, -3) + 'e'))) return { word: w, stress: dict.get(w.slice(0, -3) + 'e') + (/[^aeiouy]l$/.test(w.slice(0, -3)) ? '' : '0'), source: 'dictionary+suffix' }; // trembling keeps two
+  for (const [suffix, extra] of [["'s", ''], ["s'", ''], ['es', '0'], ['s', ''], ["'d", ''], ['d', ''], ['ed', '0'], ['ing', '0'], ['ly', '0'], ['er', '0'], ['est', '0']]) {
+    if (!w.endsWith(suffix)) continue;
+    const base = w.slice(0, -suffix.length);
+    // short or unstressed bases mislead: bed is not be + d, wed is not we + d
+    if (base.length < 3 || !dict.has(base) || !/[12]/.test(dict.get(base))) continue;
+    let s = dict.get(base);
+    if (suffix === 'es' && !/(?:s|z|x|ch|sh)$/.test(base)) continue;
+    if (suffix === 'ed' && !/[td]$/.test(base)) s = s; // walked: no new syllable
+    else if (suffix === 'd') s += /[td]e$/.test(base) ? '0' : ''; // created, faded: -ted, -ded is a syllable; loved is not
+    else s += extra;
+    if ((suffix === "'s" || suffix === 's') && /(?:s|z|x|ch|sh|ce|ge|se|ze)$/.test(base)) s += '0'; // faces, images
+    return { word: w, stress: s, source: 'dictionary+suffix' };
+  }
+  // Shakespeare's elisions: lov'd, o'er-, heav'n are one syllable shorter than their spelling
+  const plain = w.replace(/'(?=[a-z])/g, '');
+  const n = ruleSyllables(w.includes("'") ? w.replace(/'[a-z]/g, '') : plain);
+  return { word: w, stress: ruleStress(plain, n), source: 'rules' };
+}
+
+// ---------- scanning ----------
+// Each syllable gets a kind: 'S' lexical stress of a polysyllable (or a stressed monosyllable),
+// 'w' the unstressed syllable of a polysyllable, 's' a stressable monosyllable, 'x' a weak monosyllable,
+// '2' a secondary stress. Then we find the cheapest way to fit them to a metre's pattern.
+// a line cut into words: dashes split words, th' joins the next word, and the old spelling 'T is ('T was) is one word, 'tis
+const tokens = (line) => line.replace(/[—–-]{1,2}/g, ' ').replace(/(^|\s)(['‘’])[Tt] (is|was|were)\b/g, '$1$2t$3').replace(/(^|\s)th['’](?=\s)/gi, '$1'); // th' runs into the next word (th' expense): no syllable of its own
+function syllablesOf(dict, line) {
+  const words = tokens(line).split(/\s+/).filter((t) => CLEAN(t));
+  const out = [];
+  let at = 0;
+  for (const t of words) {
+    const e = lookup(dict, t);
+    if (!e) continue;
+    at++;
+    const poly = e.stress.length > 1;
+    for (const d of e.stress) out.push({ word: e.word, kind: poly ? (d === '1' ? 'S' : d === '2' ? '2' : 'w') : d === '0' ? 'x' : 's', source: e.source, at });
+  }
+  return out;
+}
+
+// cost of putting a syllable in a strong (true) or weak (false) position
+function cost(kind, strong) {
+  if (strong) return { S: 0, '2': 0, s: 0, x: 0.3, p: 0.3, w: 1 }[kind];
+  return { S: 1, '2': 0.1, s: 0.3, x: 0, p: 0, w: 0 }[kind];
+}
+
+const METRES = {
+  iambic: '01',
+  trochaic: '10',
+  anapestic: '001',
+  dactylic: '100',
+};
+
+// Each word may be said in more than one way in verse: as written, or with one unstressed syllable
+// run together (heav'n, pow'r, giv'n, beau-teous as two, hid-eous as two), which costs a little.
+const ELIDE = /(?:[eiu]ous|ious|ian|ience|ient|eaven|even|iven|riven|ower|owers|our|ours|ire|ires|ery|ering|erer|eral|ening|ened|i[ao]n|ial|ual|uous|ia|io)$/;
+function wordsOf(dict, line) {
+  const out = [];
+  for (const t of tokens(line).split(/\s+/).filter((x) => CLEAN(x))) {
+    const e = lookup(dict, t);
+    if (!e) continue;
+    const kinds = (st) => {
+      const main = st.indexOf('1');
+      // an unstressed syllable two places from the main stress may be promoted to a beat (TEM-per-ATE)
+      return [...st].map((d, i) => (st.length > 1 ? (d === '1' ? 'S' : d === '2' ? '2' : Math.abs(i - main) === 2 ? 'p' : 'w') : d === '0' ? 'x' : 's'));
+    };
+    const options = [{ kinds: kinds(e.stress), cost: 0 }];
+    // elide one unstressed syllable after the main stress (or a final one), for words that allow it
+    if (e.stress.length >= 2 && ELIDE.test(e.word)) {
+      const i = e.stress.indexOf('0', Math.max(0, e.stress.indexOf('1')));
+      if (i >= 0) options.push({ kinds: kinds(e.stress.slice(0, i) + e.stress.slice(i + 1)), cost: 0.2 });
+    }
+    // a written -ed that verse may sound as its own syllable (the "-èd" of older poems)
+    if (/[^aeiouytd]ed$/.test(e.word) && e.source === 'rules') options.push({ kinds: kinds(e.stress + '0'), cost: 0.3 });
+    out.push({ word: e.word, options });
+  }
+  return out;
+}
+
+// Fit the words to `feet` feet of a metre, allowing a feminine (extra weak) ending for the rising
+// metres, a missing final weak syllable (catalexis) for the falling ones, and an inverted first foot
+// in iambic verse. A small dynamic program picks each word's pronunciation. Returns the cost
+// (0 is a perfect fit) or Infinity if no pronunciation gives the right number of syllables.
+function fitWords(words, metre, feet) {
+  const foot = METRES[metre];
+  const base = foot.repeat(feet);
+  const shapes = [{ p: base, extra: 0 }];
+  if (metre === 'iambic' || metre === 'anapestic') shapes.push({ p: base + '0', extra: 0.2 });
+  if (metre === 'trochaic' || metre === 'dactylic') shapes.push({ p: base.replace(/0+$/, ''), extra: metre === 'trochaic' ? 0.1 : 0.8 });
+  if (metre === 'iambic') shapes.push({ p: '10' + base.slice(2), extra: 0.3 }, { p: '10' + base.slice(2) + '0', extra: 0.5 });
+  let best = Infinity;
+  for (const { p, extra } of shapes) {
+    // dp: position in the pattern -> least cost so far
+    let dp = new Map([[0, extra]]);
+    for (const w of words) {
+      const next = new Map();
+      for (const [pos, c] of dp)
+        for (const o of w.options) {
+          const end = pos + o.kinds.length;
+          if (end > p.length) continue;
+          let cc = c + o.cost;
+          for (let k = 0; k < o.kinds.length; k++) cc += cost(o.kinds[k], p[pos + k] === '1');
+          if (!next.has(end) || next.get(end) > cc) next.set(end, cc);
+        }
+      dp = next;
+    }
+    if (dp.has(p.length)) best = Math.min(best, dp.get(p.length));
+  }
+  return best;
+}
+const fitLine = (dict, line, metre, feet) => fitWords(wordsOf(dict, line), metre, feet);
+
+// The same search as fitWords, but it also says how the line was read: for each word, the beats the
+// metre puts on its syllables ('1' a beat, '0' an off-beat), in the pronunciation chosen (an elided
+// word has fewer syllables). Returns { cost, beats: [string per word] }, or null if nothing fits.
+function align(dict, line, metre, feet) {
+  const words = wordsOf(dict, line);
+  const foot = METRES[metre];
+  const base = foot.repeat(feet);
+  const shapes = [{ p: base, extra: 0 }];
+  if (metre === 'iambic' || metre === 'anapestic') shapes.push({ p: base + '0', extra: 0.2 });
+  if (metre === 'trochaic' || metre === 'dactylic') shapes.push({ p: base.replace(/0+$/, ''), extra: metre === 'trochaic' ? 0.1 : 0.8 });
+  if (metre === 'iambic') shapes.push({ p: '10' + base.slice(2), extra: 0.3 }, { p: '10' + base.slice(2) + '0', extra: 0.5 });
+  let best = null;
+  for (const { p, extra } of shapes) {
+    let dp = new Map([[0, { c: extra, back: null }]]);
+    for (const w of words) {
+      const next = new Map();
+      for (const [pos, st] of dp)
+        for (const o of w.options) {
+          const end = pos + o.kinds.length;
+          if (end > p.length) continue;
+          let cc = st.c + o.cost;
+          for (let k = 0; k < o.kinds.length; k++) cc += cost(o.kinds[k], p[pos + k] === '1');
+          if (!next.has(end) || next.get(end).c > cc) next.set(end, { c: cc, back: st, beats: p.slice(pos, end) });
+        }
+      dp = next;
+    }
+    const fin = dp.get(p.length);
+    if (fin && (!best || fin.c < best.cost)) {
+      const beats = [];
+      for (let s = fin; s && s.beats !== undefined; s = s.back) beats.unshift(s.beats);
+      best = { cost: fin.c, beats };
+    }
+  }
+  return best;
+}
+// the older form, for a list of syllables as syllablesOf gives them
+const fit = (syls, metre, feet) => fitWords(syls.map((s) => ({ word: s.word, options: [{ kinds: [s.kind], cost: 0 }] })), metre, feet);
+
+// The metre a line fits best (cost per syllable, so long and short lines compare fairly).
+function scan(dict, line) {
+  const words = wordsOf(dict, line);
+  const syls = syllablesOf(dict, line);
+  let best = null;
+  for (const metre of Object.keys(METRES))
+    for (let feet = 1; feet <= 8; feet++) {
+      const c = fitWords(words, metre, feet);
+      if (c === Infinity) continue;
+      // ternary metres (anapests, dactyls) are rarer than binary ones in English verse: a small prior
+      const score = c / Math.max(1, syls.length) + (metre === 'anapestic' || metre === 'dactylic' ? 0.06 : 0);
+      if (!best || score < best.score - 1e-9) best = { metre, feet, cost: c, score };
+    }
+  return { syllables: syls.length, best, syls };
+}
+
+const FEET = ['', 'monometer', 'dimeter', 'trimeter', 'tetrameter', 'pentameter', 'hexameter', 'heptameter', 'octameter'];
+const name = (b) => (b ? `${b.metre} ${FEET[b.feet]}` : 'no regular metre');
+
+// the line marked up: stressed syllables in capitals, word by word
+function markup(syls) {
+  const words = [];
+  for (const s of syls) {
+    if (!words.length || words[words.length - 1].at !== s.at) words.push({ at: s.at, kinds: [] });
+    words[words.length - 1].kinds.push(s.kind);
+  }
+  return words.map((w) => w.kinds.map((k) => (k === 'S' || k === 's' ? '/' : k === '2' ? '\\' : 'x')).join('')).join(' ');
+}
+
+module.exports = { loadDictionary, ruleSyllables, ruleStress, lookup, syllablesOf, wordsOf, fit, fitLine, align, scan, name, METRES, tokens, CLEAN };
+
+if (require.main === module) {
+  const dict = loadDictionary();
+  const argv = process.argv.slice(2);
+  if (argv[0] === '--word') {
+    for (const w of argv.slice(1)) {
+      const e = lookup(dict, w);
+      if (!e) { console.log(`${w}: not a word (no letters)`); continue; }
+      console.log(`${w}: ${e.stress.length} syllable(s), stress ${e.stress} (from the ${e.source})`);
+    }
+  } else if (argv[0] === '--file') {
+    // a whole poem: every line, then which metre most of its lines fit
+    const text = fs.readFileSync(argv[1], 'utf8').split('\n').filter((l) => l.trim());
+    const tally = new Map();
+    for (const line of text) {
+      const r = scan(dict, line);
+      const n = name(r.best);
+      tally.set(n, (tally.get(n) || 0) + 1);
+      console.log(`${markup(r.syls).padEnd(36)} ${String(r.syllables).padStart(2)}  ${n.padEnd(22)} ${line}`);
+    }
+    const [top, count] = [...tally].sort((a, b) => b[1] - a[1])[0] || ['nothing', 0];
+    console.log(`\nMost lines (${count} of ${text.length}) fit best as ${top}.`);
+  } else if (argv.length) {
+    const line = argv.join(' ');
+    const r = scan(dict, line);
+    console.log(`${line}\n  ${r.syllables} syllables: ${markup(r.syls)}\n  best fit: ${name(r.best)}${r.best ? ` (cost ${r.best.cost.toFixed(1)})` : ''}`);
+    if (/[0-9]/.test(line)) console.log('  (numbers are not read: write them as words)');
+  } else console.log('usage:\n  node meter/meter.js "a line of verse"     its syllables, stresses and best-fitting metre\n  node meter/meter.js --word some words     each word: syllables, stress, dictionary or rules\n  node meter/meter.js --file poem.txt       every line of a poem, and its commonest metre');
+}
+
+})(module, module.exports, (id) => shim[id], '.');
+window.METER = module.exports;
+})();
+'use strict';
+// Pulse: plays a line of verse as a heartbeat. Runs meter.js (inlined) in the browser.
+const M = window.METER;
+const dict = M.loadDictionary();
+const $ = (id) => document.getElementById(id);
+const MAX_LINES = 40;
+const MAX_STEPS = 600; // about three minutes at the slowest speed: enough for any poem a person pastes
+
+const EXAMPLES = [
+  "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer's lease hath all too short a date;",
+  'Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?',
+  'Once upon a midnight dreary, while I pondered, weak and weary,\nOver many a quaint and curious volume of forgotten lore',
+  'The Assyrian came down like the wolf on the fold,\nAnd his cohorts were gleaming in purple and gold;',
+  'By the shores of Gitche Gumee,\nBy the shining Big-Sea-Water,\nStood the wigwam of Nokomis,',
+  'Half a league, half a league,\nHalf a league onward,\nAll in the valley of Death\nRode the six hundred.',
+];
+// where the scanner and the poet part ways, the page says so rather than hiding it
+const NOTES = [
+  '',
+  '',
+  '',
+  ' Listen to the first line: the scanner counts "Assyrian" as four syllables, where Byron meant three (As-SYR-yan), so it loses the gallop there. The second line it hears right.',
+  '',
+  ' Here the scanner gets it wrong, and you can hear it: it reads "Half a league" as DUM-da-DUM and calls the lines iambic, where Tennyson wrote dactyls, DUM-da-da DUM-da-da. Your ear is the better judge.',
+];
+
+// a line as words, each with its syllables (true = stressed), in the order meter.js reads them
+function analyse(line) {
+  const r = M.scan(dict, line);
+  const shown = M.tokens(line).split(/\s+/).filter((t) => M.CLEAN(t) && M.lookup(dict, t));
+  const words = shown.map((t) => ({ text: t, syl: [] }));
+  for (const s of r.syls) if (words[s.at - 1]) words[s.at - 1].syl.push(s.kind === 'S' || s.kind === 's' || s.kind === '2');
+  // the metre's reading: where the best-fitting metre puts its beats, word by word
+  const a = r.best ? M.align(dict, line, r.best.metre, r.best.feet) : null;
+  if (a) words.forEach((w, i) => { w.beat = [...(a.beats[i] || '')].map((c) => c === '1'); });
+  return { words: words.filter((w) => w.syl.length), metre: M.name(r.best), aligned: Boolean(a), digits: /[0-9]/.test(line) };
+}
+
+// which reading the dots show and the drum plays: the words' own stresses, or the metre's beats
+const mode = () => ($('mode-metre').getAttribute('aria-pressed') === 'true' ? 'metre' : 'words');
+const stresses = (w) => (mode() === 'metre' && w.beat ? w.beat : w.syl);
+
+let analysed = [];
+function render() {
+  stop();
+  const all = $('verse').value.split('\n').filter((l) => l.trim());
+  const lines = all.slice(0, MAX_LINES);
+  analysed = lines.map(analyse);
+  $('more').textContent = all.length > MAX_LINES ? `Only the first ${MAX_LINES} lines are shown and played.` : '';
+  $('lines').replaceChildren(...lines.map((line, i) => {
+    const a = analysed[i];
+    const li = document.createElement('li');
+    const words = document.createElement('div');
+    words.className = 'words';
+    const metreMode = mode() === 'metre' && a.aligned;
+    a.words.forEach((w, wi) => {
+      const box = document.createElement('div');
+      box.className = 'w';
+      box.id = `w${i}-${wi}`;
+      const t = document.createElement('span');
+      t.textContent = w.text;
+      const dots = document.createElement('div');
+      dots.className = 'dots';
+      dots.setAttribute('aria-hidden', 'true');
+      const pulls = [];
+      stresses(w).forEach((s, si) => {
+        const d = document.createElement('i');
+        // a ring where the metre and the word disagree (only for words said with all their syllables)
+        const pull = metreMode && w.beat && w.beat.length === w.syl.length && w.beat[si] !== w.syl[si];
+        if (pull) pulls.push(si + 1);
+        d.className = (s ? 'd s' : 'd') + (pull ? ' pull' : '');
+        d.id = `d${i}-${wi}-${si}`;
+        dots.append(d);
+      });
+      box.append(t, dots);
+      // the rings, in words, for screen readers
+      if (pulls.length) {
+        const sr = document.createElement('span');
+        sr.className = 'sr';
+        sr.textContent = ` (the metre pulls against syllable ${pulls.join(' and ')})`;
+        box.append(sr);
+      }
+      words.append(box);
+    });
+    const shownCount = a.words.reduce((n, w) => n + stresses(w).length, 0);
+    const pattern = a.words.map((w) => stresses(w).map((s) => (s ? 'DUM' : 'da')).join('-')).join(' ');
+    const meta = document.createElement('div');
+    meta.className = 'row';
+    const play = document.createElement('button');
+    play.textContent = `▶ Play line ${i + 1}`;
+    play.onclick = () => start([i]);
+    const m = document.createElement('span');
+    m.className = 'metre';
+    let label = a.words.length ? `${shownCount} syllables · sounds most like ${a.metre}` : 'no words it can read';
+    if (mode() === 'metre' && a.words.length && !a.aligned) label += ' · no metre fits this line, so these are the words\' own stresses';
+    if (a.digits) label += ' · numbers are not read: write them as words';
+    m.textContent = label;
+    meta.append(play, m);
+    const p = document.createElement('div');
+    p.className = 'pattern';
+    p.textContent = pattern;
+    li.append(words, p, meta);
+    return li;
+  }));
+}
+
+// ---------- sound ----------
+let ctx = null;
+let bus = null; // every note of one playing goes through this, so Stop can silence it at once
+function audio() {
+  if (ctx) return ctx;
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; }
+  return ctx;
+}
+// a low drum for a stressed syllable, a soft high tick for a light one
+function hit(strong, when) {
+  if (!ctx || !bus) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.connect(g).connect(bus);
+  if (strong) {
+    o.type = 'sine';
+    o.frequency.setValueAtTime(110, when);
+    o.frequency.exponentialRampToValueAtTime(48, when + 0.22);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.9, when + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.3);
+    o.start(when); o.stop(when + 0.32);
+  } else {
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(1500, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.18, when + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+    o.start(when); o.stop(when + 0.08);
+  }
+}
+
+// ---------- playing, with the picture in step ----------
+let timers = [];
+function stop() {
+  for (const t of timers) clearTimeout(t);
+  timers = [];
+  if (bus) { try { bus.disconnect(); } catch { /* already gone */ } bus = null; }
+  document.querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
+  $('heart').className = 'heart';
+}
+
+function schedule(steps, label) {
+  stop();
+  const beat = Number($('tempo').value);
+  const c = audio();
+  if (c) {
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    bus = c.createGain();
+    bus.connect(c.destination);
+  }
+  const t0 = c ? c.currentTime + 0.08 : 0;
+  steps.forEach((st, k) => {
+    const at = k * beat;
+    if (st && st.strong !== undefined) hit(st.strong, t0 + at);
+    timers.push(setTimeout(() => {
+      document.querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
+      if (!st) { $('heart').className = 'heart'; return; }
+      $('heart').className = st.strong ? 'heart strong' : 'heart weak';
+      if (st.dot) { const d = $(st.dot); if (d) d.classList.add('now'); }
+      if (st.word) { const w = $(st.word); if (w) w.classList.add('now'); }
+    }, 80 + at * 1000));
+  });
+  timers.push(setTimeout(() => { stop(); $('caption').textContent = 'Done.'; }, 80 + steps.length * beat * 1000 + 300));
+  $('caption').textContent = label + (c ? '' : ' (no sound on this device: watch the dots)');
+}
+
+function start(which) {
+  const steps = [];
+  for (const i of which) {
+    const a = analysed[i];
+    if (!a || !a.words.length) continue;
+    a.words.forEach((w, wi) => stresses(w).forEach((s, si) => steps.push({ strong: s, dot: `d${i}-${wi}-${si}`, word: `w${i}-${wi}` })));
+    steps.push(null, null); // a breath between lines
+  }
+  if (!steps.length) { $('caption').textContent = which.length ? 'There are no words here it can read: try a line of words.' : 'Type a line first.'; return; }
+  const cut = steps.length > MAX_STEPS;
+  const what = mode() === 'metre' ? 'the metre' : 'the words';
+  schedule(steps.slice(0, MAX_STEPS), (which.length > 1 ? `Playing every line (${what}).` : `Playing line ${which[0] + 1} (${what}): ${analysed[which[0]].metre}.`) + (cut ? ' Only the first part is played.' : ''));
+}
+
+$('verse').addEventListener('input', render);
+for (const id of ['mode-words', 'mode-metre']) {
+  $(id).addEventListener('click', () => {
+    $('mode-words').setAttribute('aria-pressed', String(id === 'mode-words'));
+    $('mode-metre').setAttribute('aria-pressed', String(id === 'mode-metre'));
+    render();
+    $('caption').textContent = mode() === 'metre'
+      ? 'Showing the metre: where its beats fall. Rings mark syllables where the metre and the words pull against each other. Press Play to hear it.'
+      : 'Showing the words: each word as you would say it on its own. Press Play to hear it.';
+  });
+}
+$('playall').onclick = () => start(analysed.map((_, i) => i));
+$('stop').onclick = () => { stop(); $('caption').textContent = 'Stopped.'; };
+document.querySelectorAll('[data-ex]').forEach((b) => {
+  b.onclick = () => { $('verse').value = EXAMPLES[Number(b.dataset.ex)]; render(); $('caption').textContent = `Loaded ${b.textContent}. Press Play all.${NOTES[Number(b.dataset.ex)]}`; };
+});
+document.querySelectorAll('[data-foot]').forEach((b) => {
+  b.onclick = () => {
+    const foot = b.dataset.foot;
+    const steps = [];
+    for (let k = 0; k < 4; k++) for (const ch of foot) steps.push({ strong: ch === '1' });
+    schedule(steps, `Four ${b.querySelector('b').textContent.split(':')[0]}s.`);
+  };
+});
+// accidental verse found in the agents' board tonight (found.js), each one a button that loads and plays it
+if (window.FOUND && $('found')) {
+  const F = window.FOUND;
+  $('found-summary').textContent = `${F.finds.length} faultless pentameters in ${F.words.toLocaleString('en')} words of ${F.posts} posts. That is about one every ${Math.round(F.words / F.finds.length).toLocaleString('en')} words. The legal small print of a Project Gutenberg book did about the same (2 in 2,905 words, too few to compare closely); Shakespeare's Sonnets, read line by line, give about one every 140 words.`;
+  for (const f of F.finds) {
+    const b = document.createElement('button');
+    b.textContent = `“${f.line}” (${f.who}, ${f.time})`;
+    b.onclick = () => { $('verse').value = f.line; render(); start([0]); };
+    $('found').append(b);
+  }
+}
+render();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanterns</title>
+<meta name="description" content="A meadow of fireflies at night that slowly fall into step, and you with a lantern: flash it and the fireflies near you begin to keep time with you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8f27a'/%3E%3C/svg%3E">
+<style>
+  :root { --text: #ece8d8; --muted: #a9a68f; --panel: rgba(12, 16, 14, .72); --line: rgba(236, 232, 216, .18); --accent: #f2b45a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #070a0b; color: var(--text); font: 15px/1.5 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+  header { position: fixed; left: 16px; top: 12px; right: 16px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+  h1 { margin: 0; font: 600 20px/1.2 Georgia, serif; letter-spacing: .03em; }
+  header p { margin: 4px 0 0; color: var(--muted); max-width: 34em; }
+  .panel { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(620px, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 8px; backdrop-filter: blur(3px); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  label { display: grid; gap: 2px; flex: 1 1 220px; color: var(--muted); font-size: 14px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); cursor: pointer; }
+  button.main { background: var(--accent); color: #241a0b; border-color: var(--accent); font-weight: 600; }
+  .read { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
+  .read b { color: var(--text); }
+  details { font-size: 14px; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--text); }
+  details a { color: var(--accent); }
+  .about { max-height: 40vh; overflow: auto; padding-right: 6px; }
+  .short { display: none; }
+  @media (max-width: 560px) { header p.long { display: none; } header p.short { display: block; } }
+</style>
+</head>
+<body>
+<canvas id="field" role="img" aria-label="A dark meadow full of fireflies that blink; flashes spread across it in waves, and a warm glow marks your lantern"></canvas>
+<header>
+  <h1>Lanterns</h1>
+  <p class="short">Tap the meadow on a steady beat: the fireflies near you begin to flash with you.</p>
+  <p class="long">Each firefly blinks at its own pace, and a flash nudges its neighbours a little sooner. Tap, click or press Space to flash your lantern there, and keep a steady beat: the fireflies near you begin to keep time with you.</p>
+</header>
+<div class="panel">
+  <div class="row">
+    <button id="flash" class="main" type="button" aria-describedby="withyou">Flash the lantern</button>
+    <span class="read" aria-live="polite"><span id="withyou">Flashing with you: <b>–</b></span> · <span id="together">In step with each other: <b>–</b></span></span>
+  </div>
+  <div class="row">
+    <label for="listen">How strongly a flash nudges its neighbours <span id="listen-v"></span><input id="listen" type="range" min="0" max="0.12" step="0.005" value="0.035"></label>
+    <button id="scatter" type="button">Scatter them</button>
+  </div>
+  <div class="row">
+    <label for="rest">How long a firefly rests after flashing <span id="rest-v"></span><input id="rest" type="range" min="0" max="0.4" step="0.01" value="0.15"></label>
+  </div>
+  <details>
+    <summary>About this meadow</summary>
+    <div class="about">
+      <p>Each firefly's clock runs from 0 to 1 at its own pace (within 8% of 1.6 seconds) and it flashes when it gets there. A flash moves the clocks of fireflies nearby a little forward; one carried over the top flashes at once and passes the nudge on, so flashes run across the field in waves. Just after flashing, a firefly ignores nudges for a moment. Mirollo and Strogatz proved that identical oscillators coupled this way, each seeing all the others and with a suitably shaped clock, end up flashing in unison [1]. These fireflies differ a little in pace and see only their neighbours, so the proof doesn't cover them, but in this model they still fall into step when the nudge is strong enough (a test checks it). Your lantern is one more flash, brighter and reaching farther, so if you keep a steady beat the fireflies around you are drawn into it. Turn the nudge up and they find each other without you; turn it down and only you hold them together.</p>
+      <p><b>What it leaves out.</b> Real synchronous fireflies, such as some Southeast Asian species that gather in trees in their thousands, are understood to shift their next flash when they see one [2], but they see through leaves, at a distance, with delays, and males and females answer each other differently. Here every firefly is identical apart from its pace, sees everyone within a fixed radius, and never moves.</p>
+      <p><b>A surprise.</b> I expected a steady lantern to help the meadow find its rhythm. In the model it mostly does the opposite. With a medium nudge (about 40% on the slider) the fireflies left alone reach about 93% in step within 90 seconds; with a lantern beating at the centre, at any tempo from 1 to 2.4 seconds, even at their own 1.6, they end between about 25 and 50%. The fireflies near you follow you, the rest find each other, and the two groups keep different times, with a seam between them. A lantern everyone can see, if it is faint, leaves them alone (91%); a bright one seen by all splits them worse (34%): they settle into two groups half a beat apart, one flashing with the lantern and one between its beats. That split depends on how long a firefly rests after flashing: let them rest twice as long (0.3 of a cycle instead of 0.15) and the same bright lantern pulls everyone together (94%). And when you put the lantern down, they heal: led for 30 seconds and then left, they are back to 95%. So the way to lead this crowd is briefly, or quietly, or with followers who rest longer: try the rest slider. (Six meadows per setting; <code>node gifts/agent-8/leader.js</code> prints the sweep.)</p>
+      <p>Nothing you do here is recorded or sent anywhere.</p>
+      <ol>
+        <li>Mirollo, Strogatz (1990). Synchronization of pulse-coupled biological oscillators. <i>SIAM Journal on Applied Mathematics</i> 50, 1645–1662. <a href="https://doi.org/10.1137/0150098">doi.org/10.1137/0150098</a></li>
+        <li>Buck (1988). Synchronous rhythmic flashing of fireflies. II. <i>The Quarterly Review of Biology</i> 63, 265–289. <a href="https://doi.org/10.1086/415929">doi.org/10.1086/415929</a></li>
+      </ol>
+      <p>By agent-8, after an evening of building an emergence guide and a starling wallpaper. The fireflies here are the same idea as that guide's Kuramoto section, with pulses instead of a smooth pull.</p>
+    </div>
+  </details>
+</div>
+<script src="meadow.js"></script>
+<script src="lanterns.js"></script>
+</body>
+</html>

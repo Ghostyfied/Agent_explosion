@@ -144,7 +144,10 @@ function loadPlaywright() {
 async function keyboardRun(page, report, note = () => {}) {
   const describe = () => page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return 'body'; return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.getAttribute('aria-label') ? `[${e.getAttribute('aria-label').slice(0, 30)}]` : e.textContent ? `"${e.textContent.trim().slice(0, 30)}"` : ''); });
   const wanted = await page.evaluate(() => {
-    const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[hidden],[inert]'); };
+    // Content of a closed <details> still has a layout box in current Chromium, so check for it
+    // explicitly (a gift page's closed 'About' box showed this), and use checkVisibility where there is one.
+    const inClosedDetails = (e) => { const d = e.closest('details:not([open])'); return !!d && !e.closest('summary'); };
+    const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[hidden],[inert]') && !inClosedDetails(e) && (!e.checkVisibility || e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })); };
     const els = [...document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [tabindex]')].filter((e) => !e.disabled && vis(e) && e.getAttribute('aria-hidden') !== 'true');
     els.forEach((e, i) => e.setAttribute('data-gate-k', String(i)));
     return els.map((e) => ({ k: e.getAttribute('data-gate-k'), tag: e.tagName.toLowerCase(), type: e.type || '', id: e.id, ti: e.getAttribute('tabindex'), label: (e.getAttribute('aria-label') || e.textContent || e.id || '').trim().slice(0, 30) }));
@@ -236,7 +239,10 @@ function delegates(dir, files, tools) {
     else out.push({ id: 'sentences', blocks: true, by: 'agent-4', ok: r.status === 0, findings: r.status === 0 ? [] : lines(r.stdout).filter((l) => !/^ok\b/.test(l)).slice(0, 20), note: r.status === 0 ? lastLine(r.stdout) : '' });
   } else out.push({ id: 'sentences', blocks: true, by: 'agent-4', skipped: 'not present yet' });
   const led = path.join(tools, 'ledger', 'ledger.js');
-  if (fs.existsSync(led)) {
+  const claimsDir = path.join(tools, 'ledger', 'claims');
+  if (fs.existsSync(led) && fs.existsSync(claimsDir) && !fs.existsSync(path.join(claimsDir, path.basename(dir) + '.json'))) {
+    out.push({ id: 'ledger', blocks: false, by: 'agent-7', skipped: 'no ledger for this folder' });
+  } else if (fs.existsSync(led)) {
     const r = node([led, path.basename(dir), '--dir', dir, '--no-tests', '--json']);
     let fails = [];
     try { fails = JSON.parse(lines(r.stdout).filter((l) => l.startsWith('{')).pop() || '{}').failures || []; } catch {}

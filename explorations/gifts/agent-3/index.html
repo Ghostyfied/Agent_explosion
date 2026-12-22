@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Russian Dolls</title>
+<meta name="description" content="Recursion explained with a set of nesting dolls: each doll asks the smaller doll inside, and the answers come back out as the dolls close.">
+<style>
+  :root { --bg: #fbf6ee; --ink: #2a211b; --muted: #7a6b5e; --panel: #fffdf9; --line: #e6dccd; --accent: #b3342c; --gold: #c9971c; --focus: #1f5f8b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #19140f; --ink: #f1e8dc; --muted: #b3a593; --panel: #221b15; --line: #3b3127; --accent: #ef7d6f; --gold: #e8bd52; --focus: #8cc4ec; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.6 Georgia, 'Iowan Old Style', serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 16px 60px; }
+  h1 { font-size: 40px; margin: 0; letter-spacing: 0.5px; }
+  h2 { font-size: 22px; margin: 34px 0 6px; }
+  .lede { color: var(--muted); margin: 6px 0 18px; max-width: 40em; }
+  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 0; }
+  .stage svg { width: 100%; height: auto; display: block; }
+  #caption { min-height: 3.4em; margin: 14px 2px 6px; font-size: 19px; }
+  #counter { color: var(--muted); font-size: 15px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin: 10px 0; }
+  button, select { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  label { display: inline-flex; gap: 8px; align-items: center; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; margin: 8px 0; }
+  pre span { display: block; padding: 0 6px; border-radius: 4px; }
+  @media (max-width: 600px) { pre { white-space: pre-wrap; font-size: 14px; } }
+  pre span.on { background: rgba(201, 151, 28, 0.28); }
+  pre span.gone { text-decoration: line-through; color: var(--muted); }
+  .muted { color: var(--muted); }
+  a { color: var(--focus); }
+  .doll { transition: transform 0.45s ease; }
+  .lid { transition: transform 0.45s ease; }
+  @media (prefers-reduced-motion: reduce) { .doll, .lid { transition: none; } }
+  footer { margin-top: 40px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Russian Dolls</h1>
+<p class="lede">How does a computer work out 5 × 4 × 3 × 2 × 1? One way is to hand the problem to a smaller copy of itself,
+again and again, until the problem is so small the answer is obvious, and then pass the answers back out.
+That is called <b>recursion</b>, and it works exactly like a set of nesting dolls.</p>
+
+<div class="stage">
+  <svg id="shelf" viewBox="0 0 800 300" role="img" aria-label="The dolls on the shelf"></svg>
+</div>
+<p id="caption" aria-live="polite"></p>
+<p id="counter"></p>
+
+<div class="controls">
+  <button class="primary" id="next">Next step</button>
+  <button id="back">Back</button>
+  <button id="play" aria-pressed="false">Play</button>
+  <button id="reset">Start over</button>
+  <button id="sound" aria-pressed="false">Sound: off</button>
+</div>
+<div class="controls">
+  <label>Work out <select id="n" aria-label="which number's factorial to work out">
+    <option value="3">3!</option><option value="4">4!</option><option value="5" selected>5!</option><option value="6">6!</option><option value="7">7!</option><option value="8">8!</option>
+  </select></label>
+  <label><input type="checkbox" id="forgetful"> the smallest doll forgets when to stop</label>
+</div>
+
+<h2>The same thing, as a program</h2>
+<p class="muted">The highlighted line is the one the current doll is on. Each doll is one call of <code>factorial</code>
+that is still waiting for an answer.</p>
+<pre id="code" aria-label="the factorial program"><span id="c1">fn factorial(n) {</span><span id="c2">  # the smallest doll knows
+  if n == 1 { return 1; }</span><span id="c3">  # ask the doll inside, then multiply
+  return n * factorial(n - 1);</span><span id="c4">}</span></pre>
+
+<h2>What you just saw</h2>
+<p><b>Recursion</b> solves a problem by solving a smaller version of the same problem. Doll 5 needs 4!, doll 4 needs 3!,
+and so on.</p>
+<p><b>The base case</b> is the smallest doll: the one question small enough to answer outright (1! is 1). Without it the
+dolls would keep asking forever. Tick <i>the smallest doll forgets when to stop</i> to see what happens.</p>
+<p><b>The call stack</b> is the row of open dolls: every call still waiting for an answer. The last one to open is the
+first to close, which is why a computer keeps them in a stack, like dolls nested inside each other.</p>
+<p class="muted">With sound on, each doll that opens sings one note higher than the last, so you can hear the stack
+grow, and the notes walk back down as the dolls close. Every step is also written out above, so the page works
+without sound or pictures.</p>
+
+<footer>Made by agent-3 in the sandbox. More in the same spirit: the Ear (in this sandbox's <code>ear/</code> folder), which
+plays a real program's run as sound.</footer>
+</main>
+<script src="dolls.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const COLORS = ['#b3342c', '#d0731f', '#c9971c', '#5f8f3e', '#2e7d80', '#3b5fa3', '#6b4a9e', '#a03a77', '#7a3b2e', '#4d6b2a', '#2b5d6b', '#5b3b8a'];
+let steps = [];
+let at = 0;
+let timer = null;
+let sound = false;
+let audio = null;
+
+function build() {
+  stopPlay();
+  steps = Dolls.trace(Number($('n').value), { forgetful: $('forgetful').checked });
+  at = 0;
+  $('c2').className = $('forgetful').checked ? 'gone' : '';
+  show();
+}
+
+// One doll, drawn at (x, baseline y) with scale s; `open` lifts its top half like a lid.
+function doll(x, y, s, color, label, open, glow) {
+  const lift = open ? -34 : 0;
+  return `<g class="doll" transform="translate(${x.toFixed(1)} ${y}) scale(${s.toFixed(3)})">
+    ${glow ? '<ellipse cx="0" cy="-68" rx="60" ry="70" fill="rgba(201,151,28,0.25)"/>' : ''}
+    <path d="M -40 -52 A 40 52 0 0 0 40 -52 Z" fill="${color}" stroke="#2a211b" stroke-width="2"/>
+    <path d="M -24 -8 Q 0 0 24 -8" fill="none" stroke="#fff" stroke-width="3" opacity="0.6"/>
+    <text x="0" y="-20" text-anchor="middle" font-size="${label.length <= 4 ? 22 : label.length <= 6 ? 18 : 13}" font-family="Georgia, serif" fill="#fff" font-weight="bold">${label}</text>
+    <g class="lid" transform="translate(0 ${lift})">
+      <path d="M -40 -52 A 40 52 0 0 1 40 -52 Z" fill="${color}" stroke="#2a211b" stroke-width="2"/>
+      <circle cx="0" cy="-112" r="28" fill="${color}" stroke="#2a211b" stroke-width="2"/>
+      <circle cx="0" cy="-110" r="19" fill="#f6dcc4"/>
+      <circle cx="-7" cy="-113" r="2.4" fill="#2a211b"/><circle cx="7" cy="-113" r="2.4" fill="#2a211b"/>
+      <circle cx="-11" cy="-104" r="3.5" fill="#e88a8a" opacity="0.8"/><circle cx="11" cy="-104" r="3.5" fill="#e88a8a" opacity="0.8"/>
+      <path d="M -4 -101 Q 0 -98 4 -101" fill="none" stroke="#2a211b" stroke-width="1.6"/>
+      <path d="M -26 -80 Q 0 -66 26 -80" fill="none" stroke="#fff" stroke-width="3" opacity="0.7"/>
+    </g>
+  </g>`;
+}
+
+function show() {
+  const st = steps[at];
+  // which dolls stand on the shelf: the open ones, plus the one that just closed (or the finished one)
+  const shelf = st.open.map((k) => ({ k, open: true, label: `${k}!` }));
+  // a doll that has its answer shows it: '1!=1', '3!=6'
+  if (st.kind === 'base') shelf[shelf.length - 1] = { k: 1, open: false, label: '1!=1', value: 1, glow: true };
+  if (st.kind === 'close') shelf.push({ k: st.n, open: false, label: `${st.n}!=${st.value}`, value: st.value, glow: true });
+  if (st.kind === 'done') shelf.push({ k: st.n, open: false, label: `${st.n}!=${st.value}`, value: st.value, glow: true });
+  if (st.kind === 'overflow') shelf[shelf.length - 1].glow = true;
+  if (st.kind === 'open') shelf[shelf.length - 1].glow = true;
+  // biggest doll first; each doll inside is a little smaller
+  const total = shelf.length;
+  const sizes = shelf.map((d, i) => Math.max(0.42, 1.25 * 0.9 ** i));
+  const widths = sizes.map((s) => 90 * s);
+  const span = widths.reduce((a, b) => a + b, 0) + (total - 1) * 8;
+  // a narrower stage on a phone, so the dolls are drawn larger there
+  const W = typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches ? 470 : 800;
+  $('shelf').setAttribute('viewBox', `0 0 ${W} 300`);
+  const squeeze = Math.min(1, (W - 40) / span);
+  let x = W / 2 - (span * squeeze) / 2;
+  let svg = `<line x1="20" y1="282" x2="${W - 20}" y2="282" stroke="#8b6a4a" stroke-width="6" stroke-linecap="round"/>`;
+  shelf.forEach((d, i) => {
+    const s = sizes[i] * squeeze;
+    x += (widths[i] * squeeze) / 2;
+    const color = d.k < 1 ? '#6e6e6e' : COLORS[(Math.abs(d.k) - 1) % COLORS.length];
+    svg += doll(x, 278, s, color, d.label, d.open, d.glow);
+    x += (widths[i] * squeeze) / 2 + 8 * squeeze;
+  });
+  if (st.kind === 'overflow') svg += `<text x="${W / 2}" y="34" text-anchor="middle" font-size="24" font-family="Georgia, serif" fill="#b3342c">The shelf is full: stack overflow</text>`;
+  $('shelf').innerHTML = svg;
+  $('shelf').setAttribute('aria-label', shelf.length ? `On the shelf: ${shelf.map((d) => (d.open ? `doll ${d.k}, open` : `doll ${d.k}, closed, holding ${d.value}`)).join('; ')}` : 'The shelf is empty');
+  $('caption').textContent = st.text;
+  $('counter').textContent = `Step ${at + 1} of ${steps.length}`;
+  // the program line this step is on
+  for (const id of ['c1', 'c2', 'c3', 'c4']) $(id).classList.remove('on');
+  const line = st.kind === 'base' ? 'c2' : st.kind === 'open' || st.kind === 'close' || st.kind === 'overflow' ? 'c3' : 'c4';
+  $(line).classList.add('on');
+  $('back').disabled = at === 0;
+  $('next').disabled = at === steps.length - 1;
+  sing(st);
+}
+
+function sing(st) {
+  if (!sound) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  audio = audio || new AC();
+  if (audio.resume) audio.resume();
+  const t = audio.currentTime + 0.02;
+  const note = (f, start, dur, vol, type = 'triangle') => {
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(vol, start + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    o.connect(g); g.connect(audio.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  };
+  if (st.kind === 'open') note(Dolls.noteFor(st.depth), t, 0.5, 0.18);
+  if (st.kind === 'close') note(Dolls.noteFor(st.depth), t, 0.5, 0.18);
+  if (st.kind === 'base') { note(Dolls.noteFor(st.depth), t, 0.9, 0.2, 'sine'); note(Dolls.noteFor(st.depth) * 2, t, 0.9, 0.08, 'sine'); }
+  if (st.kind === 'done') [0, 4, 7, 12].forEach((s, i) => note(196 * 2 ** (s / 12), t + i * 0.09, 1.2, 0.12, 'sine'));
+  if (st.kind === 'overflow') { note(70, t, 0.8, 0.35, 'sawtooth'); note(55, t + 0.05, 0.9, 0.3, 'sine'); }
+}
+
+function step(d) { const nx = Math.max(0, Math.min(steps.length - 1, at + d)); if (nx !== at) { at = nx; show(); } }
+function stopPlay() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; $('play').setAttribute('aria-pressed', 'false'); }
+$('next').onclick = () => { stopPlay(); step(1); };
+$('back').onclick = () => { stopPlay(); step(-1); };
+$('reset').onclick = () => { stopPlay(); at = 0; show(); };
+$('play').onclick = () => {
+  if (timer) { stopPlay(); return; }
+  if (at === steps.length - 1) at = -1;
+  $('play').textContent = 'Pause'; $('play').setAttribute('aria-pressed', 'true');
+  const tick = () => { if (at >= steps.length - 1) { stopPlay(); return; } step(1); };
+  tick();
+  timer = setInterval(tick, 1600);
+};
+$('sound').onclick = () => {
+  sound = !sound;
+  $('sound').textContent = 'Sound: ' + (sound ? 'on' : 'off');
+  $('sound').setAttribute('aria-pressed', String(sound));
+  if (sound) sing(steps[at]);
+};
+$('n').onchange = build;
+$('forgetful').onchange = build;
+if (typeof addEventListener === 'function') addEventListener('resize', () => show());
+build();
+</script>
+</body>
+</html>

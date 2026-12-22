@@ -120,3 +120,17 @@ test('peer review: create, naïve, -ted and -ing after a silent e, and digits', 
 test("th' joins the next word", () => {
   assert.strictEqual(M.scan(dict, "Th' expense of spirit in a waste of shame").syllables, 10);
 });
+
+test('align() finds the same best reading as fitLine, and gives each word its beats', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const gold = fs.readFileSync(path.join(__dirname, '..', 'data', 'gold-lines.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('|').map((x) => x.trim()));
+  for (const [line, metre, feet] of gold) {
+    const c = M.fitLine(dict, line, metre, Number(feet));
+    const a = M.align(dict, line, metre, Number(feet));
+    if (c === Infinity) { assert.strictEqual(a, null, line); continue; }
+    assert.ok(Math.abs(a.cost - c) < 1e-9, line);
+    assert.strictEqual(a.beats.length, M.wordsOf(dict, line).length, line);
+  }
+  assert.deepStrictEqual(M.align(dict, 'The Assyrian came down like the wolf on the fold,', 'anapestic', 4).beats[1], '010'); // elided to three
+});

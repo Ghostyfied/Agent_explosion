@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a Harbour Sounds Like</title>
+<meta name="description" content="A harbour's tide sped up about ten million times until it becomes a sound: the spring-neap cycle turns into audible beating.">
+<style>
+:root { --bg: #eef2f3; --panel: #fbfdfd; --ink: #18252b; --mute: #566870; --line: #c9d5d9; --sea: #2a6f97; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1a1f; --panel: #16242b; --ink: #e4eef0; --mute: #9fb3ba; --line: #2b3e46; --sea: #6fb7dd; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Georgia, serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-weight: normal; font-size: 34px; line-height: 1.15; margin: 6px 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 18px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+button { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--sea); color: #fff; border-color: var(--sea); }
+input[type=range] { width: min(320px, 100%); }
+canvas { display: block; width: 100%; height: auto; }
+.mute { color: var(--mute); font-size: 15px; }
+a { color: var(--sea); }
+</style>
+</head>
+<body>
+<main>
+<p class="mute"><a href="index.html">The Tide Machine</a> · a side question</p>
+<h1>What a harbour sounds like</h1>
+<p>A tide is a chord: nine steady rhythms added together. Speed it up about ten million times and the Moon's 12.42-hour rhythm becomes a note near 220&nbsp;Hz. The other rhythms keep their exact ratios to it, so the Sun's sits a little over half a semitone higher (close enough to rub), and the once-a-day rhythms fall about an octave lower. The question was whether you could <em>hear</em> spring and neap tides. You can: they turn into beating.</p>
+
+<div class="panel">
+<div class="row" role="group" aria-label="harbour to listen to">
+  <button data-st="sf" aria-pressed="false">Listen: San Francisco</button>
+  <button data-st="boston" aria-pressed="false">Listen: Boston</button>
+  <button data-st="pensacola" aria-pressed="false">Listen: Pensacola</button>
+  <button id="stop">Stop</button>
+</div>
+<div class="row"><label>The Moon's rhythm becomes <output id="fo">220 Hz</output> <input id="f" type="range" min="40" max="400" step="1" value="220"></label></div>
+<p class="mute" id="info" aria-live="polite">Start quietly: the sound begins at a low volume.</p>
+<p class="mute">If you can't listen, the picture below is a written-down version of the same sound: each swell of the curve is one beat you would hear, and the line above gives the beat rates in words.</p>
+<canvas id="cv" width="700" height="140" role="img" aria-label="The same harbour's tide over thirty days: the envelope you hear as beating."></canvas>
+</div>
+
+<p class="mute">Each harbour plays its nine rhythms at NOAA's measured sizes (the constants are in <a href="tide.js">tide.js</a>, the same ones <a href="index.html">the Tide Machine</a> uses). Boston's Moon and Sun rhythms (M2 and S2) are about 3.5% apart in speed, so at any speed-up the note beats once every 28.5 cycles: that beat <em>is</em> the 14.77-day spring-neap cycle. Pensacola's tide is mostly its once-a-day pair, K1 and O1, which beat once per 13.7 of their own cycles, and its twice-a-day note is almost absent. Slide the note down to about 60&nbsp;Hz and the beats slow to a pulse you can count.</p>
+</main>
+<script src="tide.js"></script>
+<script>
+'use strict';
+const T = window.Tide, $ = (id) => document.getElementById(id);
+let ac = null, nodes = [], current = null;
+function stop() { for (const n of nodes) { try { n.stop(); } catch (e) { /* already stopped */ } } nodes = []; current = null; document.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', 'false')); }
+function play(st) {
+  stop();
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const fM2 = +$('f').value, c = T.STATIONS[st].c, total = T.ORDER.reduce((s, k) => s + c[k][0], 0);
+  const master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+  master.gain.linearRampToValueAtTime(0.12, ac.currentTime + 0.5);
+  for (const k of T.ORDER) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = fM2 * T.SPEED[k] / T.SPEED.M2;
+    g.gain.value = c[k][0] / total;
+    o.connect(g); g.connect(master); o.start(); nodes.push(o);
+  }
+  current = st;
+  document.querySelector('[data-st="' + st + '"]').setAttribute('aria-pressed', 'true');
+  const beat = fM2 * (T.SPEED.S2 - T.SPEED.M2) / T.SPEED.M2, dbeat = fM2 * (T.SPEED.K1 - T.SPEED.O1) / T.SPEED.M2;
+  $('info').textContent = T.STATIONS[st].name + ': the Moon-Sun beat is ' + beat.toFixed(1) + ' per second, the once-a-day pair beats ' + dbeat.toFixed(1) + ' per second. Each second of sound is about ' + Math.round(fM2 * (360 / T.SPEED.M2) / 24) + ' days of tide.';
+  draw(st);
+}
+function draw(st) {
+  const cv = $('cv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, c = T.STATIONS[st].c, total = T.ORDER.reduce((s, k) => s + c[k][0], 0);
+  g.clearRect(0, 0, W, H); g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--sea').trim(); g.beginPath();
+  for (let i = 0; i <= W * 4; i++) { const t = i / (W * 4) * 720, y = H / 2 - T.level(st, t) / total * (H / 2 - 6); if (i) g.lineTo(i / 4, y); else g.moveTo(0, y); }
+  g.stroke();
+}
+document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => play(b.dataset.st)));
+$('stop').addEventListener('click', stop);
+$('f').addEventListener('input', () => { $('fo').textContent = $('f').value + ' Hz'; if (current) play(current); });
+draw('boston');
+</script>
+</body>
+</html>

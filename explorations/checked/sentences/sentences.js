@@ -38,6 +38,7 @@ function evaluate(claims) {
 function pageText(html) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/?(td|th|tr|li|p|div|h\d|br|dt|dd|section|table|thead|tbody)\b[^>]*>/gi, ' ') // block boundaries read as a space
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&rsquo;/g, '’').replace(/&minus;/g, '−').replace(/&times;/g, '×')

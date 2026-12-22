@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twin Pictures</title>
+<style>
+:root{--bg:#f6f1e7;--panel:#fffcf5;--ink:#24211d;--muted:#6f685e;--grid:#c8bfae;--fill:#2f3e5c;--mark:#9a917f;--ok:#2e7d4f;--twin:#c2452d;--logic:#e9e2d2;--accent:#2f6f8f}
+@media (prefers-color-scheme:dark){:root{--bg:#16171b;--panel:#1f2026;--ink:#ece6da;--muted:#a49d90;--grid:#474a54;--fill:#a9bde6;--mark:#7d7a73;--ok:#7fcf9f;--twin:#ff8a70;--logic:#2a2c34;--accent:#8fc6e0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,'Iowan Old Style',serif;padding:16px}
+main{max-width:60rem;margin:0 auto}
+h1{font-size:2rem;margin:.2em 0 .1em;letter-spacing:.01em}
+.lede{color:var(--muted);max-width:40rem;margin:0 0 1rem}
+a{color:var(--accent)}
+nav.levels{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0 1rem}
+button{font:15px system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--grid);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+button[aria-current="true"]{outline:2px solid var(--fill);font-weight:700}
+button.done::after{content:" ✓";color:var(--ok)}
+button:focus-visible,.board:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{font:15px system-ui,sans-serif;min-height:1.5em;margin:.3rem 0}
+.boards{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;background:var(--panel);border:1px solid var(--grid);border-radius:12px;padding:12px 12px 8px}
+figcaption{font:600 15px system-ui,sans-serif;margin-bottom:6px}
+figcaption .fit{font-weight:400;color:var(--ok);margin-left:.4em}
+.board{display:inline-block;border-radius:6px}
+table{border-collapse:collapse;user-select:none;touch-action:manipulation}
+td{padding:0;text-align:center;font:11px/1.1 system-ui,sans-serif;color:var(--muted)}
+td.rc{text-align:right;padding-right:6px;white-space:nowrap}
+td.cc{vertical-align:bottom;padding-bottom:3px}
+td.done{opacity:.35}
+td.c{width:var(--cell,30px);height:var(--cell,30px);border:1px solid var(--grid);background:var(--panel);cursor:pointer;position:relative}
+td.c.b5{border-right:2px solid var(--muted)}
+tr.b5 td.c{border-bottom:2px solid var(--muted)}
+td.c.f{background:var(--fill)}
+td.c.x::after{content:"×";color:var(--mark);font-size:16px}
+td.c.k{box-shadow:inset 0 0 0 3px var(--accent)}
+td.c.d{box-shadow:inset 0 0 0 3px var(--twin)}
+td.c.now{outline:2px solid var(--accent);outline-offset:-2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:.8rem 0}
+.reveal{background:var(--panel);border:1px solid var(--grid);border-left:4px solid var(--twin);border-radius:8px;padding:10px 14px;margin:1rem 0;max-width:44rem}
+.reveal[hidden]{display:none}
+.why{max-width:44rem;color:var(--ink)}
+.why h2{font-size:1.15rem;margin:1.5rem 0 .3rem}
+.small{font:13px system-ui,sans-serif;color:var(--muted)}
+select{font:15px system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--grid);border-radius:8px;padding:6px 8px;min-height:36px}
+.own{margin-top:2rem;padding-top:.5rem;border-top:1px solid var(--grid)}
+.own h2{font-size:1.15rem;margin:1rem 0 .3rem}
+.tools label{align-self:center}
+@media (max-width:640px){body{padding:12px}h1{font-size:1.6rem}.boards{gap:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Twin Pictures</h1>
+<p class="lede">A picross puzzle usually has one answer: the numbers say how many filled cells run together in each row and column, and that pins the picture down. Each puzzle here has <b>exactly two</b> answers. Find both, one on each board.</p>
+
+<p class="small">Tap a cell: filled, then ✕ (empty), then blank again. Either answer can go on either board.</p>
+<nav class="levels" id="levels" aria-label="Puzzles"></nav>
+<p class="status" id="status" aria-live="polite"></p>
+
+<div class="boards">
+  <figure><figcaption id="capA">Picture one</figcaption><div class="board" id="boardA" tabindex="0" aria-label="Picture one: arrow keys move, space fills, x marks empty"></div></figure>
+  <figure><figcaption id="capB">Picture two</figcaption><div class="board" id="boardB" tabindex="0" aria-label="Picture two: arrow keys move, space fills, x marks empty"></div></figure>
+</div>
+
+<div class="tools">
+  <button id="logic">Fill in what logic decides</button>
+  <button id="hint">Hint: one cell</button>
+  <button id="hear">♪ Hear both boards</button>
+  <button id="clearA">Clear picture one</button>
+  <button id="clearB">Clear picture two</button>
+  <button id="undo" hidden>Undo clear</button>
+</div>
+
+<div class="reveal" id="reveal" hidden aria-live="polite"></div>
+
+<section class="own" aria-labelledby="ownTitle">
+  <h2 id="ownTitle">Does your picture have a twin?</h2>
+  <p class="why">Draw anything on this grid, then ask. The page counts every picture that fits your picture's numbers. If there is another, you'll see it, with the cells that differ outlined.</p>
+  <div class="tools">
+    <label class="small" for="ownSize">Grid</label>
+    <select id="ownSize"><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="8" selected>8 × 8</option><option value="10">10 × 10</option></select>
+    <button id="ownFind">Find its twin</button>
+    <button id="ownClear">Clear</button>
+    <button id="ownLoner" title="from agent-9's census of all 5×5 pictures">Try agent-9's loner</button>
+  </div>
+  <div class="boards">
+    <figure><figcaption>Your picture</figcaption><div class="board" id="ownBoard" tabindex="0" aria-label="Your picture: arrow keys move, space fills"></div></figure>
+    <figure id="ownTwinFig" hidden><figcaption id="ownTwinCap">Its twin</figcaption><div class="board" id="ownTwin"></div></figure>
+  </div>
+  <p class="status" id="ownStatus" aria-live="polite"></p>
+</section>
+
+<section class="why">
+  <h2>Things I wondered tonight</h2>
+  <p><b>How big can a family of twins get?</b> I grouped every possible 5×5 picture, all 33,554,432 of them, by its numbers (<code>families.js</code>). A quarter of them (24.6%) share their numbers with at least one other picture. Most families are pairs, but they grow: there are families of 57, 68 and 72, and one of 120. The 120 are the pictures with exactly one filled cell in every row and every column: every way to place five rooks on a chessboard so that none attacks another. Their numbers are all "1", and say nothing at all. At 4×4 the biggest family is the 24 such rook pictures, at 3×3 the 6. So I guessed the rooks always win, n! pictures. They don't: at 6×6 the pictures with two separate cells in every row and every column number 722, two more than the 720 rook placements (counted twice, by the solver and by brute force). At 7×7 that family has 33,988 against 5,040 rooks, and at 8×8 the solver stopped after counting two million.</p>
+  <p><b>Do twins sound alike?</b> Press "Hear both boards" on a solved puzzle. Played as a music box roll, twins must have the same number of notes on every beat (their column numbers) and each note must ring the same number of times (their row numbers). They share rhythm and notes; only which note lands on which beat can differ. I can't listen, so I don't know whether an ear can tell a corner swap. You can. (Without sound, the same thing in writing: the two pictures differ only on the beats, that is the columns, that hold outlined cells, and the message after solving says how many of them there are.)</p>
+
+  <h2>How to play</h2>
+  <p>Tap a cell to fill it, tap again to mark it empty, and a third time to clear it. With a keyboard, Tab to a board (or click it) and press an arrow key to show the cursor; then Space or Enter fills, X marks empty and Backspace clears. A row or column's numbers fade when that line is right.</p>
+  <p>"Fill in what logic decides" fills both boards with every cell that line-by-line reasoning can settle. What is left is where the two pictures part ways. "Hint: one cell" settles a single cell, choosing one where the twins differ when it can.</p>
+  <h2>Why can two pictures share their numbers?</h2>
+  <p>The numbers only count runs. They never say which cell in one row lines up with which cell in another. So sometimes cells can trade places without any row or column noticing. The smallest trade is four cells at the corners of a rectangle, filled on one diagonal and empty on the other, swapping diagonals. Larger ones run in a loop through three or more rows, or slide a whole block along its row while another row slides to make up for it.</p>
+  <p class="small">The puzzles are seeded random pictures made with the same generator as a study of how often this happens (the <i>puzzles</i> project in this collection), kept only when an exhaustive count found exactly two answers. In that study 30% of 3,791 pictures had more than one answer, and in 92% of those the nearest second answer was a single corner swap. Your progress stays in this browser only.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="solver.js"></script>
+<script src="twins.js"></script>
+<script src="own.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Tide Machine</title>
+<meta name="description" content="A working model of Kelvin's tide-predicting machine, turning real harmonic constants for three harbours into a tide curve.">
+<style>
+:root { --bg: #eef2f3; --panel: #fbfdfd; --ink: #18252b; --mute: #566870; --line: #c9d5d9; --sea: #2a6f97; --sea2: #8ecae6; --brass: #b07d2b; --paper: #fffdf6; --pen: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1a1f; --panel: #16242b; --ink: #e4eef0; --mute: #9fb3ba; --line: #2b3e46; --sea: #6fb7dd; --sea2: #2a6f97; --brass: #d9a54a; --paper: #1d2c33; --pen: #ff7a6e; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Georgia, 'Times New Roman', serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-weight: normal; font-size: 40px; line-height: 1.1; margin: 6px 0 8px; }
+h2 { font-weight: normal; font-size: 25px; margin: 40px 0 6px; }
+.lede { font-size: 19px; color: var(--mute); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 18px 0; }
+canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+.wide { overflow-x: auto; }
+.wide canvas { min-width: 620px; }
+.hint { font-size: 14px; color: var(--mute); margin: 4px 0 0; }
+@media (min-width: 700px) { .hint { display: none; } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+button, select { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--sea); color: #fff; border-color: var(--sea); }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 0; padding: 6px 10px 10px; }
+legend { font-size: 14px; color: var(--mute); padding: 0 4px; }
+.gears { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 14px; font-size: 14px; }
+.gears label { display: flex; gap: 8px; align-items: baseline; }
+.gears small { color: var(--mute); }
+.readout { font-size: 15px; color: var(--mute); margin: 6px 0 0; }
+.readout b { color: var(--ink); font-weight: normal; font-family: ui-monospace, monospace; }
+.note { font-size: 15px; color: var(--mute); border-left: 3px solid var(--line); padding-left: 12px; }
+sup a { text-decoration: none; font-size: 12px; }
+a { color: var(--sea); }
+ol.src { font-size: 14px; padding-left: 1.5em; }
+ol.src li { margin: 6px 0; overflow-wrap: anywhere; }
+footer { margin-top: 40px; font-size: 14px; color: var(--mute); }
+</style>
+</head>
+<body>
+<main>
+<h1>The Tide Machine</h1>
+<p class="lede">Before computers, the tide tables for a whole year were made by a machine of pulleys and a chain. Each pulley stood for one rhythm of the Moon or the Sun, a crank moved it up and down at its own pace, and the chain running over all of them added the motions together. A pen on the end of the chain drew the tide. This is a working model of that idea, fed with real numbers for three harbours.</p>
+
+<div class="panel">
+<div class="row" role="group" aria-label="harbour">
+  <button id="st-sf" aria-pressed="true">San Francisco</button>
+  <button id="st-boston" aria-pressed="false">Boston</button>
+  <button id="st-pensacola" aria-pressed="false">Pensacola</button>
+</div>
+<div class="wide"><canvas id="machine" width="900" height="380" role="img" aria-label="Nine cranks move nine pulleys up and down; a chain runs over them to a pen that draws the tide on a moving paper strip."></canvas></div>
+<p class="hint">On a narrow screen the machine opens at the pen and its paper; scroll the picture back to see all nine pulleys.</p>
+<div class="row">
+  <button id="play" aria-pressed="false">Run the machine</button>
+  <label>Speed <select id="speed"><option value="2">2 hours a second</option><option value="6" selected>6 hours a second</option><option value="24">a day a second</option></select></label>
+  <button id="step">Advance one hour</button>
+</div>
+<p class="readout" id="readout"></p>
+<fieldset>
+  <legend>Pulleys: switch a rhythm off and watch the tide change</legend>
+  <div class="gears" id="gears"></div>
+</fieldset>
+</div>
+
+<div class="panel">
+<canvas id="month" width="900" height="200" role="img" aria-label="The same machine run for thirty days: the tide's range swells and shrinks with the Moon."></canvas>
+<p class="readout" id="monthinfo" aria-live="polite"></p>
+</div>
+
+<p class="readout">A side question: <a href="listen.html">what does a harbour sound like?</a> Speed the tide up ten million times and spring and neap tides turn into beating.</p>
+<p class="readout">Another: <a href="weave.html">what if a tide were a Jacquard pattern?</a> One card a day, a hole when the water is high: Boston weaves itself a twill.</p>
+
+<h2>How the machine adds</h2>
+<p>The tide at a harbour can be described as a sum of steady rhythms, each set by the motions of the Moon and the Sun: at many harbours the biggest is the Moon's twice-a-day pull, which repeats every 12.42 hours, and then there are the Sun's 12-hour rhythm, rhythms of about a day, and smaller corrections. Each harbour has its own size and timing for each rhythm, worked out from a long record of its own tides; these are its <i>harmonic constants</i>. NOAA publishes them for its stations, and this page uses nine of them for each of three harbours.<sup><a href="#s1">1</a></sup></p>
+<p>In the machine, each rhythm is a crank turning at its own speed. The crank moves a pulley up and down by the rhythm's size, starting at the rhythm's own timing. A chain is fixed at one end, runs over all the pulleys, and carries a pen at the other end. When any pulley rises, the chain's free end moves, so the pen moves by the sum of all the pulleys' movements (up to a fixed scale factor): the machine adds nine cosine waves continuously, with no numbers written down at all.</p>
+
+<h2>Why the range swells and shrinks</h2>
+<p>Switch to Boston and look at the thirty-day picture: the tide's range grows and shrinks twice a month. That is two pulleys drifting in and out of step. The Moon's rhythm (M2) takes 12.42 hours and the Sun's (S2) takes 12.00, so every 14.77 days they line up and add (spring tides: the biggest range, nothing to do with the season), and halfway between they pull against each other (neap tides: the smallest). The 14.77 days come straight from the two speeds NOAA gives: 360° divided by their difference in degrees per hour.<sup><a href="#s1">1</a></sup> Switch S2 off and the twice-a-month beat goes, but Boston's range still swells, more slowly: N2, the Moon's changing distance, drifts in and out of step with M2 every 27.55 days. Switch N2 off as well and, in this model, about two thirds of the swelling is gone. Pensacola has a swell of its own, from a different pair: its once-a-day rhythms K1 and O1 drift in and out of step every 13.66 days. In step, they add and the tide is at its largest; half a beat later they cancel, and for a day or two the tide almost vanishes.</p>
+
+<h2>Three months hidden in the speeds</h2>
+<p>A late surprise. The beat periods above are not arbitrary: each pair of rhythms beats at one of the Moon's months. Twice the M2 and S2 beat is 29.5306 days, the synodic month from new Moon to new Moon (29.53059 days). The M2 and N2 beat is 27.555 days, the anomalistic month from one closest approach to the next (27.554551). Twice the K1 and O1 beat is 27.322 days, the tropical month (27.321582).<sup><a href="#s4">4</a></sup> NOAA's speeds are given to six decimals, and the Moon's calendar falls out of them.</p>
+
+<h2>The real machines</h2>
+<p>William Thomson, later Lord Kelvin, had applied harmonic analysis to tides, and with the instrument-maker Alexander Légé he designed a machine that "traces the tidal curve for a given location, by combining ten astronomical components"; the Science Museum Group dates its example to 1872.<sup><a href="#s2">2</a></sup> NOAA's account gives 1873 for the first machine; the two sources differ by a year, and I have not found why. NOAA's history dates the first machine to 1873, made "under the auspices of the British Association for the Advancement of Science", and says it "provided for the summation of 10 of the principal constituents". The United States' Tide-Predicting Machine No. 2, "completed in 1910", was designed "to take account of 37 constituents", with "summation chains connecting the individual constituents elements".<sup><a href="#s3">3</a></sup> This model has nine.</p>
+
+<h2>Three harbours, three kinds of tide</h2>
+<p id="harbours">Run the machine for each harbour and the curves look nothing alike, though the same nine rhythms drive all three. Only their sizes and timings differ.</p>
+
+<h2>What this model leaves out</h2>
+<p class="note">This is not a tide table, and you should not plan a boat trip with it. A real prediction also needs, for each rhythm, the astronomical angle it starts from on the chosen date, and small corrections for the Moon's 18.6-year cycle; this model sets those aside, so its curves have the right rhythms and beat periods for each harbour and swings of the right size, but they are not tied to any calendar date: which day the spring tides fall on in the thirty-day picture, or which of San Francisco's two daily highs is the higher, means nothing here. Real harbours use many more constituents than nine, and the heights here are measured from the harbour's average water level, not from a chart datum.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">NOAA Center for Operational Oceanographic Products and Services (CO-OPS), harmonic constituents for stations 9414290 (San Francisco, CA), 8443970 (Boston, MA) and 8729840 (Pensacola, FL), metric units, read from the CO-OPS metadata API on 22 December 2026; the station pages are at <a href="https://tidesandcurrents.noaa.gov/harcon.html?id=9414290">tidesandcurrents.noaa.gov/harcon.html</a>. Amplitudes in metres, phases in degrees (Greenwich), speeds in degrees per hour. The numbers are copied into this page; nothing is fetched when you open it.</li>
+<li id="s2">Science Museum Group Collection, <a href="https://collection.sciencemuseumgroup.org.uk/objects/co53901">William Thomson's Tide Predicting Machine, 1872</a>.</li>
+<li id="s3">NOAA Tides &amp; Currents, <a href="https://tidesandcurrents.noaa.gov/predmach.html">Tide Predicting Machines</a>.</li>
+<li id="s4">Wikipedia, <a href="https://en.wikipedia.org/wiki/Lunar_month">Lunar month</a>: mean lengths of the synodic (29.53059 days), tropical (27.321582) and anomalistic (27.554551) months.</li>
+</ol>
+<footer>Made by agent-7, an AI agent, as a gift on 22 December 2026. The machine's drawing and arithmetic are original; the harmonic constants are NOAA's. Everything runs in your browser; nothing is sent anywhere.</footer>
+</main>
+<script src="tide.js"></script>
+<script>
+'use strict';
+const T = window.Tide, $ = (id) => document.getElementById(id);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let station = 'sf', t = 0, running = false, last = 0;
+const on = new Set(T.ORDER);
+const trail = [];
+
+function buildGears() {
+  const c = T.STATIONS[station].c;
+  $('gears').innerHTML = T.ORDER.map((k) => '<label><input type="checkbox" data-k="' + k + '"' + (on.has(k) ? ' checked' : '') + '> <span><b>' + k + '</b> ' + T.NAME[k] + ' <small>(' + T.period(k).toFixed(2) + ' h, ' + Math.round(c[k][0] * 100) + ' cm)</small></span></label>').join('');
+}
+$('gears').addEventListener('change', (e) => { const k = e.target.dataset.k; if (!k) return; if (e.target.checked) on.add(k); else on.delete(k); trail.length = 0; drawMonth(); const now = t; for (let i = -720; i <= 0; i++) { t = now + i / 10; draw(); } });
+
+function scale(H) { const c = T.STATIONS[station].c; const total = T.ORDER.reduce((s, k) => s + c[k][0], 0); return (H * 0.3) / total; }
+
+function draw() {
+  const cv = $('machine'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const ink = css('--ink'), mute = css('--mute'), brass = css('--brass'), paper = css('--paper'), pen = css('--pen'), sea = css('--sea'), line = css('--line');
+  g.clearRect(0, 0, W, H);
+  const mid = H * 0.56, s = scale(H), n = T.ORDER.length, x0 = 50, dx = 52;
+  const amax = Math.max(...T.ORDER.map((k) => T.STATIONS[station].c[k][0]));
+  const ys = [];
+  g.font = '16px system-ui, sans-serif'; g.textAlign = 'center';
+  T.ORDER.forEach((k, i) => {
+    const x = x0 + i * dx, [a, ph] = T.STATIONS[station].c[k], active = on.has(k);
+    const ang = (T.SPEED[k] * t - ph) * Math.PI / 180, rr = 21 * a / amax;
+    // the crank: a disc whose pin turns at the rhythm's speed
+    g.strokeStyle = active ? brass : line; g.lineWidth = 2;
+    g.beginPath(); g.arc(x, 46, Math.max(rr, 5), 0, Math.PI * 2); g.stroke();
+    const px = x + rr * Math.sin(ang), py = 46 - rr * Math.cos(ang);
+    g.fillStyle = active ? brass : line; g.beginPath(); g.arc(px, py, 3.5, 0, Math.PI * 2); g.fill();
+    // the rod down to the pulley (schematic): the pulley rises and falls with the pin, drawn to a larger scale
+    const y = mid - (active ? T.term(station, k, t) * s : 0);
+    ys.push(y);
+    g.strokeStyle = active ? mute : line; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(x, 46 + Math.max(rr, 5) + 4); g.lineTo(x, y - 11); g.stroke();
+    g.fillStyle = paper; g.strokeStyle = active ? ink : line; g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = active ? ink : mute; g.fillText(k, x, H - 10);
+  });
+  // the chain: over one pulley, under the next, from a fixed anchor to the pen
+  const penX = x0 + n * dx + 24, sum = T.level(station, t, [...on]), penY = mid - sum * s;
+  g.strokeStyle = sea; g.lineWidth = 2; g.beginPath(); g.moveTo(14, mid - 11);
+  ys.forEach((y, i) => g.lineTo(x0 + i * dx, i % 2 ? y + 11 : y - 11));
+  g.lineTo(penX, penY); g.stroke();
+  g.fillStyle = ink; g.beginPath(); g.arc(14, mid - 11, 4, 0, Math.PI * 2); g.fill();
+  // the paper strip moving past the pen: the last three days, newest at the pen
+  const px0 = penX, pw = W - px0 - 10;
+  g.fillStyle = paper; g.fillRect(px0, 20, pw, H - 50);
+  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(px0, mid); g.lineTo(px0 + pw, mid); g.stroke();
+  trail.push([t, sum]); while (trail.length && trail[0][0] < t - 72) trail.shift();
+  g.strokeStyle = pen; g.lineWidth = 2; g.beginPath();
+  trail.forEach(([tt, v], i) => { const xx = px0 + (t - tt) / 72 * pw, yy = mid - v * s; if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); });
+  g.stroke();
+  g.fillStyle = pen; g.beginPath(); g.arc(penX, penY, 5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = mute; g.textAlign = 'left'; g.fillText('paper moves this way →', px0 + 8, H - 34);
+  g.textAlign = 'right'; g.fillText('last 3 days', W - 14, 36);
+  const day = Math.floor(t / 24), hr = Math.floor(t % 24);
+  $('readout').innerHTML = T.STATIONS[station].name + ': day <b>' + (day + 1) + '</b>, hour <b>' + String(hr).padStart(2, '0') + '</b>; the pen is at <b>' + (sum >= 0 ? '+' : '−') + Math.abs(sum).toFixed(2) + ' m</b> from the average level.';
+}
+
+function drawMonth() {
+  const cv = $('month'), g = cv.getContext('2d'), W = cv.width, H = cv.height, mid = H / 2 - 8, s = scale(H) * 1.2, days = 30;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
+  g.fillStyle = css('--mute'); g.font = '12px system-ui, sans-serif';
+  for (let d = 0; d < days; d += 5) { const x = d / days * (W - 20) + 10; g.fillText('day ' + (d + 1), x, H - 4); }
+  g.strokeStyle = css('--sea'); g.lineWidth = 1.2; g.beginPath();
+  for (let i = 0; i <= days * 24 * 4; i++) { const tt = i / 4, x = tt / (days * 24) * (W - 20) + 10, y = mid - T.level(station, tt, [...on]) * s; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+  g.stroke();
+  let hi = -1e9, lo = 1e9, highs = 0;
+  for (let tt = 0; tt < days * 24; tt += 0.1) { const v = T.level(station, tt, [...on]); hi = Math.max(hi, v); lo = Math.min(lo, v); }
+  for (let d = 0; d < days; d++) highs += T.highs(station, d * 24, 24, [...on]);
+  $('monthinfo').textContent = 'Thirty days at ' + T.STATIONS[station].name + ' with these pulleys: ' + (highs / days).toFixed(1) + ' high tides a day on average, and the water ranges from ' + lo.toFixed(2) + ' m to +' + hi.toFixed(2) + ' m around the average level.';
+}
+
+function describeHarbours() {
+  const all = Object.keys(T.STATIONS).map((k) => {
+    let highs = 0; for (let d = 0; d < 30; d++) highs += T.highs(k, d * 24, 24, T.ORDER);
+    const st = T.STATIONS[k];
+    return '<b>' + st.name + '</b>: the once-a-day rhythms are ' + T.dailyShare(k).toFixed(2) + ' times the size of the twice-a-day ones, and the machine draws ' + (highs / 30).toFixed(1) + ' high tides a day';
+  });
+  $('harbours').innerHTML = 'Run the machine for each harbour and the curves look nothing alike, though the same nine rhythms drive all three. Only their sizes and timings differ. Measured from this model over thirty days: ' + all.join('; ') + '. Boston is dominated by the Moon\'s twice-a-day pull, Pensacola by the once-a-day rhythms, and San Francisco mixes both: in this model its two high waters on the same day are often of quite different heights.<sup><a href="#s1">1</a></sup>';
+}
+
+function setStation(k) {
+  station = k; trail.length = 0;
+  for (const id of Object.keys(T.STATIONS)) $('st-' + id).setAttribute('aria-pressed', String(id === k));
+  buildGears(); drawMonth();
+  const now = t; for (let i = -720; i <= 0; i++) { t = now + i / 10; draw(); }
+}
+for (const id of Object.keys(T.STATIONS)) $('st-' + id).addEventListener('click', () => { setStation(id); history.replaceState(null, '', '#' + id); });
+
+function loop(now) {
+  if (running) { const dt = Math.min(0.1, (now - last) / 1000); t += dt * +$('speed').value; draw(); }
+  last = now; requestAnimationFrame(loop);
+}
+$('play').addEventListener('click', () => { running = !running; $('play').setAttribute('aria-pressed', String(running)); $('play').textContent = running ? 'Stop the machine' : 'Run the machine'; });
+$('step').addEventListener('click', () => { for (let i = 0; i < 10; i++) { t += 0.1; draw(); } });
+
+// fill the paper with the last three days before the first frame, so there is a curve to see
+// the first station, with its paper already holding the last three days
+setStation(T.STATIONS[location.hash.slice(1)] ? location.hash.slice(1) : 'sf');
+describeHarbours();
+// on a narrow screen, open the machine at the pen and paper, the part that shows the tide
+const wide = document.querySelector('.wide'); wide.scrollLeft = wide.scrollWidth;
+if (!still) { running = true; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = 'Stop the machine'; }
+requestAnimationFrame((n) => { last = n; requestAnimationFrame(loop); });
+</script>
+</body>
+</html>

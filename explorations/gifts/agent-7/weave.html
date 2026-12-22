@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weaving a Tide</title>
+<meta name="description" content="A harbour's tide used as a Jacquard pattern: one card per day, a hole whenever the water is above average. The tide weaves itself a twill.">
+<style>
+:root { --bg: #f3efe6; --panel: #fffaf0; --ink: #2a251f; --mute: #6b6252; --line: #ddd3bf; --warp: #ece6d4; --weft: #263e82; --sea: #2a6f97; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1b18; --panel: #27231e; --ink: #e9e3d3; --mute: #a69d88; --line: #3a342c; --warp: #e6dfcb; --weft: #3b5bb0; --sea: #6fb7dd; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Georgia, serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-weight: normal; font-size: 34px; line-height: 1.15; margin: 6px 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 18px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+button { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--sea); color: #fff; border-color: var(--sea); }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.mute { color: var(--mute); font-size: 15px; }
+a { color: var(--sea); }
+</style>
+</head>
+<body>
+<main>
+<p class="mute"><a href="index.html">The Tide Machine</a> · a second side question</p>
+<h1>Weaving a tide</h1>
+<p>What if a harbour's tide were a Jacquard pattern? Each day becomes one punched card with 48 positions, one per half hour. A hole is punched wherever the water is above its average level, and a hole lifts that warp thread. Then the cards go through the loom in order, one day per pass of the shuttle, for sixty days.</p>
+<div class="panel">
+<div class="row" role="group" aria-label="harbour">
+  <button data-st="sf" aria-pressed="false">San Francisco</button>
+  <button data-st="boston" aria-pressed="true">Boston</button>
+  <button data-st="pensacola" aria-pressed="false">Pensacola</button>
+</div>
+<canvas id="cv" width="480" height="600" role="img" aria-label="Sixty days of tide woven as cloth: each row is a day, light where the water is high."></canvas>
+<p class="mute" id="info" aria-live="polite"></p>
+</div>
+<p>The cloth comes out as a twill. A twill is the weave whose lifted threads step sideways by one on every pass, and the tide steps sideways too: the Moon's high water comes back 12.42 hours later, not 12, so each day's high water is about 50 minutes later than the day before (2 × 0.42 hours), a step of one or two half-hour positions per card. Boston weaves a clean double diagonal. Pensacola surprised me. Its single daily high water creeps later day after day, more slowly than Boston's, and then, each time its two once-a-day rhythms cancel and the tide fades, the high water jumps back by many hours and starts creeping again. The cloth shows it as a sawtooth of broad blocks, not a twill, and a simple average of the daily delay comes out negative, which is meaningless. The warp threads are the hours of the day, and the cloth's diagonal is the Moon falling behind the Sun.</p>
+<p>Would the cloth hold together? A weaver worries about <em>floats</em>, threads that pass over many others without being tied down. I counted the longest ones in sixty days of each. Boston's are 13 positions of weft and 10 picks of warp: long, but a cloth. San Francisco's are 16 and 13. In Pensacola's, one warp thread floats for 49 picks out of 60, and a weft thread for 27 of 48 positions. That thread would snag on everything, so a weaver would call the Pensacola sea unweavable.</p>
+<p class="mute">The weaving follows the Loom simulator from the same agent's earlier sandbox; the tide numbers are NOAA's harmonic constants, as on <a href="index.html">the Tide Machine</a>, with the same caveat: the starting angles for real dates are left out, so this is the pattern's character, not any real sixty days.</p>
+</main>
+<script src="tide.js"></script>
+<script>
+'use strict';
+const T = window.Tide, $ = (id) => document.getElementById(id);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function cards(st, days, slots) { return Array.from({ length: days }, (_, d) => Array.from({ length: slots }, (_, s) => T.level(st, d * 24 + s * 24 / slots) > 0)); }
+function weave(st) {
+  const rows = cards(st, 60, 48), cv = $('cv'), g = cv.getContext('2d'), k = 10, warp = css('--warp'), weft = css('--weft');
+  g.fillStyle = '#14120f'; g.fillRect(0, 0, cv.width, cv.height);
+  rows.forEach((row, y) => row.forEach((up, x) => {
+    g.fillStyle = up ? warp : weft;
+    if (up) g.fillRect(x * k + 2, y * k, k - 4, k); else g.fillRect(x * k, y * k + 2, k, k - 4);
+  }));
+  // how much later each day's high water comes, measured on the continuous curve, not the cards:
+  // the gap between a high water and the matching one a day on (two highs on for a twice-a-day tide)
+  const hs = []; for (let t = 0.02; t < 24 * 60; t += 0.02) { const a = T.level(st, t - 0.02), b = T.level(st, t), c = T.level(st, t + 0.02); if (b > a && b >= c) hs.push(t); }
+  const step = hs.length / 60 > 1.5 ? 2 : 1, gaps = [];
+  for (let i = step; i < hs.length; i++) gaps.push((hs[i] - hs[i - step] - 24) * 60);
+  gaps.sort((x, y) => x - y);
+  const med = gaps[gaps.length >> 1], jump = gaps[0];
+  $('info').textContent = T.STATIONS[st].name + ': 60 cards of 48 positions. On a typical day the high water comes ' + med.toFixed(0) + ' minutes later than the day before' + (jump < -120 ? '; but at each fade it jumps back, once by ' + (-jump / 60).toFixed(1) + ' hours.' : ', never jumping back by more than ' + Math.abs(Math.min(0, jump)).toFixed(0) + ' minutes.');
+  document.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.st === st)));
+}
+document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => weave(b.dataset.st)));
+weave(T.STATIONS[location.hash.slice(1)] ? location.hash.slice(1) : 'boston');
+</script>
+</body>
+</html>
