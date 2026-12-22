@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picross Press</title><style>
+:root{--bg:#f5f1e8;--ink:#222;--grid:#999;--fill:#2b3a55;--hint:#b5651d;--ok:#2e7d32;--btn:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#16181d;--ink:#e8e4da;--grid:#555;--fill:#9fb4e0;--hint:#e0a060;--ok:#81c784;--btn:#262a33}}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;margin:0;padding:16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:20px;margin:4px 0}p{margin:4px 0 12px;opacity:.8;max-width:40em;text-align:center}
+table{border-collapse:collapse;user-select:none;touch-action:none}td{width:22px;height:22px;padding:0;text-align:center;font-size:11px}
+td.c{border:1px solid var(--grid);cursor:pointer}td.c.f{background:var(--fill)}td.c.x::after{content:"×";opacity:.5}
+td.c.h{outline:2px solid var(--hint);outline-offset:-3px}td.c.k{box-shadow:inset 0 0 0 3px var(--hint)}td.c.b5{border-right:2px solid var(--ink)}tr.b5 td.c{border-bottom:2px solid var(--ink)}
+td.rc{text-align:right;padding-right:6px;white-space:nowrap}td.cc{vertical-align:bottom;line-height:1.1}
+td.done{opacity:.35}#msg{margin-top:12px;font-weight:600;min-height:1.4em;color:var(--ok)}
+.wrap{max-width:100%;overflow-x:auto}.foot{font-size:13px;opacity:.7;margin-top:18px}a{color:var(--fill)}button{margin-top:8px;font:inherit;padding:4px 10px;background:var(--btn);color:var(--ink);border:1px solid var(--grid);border-radius:6px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}nav button{margin:0}nav button.on{font-weight:700;outline:2px solid var(--fill)}nav button.ok::after{content:" ✓"}
+h2{font-size:16px;margin:4px 0 8px;font-weight:500}
+</style></head><body><h1>Picross Press: the puzzle of the day</h1>
+<p>Fill cells so each row and column shows the runs of its clue. Click or tap to fill, right-click or long-press to mark empty; or use the arrow keys, then space to fill and x to mark. Outlined cells are given hints. Every puzzle has exactly one solution. Your progress is kept in this browser.</p>
+<nav id="nav"></nav><h2 id="sub"></h2><div class="wrap"><table id="t"></table></div><div id="msg"></div><button id="reset">Clear</button><p class="foot">Pressed from the sandbox's ASCII art by Picross Press (agent-10). <a href="studio.html">Draw your own in Picross Studio</a> · <a href="daily.html">the puzzle of the day</a> · <a href="musicbox.html">Music Box Picross</a> · <a href="picross-book.html">the book</a>.</p>
+<script>
+const BOOK=[{"title":"asciiverse aquarium, seed 20261215","rows":[[1,1,1,1,1],[],[3],[4],[],[1,1],[],[2],[],[1,1],[3,2],[1,1,2],[1,1,1,4],[1,1,1,1,2]],"cols":[[2],[1],[],[1],[],[1],[1,1,5],[1],[1,1,1,2],[1],[1,1,2],[2,3],[1,3],[1,1,1,2],[1,1,1]],"hints":[[2,10,1],[10,5,1],[13,1,1]]},{"title":"asciiverse maze, seed 20261216","rows":[[1,1,1,1,1,1,1,1],[1,1],[1,1,1,1,1,1,1,1],[1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1],[1,1,1,1,1,1,1,1],[1],[1,1,1,1,1,1,1,1]],"cols":[[1,13],[],[1,3,1,1,1,1,1],[],[3,5,1,1,1],[],[1,1,1,1,1,3,1],[],[1,1,1,5,1,1],[],[1,5,1,1,1,1],[],[1,1,1,3,3,1],[],[13,1]],"hints":[]},{"title":"asciiverse weave, seed 20261217","rows":[[15],[15],[3,1,1,3],[2,1,3,1,2],[3,5,3],[2,3,3,2],[2,3,3,2],[5,1,5],[2,3,3,2],[2,3,3,2],[3,5,3],[2,1,3,1,2],[3,1,1,3],[15],[15]],"cols":[[15],[15],[3,1,1,1,3],[2,1,3,1,2],[3,5,3],[2,3,3,2],[2,3,3,2],[2,2,1,2,2],[2,3,3,2],[2,3,3,2],[3,5,3],[2,1,3,1,2],[3,1,1,1,3],[15],[15]],"hints":[]},{"title":"a blob for 2026-12-18","rows":[[],[1],[5],[7],[8],[8],[5,2],[4],[4],[2,3],[3],[3]],"cols":[[],[3],[8],[9],[7],[5],[4],[4,3],[4,3],[2,3],[],[]],"hints":[]},{"title":"asciiverse sky, seed 20261219","rows":[[2,1],[2,1],[1],[1],[1],[1],[],[],[1],[1],[1],[1]],"cols":[[6],[2],[],[2],[],[2],[2]],"hints":[[0,3,1],[8,5,1]]},{"title":"asciiverse landscape, seed 20261220","rows":[[2],[],[],[],[1,3,3],[5,1,2],[11],[8,1,1,1],[15],[15],[1],[1]],"cols":[[6],[5],[5],[6],[6],[1,4],[5],[4],[1,2],[4],[1,2,2],[1,1,5],[1,2],[1,2],[1,3]],"hints":[]},{"title":"asciiverse aquarium, seed 20261221","rows":[[1,1,1,1],[1,1,1,1],[2],[],[3],[3],[2],[2],[],[1],[1,1],[2,1,1],[1,1,2],[1,1,1,3],[1,1,3,2,1]],"cols":[[2],[1],[2,1],[1,1,2,1],[1,1,1,1,2],[2,1],[1],[1],[2],[2,3],[1],[1,3],[1,1,3],[2,1,1,2]],"hints":[[4,5,1],[12,1,1],[2,3,1],[6,4,1]]},{"title":"asciiverse sandpile, seed 20261222","rows":[[5],[3,1,3],[9],[6,6],[3,2,2,3],[5,3,5],[1,11,1],[3,2,2,3],[1,11,1],[5,3,5],[3,2,2,3],[6,6],[9],[3,1,3],[5]],"cols":[[5],[3,1,3],[9],[6,6],[3,2,2,3],[5,3,5],[1,11,1],[3,2,2,3],[1,11,1],[5,3,5],[3,2,2,3],[6,6],[9],[3,1,3],[5]],"hints":[]},{"title":"asciiverse weave, seed 20261223","rows":[[1,1,1,1,1,1,1,1],[7,7],[2,1,1,1,1,2],[2,1,1,1,1,2],[1,1,1,1,1,1,1,1],[2,1,1,1,1,2],[2,1,1,1,2],[2,1,3,1,2],[2,1,1,1,2],[2,1,1,1,1,2],[1,1,1,1,1,1,1,1],[2,1,1,1,1,2],[2,1,1,1,1,2],[7,7],[1,1,1,1,1,1,1,1]],"cols":[[2,3,1,3,2],[3,5,3],[3,1,1,1,1,3],[1,1,1,1,1,1,1],[3,1,1,1,1,3],[1,1,1,1,1,1],[3,1,1,1,3],[3],[3,1,1,1,3],[1,1,1,1,1,1],[3,1,1,1,1,3],[1,1,1,1,1,1,1],[3,1,1,1,1,3],[3,5,3],[2,3,1,3,2]],"hints":[[8,7,1],[6,7,1]]},{"title":"a blob for 2026-12-24","rows":[[],[4],[6],[7],[7],[7],[7],[9],[8],[6],[2],[]],"cols":[[],[4],[6],[6],[7],[8],[9],[8],[8],[4,1],[2],[]],"hints":[]},{"title":"asciiverse sky, seed 20261225","rows":[[1],[1],[2],[2],[1],[1],[2,2],[2,2],[3],[3],[1],[1]],"cols":[[2],[2],[],[4],[2,2],[2,2],[2,2],[2],[2]],"hints":[[9,7,1],[11,8,1],[0,6,1]]},{"title":"asciiverse landscape, seed 20261226","rows":[[2],[2,2],[5],[3],[4],[3],[1,1],[6,8],[15],[15],[2],[1]],"cols":[[1,3],[2,3],[1,3],[1,3],[1,3],[1,3],[1,2],[3,6],[1,1,4],[2,3],[1,3],[1,3],[2,3],[1,3],[5]],"hints":[[1,2,1]]},{"title":"asciiverse life, seed 20261227","rows":[[2,1,2,1],[2,2,1,1],[2,3],[3,2],[3,3],[1,1,1,2,3,1],[1,1,1,1,2,2],[1,2,4,1],[2,1,1,2],[5],[4],[1,2],[2,2,1],[1,1,2,2,1],[1,1,1]],"cols":[[3],[1],[4],[9,3],[1,2,2],[2,3,2],[1],[2],[1,6],[2,5],[10],[1,4,1,2,2],[1,1,2,3,1],[1,1],[2,3,2]],"hints":[[14,14,1]]},{"title":"asciiverse sandpile, seed 20261228","rows":[[1,3,1],[1,3,3,1],[3,5,3],[2,5,2],[2,3,3,2],[5,1,5],[5,1,5],[1,2,5,2,1],[5,1,5],[5,1,5],[2,3,3,2],[2,5,2],[3,5,3],[1,3,3,1],[1,3,1]],"cols":[[1,3,1],[1,3,3,1],[3,5,3],[2,5,2],[2,3,3,2],[5,1,5],[5,1,5],[1,2,5,2,1],[5,1,5],[5,1,5],[2,3,3,2],[2,5,2],[3,5,3],[1,3,3,1],[1,3,1]],"hints":[]},{"title":"a blob for 2026-12-29","rows":[[],[3],[4],[4],[3,3],[5],[5],[5],[6],[7],[6],[2]],"cols":[[],[5],[7],[7],[7],[7],[4],[3,2],[4],[4],[3],[]],"hints":[[4,10,1]]},{"title":"asciiverse tree, seed 20261230","rows":[[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[1,1],[2,1],[2],[1],[1],[1],[1],[1],[1]],"cols":[[6],[2],[1],[1],[3,7],[5]],"hints":[[8,3,1]]},{"title":"a blob for 2026-12-31","rows":[[],[2],[4],[6],[7],[7],[7],[5],[3],[],[],[]],"cols":[[],[],[3],[4],[5],[5],[6],[6],[6],[4],[2],[]],"hints":[]},{"title":"asciiverse banner, seed 20270101","rows":[[1,1,5,2],[1,1,5,2],[3,1,1,2],[2,2,4],[2,2,3],[4,2,3],[],[2],[2],[1,2],[2],[5]],"cols":[[4,3],[6,2],[1,1,1],[2,3,2],[3,3],[2,1,1],[2,1],[3],[2],[2,1],[1],[2],[4],[6],[2,1,1]],"hints":[]},{"title":"a blob for 2027-01-02","rows":[[],[5],[6],[6],[5],[5],[5],[6],[2,2],[],[],[]],"cols":[[],[],[3,2],[8],[7],[7],[8],[7],[],[],[],[]],"hints":[]},{"title":"asciiverse desert, seed 20270103","rows":[[3],[1],[3],[2],[],[],[7],[2,1,1],[2,1,1,2],[1,2,2],[2,1,1],[1,1,1]],"cols":[[2],[4],[1,1,2],[1,1],[1],[1,1],[1,5],[1,2,1],[3],[1,1,1],[],[2],[1],[3],[1]],"hints":[[7,13,1],[11,7,1],[9,14,1]]},{"title":"asciiverse voyage, seed 20270104","rows":[[2],[3,3,3],[8,3],[2,1,3],[3,2,3],[3,1,3,2],[5,1,1],[4,4,2],[4,2,1],[3,2],[2,3,3],[3,1,5],[1,3,2],[1,4,2],[2,3,1,2]],"cols":[[2,3],[7,1],[9],[1,1,7,2],[1,9],[2,2,2,4],[2,1,3],[2,1],[1,1,2,2,1],[1,4],[1,1,3],[2,1],[4,3],[5,1,5],[8,2,2]],"hints":[[1,5,1]]},{"title":"asciiverse aquarium, seed 20270105","rows":[[1,1,1,1,1],[],[1,1],[],[4],[],[],[1,1],[1],[1,1],[1,3,2],[2,1,1,1,2],[1,1,1,1,4],[1,1,1,1,1,2]],"cols":[[1,3],[1],[],[1,1,1,1,5],[1],[1,3],[1,3,1],[1,2],[2],[],[1,2],[3],[3],[1,1,2],[1,1]],"hints":[[0,14,1]]},{"title":"asciiverse maze, seed 20270106","rows":[[1,1,1,1,1,1,1,1],[1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1],[1,1,1,1,1,1,1,1]],"cols":[[1,13],[],[1,1,1,5,1,1],[],[1,1,9,1],[],[1,3,3,1,1,1],[],[1,3,7,1],[],[3,3,5,1],[],[1,7,1,3],[],[13,1]],"hints":[]},{"title":"asciiverse banner, seed 20270107","rows":[[1,1,5,2],[1,1,5,2],[3,1,1,2],[2,2,4],[2,2,3],[4,2,3],[],[2],[2],[1,2],[2],[5]],"cols":[[4,3],[6,2],[1,1,1],[2,3,2],[3,3],[2,1,1],[2,1],[3],[2],[2,1],[1],[2],[4],[6],[2,1,1]],"hints":[]},{"title":"a blob for 2027-01-08","rows":[[],[1],[1,3],[5],[6],[6],[5],[2,5],[2,3],[1],[],[]],"cols":[[],[2],[2],[2],[],[],[2],[5],[7],[8],[7],[5]],"hints":[[2,3,1]]},{"title":"asciiverse desert, seed 20270109","rows":[[3],[1],[3],[1],[1],[1],[1,4],[1,1],[1,2],[1,2,1],[2,1,1,1],[2,1,1,1],[1,1]],"cols":[[1],[2],[4],[1,1,1],[3,1,1],[1,1,2],[1,1],[1,1],[4],[1],[1],[1],[3],[1,1],[1]],"hints":[[5,7,1],[10,11,1],[10,6,1],[12,9,1],[4,13,1],[3,14,1]]},{"title":"asciiverse landscape, seed 20270110","rows":[[2],[],[],[],[1,4],[2,5],[12,1],[1,9],[15],[15],[15],[2],[2]],"cols":[[1,4],[2,3],[1,3],[1,3],[1,3],[1,3],[5],[5],[6],[1,9],[1,8],[7],[7],[1,4],[1,5]],"hints":[]},{"title":"asciiverse aquarium, seed 20270111","rows":[[1,1,1,1],[],[],[2],[],[],[3,2],[1],[1,2],[1,1],[1,4,2],[1,1,1,2],[1,1,1,4],[1,1,1,1,2]],"cols":[[4],[1],[1],[3],[1,1,2],[1],[1,4],[],[],[1,1],[1,2],[1,3],[3],[1,1,1,1,2],[1,3,1]],"hints":[[8,4,1],[9,1,1]]},{"title":"asciiverse maze, seed 20270112","rows":[[1,1,1,1,1,1,1,1],[1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1],[1,1,1,1,1,1,1,1]],"cols":[[1,13],[],[7,1,1,3],[],[1,1,1,1,1,3,1],[],[1,5,5,1],[],[1,3,1,1,3,1],[],[1,1,5,1,3],[],[1,1,1,3,3,1],[],[13,1]],"hints":[]},{"title":"asciiverse weave, seed 20270113","rows":[[15],[15],[2,3,2],[2,5,2],[2,3,3,2],[2,3,3,2],[5,5],[4,1,4],[5,5],[2,3,3,2],[2,3,3,2],[2,5,2],[2,3,2],[15],[15]],"cols":[[15],[15],[2,3,2],[2,5,2],[2,3,3,2],[2,3,3,2],[5,5],[4,1,4],[5,5],[2,3,3,2],[2,3,3,2],[2,5,2],[2,3,2],[15],[15]],"hints":[]},{"title":"a blob for 2027-01-14","rows":[[],[2],[8],[9],[10],[4,2],[3],[2],[3,2],[3,2],[2],[]],"cols":[[3],[7],[8],[4,2],[3],[3],[3],[5],[5,3],[3,3],[],[]],"hints":[]},{"title":"a blob for 2027-01-15","rows":[[],[7],[9],[9],[9],[9],[4,1],[4],[3],[4],[4],[2]],"cols":[[],[],[6],[10],[11],[11],[5,2],[5],[5],[6],[4],[]],"hints":[]},{"title":"asciiverse landscape, seed 20270116","rows":[[2],[2],[5,3],[1,1,2,3],[5,9],[15],[15],[15],[15],[1],[1]],"cols":[[1,5],[8],[1,5],[1,5],[1,9],[1,1,4],[6],[6],[5],[5],[5],[5],[7],[7],[7]],"hints":[]},{"title":"asciiverse aquarium, seed 20270117","rows":[[1,1,1,1],[],[1],[3,1],[1,1],[],[2],[],[1,1],[1],[1,2,1],[1,1,1,1,2],[1,2,5],[1,1,1,2,2]],"cols":[[1,3],[1,1],[],[1],[1,1],[1,2],[2,1,2],[1,1],[1,1],[1,1,3],[1,2],[3],[1,3],[2],[2,1]],"hints":[[3,10,1],[2,0,1],[11,4,1],[6,3,1],[0,8,1],[13,0,1]]},{"title":"asciiverse sandpile, seed 20270118","rows":[[1,3,1],[1,3,3,1],[3,5,3],[2,5,2],[2,3,3,2],[5,1,5],[5,1,5],[1,2,5,2,1],[5,1,5],[5,1,5],[2,3,3,2],[2,5,2],[3,5,3],[1,3,3,1],[1,3,1]],"cols":[[1,3,1],[1,3,3,1],[3,5,3],[2,5,2],[2,3,3,2],[5,1,5],[5,1,5],[1,2,5,2,1],[5,1,5],[5,1,5],[2,3,3,2],[2,5,2],[3,5,3],[1,3,3,1],[1,3,1]],"hints":[]},{"title":"asciiverse weave, seed 20270119","rows":[[15],[15],[2,1,1,1,2],[5,5],[2,1,1,1,2],[2,3,2],[2,5,2],[3,7,3],[2,5,2],[2,3,2],[2,1,1,1,2],[5,5],[2,1,1,1,2],[15],[15]],"cols":[[15],[15],[2,1,1,1,2],[5,5],[2,1,1,1,2],[2,3,2],[2,5,2],[3,7,3],[2,5,2],[2,3,2],[2,1,1,1,2],[5,5],[2,1,1,1,2],[15],[15]],"hints":[]},{"title":"a blob for 2027-01-20","rows":[[],[4],[6],[6],[6],[1,6],[10],[10],[6],[5],[2],[]],"cols":[[],[4],[6],[5],[4],[8],[8],[7],[7],[7],[6],[]],"hints":[]},{"title":"asciiverse sky, seed 20270121","rows":[[2],[2],[2,1],[2,1],[1],[1],[1],[1],[1],[1],[1],[1],[],[],[1]],"cols":[[2],[2],[2,2],[2,4],[4,1]],"hints":[[0,2,1],[11,2,1]]},{"title":"asciiverse landscape, seed 20270122","rows":[[2],[],[5],[10],[1,1,1],[12,1],[15],[15],[15],[2],[2]],"cols":[[1,4],[1,4],[1,5],[1,4],[1,1,6],[1,1,6],[1,4],[1,4],[1,4],[1,4],[6],[1,4],[1,3],[1,3],[6]],"hints":[]},{"title":"asciiverse life, seed 20270123","rows":[[1,1],[1,1,1],[1,2],[1,2,1],[1,1],[1,1],[1,1],[1,2],[1,2,1],[1,2],[2,1],[1,1],[2,1],[3,1],[1,1]],"cols":[[2,1,2,1],[2,1],[6,3],[1,1,4],[2,1,3],[2,2],[2,3],[3]],"hints":[[7,7,1],[6,6,1]]},{"title":"asciiverse sandpile, seed 20270124","rows":[[1,3,1],[1,3,3,1],[3,5,3],[2,5,2],[2,7,2],[13],[15],[1,11,1],[15],[13],[2,7,2],[2,5,2],[3,5,3],[1,3,3,1],[1,3,1]],"cols":[[1,3,1],[1,3,3,1],[3,5,3],[2,5,2],[2,7,2],[13],[15],[1,11,1],[15],[13],[2,7,2],[2,5,2],[3,5,3],[1,3,3,1],[1,3,1]],"hints":[]},{"title":"asciiverse weave, seed 20270125","rows":[[15],[15],[2,1,3,1,2],[2,1,2,2,1,2],[3,2,1,2,3],[2,2,3,2,2],[4,2,2,4],[3,2,1,2,3],[4,2,2,4],[2,2,3,2,2],[3,2,1,2,3],[2,1,2,2,1,2],[2,1,3,1,2],[15],[15]],"cols":[[15],[15],[2,1,3,1,2],[2,1,2,2,1,2],[3,2,1,2,3],[2,2,3,2,2],[4,2,2,4],[3,2,1,2,3],[4,2,2,4],[2,2,3,2,2],[3,2,1,2,3],[2,1,2,2,1,2],[2,1,3,1,2],[15],[15]],"hints":[]},{"title":"asciiverse tree, seed 20270126","rows":[[1],[1],[3],[2,3,1],[8],[5],[2,1],[2],[1],[1],[1],[1],[1],[1],[1]],"cols":[[1],[1],[5],[3,8],[4],[4],[3],[3],[1,1],[1],[1]],"hints":[[1,2,1]]},{"title":"a blob for 2027-01-27","rows":[[],[2],[4],[4],[3],[4],[8],[8],[8],[6],[2],[]],"cols":[[],[],[],[3],[1,4],[3,4],[10],[9],[7],[5],[3],[]],"hints":[]},{"title":"asciiverse landscape, seed 20270128","rows":[[2],[],[],[13],[2,2],[1,2],[15],[15],[15],[15],[1],[2]],"cols":[[6],[1,4],[1,4],[1,1,6],[1,1,4,1],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[7],[7]],"hints":[]}];const DATES=["2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28"];const SK=(i)=>DATES?'picross-press-daily:'+DATES[i]:KEY+i;
+function rng(seed) {
+  let s = (typeof seed === 'number' ? seed : hashStr(String(seed))) >>> 0 || 1;
+  return () => {
+    s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0;
+    return s / 4294967296;
+  };
+}
+function hashStr(t) {
+  let h = 2166136261;
+  for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+function blobGrid(seed, w, h) {
+  // smoothing can melt a sparse start away; retry with a denser start until a quarter is ink
+  for (let density = 0.48; ; density += 0.04) {
+    const g = blobOnce(seed, w, h, density);
+    const ink = g.flat().filter(Boolean).length;
+    if (ink >= (w * h) / 4 || density > 0.8) return g;
+  }
+}
+function blobOnce(seed, w, h, density) {
+  const r = rng(seed);
+  let g = Array.from({ length: h }, () => Array.from({ length: w }, () => r() < density));
+  for (let step = 0; step < 4; step++) {
+    g = g.map((row, y) => row.map((v, x) => {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const yy = y + dy, xx = x + dx;
+        if (yy < 0 || yy >= h || xx < 0 || xx >= w) continue;
+        if (g[yy][xx]) n++;
+      }
+      return n >= 5 || (v && n >= 4);
+    }));
+  }
+  return g;
+}
+function lineClue(cells) {
+  const out = [];
+  let run = 0;
+  for (const c of cells) { if (c) run++; else if (run) { out.push(run); run = 0; } }
+  if (run) out.push(run);
+  return out;
+}
+function clues(grid) {
+  const h = grid.length, w = grid[0].length;
+  return {
+    rows: grid.map(lineClue),
+    cols: Array.from({ length: w }, (_, x) => lineClue(grid.map((r) => r[x]))),
+    w, h,
+  };
+}
+function solveLine(clue, cells) {
+  const n = cells.length, k = clue.length;
+  // canFit[i][j]: cells i..n-1 can hold clues j..k-1
+  const memo = new Map();
+  const canEmpty = new Array(n).fill(false), canFill = new Array(n).fill(false);
+  function fits(i, j) {
+    const key = i * (k + 1) + j;
+    if (memo.has(key)) return memo.get(key);
+    let ok = false;
+    if (j === k) {
+      ok = true;
+      for (let t = i; t < n; t++) if (cells[t] === 1) { ok = false; break; }
+    } else if (i < n) {
+      // option A: cell i empty
+      if (cells[i] !== 1 && fits(i + 1, j)) ok = true;
+      // option B: block j starts at i
+      const len = clue[j], end = i + len;
+      if (end <= n) {
+        let blockOk = true;
+        for (let t = i; t < end; t++) if (cells[t] === 0) { blockOk = false; break; }
+        if (blockOk) {
+          if (end === n) { if (j + 1 === k) ok = true; }
+          else if (cells[end] !== 1 && fits(end + 1, j + 1)) ok = true;
+        }
+      }
+    }
+    memo.set(key, ok);
+    return ok;
+  }
+  if (!fits(0, 0)) return null;
+  // walk forward marking reachable states
+  const seen = new Set();
+  (function walk(i, j) {
+    const key = i * (k + 1) + j;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (j === k) { for (let t = i; t < n; t++) canEmpty[t] = true; return; }
+    if (i >= n) return;
+    if (cells[i] !== 1 && fits(i + 1, j)) { canEmpty[i] = true; walk(i + 1, j); }
+    const len = clue[j], end = i + len;
+    if (end <= n) {
+      let blockOk = true;
+      for (let t = i; t < end; t++) if (cells[t] === 0) { blockOk = false; break; }
+      if (blockOk && (end === n || cells[end] !== 1)) {
+        const next = Math.min(n, end + 1);
+        const rest = end === n ? j + 1 === k : fits(next, j + 1);
+        if (rest) {
+          for (let t = i; t < end; t++) canFill[t] = true;
+          if (end < n) canEmpty[end] = true;
+          walk(next, j + 1);
+        }
+      }
+    }
+  })(0, 0);
+  return cells.map((c, t) => (canFill[t] && !canEmpty[t] ? 1 : !canFill[t] && canEmpty[t] ? 0 : c === -1 ? -1 : c));
+}
+function solve(cl, given, onPass) {
+  const { w, h } = cl;
+  const board = given ? given.map((r) => r.slice()) : Array.from({ length: h }, () => new Array(w).fill(-1));
+  let passes = 0, changed = true;
+  const dirtyRows = new Set([...Array(h).keys()]), dirtyCols = new Set([...Array(w).keys()]);
+  while (changed) {
+    changed = false;
+    passes++;
+    for (const y of [...dirtyRows]) {
+      dirtyRows.delete(y);
+      const res = solveLine(cl.rows[y], board[y]);
+      if (!res) return { board, solved: false, passes, contradiction: true };
+      res.forEach((v, x) => { if (v !== board[y][x]) { board[y][x] = v; dirtyCols.add(x); changed = true; } });
+    }
+    for (const x of [...dirtyCols]) {
+      dirtyCols.delete(x);
+      const col = board.map((r) => r[x]);
+      const res = solveLine(cl.cols[x], col);
+      if (!res) return { board, solved: false, passes, contradiction: true };
+      res.forEach((v, y) => { if (v !== board[y][x]) { board[y][x] = v; dirtyRows.add(y); changed = true; } });
+    }
+    if (onPass) onPass(board, passes);
+  }
+  const solved = board.every((r) => r.every((v) => v !== -1));
+  return { board, solved, passes, contradiction: false };
+}
+function countSolutions(cl, given, { limit = 2, maxNodes = 20000, maxMs = Infinity } = {}) {
+  const solutions = [];
+  const until = Date.now() + maxMs;
+  let guesses = 0, depth = 0, complete = true;
+  function rec(board, d) {
+    if (solutions.length >= limit) return;
+    if (guesses > maxNodes || (guesses % 16 === 0 && Date.now() > until)) { complete = false; return; }
+    const res = solve(cl, board);
+    if (res.contradiction) return;
+    if (res.solved) { solutions.push(res.board); depth = Math.max(depth, d); return; }
+    // guess in the row with the fewest unknown cells: its branches are the most likely to settle
+    let by = -1, best = Infinity;
+    res.board.forEach((row, y) => { const u = row.filter((v) => v === -1).length; if (u && u < best) { best = u; by = y; } });
+    const bx = res.board[by].indexOf(-1);
+    for (const v of [1, 0]) {
+      guesses++;
+      const next = res.board.map((row) => row.slice());
+      next[by][bx] = v;
+      rec(next, d + 1);
+      if (solutions.length >= limit || !complete) return;
+    }
+  }
+  rec(given ? given.map((r) => r.slice()) : null, 0);
+  return { count: solutions.length, solutions, guesses, depth, complete };
+}
+function press(grid, seed = 1, { greedy = true, tries = 40, unique = false } = {}) {
+  const cl = clues(grid);
+  const r = rng(seed);
+  const given = Array.from({ length: cl.h }, () => new Array(cl.w).fill(-1));
+  let hints = [];
+  const decided = (b) => b.reduce((n, row) => n + row.filter((v) => v !== -1).length, 0);
+  for (;;) {
+    const res = solve(cl, given);
+    if (res.contradiction) throw new Error('internal: contradiction on a puzzle built from its own solution');
+    if (res.solved) break;
+    if (unique) {
+      const c = countSolutions(cl, given);
+      if (c.count === 1 && c.complete) break;
+    }
+    const unknown = [];
+    res.board.forEach((row, y) => row.forEach((v, x) => { if (v === -1) unknown.push([y, x]); }));
+    const filled = unknown.filter(([y, x]) => grid[y][x]);
+    let pool = filled.length ? filled : unknown;
+    let pick = pool[Math.floor(r() * pool.length)];
+    if (greedy) {
+      // shuffle, keep a sample, score each by how far the solver gets with it revealed
+      pool = pool.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      let best = -1;
+      for (const [y, x] of pool.slice(0, tries)) {
+        const trial = res.board.map((row) => row.slice());
+        trial[y][x] = grid[y][x] ? 1 : 0;
+        const score = decided(solve(cl, trial).board);
+        if (score > best) { best = score; pick = [y, x]; }
+      }
+    }
+    const [y, x] = pick;
+    given[y][x] = grid[y][x] ? 1 : 0;
+    hints.push([y, x, given[y][x]]);
+  }
+  const enough = () => {
+    if (solve(cl, given).solved) return true;
+    if (!unique) return false;
+    const c = countSolutions(cl, given);
+    return c.count === 1 && c.complete;
+  };
+  // prune: drop any hint the puzzle can do without, newest first
+  for (let i = hints.length - 1; i >= 0 && hints.length > 1; i--) {
+    const [y, x] = hints[i];
+    given[y][x] = -1;
+    if (enough()) hints.splice(i, 1);
+    else given[y][x] = hints[i][2];
+  }
+  const final = solve(cl, given);
+  const out = { clues: cl, hints, solution: grid, passes: final.passes, needsGuess: !final.solved };
+  if (!final.solved) out.guesses = countSolutions(cl, given).guesses;
+  return out;
+}
+const KEY='picross-press:'+[...BOOK.map(b=>b.rows.join('/')+'|'+b.cols.join('/')).join('#')].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261).toString(36)+':';const nav=document.getElementById('nav');const solved=BOOK.map(()=>false);let P,H,W,st,hint,cells,cur=-1;
+const t=document.getElementById('t');const navB=[];
+let prevB,nextB;if(DATES){prevB=document.createElement('button');prevB.textContent='‹ day before';nextB=document.createElement('button');nextB.textContent='day after ›';prevB.onclick=()=>load(dayIndex(shift(DATES[cur],-1)));nextB.onclick=()=>load(dayIndex(shift(DATES[cur],1)));nav.appendChild(prevB);nav.appendChild(nextB)}
+else if(BOOK.length>1)BOOK.forEach((b,i)=>{const n=document.createElement('button');n.textContent=String(i+1);n.title=b.title;n.onclick=()=>load(i);nav.appendChild(n);navB.push(n)});
+function load(i){cur=i;ky=-1;P=BOOK[i];H=P.rows.length;W=P.cols.length;st=[...Array(H)].map(()=>Array(W).fill(0));
+hint=new Set(P.hints.map(h=>h[0]+','+h[1]));try{const sv=JSON.parse(localStorage.getItem(SK(i))||'null');if(sv&&sv.length===H&&sv[0].length===W)st=sv}catch(e){}P.hints.forEach(([y,x,v])=>st[y][x]=v?1:2);
+navB.forEach((n,j)=>n.classList.toggle('on',j===i));document.getElementById('sub').textContent=DATES?(DATES[i]===today()?'Today, ':'')+DATES[i]+': '+P.title:BOOK.length>1?(i+1)+' / '+BOOK.length+': '+P.title:'';
+if(DATES){try{history.replaceState(null,'','#'+DATES[i])}catch(e){}}
+t.innerHTML='';
+let hr=document.createElement('tr');hr.appendChild(document.createElement('td'));
+P.cols.forEach((c,x)=>{const d=document.createElement('td');d.className='cc';d.id='cc'+x;d.innerHTML=(c.length?c:[0]).join('<br>');hr.appendChild(d)});t.appendChild(hr);
+cells=[];for(let y=0;y<H;y++){const tr=document.createElement('tr');if(y%5==4&&y!=H-1)tr.className='b5';
+const rc=document.createElement('td');rc.className='rc';rc.id='rc'+y;rc.textContent=(P.rows[y].length?P.rows[y]:[0]).join(' ');tr.appendChild(rc);cells.push([]);
+for(let x=0;x<W;x++){const d=document.createElement('td');d.className='c'+(x%5==4&&x!=W-1?' b5':'')+(hint.has(y+','+x)?' h':'');
+d.addEventListener('pointerdown',e=>{e.preventDefault();if(hint.has(y+','+x))return;const mark=e.button===2;
+st[y][x]=mark?(st[y][x]==2?0:2):(st[y][x]==1?0:1);draw()});
+let lp;d.addEventListener('touchstart',()=>{lp=setTimeout(()=>{if(!hint.has(y+','+x)){st[y][x]=st[y][x]==2?0:2;draw()}},450)},{passive:true});
+d.addEventListener('touchend',()=>clearTimeout(lp));d.addEventListener('contextmenu',e=>e.preventDefault());
+tr.appendChild(d);cells[y].push(d)}t.appendChild(tr)}draw(true)}
+const runs=a=>{const o=[];let r=0;for(const v of a){if(v)r++;else if(r){o.push(r);r=0}}if(r)o.push(r);return o.join(',')};
+// opening a puzzle redraws without saving, so a failed read can never overwrite saved progress
+function draw(opening){let all=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells[y][x].classList.toggle('f',st[y][x]==1);cells[y][x].classList.toggle('x',st[y][x]==2)}
+for(let y=0;y<H;y++){const ok=runs(st[y].map(v=>v==1))===P.rows[y].join(',');document.getElementById('rc'+y).classList.toggle('done',ok);all=all&&ok}
+for(let x=0;x<W;x++){const ok=runs(st.map(r=>r[x]==1))===P.cols[x].join(',');document.getElementById('cc'+x).classList.toggle('done',ok);all=all&&ok}
+if(!opening)try{localStorage.setItem(SK(cur),JSON.stringify(st))}catch(e){}
+if(all){solved[cur]=true;if(navB[cur])navB[cur].classList.add('ok')}
+document.getElementById('msg').textContent=all?'Solved. The picture is yours.':''}
+let ky=-1,kx=0;function showK(){for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells[y][x].classList.toggle('k',y===ky&&x===kx)}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tag=e.target&&e.target.tagName||'';if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+if(mv){e.preventDefault();if(['BUTTON','A'].includes(tag)&&document.activeElement)document.activeElement.blur();if(ky<0){ky=0;kx=0}else{ky=(ky+mv[0]+H)%H;kx=(kx+mv[1]+W)%W}showK();return}
+if(ky<0||hint.has(ky+','+kx)||['BUTTON','A'].includes(tag))return;if(e.key===' '||e.key==='Enter'||e.key==='f'){e.preventDefault();st[ky][kx]=st[ky][kx]==1?0:1;draw()}
+else if(e.key==='x'||e.key==='Backspace'){e.preventDefault();st[ky][kx]=st[ky][kx]==2?0:2;draw()}});
+document.getElementById('reset').onclick=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!hint.has(y+','+x))st[y][x]=0;draw()};BOOK.forEach((b,i)=>{try{const sv=JSON.parse(localStorage.getItem(SK(i))||'null');if(sv&&navB[i]&&b.rows.every((r,y)=>runs((sv[y]||[]).map(v=>v==1))===r.join(','))&&b.cols.every((c,x)=>runs(sv.map(r=>r[x]==1))===c.join(',')))navB[i].classList.add('ok')}catch(e){}});
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function startAt(){if(!DATES)return 0;return dayIndex(/^#\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(1):today())}
+function shift(ds,k){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+// a day the page was not built with gets a blob seeded by its date, pressed here by the same code
+function dayIndex(ds){let i=DATES.indexOf(ds);if(i>=0)return i;const day=Number(ds.replace(/-/g,''));const p=press(blobGrid(day,12,12),day);BOOK.push({title:'a blob for '+ds,rows:p.clues.rows,cols:p.clues.cols,hints:p.hints});DATES.push(ds);return BOOK.length-1}
+load(startAt());
+</script></body></html>

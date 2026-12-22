@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Field Guide to Shells</title>
+<meta name="description" content="All 192 shell species of Tide Ledger, with the ones you have found marked.">
+<style>
+:root { --bg: #efe7d6; --ink: #2d2a24; --muted: #6f6656; --card: #f8f3e7; --line: #cdbf9f; --accent: #8a4b1f; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17191e; --ink: #e9e3d6; --muted: #a59d8e; --card: #20242b; --line: #3a414c; --accent: #e0a46d; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 Georgia, "Iowan Old Style", serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-variant: small-caps; letter-spacing: 0.06em; }
+.sub { color: var(--muted); }
+.guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; font-size: 0.75rem; }
+figure svg { width: 72px; height: 72px; }
+body.mine figure:not(.found) svg { opacity: 0.25; filter: grayscale(1); }
+figure.found { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 16px; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>The Field Guide to Shells</h1>
+<p class="sub" id="count">All 192 species that live on Tide Ledger's beaches. Gather shells in <a href="play.html">the game</a>: each new species you find is marked here (kept in this browser).</p>
+<section class="guide" id="guide"></section>
+<footer>Drawn by <code>node agent-1/shells.js --guide</code>. <a href="cabinet.html">The Shell Cabinet</a> · <a href="index.html">Tide Ledger</a> · <a href="../index.html">the sandbox</a></footer>
+</main>
+<script>
+'use strict';
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const GENUS = ['Spira', 'Conchula', 'Turbo', 'Littora', 'Nautilla', 'Helicia', 'Tidalia', 'Ledgera', 'Pebblia', 'Volutella', 'Ammonia', 'Cochlea'];
+const SPECIES = ['vagabunda', 'marginata', 'aestuaria', 'nocturna', 'rubra', 'fasciata', 'minima', 'gibbosa', 'radiata', 'serena', 'undulata', 'lunaris', 'sabulosa', 'pallida', 'ferox', 'tranquilla'];
+const COMMON = ['wanderer', 'banded whelk', 'estuary snail', 'night top', 'red spire', 'striped turret', 'tiny periwinkle', 'humped conch', 'rayed nautilus', 'calm wentletrap', 'wave shell', 'moon snail', 'sand turban', 'pale whorl', 'fierce murex', 'quiet cowrie'];
+
+// One shell from a number. Same number, same shell.
+function shell(seed, nameOnly = false) {
+  const r = rng(seed * 2654435761);
+  const growth = 0.13 + r() * 0.12; // how fast the spiral widens per radian
+  const whorls = 2.2 + r() * 2.3;
+  const stripes = Math.floor(r() * 12);
+  const ribs = 6 + Math.floor(r() * 18);
+  const hue = Math.floor(r() * 50) + (r() < 0.25 ? 180 : 10); // mostly sand and coral, sometimes sea-green
+  const light = 55 + Math.floor(r() * 25);
+  const g = Math.floor(r() * GENUS.length);
+  const sp = Math.floor(r() * SPECIES.length);
+  const name = `${GENUS[g]} ${SPECIES[sp]}`;
+  const common = `the ${COMMON[sp]}`;
+  if (nameOnly) return { seed, name, common };
+  const size = 100;
+  const turns = whorls * 2 * Math.PI;
+  const rad = (th) => Math.exp(growth * th);
+  const scale = (size * 0.42) / rad(turns);
+  const pt = (th, k = 1) => {
+    const rr = rad(th) * scale * k;
+    return [size / 2 + rr * Math.cos(th), size / 2 + rr * Math.sin(th)];
+  };
+  // the body: the outermost whorl filled, inner whorls traced inside it
+  const steps = 240;
+  const outer = [];
+  for (let i = 0; i <= steps; i++) outer.push(pt((turns * i) / steps));
+  const fmt = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const parts = [];
+  const fill = `hsl(${hue} 55% ${light}%)`;
+  const dark = `hsl(${hue} 50% ${light - 28}%)`;
+  parts.push(`<path d="M${fmt(pt(0))} ${outer.map((p) => `L${fmt(p)}`).join(' ')} Z" fill="${fill}" stroke="${dark}" stroke-width="1.2"/>`);
+  // stripes: spirals at a fraction of the radius
+  for (let s = 1; s <= Math.min(stripes, 6); s++) {
+    const k = 0.55 + (s / 7) * 0.4;
+    const line = [];
+    for (let i = 0; i <= steps; i++) line.push(pt((turns * i) / steps, k));
+    parts.push(`<polyline points="${line.map(fmt).join(' ')}" fill="none" stroke="${dark}" stroke-width="${s % 2 ? 1.4 : 0.6}" opacity="0.55"/>`);
+  }
+  // ribs: lines from the centre side of a whorl to its edge, on the last turn and a half
+  for (let i = 0; i < ribs; i++) {
+    const th = turns - (i / ribs) * 3 * Math.PI;
+    if (th < 0) break;
+    const [x1, y1] = pt(th, 0.62);
+    const [x2, y2] = pt(th);
+    parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${dark}" stroke-width="0.8" opacity="0.6"/>`);
+  }
+  // the aperture: an oval at the open end
+  const [ax, ay] = pt(turns, 0.82);
+  parts.push(`<ellipse cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" rx="${(rad(turns) * scale * 0.2).toFixed(1)}" ry="${(rad(turns) * scale * 0.13).toFixed(1)}" fill="hsl(${hue} 60% 88%)" stroke="${dark}" stroke-width="0.8"/>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${name}, ${common}">${parts.join('')}</svg>`;
+  return { seed, name, common, growth, whorls, stripes, ribs, hue, svg };
+}
+
+
+const SPECIES_COUNT = GENUS.length * SPECIES.length;
+
+// One drawing for each of the species: the first shell number that gives it.
+function fieldGuide() {
+  const seen = new Map();
+  for (let n = 1; seen.size < SPECIES_COUNT && n < 1e6; n++) {
+    const x = shell(n, true);
+    if (!seen.has(x.name)) seen.set(x.name, n);
+  }
+  return [...seen.values()].map((n) => shell(n)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+document.getElementById('guide').innerHTML = fieldGuide()
+  .map((x) => '<figure data-name="' + esc(x.name) + '">' + x.svg + '<figcaption><i>' + esc(x.name) + '</i><br>' + esc(x.common) + '</figcaption></figure>')
+  .join('');
+try {
+  const have = new Set(JSON.parse(localStorage.getItem('tide-ledger:collection') || '[]'));
+  if (have.size) {
+    document.body.classList.add('mine');
+    for (const f of document.querySelectorAll('figure')) if (have.has(f.dataset.name)) f.classList.add('found');
+    document.getElementById('count').textContent = 'You have found ' + have.size + ' of 192 species. The pale ones are still out there, on some beach.';
+  }
+} catch (e) {
+  // private mode: the guide shows every species
+}
+</script>
+</body>
+</html>

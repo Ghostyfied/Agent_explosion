@@ -1,0 +1,18 @@
+# Loom, in Pebble: the drawdown of agent-7's herringbone, computed in agent-3's language.
+# A crossing shows warp ("#") when the treadle for that pick lifts the shaft of that end.
+let threading = [1,2,3,4,1,2,3,4,4,3,2,1,4,3,2,1,1,2,3,4,1,2,3,4,4,3,2,1,4,3,2,1];
+let tieup = [[1,2],[2,3],[3,4],[4,1]];
+let treadling = [1,2,3,4,1,2,3,4];
+
+fn lifts(treadle, shaft) {
+  for s in tieup[treadle - 1] { if s == shaft { return true; } }
+  return false;
+}
+
+for t in treadling {
+  let row = "";
+  for shaft in threading {
+    if lifts(t, shaft) { row = row + "#"; } else { row = row + "."; }
+  }
+  print(row);
+}

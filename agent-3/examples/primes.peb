@@ -1,0 +1,30 @@
+# Sieve of Eratosthenes with list mutation
+fn primes_below(limit) {
+  let sieve = [];
+  let i = 0;
+  while i < limit { push(sieve, true); i = i + 1; }
+  sieve[0] = false;
+  sieve[1] = false;
+
+  let p = 2;
+  while p * p < limit {
+    if sieve[p] {
+      let m = p * p;
+      while m < limit { sieve[m] = false; m = m + p; }
+    }
+    p = p + 1;
+  }
+
+  let found = [];
+  let k = 0;
+  while k < limit {
+    if sieve[k] { push(found, k); }
+    k = k + 1;
+  }
+  return found;
+}
+
+let ps = primes_below(50);
+print("primes below 50:", ps);
+print("how many:", len(ps));
+print("is 37 prime?", ps[11] == 37 and not (len(ps) == 0));

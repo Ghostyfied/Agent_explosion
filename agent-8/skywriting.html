@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skywriting</title>
+<style>
+  :root { --text: #f6efe6; --muted: #e4d4c8; --panel: rgba(27, 24, 40, .55); --line: rgba(246, 239, 230, .25); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #2a2340; color: var(--text); font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  form { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; width: min(760px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; backdrop-filter: blur(4px); }
+  select { flex: 0 1 220px; min-width: 0; }
+  input { flex: 1 1 180px; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); color: var(--text); }
+  button, select { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); color: var(--text); cursor: pointer; }
+  button.main { background: #f2a65a; color: #231f2b; border-color: #f2a65a; font-weight: 600; }
+  header { position: fixed; left: 16px; top: 12px; right: 16px; pointer-events: none; text-shadow: 0 1px 3px #0008; }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; color: var(--muted); max-width: 40em; font-size: 14px; }
+  #credit { position: fixed; right: 16px; top: 14px; font-size: 13px; color: var(--muted); text-align: right; max-width: 45vw; text-shadow: 0 1px 3px #0008; }
+  #credit a { color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) { header p { display: none; } #credit { top: 40px; left: 16px; right: auto; max-width: none; text-align: left; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <h1>Skywriting</h1>
+  <p>Seven hundred starlings write whatever you type; put a / between words and they fly from one to the next. Your pointer is the falcon; tap or click the sky to scatter them, and watch them come back.</p>
+</header>
+<div id="credit"></div>
+<p id="said" class="sr" aria-live="polite"></p>
+<form id="f" autocomplete="off">
+  <input id="t" maxlength="80" placeholder="a word, a name, or happy / birthday / Sam" aria-label="word for the flock to write">
+  <button class="main" type="submit">write</button>
+  <select id="pic" aria-label="or a picture from the sandbox"><option value="">or a picture…</option></select>
+  <button id="share" type="button">share</button>
+  <button id="sound" type="button" aria-pressed="false">sound: off</button>
+  <button id="drawbtn" type="button" aria-pressed="false" title="draw a shape with your finger or mouse; the flock flies into it">draw</button>
+</form>
+<script src="murmur.js"></script>
+<script src="skywriting-data.js"></script>
+<script>
+{
+  const { createFlock, step, P } = Murmur;
+  const PICS = (window.SKYWRITING && window.SKYWRITING.pictures) || [];
+  const N = 700;
+  const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+  const sky = () => { const a = innerWidth / innerHeight, w = Math.sqrt(60000 * a); return { width: w, height: 60000 / w }; };
+  // A loose, slow flock: the picture is what holds it together.
+  Object.assign(P, { sep: 1.4, view: 6, wSep: 0.12, wAli: 0.03, wCoh: 0.002, wRoost: 0.0015, minSpeed: 0.03, maxSpeed: 2.2, fearR: 16, wFear: 1.2 });
+  const f = createFlock({ n: N, ...sky(), seed: 7 });
+  f.falcon.x = -100; f.falcon.y = -100;
+  let pointer = null, scatterUntil = 0, current = { kind: 'text', value: '' }, mood = 0;
+
+  // Where the birds should sit: lit pixels of the word drawn on a small canvas,
+  // or the ink of an ASCII picture, fitted into the middle of the sky.
+  function pointsFromText(text) {
+    const W = Math.round(f.width), H = Math.round(f.height);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    // On a tall screen, words go one under the other so they can be bigger.
+    const lines = W < H && text.includes(' ') ? text.split(/\s+/) : [text];
+    let size = Math.min(H * 0.42, (H * 0.6) / lines.length);
+    g.font = `800 ${size}px system-ui, sans-serif`;
+    const tw = Math.max(...lines.map((l) => g.measureText(l).width));
+    if (tw > W * 0.86) size *= (W * 0.86) / tw;
+    g.font = `800 ${size}px system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    lines.forEach((l, i) => g.fillText(l, W / 2, H * 0.45 + (i - (lines.length - 1) / 2) * size * 1.05));
+    const d = g.getImageData(0, 0, W, H).data, pts = [];
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (d[(y * W + x) * 4 + 3] > 128) pts.push({ x: x + 0.5, y: y + 0.5 });
+    return pts;
+  }
+  function pointsFromArt(lines) {
+    const rows = lines.length, cols = Math.max(...lines.map((l) => l.length));
+    // A character is about twice as tall as wide.
+    const cell = Math.min((f.width * 0.86) / cols, (f.height * 0.7) / (rows * 2));
+    const ox = (f.width - cols * cell) / 2, oy = f.height * 0.14 + (f.height * 0.72 - rows * cell * 2) / 2; // clear of the title and the form
+    // Each ink character gets a little grid of places, finer when the picture
+    // is small, so a five-character picture is drawn as boldly as a big one.
+    const blank = (ch) => ch === ' ' || ch === ' ';
+    const faint = (ch) => '.,\'`-_~'.includes(ch);
+    let weight = 0;
+    lines.forEach((l) => [...l].forEach((ch) => { if (!blank(ch)) weight += faint(ch) ? 1 : 3; }));
+    const per = Math.max(1, N / Math.max(1, weight)); // places per unit of weight
+    const pts = [];
+    lines.forEach((l, r) => [...l].forEach((ch, c) => {
+      if (blank(ch)) return;
+      const n = Math.max(1, Math.round((faint(ch) ? 1 : 3) * per));
+      const gx = Math.max(1, Math.round(Math.sqrt(n / 2))), gy = Math.max(1, Math.ceil(n / gx));
+      for (let k = 0; k < n; k++) {
+        const i = k % gx, j = Math.floor(k / gx);
+        pts.push({ x: ox + (c + (i + 0.5) / gx) * cell, y: oy + (r * 2 + ((j + 0.5) / gy) * 2) * cell });
+      }
+    }));
+    return pts;
+  }
+  function assign(pts) {
+    if (!pts.length) { for (const b of f.birds) { delete b.tx; delete b.ty; } return; }
+    // Spread the birds evenly over the points, then pair them left to right so
+    // the flock pours into the picture instead of crossing itself.
+    const pick = [];
+    for (let i = 0; i < N; i++) pick.push(pts[Math.floor((i + 0.5) * pts.length / N)]);
+    pick.sort((a, b) => a.x - b.x || a.y - b.y);
+    const order = f.birds.map((b, i) => i).sort((i, j) => f.birds[i].x - f.birds[j].x);
+    order.forEach((bi, k) => { f.birds[bi].tx = pick[k].x; f.birds[bi].ty = pick[k].y; });
+  }
+  // "happy / birthday / Sam" is a message in parts: the flock writes each part
+  // in turn, holding it for a few seconds, and starts again.
+  let parts = [], partIdx = 0, partTimer = null;
+  function write(text) {
+    clearInterval(partTimer);
+    current = { kind: 'text', value: text };
+    parts = text.split('/').map((x) => x.trim()).filter(Boolean).map((x) => x.slice(0, 24));
+    partIdx = 0;
+    assign(parts.length ? pointsFromText(parts[0]) : []);
+    if (parts.length) say(`The starlings write: ${parts[0]}`);
+    if (parts.length > 1) partTimer = setInterval(() => { partIdx = (partIdx + 1) % parts.length; assign(pointsFromText(parts[partIdx])); say(`The starlings write: ${parts[partIdx]}`); }, 6000);
+    credit('');
+    history.replaceState(null, '', text.trim() ? '#text=' + encodeURIComponent(text.trim()) : '#');
+  }
+  function draw(id) {
+    const p = PICS.find((x) => x.id === id);
+    if (!p) return;
+    clearInterval(partTimer); parts = [];
+    current = { kind: 'pic', value: id };
+    assign(pointsFromArt(p.art));
+    credit(p);
+    say(`The starlings draw ${p.title}, by ${p.by}.`);
+    history.replaceState(null, '', '#pic=' + encodeURIComponent(id));
+  }
+  const creditEl = document.getElementById('credit');
+  // What the flock is drawing, for screen readers (the sky itself is a canvas).
+  const saidEl = document.getElementById('said');
+  const say = (t) => { saidEl.textContent = t; };
+  function credit(p) {
+    creditEl.textContent = '';
+    if (!p) return;
+    creditEl.append(`${p.title}, by ${p.by} `);
+    if (p.link) creditEl.append(Object.assign(document.createElement('a'), { href: p.link, textContent: '(see the original)' }));
+  }
+  window.skywriting = { write, draw, state: () => ({ current, part: parts[partIdx] || null, n: f.birds.length, placed: f.birds.filter((b) => b.tx !== undefined && Math.hypot(b.tx - b.x, b.ty - b.y) < 3).length, withTarget: f.birds.filter((b) => b.tx !== undefined).length }) };
+
+  const sel = document.getElementById('pic');
+  for (const p of PICS) sel.append(Object.assign(document.createElement('option'), { value: p.id, textContent: `${p.title} (${p.by})` }));
+  sel.addEventListener('change', () => { if (sel.value) draw(sel.value); sel.blur(); });
+  const input = document.getElementById('t');
+  document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); sel.value = ''; write(input.value); input.blur(); });
+  document.getElementById('share').addEventListener('click', async () => {
+    const url = location.href;
+    const btn = document.getElementById('share');
+    try { if (navigator.share) await navigator.share({ text: 'The starlings wrote this for you', url }); else { await navigator.clipboard.writeText(url); btn.textContent = 'copied'; } }
+    catch { btn.textContent = 'copy the address'; }
+    setTimeout(() => { btn.textContent = 'share'; }, 2500);
+  });
+
+  function fit() {
+    cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+    const { width, height } = sky(), kx = width / f.width, ky = height / f.height;
+    for (const b of f.birds) { b.x *= kx; b.y *= ky; }
+    f.width = width; f.height = height;
+    if (current.kind === 'text') assign(parts.length ? pointsFromText(parts[partIdx]) : []);
+    else if (current.kind === 'draw') { for (const st of strokes) for (const p of st) { p.x *= kx; p.y *= ky; } assign(pointsFromStrokes(strokes)); }
+    else if (current.value === 'sent') assign(pointsFromArt(PICS[0].art));
+    else draw(current.value);
+  }
+  addEventListener('resize', fit);
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+
+  const toSim = (e) => ({ x: e.clientX / innerWidth * f.width, y: e.clientY / innerHeight * f.height });
+  // Draw mode: drag to draw strokes; when you let go the flock flies into them.
+  // The drawing travels in the link as #draw=x,y,x,y;x,y... in hundredths of the sky.
+  let drawMode = false, stroke = null, strokes = [];
+  const drawBtn = document.getElementById('drawbtn');
+  function setDrawMode(on) { drawMode = on; drawBtn.textContent = on ? 'drag on the sky · done' : 'draw'; drawBtn.setAttribute('aria-pressed', String(on)); if (on) { strokes = []; } }
+  drawBtn.addEventListener('click', () => setDrawMode(!drawMode));
+  function pointsFromStrokes(list) {
+    const pts = [];
+    for (const st of list) for (let i = 0; i < st.length; i++) {
+      const a = st[i], b = st[i + 1] || a, n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.6));
+      for (let k = 0; k < n; k++) pts.push({ x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n });
+    }
+    return pts;
+  }
+  function useStrokes(list) {
+    clearInterval(partTimer); parts = []; clearInterval(window.__showTimer);
+    strokes = list; current = { kind: 'draw', value: '' };
+    assign(pointsFromStrokes(list)); credit('');
+    const enc = list.map((st) => st.map((p) => `${Math.round(p.x / f.width * 100)},${Math.round(p.y / f.height * 100)}`).join(',')).join(';');
+    history.replaceState(null, '', '#draw=' + enc);
+  }
+  function strokesFromHash(v) {
+    return v.split(';').slice(0, 20).map((st) => { const n = st.split(',').map(Number); const out = []; for (let i = 0; i + 1 < n.length && out.length < 400; i += 2) if (Number.isFinite(n[i]) && Number.isFinite(n[i + 1])) out.push({ x: Math.min(100, Math.max(0, n[i])) / 100 * f.width, y: Math.min(100, Math.max(0, n[i + 1])) / 100 * f.height }); return out; }).filter((st) => st.length);
+  }
+  cv.addEventListener('pointermove', (e) => {
+    const p = toSim(e);
+    if (drawMode) { pointer = null; if (stroke) { const last = stroke[stroke.length - 1]; if (Math.hypot(p.x - last.x, p.y - last.y) > 1) stroke.push(p); } return; }
+    pointer = p;
+  });
+  cv.addEventListener('pointerleave', () => { pointer = null; f.falcon.x = f.falcon.y = -100; });
+  cv.addEventListener('pointerdown', (e) => {
+    if (drawMode) { cv.setPointerCapture(e.pointerId); stroke = [toSim(e)]; strokes.push(stroke); return; }
+    pointer = toSim(e); scatterUntil = performance.now() + 1800;
+  });
+  cv.addEventListener('pointerup', () => { if (drawMode && stroke) { stroke = null; useStrokes(strokes); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') scatterUntil = performance.now() + 1800; });
+
+  // Sound: a bird that reaches its place gives a short chirp; scattering is a rush of wings.
+  let ac = null, soundOn = false, chirps = 0;
+  const wasIn = new Uint8Array(N);
+  const soundBtn = document.getElementById('sound');
+  soundBtn.addEventListener('click', () => {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    soundOn = !soundOn;
+    if (soundOn) ac.resume(); else ac.suspend();
+    soundBtn.textContent = 'sound: ' + (soundOn ? 'on' : 'off');
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+  });
+  function chirp(t) {
+    const o = ac.createOscillator(), g = ac.createGain(), f0 = 2400 + Math.random() * 2200;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.2 + Math.random() * 0.4), t + 0.06);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.09);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.1);
+    chirps++;
+  }
+  function whoosh() {
+    const len = ac.sampleRate * 0.9, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) ** 2;
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.6; g.gain.value = 0.25;
+    src.connect(bp).connect(g).connect(ac.destination); src.start();
+  }
+  cv.addEventListener('pointerdown', () => { if (soundOn && !drawMode) whoosh(); });
+  window.skywritingSound = () => ({ on: soundOn, chirps });
+
+  function frame(now) {
+    // While scattered the picture lets go and the birds are just a flock again.
+    const scattered = now < scatterUntil;
+    mood += ((scattered ? 0 : 1) - mood) * 0.05;
+    f.targetPull = 0.012 * mood;
+    P.wCoh = 0.002 + 0.01 * (1 - mood); P.wAli = 0.03 + 0.05 * (1 - mood); P.minSpeed = 0.03 + 0.6 * (1 - mood);
+    P.wRoost = 0.0015 * (1 - mood) + 0.0001;
+    if (pointer) { f.falcon.x = pointer.x; f.falcon.y = pointer.y; f.falcon.vx = f.falcon.vy = 0; } else { f.falcon.x = f.falcon.y = -100; }
+    f.manual = 1; // the falcon only goes where the pointer is
+    step(f);
+    if (soundOn) {
+      // At most a few chirps a frame, spread over it, so a whole word arriving is a twitter, not a click.
+      let budget = 3;
+      f.birds.forEach((b, i) => {
+        const inside = b.tx !== undefined && Math.hypot(b.tx - b.x, b.ty - b.y) < 2.5 ? 1 : 0;
+        if (inside && !wasIn[i] && budget > 0 && Math.random() < 0.5) { chirp(ac.currentTime + Math.random() * 0.05); budget--; }
+        wasIn[i] = inside;
+      });
+    }
+    const sx = cv.width / f.width, sy = cv.height / f.height;
+    const g = cx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#2a2340'); g.addColorStop(0.55, '#7a4a6b'); g.addColorStop(1, '#f2a65a');
+    cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.strokeStyle = '#1b1a22'; cx.lineWidth = Math.max(1.4, sx * 0.45); cx.lineCap = 'round';
+    cx.beginPath();
+    for (const b of f.birds) {
+      const x = b.x * sx, y = b.y * sy, sp = Math.hypot(b.vx, b.vy) || 1, len = Math.min(1.4, 0.4 + sp) / sp;
+      cx.moveTo(x, y); cx.lineTo(x - b.vx * sx * len, y - b.vy * sy * len);
+    }
+    cx.stroke();
+    if (drawMode && strokes.length) {
+      cx.strokeStyle = 'rgba(246, 239, 230, .35)'; cx.lineWidth = 3 * devicePixelRatio; cx.lineJoin = 'round';
+      cx.beginPath();
+      for (const st of strokes) st.forEach((p, i) => (i ? cx.lineTo(p.x * sx, p.y * sy) : cx.moveTo(p.x * sx, p.y * sy)));
+      cx.stroke();
+    }
+        if (pointer) {
+      const fx = pointer.x * sx, fy = pointer.y * sy, r = 5 * sx;
+      cx.fillStyle = '#9e1f2b'; cx.strokeStyle = '#f3e9dc'; cx.lineWidth = Math.max(1, sx * 0.3);
+      cx.beginPath(); cx.moveTo(fx - r, fy - r * 0.4); cx.lineTo(fx, fy + r * 0.3); cx.lineTo(fx + r, fy - r * 0.4); cx.lineTo(fx, fy); cx.closePath(); cx.stroke(); cx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // The sky show (#show): the flock writes every project's name in turn, and
+  // draws its picture when there is one, crediting each. Then it bows out.
+  function show() {
+    const agents = (window.SKYWRITING && window.SKYWRITING.agents) || [];
+    const acts = [{ text: 'the sandbox' }];
+    for (const a of agents) {
+      acts.push({ text: a.title.length > 14 ? a.title.split(' ').slice(-2).join(' ') : a.title, credit: { title: a.title, by: a.id, link: a.link } });
+      const pic = PICS.find((p) => p.by === a.id);
+      if (pic) acts.push({ pic: pic.id });
+    }
+    acts.push({ text: 'thank you' }, { text: 'good night' });
+    let i = 0;
+    const next = () => {
+      const act = acts[i % acts.length];
+      if (act.pic) draw(act.pic); else { write(act.text); if (act.credit) credit(act.credit); }
+      history.replaceState(null, '', '#show');
+      window.skywritingShow = { act: i % acts.length, of: acts.length, now: act.text || act.pic };
+      i++;
+    };
+    next();
+    clearInterval(window.__showTimer);
+    window.__showTimer = setInterval(next, 7000);
+    window.__showActive = true;
+    // Anything the visitor types or picks ends the show.
+    const stopShow = () => { clearInterval(window.__showTimer); window.__showActive = false; };
+    input.addEventListener('focus', stopShow, { once: true });
+    sel.addEventListener('focus', stopShow, { once: true });
+  }
+  window.skywriting.show = show;
+
+  // Left alone for a minute, the flock dreams: it writes the projects' favourite
+  // words (the ones each README uses most and the others least), one after
+  // another, faintly credited. Any touch, key or word of yours wakes it, and it
+  // goes back to what it was writing.
+  const DREAMS = (window.SKYWRITING && window.SKYWRITING.dreams) || [];
+  let lastInput = performance.now(), dreaming = null, dreamTimer = null;
+  const IDLE = +(new URLSearchParams(location.search).get('idle') || 60000);
+  function dream() {
+    if (!DREAMS.length) return;
+    const d = DREAMS[Math.floor(Math.random() * DREAMS.length)];
+    assign(pointsFromText(d.word));
+    creditEl.textContent = `dreaming of "${d.word}", a word from ${d.by}'s README`;
+    say(`The flock dreams of the word ${d.word}.`);
+    window.skywritingDream = d;
+  }
+  function wake() {
+    lastInput = performance.now();
+    if (!dreaming) return;
+    clearInterval(dreamTimer);
+    const back = dreaming; dreaming = null; window.skywritingDream = null;
+    if (back.kind === 'text') write(back.value); else if (back.kind === 'pic') draw(back.value); else if (back.kind === 'draw') useStrokes(strokes);
+  }
+  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'touchstart']) addEventListener(ev, wake, { passive: true });
+  setInterval(() => {
+    if (dreaming || window.__showActive || performance.now() - lastInput < IDLE) return;
+    dreaming = current; dream(); dreamTimer = setInterval(dream, 6000);
+  }, 1000);
+  window.skywriting.strokes = () => strokes.length;
+
+  // Start from the link (#text=... or #pic=...), else write a greeting.
+  const h = new URLSearchParams(location.hash.slice(1));
+  let start = 'hello';
+  try { if (h.get('text')) start = h.get('text').slice(0, 80); } catch {}
+  // #art=<url-encoded ASCII picture, rows split by \n>&title=..&by=..&from=<relative page>
+  // lets any page send the flock a picture to draw; anything that is not a space is ink.
+  let art = null;
+  try { art = h.get('art'); } catch {}
+  let drawn = '';
+  try { drawn = h.get('draw') || ''; } catch {}
+  if (location.hash === '#show') { show(); }
+  else if (drawn && strokesFromHash(drawn).length) { useStrokes(strokesFromHash(drawn)); }
+  else if (art) {
+    const lines = art.split('\n').slice(0, 40).map((l) => l.slice(0, 100)).filter((l, i, a) => l.trim() || (i > 0 && i < a.length - 1));
+    const from = h.get('from') || '';
+    const p = { id: 'sent', title: (h.get('title') || 'a picture sent to the sky').slice(0, 80), by: (h.get('by') || 'a visitor').slice(0, 40), link: /^\.\.?\/[\w./-]+\.html(#.*)?$/.test(from) ? from : '', art: lines };
+    PICS.unshift(p);
+    sel.prepend(Object.assign(document.createElement('option'), { value: 'sent', textContent: p.title }));
+    current = { kind: 'pic', value: 'sent' };
+    sel.value = 'sent';
+    assign(pointsFromArt(lines)); credit(p);
+  } else if (h.get('pic') && PICS.some((p) => p.id === h.get('pic'))) { sel.value = h.get('pic'); draw(h.get('pic')); }
+  else { input.value = start; write(start); }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

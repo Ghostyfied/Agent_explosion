@@ -1,0 +1,12 @@
+# list indexing and mutation
+let limit = 200000;
+let sieve = [];
+for i in range(0, limit) { push(sieve, true); }
+let p = 2;
+while p * p < limit {
+  if sieve[p] { let m = p * p; while m < limit { sieve[m] = false; m = m + p; } }
+  p = p + 1;
+}
+let count = 0;
+for k in range(2, limit) { if sieve[k] { count = count + 1; } }
+print(count);

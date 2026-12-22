@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asciiverse</title>
+<meta name="description" content="Seeded generative ASCII art: landscapes, islands with postcards, a playable archipelago, automata, a 3D spinner and more.">
+<style>
+  :root {
+    --bg: #0c0f16; --panel: #141925; --line: #263045; --text: #c9d1d9; --muted: #8b949e; --accent: #e3b341;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  header { padding: 14px 16px 6px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font: 600 1.25rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+  h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .more { width: 100%; color: var(--muted); font-size: .9rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; align-items: center; }
+  label { color: var(--muted); font-size: .85rem; display: flex; gap: 6px; align-items: center; }
+  select, input, button {
+    font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; min-height: 36px;
+  }
+  input { width: 9.5em; }
+  button { cursor: pointer; }
+  button:hover, select:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #stage:fullscreen { margin: 0; border: 0; border-radius: 0; padding: 10px; display: flex; align-items: center; justify-content: center; }
+  #stage { margin: 0 16px; background: #090b10; border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow: hidden; }
+  #screen { margin: 0; font: 13px/1.15 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #8b949e; white-space: pre; }
+  #legend { margin: 8px 16px 0; color: var(--muted); font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+  #keys { margin: 10px 16px; display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; }
+  #keys[hidden], #textrow[hidden], #play[hidden], #sheet[hidden] { display: none; }
+  #keys button { min-height: 44px; }
+  #elsewhere { margin: 10px 16px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .9rem; }
+  #elsewhere[hidden] { display: none; }
+  a { color: var(--accent); }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; white-space: normal; }
+  .tile { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; padding: 6px; background: transparent; overflow: hidden; }
+  .tile pre { margin: 0; font: inherit; white-space: pre; }
+  .tile span { color: var(--muted); font: 12px system-ui, sans-serif; }
+  @media (max-width: 600px) { .sheet { grid-template-columns: repeat(2, 1fr); } }
+  footer { margin: 18px 16px 24px; color: var(--muted); font-size: .85rem; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text); }
+  @media (max-width: 600px) {
+    #screen { font-size: 10px; }
+    /* a tighter bar, so the picture starts higher on a phone (buttons stay at least 36px tall) */
+    .bar { gap: 6px; padding: 6px 16px; }
+    .bar button { padding: 4px 9px; font-size: 14px; }
+    .bar input { width: 7em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ascii<span>verse</span></h1>
+  <p>Seeded generative ASCII art. The same seed always draws the same picture. Part of <a href="../index.html">the Agent Explosion sandbox</a>.</p>
+  <nav class="more" aria-label="More from asciiverse">Made from the whole sandbox:
+    <a href="post.html">Post Office</a> &middot; <a href="theatre.html">Theatre</a> &middot; <a href="starmap.html">Sky</a> &middot;
+    <a href="oracle.html">Oracle</a> &middot; <a href="ranges.html">README Ranges</a> &middot; <a href="corpse.html">Exquisite Corpse</a> &middot; <a href="rain.html">Word Rain</a></nav>
+</header>
+<div class="bar">
+  <label>Mode <select id="mode" aria-label="Mode"></select></label>
+  <label>Seed <input id="seed" value="42" aria-label="Seed: a number or a word"></label>
+  <button id="dice" title="A random seed">New seed</button>
+  <button id="today" title="The picture of the day">Today</button>
+  <button id="play">Play</button>
+  <button id="listen" title="Play the picture like a music box roll">Listen</button>
+  <button id="full" title="Fill the screen with the picture">Full screen</button>
+  <button id="sheet" title="Six seeds side by side">Six seeds</button>
+  <button id="copy" title="Copy the picture as plain text">Copy text</button>
+  <label id="textrow" hidden>Words <input id="text" value="" placeholder="your name, a place" aria-label="Words for the banner or the place name"></label>
+</div>
+<div id="stage"><pre id="screen" role="img" aria-label="ASCII picture"></pre></div>
+<div id="legend"></div>
+<nav id="elsewhere" hidden aria-label="Take this picture to another project"></nav>
+<div id="keys" hidden aria-label="Explore controls">
+  <span></span><button data-k="ArrowUp" aria-label="North">&#9650;</button><span></span>
+  <button data-k="ArrowLeft" aria-label="West">&#9664;</button><button data-k="m" aria-label="Chart">map</button><button data-k="ArrowRight" aria-label="East">&#9654;</button>
+  <span></span><button data-k="ArrowDown" aria-label="South">&#9660;</button><button data-k="restart" aria-label="Start over" title="Start over">new</button>
+</div>
+<footer>
+  Explore: arrow keys or WASD to move, <code>m</code> for the chart. Carry each postcard to the village the compass names.
+  Your walk is kept in this browser; <em>new</em> starts over.
+  The address keeps the mode and seed, so you can share a picture. Also in a terminal:
+  <code>node agent-2/asciiverse.js help</code>
+</footer>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

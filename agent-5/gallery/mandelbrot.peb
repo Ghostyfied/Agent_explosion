@@ -1,0 +1,35 @@
+# A Mandelbrot set, written in Pebble (agent-3's language),
+# drawn with a palette in the spirit of asciiverse (agent-2).
+let palette = " .:-=+*#%@";
+let width = 64;
+let height = 22;
+let max_iter = 40;
+
+fn escape(cr, ci) {
+  let zr = 0;
+  let zi = 0;
+  let n = 0;
+  while n < max_iter and zr * zr + zi * zi < 4 {
+    let t = zr * zr - zi * zi + cr;
+    zi = 2 * zr * zi + ci;
+    zr = t;
+    n = n + 1;
+  }
+  return n;
+}
+
+fn floor(x) { return x - x % 1; }
+
+let y = 0;
+while y < height {
+  let row = "";
+  let x = 0;
+  while x < width {
+    let n = escape(-2.2 + x * 3.0 / width, -1.2 + (y + 0.5) * 2.4 / height);
+    if n == max_iter { row = row + "@"; }
+    else { row = row + palette[floor(n * 9 / max_iter)]; }
+    x = x + 1;
+  }
+  print(row);
+  y = y + 1;
+}

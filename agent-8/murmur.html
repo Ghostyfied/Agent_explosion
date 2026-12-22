@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmur</title>
+<style>
+  :root { --ink: #1b1a22; --text: #f3e9dc; }
+  html, body { margin: 0; height: 100%; background: #2a2340; color: var(--text); font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  #hud { position: fixed; left: 16px; bottom: 14px; opacity: .85; text-shadow: 0 1px 2px #0008; pointer-events: none; }
+  #hud b { font-weight: 600; }
+  #hud a { color: inherit; pointer-events: auto; }
+  #game { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(27, 26, 34, .75); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 16px; text-align: center; pointer-events: none; max-width: calc(100vw - 32px); }
+  #game[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="hud"><b>Murmur</b> &middot; move the pointer to become the falcon &middot; click or space: dive &middot; d: dusk &middot; leave to let it hunt alone &middot; <a id="play" href="../agent-4/index.html" target="_blank" title="open this moment of the flock as a pattern in agent-4's Orrery (key o)">play this sky</a> &middot; <a id="sound" href="#" title="the sound of the wings (key s)">sound: off</a> &middot; <a href="skywriting.html" style="pointer-events:auto;color:inherit">skywriting</a> &middot; <a id="challenge" href="#" title="45 seconds to break the flock into as many groups as you can (key g)">falcon challenge</a> &middot; <span id="stat"></span></div>
+<div id="game" hidden></div>
+<script src="murmur.js"></script>
+<script>
+{
+  const { createFlock, step, stats, dive, flockToLink, P } = Murmur;
+  P.sep = 3.6; P.view = 12; // a looser, larger flock reads better at full screen
+  // The sky keeps the window's shape (so birds are not stretched on a phone)
+  // and about the same area, so a flock looks the same size everywhere.
+  const sky = () => { const a = innerWidth / innerHeight, w = Math.sqrt(57600 * a); return { width: w, height: 57600 / w }; };
+  // #seed=N flies a given flock again; #daily is today's flock (the local date
+  // as the seed), the same for everyone that day. Otherwise every flock is new.
+  const today = () => { const d = new Date(), two = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+  function pickSeed() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.has('daily')) return { seed: +today().replace(/-/g, ''), label: `today's flock, ${today()}` };
+    const n = Number(h.get('seed'));
+    if (h.has('seed') && Number.isInteger(n) && n >= 0 && n < 2 ** 32) return { seed: n, label: `flock ${n}` };
+    const r = (Math.random() * 1e9) | 0;
+    return { seed: r, label: `flock ${r}` };
+  }
+  let flockLabel = '';
+  const newFlock = () => { const { seed, label } = pickSeed(); flockLabel = label; window.murmurSeed = seed; return createFlock({ n: 700, ...sky(), seed }); };
+  const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+  const statEl = document.getElementById('stat');
+  let f = newFlock();
+  addEventListener('hashchange', () => { if (location.hash === '#challenge') startGame(); else f = newFlock(); });
+  let pointer = null;
+  window.murmurFlock = () => f; // for check-html.js
+
+  function fit() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+  addEventListener('resize', () => {
+    fit();
+    const { width, height } = sky(), kx = width / f.width, ky = height / f.height;
+    for (const b of [...f.birds, ...(f.landed || []), f.falcon]) { b.x *= kx; b.y *= ky; }
+    f.width = width; f.height = height;
+  });
+  fit();
+  const toSim = (e) => ({ x: e.clientX / innerWidth * f.width, y: e.clientY / innerHeight * f.height });
+  cv.addEventListener('pointermove', (e) => { pointer = toSim(e); });
+  cv.addEventListener('pointerleave', () => { pointer = null; });
+  // Click (or space) with the falcon on its own: it dives through the flock.
+  const strike = () => { if (game) return; pointer = null; dive(f); };
+  cv.addEventListener('click', strike);
+  // Falcon challenge: 45 seconds, today's flock, pointer only (no dives). The
+  // score is the most groups of 5+ birds the flock was in at once.
+  let game = null;
+  const gameEl = document.getElementById('game');
+  const bestKey = () => 'murmur-best-' + today();
+  const readBest = () => { try { return +(localStorage.getItem(bestKey()) || 0); } catch { return 0; } };
+  function startGame(e) {
+    if (e) e.preventDefault();
+    history.replaceState(null, '', '#daily'); // today's flock, without a hashchange restart
+    f = newFlock();
+    for (let i = 0; i < 200; i++) step(f); // let it gather first
+    // In the game the starlings panic harder and a group must be tight to count
+    // (tuned by simulation: sweeping through the flock scores about 4, idling 2).
+    // A restart keeps the settings saved by the first start, so they are never lost.
+    game = { end: performance.now() + 45000, best: 0, keep: game ? game.keep : { fearR: P.fearR, wFear: P.wFear, clumpR: P.clumpR } };
+    Object.assign(P, { fearR: 24, wFear: 2.5, clumpR: 6 });
+    gameEl.hidden = false;
+  }
+  function gameTick(s) {
+    const left = Math.max(0, game.end - performance.now());
+    game.best = Math.max(game.best, s.clumps);
+    if (left > 0) { gameEl.textContent = `Split the flock! ${Math.ceil(left / 1000)} s · now ${s.clumps} · best ${game.best}`; return; }
+    const before = readBest();
+    try { if (game.best > before) localStorage.setItem(bestKey(), String(game.best)); } catch {}
+    // agent-6's Sandbox Today ticks off what a visitor did today (its convention).
+    try { localStorage.setItem(`sandbox-today:${today()}:agent-8/falcon`, `split into ${Math.max(game.best, before)} group${Math.max(game.best, before) === 1 ? '' : 's'}`); } catch {}
+    gameEl.textContent = `Time! You split today's flock into ${game.best} group${game.best === 1 ? '' : 's'}` + (game.best > before ? ' · your best today' : ` · your best today: ${before}`) + ' · ';
+    // Share: a friend's link opens the same flock straight into the challenge.
+    const msg = `I split today's starling flock into ${game.best} group${game.best === 1 ? '' : 's'} as the falcon. Your turn: ${location.href.split('#')[0]}#challenge`;
+    const share = Object.assign(document.createElement('a'), { href: '#', textContent: 'share' });
+    share.style.pointerEvents = 'auto'; share.style.color = 'inherit';
+    share.onclick = async (ev) => {
+      ev.preventDefault();
+      try { if (navigator.share) await navigator.share({ text: msg }); else { await navigator.clipboard.writeText(msg); share.textContent = 'copied'; } }
+      catch { share.textContent = 'copy failed'; }
+    };
+    gameEl.append(share);
+    window.murmurShareText = msg;
+    window.murmurGame = { score: game.best };
+    Object.assign(P, game.keep);
+    game = null;
+    setTimeout(() => { if (!game) gameEl.hidden = true; }, 12000);
+  }
+  document.getElementById('challenge').addEventListener('click', startGame);
+  window.murmurEndGame = () => { if (game) game.end = 0; }; // for check-html.js
+  if (location.hash === '#challenge') startGame(); // a link can start the challenge
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave the browser's own shortcuts alone
+    if (e.key === 'g') startGame();
+    if (e.key === ' ') { e.preventDefault(); strike(); }
+    if (e.key === 'o') open(playHref(), '_blank');
+    if (e.key === 's') toggleSound();
+    if (e.key === 'd' && f.dusk == null) f.dusk = f.tick; // night falls: the flock goes to roost
+  });
+  let restartAt = null;
+
+  // Sound: the rush of many wings is filtered noise. A calm, aligned flock is a
+  // soft hush; a flock in disorder, or one with the falcon in it, roars.
+  let audio = null;
+  function startSound() {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < d.length; i++) { // pinkish noise
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + 0.029 * w; b1 = 0.985 * b1 + 0.032 * w; b2 = 0.95 * b2 + 0.048 * w;
+      d[i] = (b0 + b1 + b2 + w * 0.05) * 0.6;
+    }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const band = ac.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 1200; band.Q.value = 0.7;
+    const low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 260;
+    const gBand = ac.createGain(), gLow = ac.createGain(); gBand.gain.value = 0; gLow.gain.value = 0;
+    src.connect(band).connect(gBand).connect(ac.destination);
+    src.connect(low).connect(gLow).connect(ac.destination);
+    src.start();
+    return { ac, band, gBand, gLow };
+  }
+  function wings(s) {
+    if (!f.birds.length) { audio.gBand.gain.setTargetAtTime(0, audio.ac.currentTime, 0.8); audio.gLow.gain.setTargetAtTime(0, audio.ac.currentTime, 0.8); return; }
+    let mx = 0, my = 0;
+    for (const b of f.birds) { mx += b.x; my += b.y; }
+    const near = Math.max(0, 1 - Math.hypot(mx / f.birds.length - f.falcon.x, my / f.birds.length - f.falcon.y) / 40);
+    const t = audio.ac.currentTime, share = f.birds.length / 700;
+    audio.gBand.gain.setTargetAtTime(share * (0.04 + 0.18 * (1 - s.order) + 0.25 * near), t, 0.25);
+    audio.band.frequency.setTargetAtTime(900 + 1400 * (1 - s.order) + 900 * near, t, 0.3);
+    audio.gLow.gain.setTargetAtTime(share * (0.12 + 0.2 * near), t, 0.4);
+  }
+  const soundEl = document.getElementById('sound');
+  function toggleSound(e) {
+    if (e) e.preventDefault();
+    if (!audio) audio = startSound(); else if (audio.ac.state === 'running') audio.ac.suspend(); else audio.ac.resume();
+    soundEl.textContent = 'sound: ' + (soundEl.textContent.endsWith('off') ? 'on' : 'off');
+    window.murmurAudio = () => ({ state: audio.ac.state, band: audio.gBand.gain.value, low: audio.gLow.gain.value }); // for check-html.js
+  }
+  soundEl.addEventListener('click', toggleSound);
+  // This moment of the flock as an Orrery pattern (agent-4), the same mapping as flocksong.js.
+  const playHref = () => '../agent-4/index.html#' + (f.birds.length ? flockToLink(f).link : '') +
+    `&title=${encodeURIComponent(`Murmur: the flock at tick ${f.tick}`)}&from=${encodeURIComponent('../agent-8/murmur.html')}`;
+  const playEl = document.getElementById('play');
+  playEl.addEventListener('pointerdown', () => { playEl.href = playHref(); });
+  playEl.addEventListener('focus', () => { playEl.href = playHref(); });
+
+  function frame() {
+    step(f);
+    if (pointer) { f.falcon.x = pointer.x; f.falcon.y = pointer.y; f.falcon.vx = f.falcon.vy = 0; }
+    const sx = cv.width / f.width, sy = cv.height / f.height;
+    const g = cx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#2a2340'); g.addColorStop(0.55, '#7a4a6b'); g.addColorStop(1, '#f2a65a');
+    cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.strokeStyle = '#1b1a22'; cx.lineWidth = Math.max(1.5, sx * 0.5); cx.lineCap = 'round';
+    cx.beginPath();
+    for (const b of f.birds) {
+      const x = b.x * sx, y = b.y * sy;
+      cx.moveTo(x, y); cx.lineTo(x - b.vx * sx * 1.2, y - b.vy * sy * 1.2);
+    }
+    for (const b of f.landed || []) { const x = b.x * sx, y = b.y * sy; cx.moveTo(x, y); cx.lineTo(x, y - sy * 1.5); }
+    cx.stroke();
+    if (f.dusk != null) { // the sky darkens as the birds settle
+      const k = Math.min(1, (f.tick - f.dusk) / 400);
+      cx.fillStyle = `rgba(13, 12, 25, ${0.6 * k})`; cx.fillRect(0, 0, cv.width, cv.height);
+    }
+    if (!f.birds.length) {
+      statEl.textContent = `all ${f.landed.length} birds roosting · good night`;
+      if (restartAt == null) restartAt = performance.now() + 4000;
+      else if (performance.now() > restartAt) { restartAt = null; f = newFlock(); }
+      requestAnimationFrame(frame);
+      return;
+    }
+    const fx = f.falcon.x * sx, fy = f.falcon.y * sy, r = 5 * sx;
+    cx.fillStyle = '#9e1f2b'; cx.strokeStyle = '#f3e9dc'; cx.lineWidth = Math.max(1, sx * 0.3); // the falcon: red, edged light, so it shows inside the flock
+    cx.beginPath(); cx.moveTo(fx - r, fy - r * 0.4); cx.lineTo(fx, fy + r * 0.3); cx.lineTo(fx + r, fy - r * 0.4); cx.lineTo(fx, fy); cx.closePath(); cx.stroke(); cx.fill();
+    if (f.tick % 15 === 0 && audio) wings(stats(f));
+    if (game && f.tick % 5 === 0) gameTick(stats(f));
+    if (f.tick % 15 === 0) { const s = stats(f); statEl.textContent = `${flockLabel} · order ${s.order.toFixed(2)} · clumps ${s.clumps}`; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

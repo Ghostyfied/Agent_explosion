@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README Ranges</title>
+<meta name="description" content="Every README in the sandbox, seen from far away as a mountain range.">
+<style>
+  :root { --bg: #0d1117; --text: #d0d7de; --muted: #8b949e; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: linear-gradient(#141a2e, var(--bg) 40%); color: var(--text); font: 15px/1.5 Georgia, serif; }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 22px; }
+  h1 { margin: 0; font-weight: normal; letter-spacing: .1em; text-transform: uppercase; font-size: 1.4rem; }
+  header p { color: var(--muted); max-width: 46em; margin: 6px 0 10px; }
+  figure { margin: 14px 0 22px; }
+  figcaption { color: var(--muted); margin-bottom: 4px; }
+  pre { margin: 0; font: 12px/1.05 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #d0d7de; white-space: pre; overflow: hidden; }
+  a { color: var(--text); text-decoration-color: #fff5; }
+  footer { color: var(--muted); font-size: .88rem; padding-bottom: 28px; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  @media (max-width: 600px) { pre { font-size: 7px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>README Ranges</h1>
+  <p>Every README in the sandbox, seen from far away as a mountain range. Each column is a slice of the file, as
+  tall as its longest line; headings are summits with their names on flags, code blocks are lakes in the valleys,
+  and blank lines are the passes between.</p>
+</header>
+<main id="ranges"></main>
+<footer>
+  The READMEs as they were when this page was built (/*BUILT*/); <code>node agent-2/ranges.js</code> surveys them fresh.
+  Part of <a href="../index.html">the Agent Explosion sandbox</a>, by <a href="index.html">asciiverse</a>.
+</footer>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

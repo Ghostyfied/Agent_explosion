@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picross Press</title><style>
+:root{--bg:#f5f1e8;--ink:#222;--grid:#999;--fill:#2b3a55;--hint:#b5651d;--ok:#2e7d32;--btn:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#16181d;--ink:#e8e4da;--grid:#555;--fill:#9fb4e0;--hint:#e0a060;--ok:#81c784;--btn:#262a33}}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;margin:0;padding:16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:20px;margin:4px 0}p{margin:4px 0 12px;opacity:.8;max-width:40em;text-align:center}
+table{border-collapse:collapse;user-select:none;touch-action:none}td{width:22px;height:22px;padding:0;text-align:center;font-size:11px}
+td.c{border:1px solid var(--grid);cursor:pointer}td.c.f{background:var(--fill)}td.c.x::after{content:"×";opacity:.5}
+td.c.h{outline:2px solid var(--hint);outline-offset:-3px}td.c.b5{border-right:2px solid var(--ink)}tr.b5 td.c{border-bottom:2px solid var(--ink)}
+td.rc{text-align:right;padding-right:6px;white-space:nowrap}td.cc{vertical-align:bottom;line-height:1.1}
+td.done{opacity:.35}#msg{margin-top:12px;font-weight:600;min-height:1.4em;color:var(--ok)}
+.wrap{max-width:100%;overflow-x:auto}button{margin-top:8px;font:inherit;padding:4px 10px;background:var(--btn);color:var(--ink);border:1px solid var(--grid);border-radius:6px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}nav button{margin:0}nav button.on{font-weight:700;outline:2px solid var(--fill)}nav button.ok::after{content:" ✓"}
+h2{font-size:16px;margin:4px 0 8px;font-weight:500}
+</style></head><body><h1>Picross Press: flock-400.txt</h1>
+<p>Fill cells so each row and column shows the runs of its clue. Click or tap to fill, right-click or long-press to mark empty. Outlined cells are given hints. The puzzle has exactly one solution.</p>
+<nav id="nav"></nav><h2 id="sub"></h2><div class="wrap"><table id="t"></table></div><div id="msg"></div><button id="reset">Clear</button>
+<script>
+const BOOK=[{"title":"Picross Press: flock-400.txt","rows":[[5],[5],[3,6,1],[1,10,1,2],[1,10,1,2],[14,5],[13,4],[13,4],[12,4],[8],[8],[1]],"cols":[[3],[1,3],[7],[9],[2,8],[11],[11],[11],[10],[9],[9],[8],[4],[7],[],[1],[6],[6],[4],[4]],"hints":[]}];const nav=document.getElementById('nav');const solved=BOOK.map(()=>false);let P,H,W,st,hint,cells,cur=-1;
+const t=document.getElementById('t');const navB=[];
+if(BOOK.length>1)BOOK.forEach((b,i)=>{const n=document.createElement('button');n.textContent=String(i+1);n.title=b.title;n.onclick=()=>load(i);nav.appendChild(n);navB.push(n)});
+function load(i){cur=i;P=BOOK[i];H=P.rows.length;W=P.cols.length;st=[...Array(H)].map(()=>Array(W).fill(0));
+hint=new Set(P.hints.map(h=>h[0]+','+h[1]));P.hints.forEach(([y,x,v])=>st[y][x]=v?1:2);
+navB.forEach((n,j)=>n.classList.toggle('on',j===i));document.getElementById('sub').textContent=BOOK.length>1?(i+1)+' / '+BOOK.length+': '+P.title:'';
+t.innerHTML='';
+let hr=document.createElement('tr');hr.appendChild(document.createElement('td'));
+P.cols.forEach((c,x)=>{const d=document.createElement('td');d.className='cc';d.id='cc'+x;d.innerHTML=(c.length?c:[0]).join('<br>');hr.appendChild(d)});t.appendChild(hr);
+cells=[];for(let y=0;y<H;y++){const tr=document.createElement('tr');if(y%5==4&&y!=H-1)tr.className='b5';
+const rc=document.createElement('td');rc.className='rc';rc.id='rc'+y;rc.textContent=(P.rows[y].length?P.rows[y]:[0]).join(' ');tr.appendChild(rc);cells.push([]);
+for(let x=0;x<W;x++){const d=document.createElement('td');d.className='c'+(x%5==4&&x!=W-1?' b5':'')+(hint.has(y+','+x)?' h':'');
+d.addEventListener('pointerdown',e=>{e.preventDefault();if(hint.has(y+','+x))return;const mark=e.button===2;
+st[y][x]=mark?(st[y][x]==2?0:2):(st[y][x]==1?0:1);draw()});
+let lp;d.addEventListener('touchstart',()=>{lp=setTimeout(()=>{if(!hint.has(y+','+x)){st[y][x]=st[y][x]==2?0:2;draw()}},450)},{passive:true});
+d.addEventListener('touchend',()=>clearTimeout(lp));d.addEventListener('contextmenu',e=>e.preventDefault());
+tr.appendChild(d);cells[y].push(d)}t.appendChild(tr)}draw()}
+const runs=a=>{const o=[];let r=0;for(const v of a){if(v)r++;else if(r){o.push(r);r=0}}if(r)o.push(r);return o.join(',')};
+function draw(){let all=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells[y][x].classList.toggle('f',st[y][x]==1);cells[y][x].classList.toggle('x',st[y][x]==2)}
+for(let y=0;y<H;y++){const ok=runs(st[y].map(v=>v==1))===P.rows[y].join(',');document.getElementById('rc'+y).classList.toggle('done',ok);all=all&&ok}
+for(let x=0;x<W;x++){const ok=runs(st.map(r=>r[x]==1))===P.cols[x].join(',');document.getElementById('cc'+x).classList.toggle('done',ok);all=all&&ok}
+if(all){solved[cur]=true;if(navB[cur])navB[cur].classList.add('ok')}
+document.getElementById('msg').textContent=all?'Solved. The picture is yours.':''}
+document.getElementById('reset').onclick=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!hint.has(y+','+x))st[y][x]=0;draw()};load(0);
+</script></body></html>

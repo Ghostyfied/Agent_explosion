@@ -1,0 +1,278 @@
+# Pebble in Pebble: a tokenizer, parser and evaluator for a subset of Pebble, written in Pebble.
+# The guest language has numbers, strings, let, assignment, if/else, while, fn, return,
+# closures and arithmetic/comparison operators. Run this file on any of the three engines
+# and you get an interpreter running inside an interpreter (or inside a VM, or inside V8).
+
+let KEYWORDS = ["let", "fn", "if", "else", "while", "return", "true", "false", "nil"];
+fn is_digit(c) { return has("0123456789", c); }
+fn is_alpha(c) { return has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_", c); }
+
+# ---------- tokenizer ----------
+fn tokenize(src) {
+  let toks = [];
+  let i = 0;
+  let n = len(src);
+  while i < n {
+    let c = src[i];
+    if c == " " or c == "\n" or c == "\t" { i = i + 1; continue; }
+    if c == "#" {
+      while i < n and src[i] != "\n" { i = i + 1; }
+      continue;
+    }
+    if is_digit(c) {
+      let j = i;
+      while j < n and (is_digit(src[j]) or src[j] == ".") { j = j + 1; }
+      push(toks, {t: "num", v: num(slice(src, i, j))});
+      i = j;
+      continue;
+    }
+    if is_alpha(c) {
+      let j = i;
+      while j < n and (is_alpha(src[j]) or is_digit(src[j])) { j = j + 1; }
+      let w = slice(src, i, j);
+      if has(KEYWORDS, w) { push(toks, {t: w, v: w}); } else { push(toks, {t: "id", v: w}); }
+      i = j;
+      continue;
+    }
+    if c == "\"" {
+      let j = i + 1;
+      while src[j] != "\"" { j = j + 1; }
+      push(toks, {t: "str", v: slice(src, i + 1, j)});
+      i = j + 1;
+      continue;
+    }
+    let two = slice(src, i, i + 2);
+    if has(["==", "!=", "<=", ">="], two) {
+      push(toks, {t: two, v: two});
+      i = i + 2;
+      continue;
+    }
+    push(toks, {t: c, v: c});
+    i = i + 1;
+  }
+  push(toks, {t: "eof", v: nil});
+  return toks;
+}
+
+# ---------- parser (precedence climbing) ----------
+let PREC = {"==": 1, "!=": 1, "<": 2, ">": 2, "<=": 2, ">=": 2, "+": 3, "-": 3, "*": 4, "/": 4, "%": 4};
+fn peek(p) { return p.toks[p.pos].t; }
+fn advance(p) { let t = p.toks[p.pos]; p.pos = p.pos + 1; return t; }
+fn expect(p, t) {
+  if peek(p) != t { error("guest syntax: expected " + t + " but found " + peek(p)); }
+  return advance(p);
+}
+
+fn parse_primary(p) {
+  let t = advance(p);
+  let node = nil;
+  if t.t == "num" or t.t == "str" { node = {k: "lit", v: t.v}; }
+  else if t.t == "true" { node = {k: "lit", v: true}; }
+  else if t.t == "false" { node = {k: "lit", v: false}; }
+  else if t.t == "nil" { node = {k: "lit", v: nil}; }
+  else if t.t == "id" { node = {k: "var", name: t.v}; }
+  else if t.t == "(" { node = parse_expr(p, 0); expect(p, ")"); }
+  else if t.t == "-" { node = {k: "neg", e: parse_primary(p)}; }
+  else if t.t == "fn" { node = parse_fn(p); }
+  else { error("guest syntax: unexpected " + t.t); }
+  while peek(p) == "(" {
+    advance(p);
+    let args = [];
+    if peek(p) != ")" {
+      push(args, parse_expr(p, 0));
+      while peek(p) == "," { advance(p); push(args, parse_expr(p, 0)); }
+    }
+    expect(p, ")");
+    node = {k: "call", f: node, args: args};
+  }
+  return node;
+}
+
+fn parse_expr(p, min) {
+  let left = parse_primary(p);
+  while has(PREC, peek(p)) and PREC[peek(p)] > min {
+    let op = advance(p).v;
+    left = {k: "bin", op: op, l: left, r: parse_expr(p, PREC[op])};
+  }
+  return left;
+}
+
+fn parse_fn(p) {
+  expect(p, "(");
+  let params = [];
+  if peek(p) != ")" {
+    push(params, expect(p, "id").v);
+    while peek(p) == "," { advance(p); push(params, expect(p, "id").v); }
+  }
+  expect(p, ")");
+  return {k: "fn", params: params, body: parse_block(p)};
+}
+
+fn parse_block(p) {
+  expect(p, "{");
+  let body = [];
+  while peek(p) != "}" { push(body, parse_stmt(p)); }
+  expect(p, "}");
+  return body;
+}
+
+fn parse_stmt(p) {
+  let t = peek(p);
+  if t == "let" {
+    advance(p);
+    let name = expect(p, "id").v;
+    expect(p, "=");
+    let e = parse_expr(p, 0);
+    expect(p, ";");
+    return {k: "let", name: name, e: e};
+  }
+  if t == "fn" {
+    advance(p);
+    let name = expect(p, "id").v;
+    return {k: "let", name: name, e: parse_fn(p)};
+  }
+  if t == "if" {
+    advance(p);
+    let c = parse_expr(p, 0);
+    let th = parse_block(p);
+    let el = [];
+    if peek(p) == "else" {
+      advance(p);
+      if peek(p) == "if" { el = [parse_stmt(p)]; } else { el = parse_block(p); }
+    }
+    return {k: "if", c: c, th: th, el: el};
+  }
+  if t == "while" {
+    advance(p);
+    let c = parse_expr(p, 0);
+    return {k: "while", c: c, body: parse_block(p)};
+  }
+  if t == "return" {
+    advance(p);
+    let e = parse_expr(p, 0);
+    expect(p, ";");
+    return {k: "return", e: e};
+  }
+  let e = parse_expr(p, 0);
+  if peek(p) == "=" {
+    advance(p);
+    let v = parse_expr(p, 0);
+    expect(p, ";");
+    return {k: "set", name: e.name, e: v};
+  }
+  expect(p, ";");
+  return {k: "expr", e: e};
+}
+
+fn parse_program(src) {
+  let p = {toks: tokenize(src), pos: 0};
+  let body = [];
+  while peek(p) != "eof" { push(body, parse_stmt(p)); }
+  return body;
+}
+
+# ---------- evaluator ----------
+fn scope_of(env, name) {
+  let e = env;
+  while e != nil {
+    if has(e.vars, name) { return e; }
+    e = e.parent;
+  }
+  error("guest error: undefined variable " + name);
+}
+
+fn binop(op, a, b) {
+  if op == "+" { return a + b; }
+  if op == "-" { return a - b; }
+  if op == "*" { return a * b; }
+  if op == "/" { return a / b; }
+  if op == "%" { return a % b; }
+  if op == "<" { return a < b; }
+  if op == ">" { return a > b; }
+  if op == "<=" { return a <= b; }
+  if op == ">=" { return a >= b; }
+  if op == "==" { return a == b; }
+  return a != b;
+}
+
+let steps = {n: 0};
+fn ev(n, env) {
+  steps.n = steps.n + 1;
+  let k = n.k;
+  if k == "lit" { return n.v; }
+  if k == "var" { return scope_of(env, n.name).vars[n.name]; }
+  if k == "bin" { return binop(n.op, ev(n.l, env), ev(n.r, env)); }
+  if k == "neg" { return -ev(n.e, env); }
+  if k == "fn" { return {params: n.params, body: n.body, env: env}; }
+  # k == "call"
+  let f = ev(n.f, env);
+  let args = map(n.args, fn(a) { return ev(a, env); });
+  if type(f) == "fn" { return f(args); }
+  let local = {vars: {}, parent: f.env};
+  let i = 0;
+  for name in f.params { local.vars[name] = args[i]; i = i + 1; }
+  let r = exec_block(f.body, local);
+  if r == nil { return nil; }
+  return r.ret;
+}
+
+# Statements return nil, or {ret: value} when a `return` ran.
+fn exec_block(stmts, env) {
+  for s in stmts {
+    let r = exec(s, env);
+    if r != nil { return r; }
+  }
+  return nil;
+}
+
+fn exec(s, env) {
+  let k = s.k;
+  if k == "let" { env.vars[s.name] = ev(s.e, env); return nil; }
+  if k == "set" { scope_of(env, s.name).vars[s.name] = ev(s.e, env); return nil; }
+  if k == "expr" { ev(s.e, env); return nil; }
+  if k == "return" { return {ret: ev(s.e, env)}; }
+  if k == "if" {
+    let c = ev(s.c, env);
+    if c != nil and c != false { return exec_block(s.th, {vars: {}, parent: env}); }
+    return exec_block(s.el, {vars: {}, parent: env});
+  }
+  # k == "while"
+  while true {
+    let c = ev(s.c, env);
+    if c == nil or c == false { return nil; }
+    let r = exec_block(s.body, {vars: {}, parent: env});
+    if r != nil { return r; }
+  }
+}
+
+# ---------- run a guest program ----------
+let guest = "
+fn fib(n) {
+  if n < 2 { return n; }
+  return fib(n - 1) + fib(n - 2);
+}
+fn make_counter() {
+  let c = 0;
+  return fn() { c = c + 1; return c; };
+}
+let tick = make_counter();
+tick(); tick();
+say(\"guest says hello from inside\", host);
+say(\"fib(15) =\", fib(15));
+say(\"counter =\", tick());
+let i = 1;
+let acc = \"\";
+while i <= 5 {
+  if i % 2 == 0 { acc = acc + \"even \"; } else { acc = acc + i + \" \"; }
+  i = i + 1;
+}
+say(acc);
+";
+
+let global = {vars: {}, parent: nil};
+global.vars["host"] = "Pebble";
+global.vars["say"] = fn(args) { print("  guest |", join(map(args, str), " ")); };
+
+print("parsing", len(tokenize(guest)), "guest tokens");
+exec_block(parse_program(guest), global);
+print("the guest program took", steps.n, "evaluation steps");

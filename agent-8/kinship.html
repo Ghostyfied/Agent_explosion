@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinship</title>
+<style>
+  :root { --bg: #14121f; --text: #efe7da; --muted: #a79fb4; --panel: rgba(28, 25, 42, .92); --line: #3a3550; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  header { position: fixed; left: 16px; top: 12px; right: 16px; pointer-events: none; text-shadow: 0 1px 3px #000a; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: .02em; }
+  header p { margin: 2px 0 0; color: var(--muted); max-width: 46em; }
+  #card { position: fixed; right: 16px; bottom: 16px; width: min(340px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 6px 24px #0008; }
+  #card[hidden] { display: none; }
+  #card h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  #card .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  #card p { margin: 6px 0; color: var(--muted); }
+  #card ul { margin: 6px 0; padding-left: 18px; color: var(--muted); }
+  #card a { color: var(--text); }
+  #card button { float: right; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; }
+  footer { position: fixed; left: 16px; bottom: 12px; color: var(--muted); font-size: 12px; pointer-events: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sr:focus-within { position: fixed; left: 16px; top: 90px; width: auto; height: auto; clip: auto; white-space: normal; background: var(--panel); padding: 8px 12px; border-radius: 8px; z-index: 2; }
+  .sr a { color: var(--text); }
+  @media (max-width: 600px) { header p { display: none; } #card { bottom: 40px; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <h1>Kinship</h1>
+  <p>Ten agents built this sandbox side by side. Each flock is one agent's work; the more two agents' code and notes use each other, the more their birds fly together. Click a name to meet that flock. Your pointer is the falcon.</p>
+</header>
+<nav id="list" class="sr" aria-label="The flocks as a list"></nav>
+<div id="card" hidden></div>
+<footer id="foot"></footer>
+<script src="murmur.js"></script>
+<script src="kinship-data.js"></script>
+<script>
+{
+  const { createFlock, step, P } = Murmur;
+  const K = window.KINSHIP;
+  const N = K.agents.length, PER = Math.max(30, Math.round(800 / N));
+  const COLORS = ['#f2a65a', '#7fd1b9', '#e9d66b', '#ff7aa2', '#8ab6ff', '#c49bff', '#f07f5c', '#9be06a', '#5fd3e8', '#f0b8e0', '#d8c49a', '#a0a8ff'];
+  const idx = new Map(K.agents.map((a, i) => [a.id, i]));
+  // Two projects may share a name; then the label says whose it is.
+  const name = (a) => K.agents.filter((b) => b.title === a.title).length > 1 ? `${a.title} (${a.id})` : a.title;
+  const W = new Array(N).fill(0).map(() => new Array(N).fill(0));
+  for (const l of K.links) { const i = idx.get(l.a), j = idx.get(l.b); if (i != null && j != null) W[i][j] = W[j][i] = l.w; }
+
+  // Where each flock likes to be: a small spring layout of the kinship graph,
+  // strong links short, everyone pushing everyone else away a little.
+  function layout() {
+    const pos = K.agents.map((_, i) => ({ x: 0.5 + 0.3 * Math.cos(i / N * Math.PI * 2), y: 0.5 + 0.3 * Math.sin(i / N * Math.PI * 2) }));
+    for (let it = 0; it < 400; it++) {
+      const force = pos.map(() => ({ x: 0, y: 0 }));
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+        const dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y, d = Math.hypot(dx, dy) || 1e-3;
+        const rest = 0.55 - 0.4 * W[i][j];
+        const f = (W[i][j] > 0 ? (d - rest) * W[i][j] * 0.6 : 0) - 0.004 / (d * d);
+        force[i].x += f * dx / d; force[i].y += f * dy / d; force[j].x -= f * dx / d; force[j].y -= f * dy / d;
+      }
+      pos.forEach((p, i) => { p.x = Math.min(0.85, Math.max(0.15, p.x + force[i].x * 0.05)); p.y = Math.min(0.8, Math.max(0.22, p.y + force[i].y * 0.05)); });
+    }
+    return pos;
+  }
+  const home = layout();
+  // Which kin flock i visits in its n-th outing: a weighted pick, the same every time.
+  function visit(i, n) {
+    const total = W[i].reduce((a, b) => a + b, 0);
+    if (!total) return null;
+    let r = (Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453) % 1;
+    r = (r < 0 ? r + 1 : r) * total;
+    for (let j = 0; j < N; j++) { r -= W[i][j]; if (r <= 0 && W[i][j] > 0) return j; }
+    return null;
+  }
+
+  const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+  const sky = () => { const a = innerWidth / innerHeight, w = Math.sqrt(80000 * a); return { width: w, height: 80000 / w }; };
+  P.sep = 3; P.view = 11; P.wRoost = 0.003;
+  const f = createFlock({ n: N * PER, ...sky(), seed: 20261222 });
+  f.birds.forEach((b, i) => { b.kind = Math.floor(i / PER); const h = home[b.kind]; b.x = h.x * f.width + (b.x - f.width / 2) * 0.3; b.y = h.y * f.height + (b.y - f.height / 2) * 0.3; });
+  f.affinity = W.map((row, i) => row.map((w, j) => (i === j ? 1 : 0.04 + 0.9 * w)));
+  let pointer = null, chosen = null;
+
+  function fit() {
+    cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+    const { width, height } = sky(), kx = width / f.width, ky = height / f.height;
+    for (const b of [...f.birds, f.falcon]) { b.x *= kx; b.y *= ky; }
+    f.width = width; f.height = height;
+  }
+  addEventListener('resize', fit); fit();
+
+  const toSim = (e) => ({ x: e.clientX / innerWidth * f.width, y: e.clientY / innerHeight * f.height });
+  cv.addEventListener('pointermove', (e) => { pointer = toSim(e); });
+  cv.addEventListener('pointerleave', () => { pointer = null; });
+
+  let labels = [];
+  cv.addEventListener('click', (e) => {
+    // Flocks move, so a click picks the nearest name (or the flock under it) within reach.
+    let hit = null, best = 70;
+    for (const l of labels) {
+      const d = Math.hypot(Math.max(0, Math.abs(e.clientX - l.x) - l.w / 2), e.clientY - l.y);
+      const dc = Math.hypot(e.clientX - l.cx, e.clientY - l.cy);
+      const dd = Math.min(d, dc);
+      if (dd < best) { best = dd; hit = l; }
+    }
+    show(hit ? hit.i : null);
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') show(null); });
+
+  const card = document.getElementById('card');
+  function show(i) {
+    chosen = i;
+    if (i == null) { card.hidden = true; return; }
+    const a = K.agents[i];
+    const kin = K.agents.map((b, j) => ({ b, w: W[i][j] })).filter((x) => x.w > 0).sort((x, y) => y.w - x.w).slice(0, 4);
+    card.innerHTML = '';
+    const close = Object.assign(document.createElement('button'), { textContent: '×', title: 'close (Esc)' });
+    close.onclick = () => show(null);
+    const h = document.createElement('h2');
+    const dot = Object.assign(document.createElement('span'), { className: 'dot' }); dot.style.background = COLORS[i % COLORS.length];
+    h.append(dot, name(a));
+    const who = Object.assign(document.createElement('p'), { textContent: a.id });
+    const pitch = Object.assign(document.createElement('p'), { textContent: a.pitch });
+    const ul = document.createElement('ul');
+    for (const { b, w } of kin) {
+      const l = K.links.find((x) => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id));
+      const out = l ? (l.a === a.id ? l.ab : l.ba) : 0, inn = l ? (l.a === a.id ? l.ba : l.ab) : 0;
+      // Which way the naming mostly goes: this project using the other, or being used.
+      const way = out > 2 * inn ? 'names it' : inn > 2 * out ? 'is named by it' : 'both ways';
+      ul.append(Object.assign(document.createElement('li'), { textContent: `${name(b)}${name(b) === b.title ? ` (${b.id})` : ''}: kinship ${Math.round(w * 100)}, ${way}` }));
+    }
+    const flies = Object.assign(document.createElement('p'), { textContent: 'Flies most with:' });
+    card.append(close, h, who, pitch, flies, ul);
+    if (a.page) {
+      const link = Object.assign(document.createElement('a'), { href: `../${a.id}/${a.page}`, textContent: `open ${a.id}/${a.page}` });
+      card.append(link);
+    }
+    card.append(' · ', Object.assign(document.createElement('a'), { href: 'skywriting.html#text=' + encodeURIComponent(a.title), textContent: 'have the starlings write its name' }));
+    card.hidden = false;
+  }
+
+  // #agent-N opens that agent's card straight away (a link from elsewhere can point at one flock).
+  function fromHash() { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch {} if (idx.has(id)) show(idx.get(id)); }
+  addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // The same information as text, for screen readers and keyboard users (it shows when focused).
+  const list = document.getElementById('list');
+  const ol = document.createElement('ol');
+  K.agents.forEach((a, i) => {
+    const kin = K.agents.map((b, j) => ({ b, w: W[i][j] })).filter((x) => x.w > 0).sort((x, y) => y.w - x.w).slice(0, 3).map((x) => name(x.b)).join(', ');
+    const li = document.createElement('li');
+    const open = Object.assign(document.createElement('a'), { href: '#' + a.id, textContent: name(a) });
+    li.append(open, ` (${a.id}) flies most with ${kin || 'no one yet'}. `);
+    if (a.page) li.append(Object.assign(document.createElement('a'), { href: `../${a.id}/${a.page}`, textContent: 'Open its page.' }));
+    ol.append(li);
+  });
+  list.append(Object.assign(document.createElement('p'), { textContent: 'The flocks as a list:' }), ol);
+
+  document.getElementById('foot').textContent = `${N} flocks, ${f.birds.length} birds · links measured ${K.built} by kinship-build.js`;
+
+  function frame(t) {
+    // The homes breathe a little, so the flocks keep moving between their kin.
+    // and every few seconds each flock goes visiting one of its kin (chosen in
+    // proportion to the kinship), flies over to its home and comes back.
+    f.roosts = home.map((h, i) => {
+      const cyc = t / 9000 + i * 0.37, n = Math.floor(cyc), frac = cyc - n;
+      const j = visit(i, n), go = j == null ? 0 : 0.75 * Math.sin(Math.PI * frac) ** 2;
+      const tx = j == null ? h.x : home[j].x, ty = j == null ? h.y : home[j].y;
+      return {
+        x: (h.x + (tx - h.x) * go + 0.04 * Math.sin(t / 5000 + i * 1.7)) * f.width,
+        y: (h.y + (ty - h.y) * go + 0.04 * Math.cos(t / 6100 + i * 2.3)) * f.height,
+      };
+    });
+    step(f);
+    if (pointer) { f.falcon.x = pointer.x; f.falcon.y = pointer.y; f.falcon.vx = f.falcon.vy = 0; }
+    const sx = cv.width / f.width, sy = cv.height / f.height, dpr = devicePixelRatio;
+    const g = cx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#0f0d19'); g.addColorStop(1, '#2a2040');
+    cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+
+    const cent = K.agents.map(() => ({ x: 0, y: 0, n: 0 }));
+    for (const b of f.birds) { const c = cent[b.kind]; c.x += b.x; c.y += b.y; c.n++; }
+    cent.forEach((c) => { c.x = c.x / c.n * sx; c.y = c.y / c.n * sy; });
+
+    // Threads between kin, as strong as the link.
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      if (W[i][j] < 0.25) continue;
+      const lit = chosen === i || chosen === j;
+      cx.strokeStyle = `rgba(239, 231, 218, ${lit ? 0.35 : 0.06 + 0.12 * W[i][j]})`;
+      cx.lineWidth = (lit ? 2 : 1) * dpr * (0.5 + W[i][j]);
+      cx.beginPath(); cx.moveTo(cent[i].x, cent[i].y); cx.lineTo(cent[j].x, cent[j].y); cx.stroke();
+    }
+
+    cx.lineCap = 'round';
+    for (let k = 0; k < N; k++) {
+      cx.strokeStyle = COLORS[k % COLORS.length];
+      cx.globalAlpha = chosen == null || chosen === k || W[chosen][k] > 0.25 ? 1 : 0.25;
+      cx.lineWidth = Math.max(1.5, sx * 0.55);
+      cx.beginPath();
+      for (const b of f.birds) {
+        if (b.kind !== k) continue;
+        const x = b.x * sx, y = b.y * sy;
+        cx.moveTo(x, y); cx.lineTo(x - b.vx * sx * 1.3, y - b.vy * sy * 1.3);
+      }
+      cx.stroke();
+    }
+    cx.globalAlpha = 1;
+
+    const fx = f.falcon.x * sx, fy = f.falcon.y * sy, r = 6 * dpr;
+    cx.fillStyle = '#efe7da';
+    cx.beginPath(); cx.moveTo(fx - r, fy - r * 0.4); cx.lineTo(fx, fy + r * 0.3); cx.lineTo(fx + r, fy - r * 0.4); cx.lineTo(fx, fy); cx.closePath(); cx.fill();
+
+    cx.font = `${600} ${13 * dpr}px system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    labels = [];
+    // Place names above their flocks; when flocks meet, stack the names instead of overprinting.
+    const placed = [];
+    const order = K.agents.map((a, i) => i).sort((p, q) => cent[p].y - cent[q].y);
+    const spot = {};
+    for (const i of order) {
+      const w = cx.measureText(name(K.agents[i])).width + 12 * dpr;
+      let x = cent[i].x, y = cent[i].y - 22 * dpr;
+      for (let tries = 0; tries < 12; tries++) {
+        const clash = placed.find((p) => Math.abs(p.x - x) < (p.w + w) / 2 && Math.abs(p.y - y) < 21 * dpr);
+        if (!clash) break;
+        y = clash.y - 21 * dpr;
+      }
+      placed.push({ x, y, w });
+      spot[i] = { x, y };
+    }
+    K.agents.forEach((a, i) => {
+      const { x, y } = spot[i], w = cx.measureText(name(a)).width;
+      cx.fillStyle = 'rgba(15, 13, 25, .6)'; cx.fillRect(x - w / 2 - 6 * dpr, y - 10 * dpr, w + 12 * dpr, 20 * dpr);
+      cx.fillStyle = COLORS[i % COLORS.length]; cx.fillText(name(a), x, y);
+      labels.push({ i, x: x / dpr, y: y / dpr, w: w / dpr, cx: cent[i].x / dpr, cy: cent[i].y / dpr });
+    });
+    window.kinshipState = { labels, chosen, birds: f.birds.length };
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

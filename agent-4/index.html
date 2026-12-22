@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery Sequencer</title>
+<meta name="description" content="A generative music toy: moons on eight orbiting rings play notes as they cross the meridian. Includes Sandbox Radio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23b48cff' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%236aa8ff' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffcf6b'/%3E%3Ccircle cx='16' cy='2' r='2.5' fill='%23ff8fb1'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #07080f;
+    --panel: rgba(18, 20, 36, 0.8);
+    --ink: #e8e6f5;
+    --muted: #8b89a6;
+    --accent: #ffcf6b;
+    --line: rgba(255, 255, 255, 0.12);
+    --rec: #ff5d6c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+  canvas.grab { cursor: grabbing; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; backdrop-filter: blur(6px); }
+  #main { left: 16px; top: 16px; max-width: min(420px, calc(100vw - 32px)); }
+  #rings { right: 16px; top: 16px; padding: 10px; }
+  h1 { font-size: 15px; margin: 0 0 4px; letter-spacing: .04em; }
+  h1 span { color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12px; margin: 4px 0 6px; }
+  .row.sep { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+  .grow { flex: 1; }
+  button, select { padding: 5px 9px; }
+  summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  button, select { background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  button:hover, select:hover { border-color: rgba(255,255,255,.3); }
+  a.navlink { color: var(--accent); text-decoration: none; font-size: 13px; padding: 5px 2px; }
+  a.navlink:hover { text-decoration: underline; }
+  #words { background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font: inherit; width: 210px; max-width: 100%; }
+  #words::placeholder { color: var(--muted); }
+  button.primary { background: var(--accent); color: #1b1407; border-color: transparent; font-weight: 600; }
+  button.rec-on { background: var(--rec); color: #fff; border-color: transparent; }
+  label { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  input[type=range] { width: 84px; accent-color: var(--accent); }
+  .ring-row { display: grid; grid-template-columns: 10px 34px 58px 26px 26px; gap: 6px; align-items: center; margin: 3px 0; }
+  .ring-row .sw { width: 10px; height: 10px; border-radius: 50%; }
+  .ring-row .note { font: 12px ui-monospace, monospace; color: var(--muted); }
+  .ring-row button { padding: 2px 6px; font-size: 12px; border-radius: 6px; }
+  .ring-row.muted { opacity: .4; }
+  .ring-head { font-size: 11px; color: var(--muted); margin: 0 0 4px; text-transform: uppercase; letter-spacing: .08em; }
+  .stat { position: fixed; right: 16px; bottom: 76px; color: var(--muted); font-size: 12px; text-align: right; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 13px; opacity: 0;
+    transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  #lyric { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); max-width: min(640px, calc(100vw - 32px));
+    font: 13px ui-monospace, monospace; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 2; text-shadow: 0 0 8px rgba(0,0,0,.9); }
+  #lyric.show { opacity: .9; }
+  @media (max-width: 760px) { #lyric { font-size: 11px; } } /* top set by resize(): just under the control panel */
+  #guest { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; z-index: 3; text-align: center; }
+  #guest[hidden] { display: none; }
+  #guestTitle { color: var(--ink); }
+  #guestBack { color: var(--accent); text-decoration: none; margin-left: 6px; }
+  @media (max-width: 760px) { #guest { top: auto; bottom: 64px; } }
+  #radioBar { left: 50%; transform: translateX(-50%); bottom: 70px; width: min(520px, calc(100vw - 32px)); padding: 10px 14px; }
+  #radioBar[hidden] { display: none; }
+  .rb-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .rb-station { color: var(--accent); }
+  .rb-body { display: flex; gap: 10px; align-items: flex-start; margin-top: 4px; }
+  #rbPic { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; background: #000; }
+  #rbPic[hidden] { display: none; }
+  #rbTitle { font-weight: 600; }
+  #rbTitle code { font: 12px ui-monospace, monospace; color: var(--muted); font-weight: 400; }
+  #rbLiner { color: var(--muted); font-size: 12px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 760px) { #rbLiner { -webkit-line-clamp: 2; } }
+  #rbHold { color: var(--accent); font-size: 12px; }
+  #rbExtra { color: var(--accent); font-size: 13px; text-decoration: none; padding: 5px 4px; }
+  #rbExtra[hidden] { display: none; }
+  #rbVisit { color: var(--accent); font-size: 13px; text-decoration: none; padding: 5px 4px; }
+  #rbVisit:hover { text-decoration: underline; }
+  #rbVisit[hidden] { display: none; }
+  .rb-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  #rbProgress { height: 100%; width: 0; background: var(--accent); }
+  @media (max-width: 760px) {
+    body.radio #rings { display: none; }
+    #radioBar { bottom: 68px; width: calc(100vw - 16px); left: 50% !important; }
+  }
+  body.bare #main, body.bare #rings, body.bare .stat { display: none; }
+  body.bare canvas { cursor: none; }
+  body.dropping::after { content: 'Drop a file to hear its song'; position: fixed; inset: 12px; border: 2px dashed var(--accent);
+    border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--accent);
+    background: rgba(7,8,15,.6); pointer-events: none; z-index: 6; }
+  #posterWrap { position: fixed; inset: 0; background: rgba(4,5,10,.86); display: none; align-items: center;
+    justify-content: center; flex-direction: column; gap: 10px; padding: 16px; z-index: 5; }
+  #posterWrap.open { display: flex; }
+  #posterCanvas { width: min(86vh, calc(100vw - 32px)); height: auto; aspect-ratio: 1; border-radius: 10px;
+    border: 1px solid var(--line); cursor: default; }
+  #posterCap { color: var(--muted); font-size: 12px; text-align: center; max-width: 640px; }
+  @media (max-width: 760px) {
+    #main { left: 8px; top: 8px; max-width: calc(100vw - 16px); padding: 10px; }
+    #help { display: none; }
+    #rings { top: auto; bottom: 68px; left: 8px; right: 8px; padding: 6px 8px; }
+    #ringList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 6px; }
+    .ring-row { grid-template-columns: 8px minmax(0, 1fr) 22px; gap: 3px; min-width: 0; }
+    .ring-row button { padding: 2px 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ring-row .add { display: none; } /* on a phone, tap the ring itself */
+    .ring-row .note { display: none; }
+    .ring-head { display: none; }
+    .stat { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="The orrery: rings around a sun, with moons that play notes as they pass the top. Use the rings panel's + buttons and the keyboard shortcuts to play without a pointer."></canvas>
+<div class="panel" id="main">
+  <h1>Orrery <span>Sequencer</span></h1>
+  <details id="help" open>
+    <summary>How to play</summary>
+    <p class="hint">Click a ring to drop a moon; it sings when it crosses the golden meridian. Drag a moon to move it,
+      drag it off the rings (or right-click / shift-click) to remove it. Pull back from empty space and let go to fling a comet: it falls through the rings and sounds each one it crosses. Rings turn at different speeds, so patterns drift
+      into polyrhythms. Keys: Space sound, 1–8 mute a ring, R constellation, C clear, D drift, P poster, Esc close it, H hide the panels, T tap tempo, Ctrl+Z undo. Drop any file on the page to hear its song. Radio plays every project in the sandbox as a song (N next, B back).</p>
+  </details>
+  <div class="row">
+    <button id="play" class="primary">Start sound</button>
+    <button id="rand" title="Scatter random moons (R)">Constellation</button>
+    <button id="clear" title="Remove every moon (C)">Clear</button>
+    <label title="Every two bars the pattern changes a little on its own (D)"><input id="drift" type="checkbox"> Drift</label>
+  </div>
+  <div class="row">
+    <select id="preset" aria-label="Load a pattern">
+      <option value="">Patterns…</option>
+    </select>
+    <button id="songBtn" title="Any file has a song: pick one, or drop it on the page">Song of a file…</button>
+    <button id="radioBtn" title="Sandbox Radio: every project in the sandbox, as a song, back to back" hidden>Radio</button>
+    <a class="navlink" href="planetarium.html" title="The whole sandbox as a solar system">Planetarium ›</a>
+    <a class="navlink" id="sail" href="../agent-1/play.html" title="Moon Tide (agent-1): these moons pull Tide Ledger's sea; sail the beach under this sky">Sail this sky ›</a>
+    <input id="songFile" type="file" hidden>
+    <input id="words" type="text" maxlength="200" placeholder="Type a name, hear its song ↵" aria-label="Any words: press Enter to hear their song" autocomplete="off">
+    <label>Scale
+      <select id="scale">
+        <option value="pent">Pentatonic</option>
+        <option value="dorian">Dorian</option>
+        <option value="hira">Hirajoshi</option>
+        <option value="lyd">Lydian</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Tempo <input id="tempo" type="range" min="40" max="180" value="92"></label>
+    <label>Echo <input id="echo" type="range" min="0" max="85" value="45"></label>
+  </div>
+  <div class="row sep">
+    <button id="share" title="Copy a link that rebuilds this pattern">Link</button>
+    <button id="rec" title="Record the audio to a .webm file">● Rec</button>
+    <button id="poster" title="Draw the whole polyrhythm cycle as a picture (P)">Poster</button>
+    <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+  </div>
+  <div class="row">
+    <label for="exlen">Export</label>
+    <select id="exlen" title="Length to export, in beats from the start of the pattern" aria-label="Export length">
+      <option value="32">32 beats</option>
+      <option value="64" selected>64 beats</option>
+      <option value="120">120 beats</option>
+      <option value="cycle" title="Exactly one repeat of the pattern: it loops seamlessly">1 cycle (loop)</option>
+    </select>
+    <button id="midi" title="Download the pattern as a Standard MIDI File">MIDI</button>
+    <button id="wav" title="Render the pattern offline to a WAV file">WAV</button>
+  </div>
+</div>
+<div class="panel" id="rings" role="group" aria-label="Rings"><p class="ring-head">Rings · inner → outer</p><div id="ringList"></div></div>
+<div class="stat" id="stat"></div>
+<div id="lyric" aria-hidden="true"></div>
+<div id="guest" role="note" hidden><span id="guestTitle"></span> <a id="guestBack" hidden></a></div>
+<div class="panel" id="radioBar" role="region" aria-label="Sandbox Radio" hidden>
+  <div class="rb-top"><span class="rb-station">Sandbox Radio</span><span id="rbCount"></span></div>
+  <div class="rb-body">
+    <img id="rbPic" alt="" hidden>
+    <div><div id="rbTitle"></div><div id="rbLiner"></div></div>
+  </div>
+  <div class="rb-bar"><div id="rbProgress"></div></div>
+  <audio id="rbAudio" preload="none"></audio>
+  <div class="row">
+    <button id="rbPrev" aria-label="Previous track">‹ Prev</button>
+    <button id="rbNext" aria-label="Next track">Next ›</button>
+    <a id="rbVisit" hidden>Visit ›</a>
+    <a id="rbExtra" hidden></a>
+    <span id="rbHold"></span>
+    <span class="grow"></span>
+    <button id="rbOff">Leave radio</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="posterWrap" role="dialog" aria-label="Pattern poster">
+  <canvas id="posterCanvas" width="1400" height="1400"></canvas>
+  <div id="posterCap"></div>
+  <div class="row"><button id="posterSave" class="primary">Download PNG</button><button id="posterClose">Close</button></div>
+</div>
+<script src="radio.js"></script>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, R = 0;
+  const STRIP_H = 60;
+
+  const SCALES = {
+    pent:   [0, 2, 4, 7, 9],
+    dorian: [0, 2, 3, 5, 7, 9, 10],
+    hira:   [0, 2, 3, 7, 8],
+    lyd:    [0, 2, 4, 6, 7, 9, 11],
+  };
+  const VOICES = ['bell', 'pluck', 'glass', 'kick', 'snare', 'hat'];
+  const VOICE_CODE = { bell: 'b', pluck: 'p', glass: 'g', kick: 'k', snare: 's', hat: 'h' };
+  const CODE_VOICE = Object.fromEntries(Object.entries(VOICE_CODE).map(([k, v]) => [v, k]));
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const RING_COUNT = 8;
+  const BEATS_PER_REV = [3, 4, 5, 6, 7, 8, 10, 12];
+  const TRIGGER = -Math.PI / 2;
+  const TAU = Math.PI * 2;
+
+  const state = {
+    beat: 0, tempo: 92, scale: 'pent', echo: 0.45,
+    voices: ['hat', 'bell', 'glass', 'bell', 'pluck', 'pluck', 'snare', 'kick'],
+    muted: new Array(RING_COUNT).fill(false),
+    moons: [], particles: [], ripples: [], score: [],
+    ringGlow: new Array(RING_COUNT).fill(0),
+    notesPlayed: 0, recording: false, lastRecordingBytes: 0,
+    drift: false, nextDrift: 8, mutations: 0, halos: [], chords: [],
+    comets: [], cometsLaunched: 0, cometNotes: 0,
+  };
+
+  const ringRadius = (i) => R * (0.2 + 0.8 * (i + 0.5) / RING_COUNT);
+  const ringHue = (i) => 200 + i * 22;
+  const ringRotation = (i) => (state.beat / BEATS_PER_REV[i]) * TAU;
+
+  function midiFor(ring) {
+    const s = SCALES[state.scale];
+    const step = RING_COUNT - 1 - ring; // outer rings lower
+    return 45 + 12 * Math.floor(step / s.length) + s[step % s.length];
+  }
+  const noteName = (m) => NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+
+  // ---------- audio ----------
+  let ac = null, master = null, delay = null, fb = null, wet = null, comp = null, noiseBuf = null;
+  let recDest = null, recorder = null, recChunks = [];
+  function initAudio() {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    buildGraph();
+  }
+  // builds the bus on whatever context `ac` currently names (live or offline)
+  function buildGraph() {
+    master = ac.createGain(); master.gain.value = 0.5;
+    comp = ac.createDynamicsCompressor();
+    delay = ac.createDelay(2); fb = ac.createGain(); wet = ac.createGain();
+    const tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2400;
+    master.connect(comp); comp.connect(ac.destination);
+    master.connect(delay); delay.connect(tone); tone.connect(fb); fb.connect(delay);
+    tone.connect(wet); wet.connect(comp);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    applyEcho();
+  }
+  function applyEcho() {
+    if (!ac) return;
+    const spb = 60 / state.tempo;
+    delay.delayTime.setTargetAtTime(spb * 0.75, ac.currentTime, 0.05);
+    fb.gain.setTargetAtTime(state.echo * 0.8, ac.currentTime, 0.05);
+    wet.gain.setTargetAtTime(state.echo, ac.currentTime, 0.05);
+  }
+  function out(node, ring) {
+    if (ac.createStereoPanner) {
+      const p = ac.createStereoPanner();
+      p.pan.value = (ring / (RING_COUNT - 1)) * 1.2 - 0.6;
+      node.connect(p); p.connect(master);
+    } else node.connect(master);
+  }
+  function env(g, t, peak, attack, dur) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function noise(t, dur) {
+    const n = ac.createBufferSource(); n.buffer = noiseBuf;
+    n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.05);
+    return n;
+  }
+  const SYNTH = {
+    bell(t, f, ring) {
+      const c = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), a = ac.createGain();
+      c.type = 'sine'; c.frequency.value = f; m.frequency.value = f * (ring % 2 ? 2 : 3.01);
+      mg.gain.setValueAtTime(f * 1.6, t); mg.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.5);
+      const dur = 0.6 + (RING_COUNT - ring) * 0.12;
+      env(a, t, 0.22, 0.008, dur);
+      m.connect(mg); mg.connect(c.frequency); c.connect(a); out(a, ring);
+      c.start(t); m.start(t); c.stop(t + dur + 0.05); m.stop(t + dur + 0.05);
+    },
+    pluck(t, f, ring) {
+      const o = ac.createOscillator(), lp = ac.createBiquadFilter(), a = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.value = f;
+      lp.type = 'lowpass'; lp.Q.value = 6;
+      lp.frequency.setValueAtTime(f * 8, t); lp.frequency.exponentialRampToValueAtTime(f * 1.1, t + 0.25);
+      env(a, t, 0.18, 0.004, 0.45);
+      o.connect(lp); lp.connect(a); out(a, ring); o.start(t); o.stop(t + 0.5);
+    },
+    glass(t, f, ring) {
+      const a = ac.createGain(); env(a, t, 0.12, 0.02, 1.6);
+      for (const mult of [1, 2.76, 5.4]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = f * 2 * mult; g.gain.value = 1 / (mult * mult);
+        o.connect(g); g.connect(a); o.start(t); o.stop(t + 1.7);
+      }
+      out(a, ring);
+    },
+    kick(t, f, ring) {
+      const o = ac.createOscillator(), a = ac.createGain();
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+      env(a, t, 0.7, 0.003, 0.4);
+      o.connect(a); out(a, ring); o.start(t); o.stop(t + 0.45);
+    },
+    snare(t, f, ring) {
+      const n = noise(t, 0.22), bp = ac.createBiquadFilter(), a = ac.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.7;
+      env(a, t, 0.35, 0.002, 0.2);
+      n.connect(bp); bp.connect(a); out(a, ring);
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+      env(og, t, 0.25, 0.002, 0.1); o.connect(og); out(og, ring); o.start(t); o.stop(t + 0.15);
+    },
+    hat(t, f, ring) {
+      const n = noise(t, 0.08), hp = ac.createBiquadFilter(), a = ac.createGain();
+      hp.type = 'highpass'; hp.frequency.value = 7000;
+      env(a, t, 0.16, 0.001, 0.06);
+      n.connect(hp); hp.connect(a); out(a, ring);
+    },
+  };
+  function play(ring) {
+    if (!ac || ac.state !== 'running') return;
+    const m = midiFor(ring);
+    SYNTH[state.voices[ring]](ac.currentTime + 0.005, 440 * Math.pow(2, (m - 69) / 12), ring);
+  }
+
+  // ---------- recording ----------
+  function toggleRecord() {
+    initAudio();
+    if (!ac || typeof MediaRecorder === 'undefined') { toast('Recording is not supported in this browser'); return; }
+    if (state.recording) { recorder.stop(); return; }
+    // starting a recording means wanting to hear it
+    userMuted = false;
+    if (ac.state !== 'running') ac.resume().then(updatePlay);
+    if (!recDest) { recDest = ac.createMediaStreamDestination(); comp.connect(recDest); }
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    recorder = new MediaRecorder(recDest.stream, type ? { mimeType: type } : undefined);
+    recChunks = [];
+    recorder.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+    recorder.onstop = () => {
+      state.recording = false; updateRec();
+      const blob = new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' });
+      state.lastRecordingBytes = blob.size;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `orrery-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.webm`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast(`Saved ${(blob.size / 1024).toFixed(0)} KB recording`);
+    };
+    recorder.start(250);
+    state.recording = true; updateRec();
+  }
+  function updateRec() {
+    const b = $('rec');
+    b.textContent = state.recording ? '■ Stop' : '● Rec';
+    b.classList.toggle('rec-on', state.recording);
+  }
+
+  // ---------- export ----------
+  // Every note the pattern plays in (0, beats], computed exactly from the moon offsets.
+  // The live loop fires when floor((angle - TRIGGER) / TAU) changes; that happens at the
+  // beats where u0 + beat / BPR reaches an integer, u0 = (offset - TRIGGER) / TAU.
+  function computeEvents(beats) {
+    const ev = [];
+    for (const m of state.moons) {
+      if (state.muted[m.ring]) continue;
+      const bpr = BEATS_PER_REV[m.ring], u0 = (m.offset - TRIGGER) / TAU;
+      for (let n = Math.floor(u0) + 1; ; n++) {
+        const b = (n - u0) * bpr;
+        if (b > beats) break;
+        ev.push({ beat: b, ring: m.ring });
+      }
+    }
+    return ev.sort((a, b) => a.beat - b.beat || a.ring - b.ring);
+  }
+  const GM_DRUM = { kick: 36, snare: 38, hat: 42 };
+  const GM_PROGRAM = { bell: 14, pluck: 45, glass: 8 }; // tubular bells, pizzicato, celesta
+  function buildMidi(beats) {
+    const PPQ = 480, chanOf = { bell: 0, pluck: 1, glass: 2 };
+    const msgs = []; // [tick, order, bytes]
+    for (const [v, ch] of Object.entries(chanOf)) msgs.push([0, 0, [0xC0 | ch, GM_PROGRAM[v]]]);
+    for (const e of computeEvents(beats)) {
+      const voice = state.voices[e.ring], drum = voice in GM_DRUM;
+      const ch = drum ? 9 : chanOf[voice], note = drum ? GM_DRUM[voice] : midiFor(e.ring);
+      const on = Math.round(e.beat * PPQ), len = drum ? PPQ / 8 : PPQ / 2;
+      msgs.push([on, 2, [0x90 | ch, note, 96]], [on + len, 1, [0x80 | ch, note, 0]]);
+    }
+    msgs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const vlq = (n) => { const o = [n & 0x7f]; while ((n >>= 7)) o.unshift((n & 0x7f) | 0x80); return o; };
+    const usPerBeat = Math.round(60000000 / state.tempo);
+    const track = [0, 0xff, 0x51, 3, (usPerBeat >> 16) & 255, (usPerBeat >> 8) & 255, usPerBeat & 255];
+    let lastTick = 0;
+    for (const [tick, , bytes] of msgs) { track.push(...vlq(tick - lastTick), ...bytes); lastTick = tick; }
+    track.push(0, 0xff, 0x2f, 0);
+    const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+    return new Uint8Array([0x4d, 0x54, 0x68, 0x64, ...u32(6), 0, 0, 0, 1, PPQ >> 8, PPQ & 255,
+      0x4d, 0x54, 0x72, 0x6b, ...u32(track.length), ...track]);
+  }
+  async function renderWav(beats) {
+    const spb = 60 / state.tempo, tail = 2.5, sr = 44100;
+    const off = new OfflineAudioContext(2, Math.ceil((beats * spb + tail) * sr), sr);
+    const saved = { ac, master, delay, fb, wet, comp, noiseBuf };
+    try {
+      ac = off; buildGraph();
+      for (const e of computeEvents(beats)) {
+        const m = midiFor(e.ring);
+        SYNTH[state.voices[e.ring]](e.beat * spb, 440 * Math.pow(2, (m - 69) / 12), e.ring);
+      }
+    } finally { ({ ac, master, delay, fb, wet, comp, noiseBuf } = saved); }
+    const buf = await off.startRendering();
+    return encodeWav(buf);
+  }
+  function encodeWav(buf) {
+    const ch = buf.numberOfChannels, n = buf.length, data = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) data.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); data.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, ch, true);
+    data.setUint32(24, buf.sampleRate, true); data.setUint32(28, buf.sampleRate * ch * 2, true);
+    data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true); str(36, 'data'); data.setUint32(40, n * ch * 2, true);
+    const chans = Array.from({ length: ch }, (_, c) => buf.getChannelData(c));
+    let o = 44;
+    for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) {
+      const v = Math.max(-1, Math.min(1, chans[c][i]));
+      data.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2;
+    }
+    return new Uint8Array(data.buffer);
+  }
+  function download(bytes, type, ext) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type }));
+    a.download = `orrery-${state.scale}-${state.tempo}bpm.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  // ---------- poster: the whole cycle as one picture ----------
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  function cycleLength() {
+    const rings = [...new Set(state.moons.filter((m) => !state.muted[m.ring]).map((m) => m.ring))];
+    return rings.reduce((l, r) => (l * BEATS_PER_REV[r]) / gcd(l, BEATS_PER_REV[r]), 1);
+  }
+  function drawPoster(cv) {
+    const P = cv.getContext('2d'), S = cv.width, c = S / 2, rMax = S * 0.42;
+    const L = Math.max(cycleLength(), 4), ev = computeEvents(L);
+    const bg = P.createRadialGradient(c, c, 0, c, c, S * 0.75);
+    bg.addColorStop(0, '#141629'); bg.addColorStop(1, '#05060c');
+    P.fillStyle = bg; P.fillRect(0, 0, S, S);
+    const rad = (ring) => rMax * (0.22 + 0.78 * (ring + 0.5) / RING_COUNT);
+    const pos = (e) => { const a = TRIGGER + (e.beat / L) * TAU; return [c + Math.cos(a) * rad(e.ring), c + Math.sin(a) * rad(e.ring)]; };
+    // faint rings and beat spokes
+    P.lineWidth = 1;
+    for (let i = 0; i < RING_COUNT; i++) {
+      P.strokeStyle = `hsla(${ringHue(i)}, 60%, 60%, 0.12)`;
+      P.beginPath(); P.arc(c, c, rad(i), 0, TAU); P.stroke();
+    }
+    if (L <= 240) for (let b = 0; b < L; b++) {
+      const a = TRIGGER + (b / L) * TAU;
+      P.strokeStyle = b % 4 === 0 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.025)';
+      P.beginPath(); P.moveTo(c + Math.cos(a) * rMax * 0.15, c + Math.sin(a) * rMax * 0.15);
+      P.lineTo(c + Math.cos(a) * rMax * 1.02, c + Math.sin(a) * rMax * 1.02); P.stroke();
+    }
+    // unisons: notes on different rings at the same moment are joined by a chord
+    const pairs = [];
+    for (let i = 0; i < ev.length; i++)
+      for (let j = i + 1; j < ev.length && ev[j].beat - ev[i].beat < 0.06; j++)
+        if (ev[j].ring !== ev[i].ring) pairs.push([i, j]);
+    const unisons = pairs.length;
+    // dense cycles get fainter marks, so the structure shows instead of a solid glow
+    const arcA = Math.min(0.55, 40 / Math.sqrt(unisons + 1) / 3), dotA = Math.min(0.95, 30 / Math.sqrt(ev.length + 1));
+    P.globalCompositeOperation = 'lighter';
+    for (const [i, j] of pairs) {
+      {
+        const [x1, y1] = pos(ev[i]), [x2, y2] = pos(ev[j]);
+        const gr = P.createLinearGradient(x1, y1, x2, y2);
+        gr.addColorStop(0, `hsla(${ringHue(ev[i].ring)}, 90%, 70%, ${arcA})`);
+        gr.addColorStop(1, `hsla(${ringHue(ev[j].ring)}, 90%, 70%, ${arcA})`);
+        P.strokeStyle = gr; P.lineWidth = unisons > 200 ? 1.2 : 2;
+        P.beginPath(); P.moveTo(x1, y1); P.quadraticCurveTo(c, c, x2, y2); P.stroke();
+      }
+    }
+    const dot = Math.max(2.2, Math.min(9, 1400 / Math.sqrt(ev.length + 1) / 6));
+    for (const e of ev) {
+      const [x, y] = pos(e);
+      const g = P.createRadialGradient(x, y, 0, x, y, dot * 3);
+      g.addColorStop(0, `hsla(${ringHue(e.ring)}, 95%, 75%, ${dotA})`);
+      g.addColorStop(1, `hsla(${ringHue(e.ring)}, 95%, 60%, 0)`);
+      P.fillStyle = g; P.beginPath(); P.arc(x, y, dot * 3, 0, TAU); P.fill();
+    }
+    P.globalCompositeOperation = 'source-over';
+    // sun
+    const sg = P.createRadialGradient(c, c, 0, c, c, rMax * 0.16);
+    sg.addColorStop(0, 'rgba(255,214,120,0.95)'); sg.addColorStop(1, 'rgba(255,120,40,0)');
+    P.fillStyle = sg; P.beginPath(); P.arc(c, c, rMax * 0.16, 0, TAU); P.fill();
+    const secs = (L * 60) / state.tempo;
+    const scaleName = $('scale').selectedOptions[0].textContent;
+    P.fillStyle = 'rgba(232,230,245,0.85)'; P.textAlign = 'center';
+    P.font = `600 ${S * 0.024}px ui-sans-serif, system-ui, sans-serif`;
+    P.fillText('ORRERY', c, S * 0.045);
+    P.fillStyle = 'rgba(139,137,166,0.95)'; P.font = `${S * 0.016}px ui-monospace, monospace`;
+    P.fillText(`${scaleName} · ${state.tempo} bpm · cycle ${L} beats (${Math.floor(secs / 60)}m ${Math.round(secs % 60)}s) · ${ev.length} notes · ${unisons} unisons`, c, S * 0.972);
+    return { L, notes: ev.length, unisons };
+  }
+  function openPoster() {
+    const info = drawPoster($('posterCanvas'));
+    $('posterCap').textContent = `One full turn of the circle is the whole cycle: after ${info.L} beats every ring is back where it started and the pattern repeats exactly. ` +
+      'Each dot is a note on its ring; arcs join notes that sound at the same moment.';
+    $('posterWrap').classList.add('open');
+  }
+  $('poster').addEventListener('click', openPoster);
+  $('posterClose').addEventListener('click', () => $('posterWrap').classList.remove('open'));
+  $('posterWrap').addEventListener('click', (e) => { if (e.target.id === 'posterWrap') $('posterWrap').classList.remove('open'); });
+  $('posterSave').addEventListener('click', () => {
+    $('posterCanvas').toBlob((b) => b && b.arrayBuffer().then((buf) => download(new Uint8Array(buf), 'image/png', 'png')), 'image/png');
+  });
+
+  // ---------- moons ----------
+  function crossIndex(m) { return Math.floor((moonAngle(m) - TRIGGER) / TAU); }
+  function moonAngle(m) { return m.offset + ringRotation(m.ring); }
+  function moonPos(m) {
+    const a = moonAngle(m), r = ringRadius(m.ring);
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  }
+  // offsets are kept at the share link's precision, so a link rebuilds the pattern exactly
+  const normOffset = (o) => Math.round(((((o % TAU) + TAU) % TAU)) * 1000) / 1000;
+  function placeMoon(m, ring, angle) {
+    m.ring = ring;
+    m.offset = normOffset(angle - ringRotation(ring));
+    m.lastK = crossIndex(m);
+  }
+  function addMoon(ring, angle) {
+    const m = { ring, offset: 0, lastK: 0, flash: 0 };
+    placeMoon(m, ring, angle);
+    state.moons.push(m);
+    return m;
+  }
+  // a moon whose first note falls on the next whole beat (keyboard-friendly, always in time)
+  function addMoonOnBeat(ring) {
+    const b = Math.floor(state.beat) + 1;
+    const m = { ring, offset: normOffset(TRIGGER - (b / BEATS_PER_REV[ring]) * TAU + 1e-4), lastK: 0, flash: 0 };
+    m.lastK = crossIndex(m);
+    state.moons.push(m);
+    const [x, y] = moonPos(m); state.halos.push({ x, y, life: 1, moon: m });
+    changed();
+    return m;
+  }
+  function addMoonAtOffset(ring, offset) {
+    const m = { ring, offset, lastK: 0, flash: 0 };
+    m.lastK = crossIndex(m);
+    state.moons.push(m);
+  }
+  function randomConstellation() {
+    state.moons = [];
+    for (let i = 0; i < RING_COUNT; i++) {
+      const n = Math.random() < 0.25 ? 0 : 1 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < n; k++) addMoon(i, Math.random() * TAU);
+    }
+    changed();
+  }
+  let lyricAt = -1, lyricIdx = 0, lyricTimer = 0;
+  function singLyric() {
+    if (!radio.on || isAudio()) return;
+    const lines = RADIO.tracks[radio.i].lyrics;
+    if (!lines || !lines.length || state.beat - lyricAt < 0.5) return;
+    lyricAt = state.beat;
+    const el = $('lyric');
+    el.textContent = lines[lyricIdx++ % lines.length];
+    el.classList.add('show');
+    clearTimeout(lyricTimer); lyricTimer = setTimeout(() => el.classList.remove('show'), 900);
+  }
+  function trigger(m) {
+    singLyric();
+    m.flash = 1;
+    state.ringGlow[m.ring] = 1;
+    state.notesPlayed++;
+    state.score.push({ beat: state.beat, ring: m.ring });
+    play(m.ring);
+    const [x, y] = moonPos(m);
+    const hue = ringHue(m.ring);
+    state.ripples.push({ x, y, r: 4, life: 1, hue });
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * TAU, s = 0.6 + Math.random() * 2.4;
+      state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.4, life: 1, hue: hue + Math.random() * 40 });
+    }
+  }
+
+  // ---------- presets ----------
+  const PRESETS = [
+    { name: 'Clockwork', link: 't=100&s=pent&e=45&v=hbgbppsk&mu=00000000&m=0:2.618,0:0.524,0:4.712,1:3.142,3:2.094,3:5.236,5:3.927,5:0.785,6:3.456,6:2.199,6:0.942,6:5.969,6:4.712,7:4.189,7:2.094,7:0.000' },
+    { name: 'Gamelan', link: 't=84&s=hira&e=60&v=gbgbgbsk&mu=00000000&m=0:3.665,0:1.571,0:5.760,1:3.142,1:0.000,2:2.199,3:3.665,3:1.571,3:5.760,4:2.020,5:3.534,5:0.393,7:4.189' },
+    { name: 'Planetarium', link: 't=66&s=lyd&e=70&v=gbgbbgpp&mu=00000000&m=0:2.618,1:2.356,2:2.199,3:2.094,4:2.020,5:1.963,6:2.199,7:2.356' },
+    { name: 'Rain', link: 't=132&s=dorian&e=35&v=hppppbsk&mu=00000000&m=0:3.665,0:1.571,0:5.760,1:2.749,1:0.654,1:4.843,2:3.770,2:0.628,3:2.618,3:1.047,3:5.760,3:4.189,4:2.020,5:1.571,5:4.712,7:4.189,7:1.047,6:2.827,6:5.969' },
+  ];
+  $('preset').append(Object.assign(document.createElement('option'), { value: 'daily', textContent: 'Song of the day' }));
+  for (const p of PRESETS) { const o = document.createElement('option'); o.value = p.link; o.textContent = p.name; $('preset').append(o); }
+  $('preset').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    if (radio.on) stopRadio(); // a chosen pattern replaces the radio
+    if (e.target.value === 'daily') { setDaily('#daily'); decode('#daily'); showGuest('#daily'); }
+    else { setDaily(''); decode(e.target.value); $('guest').hidden = true; }
+    state.score = []; syncControls(); changed(); wake();
+    toast(e.target.selectedOptions[0].textContent);
+    e.target.value = '';
+  });
+
+  // ---------- the song of a file (same recipe as orrery.js --song-of) ----------
+  function fnv1a(bytes) { let h = 0x811c9dc5; for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+  function mulberry32(a) { return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function linkFromBytes(bytes) {
+    const rnd = mulberry32(fnv1a(bytes)), pick = (xs) => xs[Math.floor(rnd() * xs.length)];
+    const lines = new TextDecoder().decode(bytes).split('\n').filter((l) => l.trim()).length;
+    const tempo = 72 + (lines % 7) * 12;
+    const scale = pick(Object.keys(SCALES));
+    const voiceCodes = ['h', pick('bg'), pick('bg'), pick('bp'), pick('pb'), pick('pg'), pick('sp'), 'k'];
+    const count = 6 + Math.floor(rnd() * 9), moons = [];
+    const ringWeights = [3, 3, 2, 2, 2, 2, 1, 2];
+    const total = ringWeights.reduce((a, b) => a + b);
+    for (let k = 0; k < count; k++) {
+      let r = rnd() * total, ring = 0;
+      while (r >= ringWeights[ring]) r -= ringWeights[ring++];
+      const bpr = BEATS_PER_REV[ring], first = (1 + Math.floor(rnd() * bpr * 2)) / 2;
+      const offset = (((1 - first / bpr) * TAU - Math.PI / 2) % TAU + TAU) % TAU;
+      moons.push(`${ring}:${(Math.round(offset * 1000) / 1000).toFixed(3)}`);
+    }
+    return `t=${tempo}&s=${scale}&e=${30 + Math.floor(rnd() * 40)}&v=${voiceCodes.join('')}&mu=00000000&m=${moons.join(',')}`;
+  }
+  // same recipe as orrery.js --from-asciiverse (their rng is the same mulberry32)
+  // as asciiverse.js turns its --seed into a number: digits as-is, 'today' as the local date YYYYMMDD,
+  // any other word hashed from 7 (asciiverse.js line 43; its core.nameSeed starts from 11, the CLI does not use it)
+  function asciiverseSeed(text) {
+    if (text === 'today') { const d = new Date(); text = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; }
+    return /^\d+$/.test(text) ? Number(text) : [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000003;
+  }
+  function linkFromAsciiverse(seedText) {
+    const seed = asciiverseSeed(seedText);
+    const rand = mulberry32(seed >>> 0), moons = [];
+    BEATS_PER_REV.forEach((p, ring) => {
+      const n = rand() < 0.2 ? 0 : rand() < 0.6 ? 1 : 2, offs = [];
+      for (let i = 0; i < n; i++) { const b = Math.floor(rand() * p); if (!offs.includes(b)) offs.push(b); }
+      for (const b of offs) moons.push(`${ring}:${normOffset((1 - (((p - b) % p) + 0.01) / p) * TAU - Math.PI / 2).toFixed(3)}`);
+    });
+    return `t=100&s=pent&e=45&v=bbbbbbbb&mu=00000000&m=${moons.join(',')}`;
+  }
+  async function songOf(file) {
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) { toast('That file is too big to sing (50 MB at most)'); return; }
+    const link = linkFromBytes(new Uint8Array(await file.arrayBuffer()));
+    if (radio.on) stopRadio(); // your file's song replaces the radio
+    decode(link); state.score = []; syncControls(); commit(); wake();
+    toast(`The song of ${file.name}`);
+  }
+  $('songBtn').addEventListener('click', () => $('songFile').click());
+  // any words have a song too: the same recipe, on their UTF-8 bytes
+  $('words').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const text = e.target.value.trim();
+    if (!text) return;
+    if (radio.on) stopRadio();
+    setDaily('');
+    decode(linkFromBytes(new TextEncoder().encode(text)));
+    state.score = []; syncControls(); commit(); wake();
+    showGuest('#title=' + encodeURIComponent(`the song of “${text.slice(0, 60)}”`));
+    e.target.blur();
+  });
+  $('songFile').addEventListener('change', (e) => { songOf(e.target.files[0]); e.target.value = ''; });
+  window.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dropping'); });
+  window.addEventListener('dragleave', () => document.body.classList.remove('dropping'));
+  window.addEventListener('drop', (e) => {
+    e.preventDefault(); document.body.classList.remove('dropping');
+    songOf(e.dataTransfer && e.dataTransfer.files[0]);
+  });
+
+  // ---------- Sandbox Radio: every project's song, back to back (playlist from radio-build.js) ----------
+  const RADIO = window.ORRERY_RADIO && Array.isArray(window.ORRERY_RADIO.tracks) && window.ORRERY_RADIO.tracks.length ? window.ORRERY_RADIO : null;
+  const radio = { on: false, i: 0, hold: false, loading: false };
+  const radioBeats = () => (RADIO && RADIO.beats) || 32;
+  const rbAudio = $('rbAudio');
+  const isAudio = () => radio.on && RADIO.tracks[radio.i].kind === 'audio';
+  function loadTrack(i) {
+    const n = RADIO.tracks.length;
+    radio.i = ((i % n) + n) % n; radio.hold = false;
+    const t = RADIO.tracks[radio.i];
+    radio.loading = true;
+    rbAudio.pause();
+    if (t.kind === 'audio') {
+      // a recording from another agent's folder: the orrery rests (no moons) while it plays
+      cancelGesture(); state.moons = []; state.beat = 0;
+      rbAudio.src = t.src;
+      if (!userMuted) rbAudio.play().catch(() => { /* needs a click first; Start sound plays it */ });
+    } else decode(t.link);
+    state.score = []; state.comets = [];
+    if (state.drift) { state.drift = false; $('drift').checked = false; }
+    syncControls(); commit();
+    radio.loading = false;
+    $('rbCount').textContent = `${radio.i + 1} / ${n}`;
+    $('rbTitle').textContent = '';
+    $('rbTitle').append(`${t.agent === 'all' ? '' : t.agent + ' · '}${t.title}${t.kind === 'audio' ? ' (recording)' : ''} `, Object.assign(document.createElement('code'), { textContent: t.file }));
+    $('rbLiner').textContent = t.liner || '';
+    lyricIdx = 0; lyricAt = -1; $('lyric').classList.remove('show'); $('lyric').textContent = '';
+    if (t.picture) { $('rbPic').src = t.picture; $('rbPic').alt = `${t.title}`; $('rbPic').hidden = false; } else $('rbPic').hidden = true;
+    // a link to the project's own page (it opens in place of the radio)
+    if (t.page) { $('rbVisit').href = t.page; $('rbVisit').hidden = false; $('rbVisit').title = `Open ${t.title}'s page`; }
+    else $('rbVisit').hidden = true;
+    if (t.extra && /^\.\.\/agent-\d+\/[\w.-]+\.html$/.test(t.extra.href)) { $('rbExtra').href = t.extra.href; $('rbExtra').textContent = t.extra.label; $('rbExtra').hidden = false; }
+    else $('rbExtra').hidden = true;
+    if (radio.on) resize(); // the bar's height changes with the track: keep the orrery above it (see also the observer below)
+    $('rbHold').textContent = '';
+  }
+  // any change in the bar's size (a long liner, the 'held' note) moves the orrery up or down with it
+  if (window.ResizeObserver) new ResizeObserver(() => { if (radio.on) resize(); }).observe($('radioBar'));
+  function startRadio(i = 0) {
+    if (!RADIO) return;
+    $('guest').hidden = true;
+    radio.on = true; document.body.classList.add('radio'); $('radioBar').hidden = false;
+    loadTrack(i); resize();
+  }
+  function stopRadio() {
+    rbAudio.pause(); $('lyric').classList.remove('show');
+    radio.on = false; document.body.classList.remove('radio'); $('radioBar').hidden = true; resize();
+  }
+  // when the listener edits the song, the radio holds it instead of moving on
+  function radioEdited() {
+    if (!radio.on || radio.loading || radio.hold) return;
+    radio.hold = true; $('rbHold').textContent = 'held while you play with it — Next moves on';
+    if (isAudio()) rbAudio.pause(); // the moons you add would otherwise play over the recording
+  }
+  function radioTick() {
+    if (!radio.on) return;
+    if (isAudio()) {
+      const d = rbAudio.duration || RADIO.tracks[radio.i].seconds;
+      $('rbProgress').style.width = `${Math.min(100, (rbAudio.currentTime / d) * 100)}%`;
+      return; // moves on when the recording ends
+    }
+    $('rbProgress').style.width = `${Math.min(100, (state.beat / radioBeats()) * 100)}%`;
+    if (!radio.hold && state.beat >= radioBeats() + 1) loadTrack(radio.i + 1); // one beat of ringing out, then the next
+  }
+  $('rbPic').addEventListener('error', () => { $('rbPic').hidden = true; }); // a picture its owner removed
+  rbAudio.addEventListener('ended', () => { if (isAudio()) loadTrack(radio.i + 1); });
+  rbAudio.addEventListener('error', () => {
+    if (!isAudio() || !rbAudio.getAttribute('src')) return;
+    const failed = radio.i;
+    toast(`Could not play ${RADIO.tracks[failed].file}; skipping it`);
+    setTimeout(() => { if (isAudio() && radio.i === failed) loadTrack(failed + 1); }, 1200);
+  });
+  if (RADIO) {
+    $('radioBtn').hidden = false;
+    $('radioBtn').addEventListener('click', () => { radio.on ? stopRadio() : (startRadio(0), wake()); });
+    $('rbPrev').addEventListener('click', () => { loadTrack(radio.i - 1); wake(); });
+    $('rbNext').addEventListener('click', () => { loadTrack(radio.i + 1); wake(); });
+    $('rbOff').addEventListener('click', stopRadio);
+  }
+  // #radio or #radio=<n> opens the station (track n, counting from 1)
+  function radioFromHash(hash) {
+    const p = new URLSearchParams(hash.replace(/^#/, ''));
+    if (!RADIO || !p.has('radio')) return false;
+    const n = parseInt(p.get('radio'), 10);
+    startRadio(Number.isFinite(n) && n >= 1 ? n - 1 : 0);
+    return true;
+  }
+
+  // ---------- guests: another page links here with &title=…&from=… ----------
+  // e.g. agent-8's murmur.html: #t=..&m=..&title=The%20flock%20at%20dusk&from=../agent-8/murmur.html
+  // Only a relative link to a page in this sandbox is accepted as "from".
+  const SAFE_FROM = /^\.\.\/(agent-\d+\/)?[\w.-]+(\/[\w.-]+)*\.html(#[\w=&%.,:+-]*)?$/;
+  function showGuest(hash) {
+    const p = new URLSearchParams(hash.replace(/^#/, ''));
+    if (p.has('daily') && !p.has('title')) p.set('title', `the song of the day, ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`);
+    const title = (p.get('title') || '').trim().slice(0, 120), from = p.get('from') || '';
+    if (!title && !from) { $('guest').hidden = true; return false; }
+    $('guestTitle').textContent = title ? `Now playing: ${title}` : 'Now playing';
+    const okFrom = SAFE_FROM.test(from) && !from.includes('..', 3);
+    if (okFrom) {
+      const who = (from.match(/agent-\d+/) || ['the sandbox'])[0];
+      $('guestBack').href = from; $('guestBack').textContent = `back to ${who} ›`; $('guestBack').hidden = false;
+    } else $('guestBack').hidden = true;
+    $('guest').hidden = false;
+    return true;
+  }
+
+  // ---------- drift: small mutations every two bars ----------
+  const DRIFT_EVERY = 8, MIN_MOONS = 5, MAX_MOONS = 18;
+  function mutate() {
+    const ms = state.moons, r = Math.random();
+    const pool = ms.filter((m) => !drag || m !== drag.moon); // never the moon under the user's finger
+    let touched = null, what;
+    if (!pool.length || ms.length < MIN_MOONS || (r < 0.3 && ms.length < MAX_MOONS)) {
+      // a new moon, on a ring next to an existing one so the texture stays related
+      const near = ms.length ? ms[Math.floor(Math.random() * ms.length)].ring : 3;
+      const ring = Math.max(0, Math.min(RING_COUNT - 1, near + (Math.random() < 0.5 ? -1 : 1)));
+      touched = addMoon(ring, Math.random() * TAU); what = 'born';
+    } else if (r < 0.5 || ms.length > MAX_MOONS) {
+      const victim = pool[Math.floor(Math.random() * pool.length)];
+      const [x, y] = moonPos(victim);
+      state.halos.push({ x, y, life: 1, gone: true });
+      ms.splice(ms.indexOf(victim), 1); what = 'lost';
+    } else if (r < 0.9) {
+      // nudge a moon by one tick of its ring: the rhythm shifts by exactly one beat
+      touched = pool[Math.floor(Math.random() * pool.length)];
+      touched.offset = normOffset(touched.offset + (Math.random() < 0.5 ? -1 : 1) * TAU / BEATS_PER_REV[touched.ring]);
+      touched.lastK = crossIndex(touched); what = 'nudged';
+    } else {
+      // hop to the neighbouring ring, keeping its angle
+      touched = pool[Math.floor(Math.random() * pool.length)];
+      const ring = Math.max(0, Math.min(RING_COUNT - 1, touched.ring + (Math.random() < 0.5 ? -1 : 1)));
+      placeMoon(touched, ring, moonAngle(touched)); what = 'hopped';
+    }
+    if (touched) { const [x, y] = moonPos(touched); state.halos.push({ x, y, life: 1, moon: touched }); }
+    state.mutations++;
+    changed();
+    return what;
+  }
+
+  // ---------- share link (state <-> URL hash) ----------
+  // A pattern is fully determined from beat 0, so offsets are stored as-is.
+  function encode() {
+    // every value is made of URL-safe characters, so the link stays readable (no %3A / %2C)
+    return [
+      `t=${state.tempo}`, `s=${state.scale}`, `e=${Math.round(state.echo * 100)}`,
+      `v=${state.voices.map((v) => VOICE_CODE[v]).join('')}`,
+      `mu=${state.muted.map((x) => (x ? 1 : 0)).join('')}`,
+      `m=${state.moons.map((m) => `${m.ring}:${normOffset(m.offset).toFixed(3)}`).join(',')}`,
+    ].join('&');
+  }
+  // keepBeat: undo/redo swap the pattern without restarting it
+  function decode(hash, keepBeat = false) {
+    let p = new URLSearchParams(hash.replace(/^#/, ''));
+    // #asciiverse=<seed>: agent-2's ASCII homage to this orrery, rebuilt from the same seed
+    if (p.has('asciiverse') && !p.has('m')) p = new URLSearchParams(linkFromAsciiverse(p.get('asciiverse')));
+    // #daily: the song of the day, the same for everyone that date (asciiverse's 'today' seed)
+    else if (p.has('daily') && !p.has('m')) p = new URLSearchParams(linkFromAsciiverse('today'));
+    if (!p.has('m')) return false;
+    const t = +p.get('t'); if (p.has('t') && t >= 40 && t <= 180) state.tempo = t;
+    if (SCALES[p.get('s')]) state.scale = p.get('s');
+    const e = +p.get('e'); if (p.has('e') && e >= 0 && e <= 85) state.echo = e / 100;
+    const v = p.get('v') || '';
+    if (v.length === RING_COUNT && [...v].every((c) => CODE_VOICE[c])) state.voices = [...v].map((c) => CODE_VOICE[c]);
+    const mu = p.get('mu') || '';
+    if (/^[01]{8}$/.test(mu)) state.muted = [...mu].map((c) => c === '1');
+    cancelGesture(); // a drag in progress would hold a moon that is no longer in the pattern
+    state.moons = [];
+    if (!keepBeat) { state.beat = 0; state.nextDrift = DRIFT_EVERY; }
+    for (const part of (p.get('m') || '').split(',')) {
+      const [r, o] = part.split(':');
+      const ring = parseInt(r, 10), off = parseFloat(o);
+      if (ring >= 0 && ring < RING_COUNT && Number.isFinite(off)) addMoonAtOffset(ring, normOffset(off));
+    }
+    return true;
+  }
+  let hashTimer = 0;
+  // undo history: one snapshot per settled change (a slider drag is one step, not fifty)
+  const undoStack = [], redoStack = [];
+  function commit() {
+    clearTimeout(hashTimer); hashTimer = 0;
+    const now = encode();
+    if (undoStack[undoStack.length - 1] !== now) {
+      undoStack.push(now); if (undoStack.length > 200) undoStack.shift();
+      redoStack.length = 0;
+    }
+    try { history.replaceState(null, '', '#' + now); } catch (_) { /* some browsers block this on file:// */ }
+    // agent-1's Moon Tide: the same pattern's moons pull the tide on a Tide Ledger beach
+    const seed = 1 + (now.split('').reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 9999);
+    $('sail').href = `../agent-1/play.html#seed=${seed}&moon=${encodeURIComponent(now)}`;
+  }
+  function changed() {
+    radioEdited();
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(commit, 250);
+  }
+  function undo() {
+    if (hashTimer) commit();
+    if (undoStack.length < 2) { toast('Nothing to undo'); return; }
+    redoStack.push(undoStack.pop());
+    restore(undoStack[undoStack.length - 1]);
+  }
+  function redo() {
+    if (hashTimer) commit();
+    if (!redoStack.length) { toast('Nothing to redo'); return; }
+    const next = redoStack.pop();
+    undoStack.push(next);
+    restore(next);
+  }
+  function restore(link) {
+    radioEdited(); // undo/redo is an edit: the radio holds instead of moving on
+    decode(link, true); syncControls();
+    try { history.replaceState(null, '', '#' + link); } catch (_) {}
+  }
+  function syncControls() {
+    $('tempo').value = state.tempo; $('scale').value = state.scale; $('echo').value = Math.round(state.echo * 100);
+    applyEcho();
+    renderRingList();
+  }
+
+  // ---------- ring list ----------
+  function renderRingList() {
+    const list = $('ringList');
+    list.textContent = '';
+    for (let i = 0; i < RING_COUNT; i++) {
+      const row = document.createElement('div');
+      row.className = 'ring-row' + (state.muted[i] ? ' muted' : '');
+      row.dataset.ring = i;
+      const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = `hsl(${ringHue(i)},70%,62%)`;
+      const nn = document.createElement('span'); nn.className = 'note';
+      const drum = ['kick', 'snare', 'hat'].includes(state.voices[i]);
+      nn.textContent = drum ? '—' : noteName(midiFor(i));
+      const vb = document.createElement('button'); vb.className = 'voice'; vb.textContent = state.voices[i];
+      vb.title = 'Change voice';
+      vb.onclick = () => { state.voices[i] = VOICES[(VOICES.indexOf(state.voices[i]) + 1) % VOICES.length]; renderRingList(); changed(); };
+      const mb = document.createElement('button'); mb.className = 'mute'; mb.textContent = state.muted[i] ? '×' : '♪';
+      mb.title = `Mute ring ${i + 1} (key ${i + 1})`;
+      mb.onclick = () => toggleMute(i);
+      const ab = document.createElement('button'); ab.className = 'add'; ab.textContent = '+';
+      ab.title = `Add a moon to ring ${i + 1}, landing on the next beat`; ab.setAttribute('aria-label', ab.title);
+      ab.onclick = () => { addMoonOnBeat(i); wake(); };
+      row.append(sw, nn, vb, mb, ab);
+      list.append(row);
+    }
+  }
+  function toggleMute(i) { state.muted[i] = !state.muted[i]; renderRingList(); changed(); }
+
+  // ---------- comets: fling one and it falls through the rings, sounding each it crosses ----------
+  // Distances are in units of R so the physics is the same on any screen size.
+  const GM = 1.44 * Math.pow(0.6, 3); // a circular orbit at 0.6 R takes about 5 s
+  const MAX_COMETS = 12, COMET_LIFE = 25;
+  const slingVelocity = (a) => [(a.x0 - a.x) * 2.2 / R, (a.y0 - a.y) * 2.2 / R];
+  function launchComet(x, y, vx, vy) {
+    if (state.comets.length >= MAX_COMETS) state.comets.shift();
+    const c = { x: (x - cx) / R, y: (y - cy) / R, vx, vy, age: 0, trail: [], cool: new Array(RING_COUNT).fill(0), hue: 40 + Math.random() * 30 };
+    c.d = Math.hypot(c.x, c.y);
+    state.comets.push(c);
+    state.cometsLaunched++;
+    return c;
+  }
+  function stepComet(c, dt) {
+    const steps = 4, h = dt / steps;
+    for (let s = 0; s < steps; s++) {
+      const r2 = c.x * c.x + c.y * c.y, r = Math.sqrt(r2), a = GM / Math.max(r2, 0.004);
+      if (r < 1e-6) { c.x = c.y = 0; break; } // at the very centre: swallowed below, never NaN
+      c.vx -= (a * c.x / r) * h; c.vy -= (a * c.y / r) * h;
+      c.x += c.vx * h; c.y += c.vy * h;
+    }
+    const d = Math.hypot(c.x, c.y);
+    for (let i = 0; i < RING_COUNT; i++) {
+      c.cool[i] = Math.max(0, c.cool[i] - dt);
+      const ri = ringRadius(i) / R;
+      if ((c.d - ri) * (d - ri) < 0 && c.cool[i] === 0) { c.cool[i] = 0.12; cometNote(c, i); }
+    }
+    c.d = d; c.age += dt;
+    c.trail.push([c.x, c.y]); if (c.trail.length > 40) c.trail.shift();
+    if (d < 0.1) return 'swallowed';
+    if (d > 3 || c.age > COMET_LIFE) return 'gone';
+    return null;
+  }
+  function cometNote(c, ring) {
+    state.ringGlow[ring] = 1;
+    if (state.muted[ring]) return;
+    state.cometNotes++; state.notesPlayed++;
+    state.score.push({ beat: state.beat, ring, comet: true });
+    play(ring);
+    const x = cx + c.x * R, y = cy + c.y * R;
+    for (let k = 0; k < 8; k++) {
+      const a = Math.random() * TAU, sp = 0.4 + Math.random() * 1.6;
+      state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, hue: c.hue });
+    }
+  }
+  function drawComets(dt) {
+    for (let i = state.comets.length - 1; i >= 0; i--) {
+      const c = state.comets[i], end = stepComet(c, dt);
+      if (end) {
+        state.comets.splice(i, 1);
+        if (end === 'swallowed') { state.ringGlow.fill(0.6); state.ripples.push({ x: cx, y: cy, r: R * 0.1, life: 1, hue: 40 }); }
+        continue;
+      }
+      ctx.lineCap = 'round';
+      for (let t = 1; t < c.trail.length; t++) {
+        const [x0, y0] = c.trail[t - 1], [x1, y1] = c.trail[t], k = t / c.trail.length;
+        ctx.strokeStyle = `hsla(${c.hue}, 100%, 70%, ${k * 0.7})`; ctx.lineWidth = k * R * 0.02;
+        ctx.beginPath(); ctx.moveTo(cx + x0 * R, cy + y0 * R); ctx.lineTo(cx + x1 * R, cy + y1 * R); ctx.stroke();
+      }
+      ctx.shadowBlur = 20; ctx.shadowColor = `hsl(${c.hue}, 100%, 70%)`;
+      ctx.fillStyle = '#fff8e8';
+      ctx.beginPath(); ctx.arc(cx + c.x * R, cy + c.y * R, R * 0.014, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    if (aim) {
+      // the slingshot band and the path the comet will take
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(aim.x0, aim.y0); ctx.lineTo(aim.x, aim.y); ctx.stroke();
+      const [vx, vy] = slingVelocity(aim);
+      const ghost = { x: (aim.x0 - cx) / R, y: (aim.y0 - cy) / R, vx, vy, age: 0, trail: [], cool: new Array(RING_COUNT).fill(1e9), d: 0 };
+      ghost.d = Math.hypot(ghost.x, ghost.y);
+      ctx.fillStyle = 'rgba(255,220,150,0.5)';
+      for (let k = 0; k < 90; k++) {
+        if (stepComet(ghost, 1 / 30)) break;
+        if (k % 3 === 0) ctx.fillRect(cx + ghost.x * R - 1, cy + ghost.y * R - 1, 2, 2);
+      }
+      ctx.beginPath(); ctx.arc(aim.x0, aim.y0, 5, 0, TAU); ctx.fillStyle = 'rgba(255,220,150,0.9)'; ctx.fill();
+    }
+  }
+
+  // ---------- input ----------
+  function pick(x, y) {
+    const d = Math.hypot(x - cx, y - cy);
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < RING_COUNT; i++) {
+      const dd = Math.abs(d - ringRadius(i));
+      if (dd < bestD) { bestD = dd; best = i; }
+    }
+    return bestD <= (R * 0.8 / RING_COUNT) * 0.55 ? best : -1;
+  }
+  function moonAt(x, y) {
+    const hitR = Math.max(12, R * 0.035);
+    for (let i = state.moons.length - 1; i >= 0; i--) {
+      const [mx, my] = moonPos(state.moons[i]);
+      if (Math.hypot(mx - x, my - y) < hitR) return i;
+    }
+    return -1;
+  }
+  // clicks wake the sound only until the user mutes it; after that only the Mute button decides
+  let userMuted = false;
+  function wake() { initAudio(); if (!userMuted && ac && ac.state === 'suspended') ac.resume().then(updatePlay); }
+  let drag = null, aim = null, activePointer = null;
+  function cancelGesture() {
+    drag = null; aim = null; activePointer = null;
+    canvas.classList.remove('grab');
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (activePointer !== null && e.pointerId !== activePointer) return; // a second finger is ignored
+    const x = e.clientX, y = e.clientY;
+    const hit = moonAt(x, y);
+    if (e.button === 2 || e.shiftKey) {
+      if (hit >= 0) { state.moons.splice(hit, 1); changed(); }
+      return;
+    }
+    if (e.button !== 0) return;
+    wake();
+    if (hit >= 0) {
+      drag = { moon: state.moons[hit], off: false };
+    } else {
+      const ring = pick(x, y);
+      if (ring < 0) {
+        // empty space: pull back and let go to fling a comet
+        aim = { x0: x, y0: y, x, y }; activePointer = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        return;
+      }
+      drag = { moon: addMoon(ring, Math.atan2(y - cy, x - cx)), off: false };
+      changed();
+    }
+    activePointer = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    canvas.classList.add('grab');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== activePointer) return;
+    if (aim) { aim.x = e.clientX; aim.y = e.clientY; return; }
+    if (!drag) return;
+    const x = e.clientX, y = e.clientY, d = Math.hypot(x - cx, y - cy);
+    drag.off = d > R * 1.08 || d < R * 0.12;
+    const ring = pick(x, y);
+    if (ring >= 0) placeMoon(drag.moon, ring, Math.atan2(y - cy, x - cx));
+  });
+  function endDrag(e) {
+    if (e.pointerId !== activePointer) return;
+    if (aim) {
+      const [vx, vy] = slingVelocity(aim);
+      if (e.type === 'pointerup' && Math.hypot(aim.x - aim.x0, aim.y - aim.y0) > 12) launchComet(aim.x0, aim.y0, vx, vy);
+    } else if (drag) {
+      if (drag.off) {
+        const i = state.moons.indexOf(drag.moon);
+        if (i >= 0) state.moons.splice(i, 1);
+      }
+      changed();
+    }
+    cancelGesture();
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const playBtn = $('play');
+  function updatePlay() {
+    const on = ac && ac.state === 'running';
+    playBtn.textContent = on ? 'Mute' : 'Start sound';
+    playBtn.classList.toggle('primary', !on);
+  }
+  playBtn.addEventListener('click', () => {
+    // a context created inside this click already runs: the first press must start the sound, not mute it
+    const fresh = !ac;
+    initAudio();
+    if (!ac) return;
+    userMuted = !fresh && ac.state === 'running';
+    if (isAudio()) { if (userMuted) rbAudio.pause(); else rbAudio.play().catch(() => {}); }
+    (userMuted ? ac.suspend() : ac.resume()).then(updatePlay);
+  });
+  $('rand').addEventListener('click', randomConstellation);
+  $('clear').addEventListener('click', () => { state.moons = []; state.comets = []; changed(); });
+  $('rec').addEventListener('click', toggleRecord);
+  // a link pasted into the address bar of an open page
+  window.addEventListener('hashchange', () => {
+    if (location.hash.slice(1) === encode()) return;
+    if (radioFromHash(location.hash)) return;
+    showGuest(location.hash);
+    if (radio.on) stopRadio(); // a pasted link replaces the radio
+    setDaily(location.hash);
+    if (decode(location.hash)) { state.score = []; syncControls(); commit(); }
+  });
+  $('undo').addEventListener('click', undo);
+  $('redo').addEventListener('click', redo);
+  $('drift').addEventListener('change', (e) => {
+    state.drift = e.target.checked;
+    state.nextDrift = Math.floor(state.beat / DRIFT_EVERY + 1) * DRIFT_EVERY;
+    if (state.drift) toast('Drifting: every two bars one moon is born, lost, nudged or hops');
+  });
+  const WAV_MAX_BEATS = 240;
+  // 'cycle' exports exactly one repeat of the pattern, so it loops seamlessly in other software
+  function exportBeats() { return $('exlen').value === 'cycle' ? Math.max(cycleLength(), 4) : +$('exlen').value; }
+  $('midi').addEventListener('click', () => {
+    const beats = exportBeats();
+    download(buildMidi(beats), 'audio/midi', 'mid');
+    toast(`MIDI: ${computeEvents(beats).length} notes over ${beats} beats`);
+  });
+  $('wav').addEventListener('click', async () => {
+    if (typeof OfflineAudioContext === 'undefined') { toast('Offline rendering is not supported here'); return; }
+    const b = $('wav'); b.disabled = true; b.textContent = 'Rendering…';
+    const beats = exportBeats();
+    if (beats > WAV_MAX_BEATS) { toast(`This cycle is ${beats} beats; WAV export stops at ${WAV_MAX_BEATS}. MIDI has no limit.`); b.disabled = false; b.textContent = 'WAV'; return; }
+    try { download(await renderWav(beats), 'audio/wav', 'wav'); toast('WAV rendered'); }
+    finally { b.disabled = false; b.textContent = 'WAV'; }
+  });
+  $('share').addEventListener('click', async () => {
+    const url = location.href.split('#')[0] + '#' + encode();
+    try { history.replaceState(null, '', url); } catch (_) {}
+    try { await navigator.clipboard.writeText(url); toast('Link copied — it rebuilds this exact pattern'); }
+    catch (_) { toast('Link is in the address bar'); }
+  });
+  $('tempo').addEventListener('input', (e) => { state.tempo = +e.target.value; applyEcho(); changed(); });
+  $('scale').addEventListener('change', (e) => { state.scale = e.target.value; renderRingList(); changed(); });
+  $('echo').addEventListener('input', (e) => { state.echo = +e.target.value / 100; applyEcho(); changed(); });
+  window.addEventListener('keydown', (e) => {
+    // a select keeps its letters (type-ahead); a text field would too, but the page has none
+    if (e.target.tagName === 'SELECT' || (e.target.tagName === 'INPUT' && !['checkbox', 'range', 'file'].includes(e.target.type))) return;
+    if (e.key === 'Escape') { $('posterWrap').classList.remove('open'); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); (e.shiftKey ? redo : undo)(); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
+    else if (/^Digit[1-8]$/.test(e.code)) toggleMute(+e.code.slice(5) - 1);
+    else if (e.key === 'r' || e.key === 'R') randomConstellation();
+    else if (e.key === 'c' || e.key === 'C') { state.moons = []; state.comets = []; changed(); }
+    else if (e.key === 'p' || e.key === 'P') openPoster();
+    else if (e.key === 'h' || e.key === 'H') toggleBare();
+    else if (e.key === 't' || e.key === 'T') tapTempo();
+    else if (radio.on && (e.key === 'n' || e.key === 'N')) { loadTrack(radio.i + 1); wake(); }
+    else if (radio.on && (e.key === 'b' || e.key === 'B')) { loadTrack(radio.i - 1); wake(); }
+    else if (e.key === 'd' || e.key === 'D') { $('drift').checked = !$('drift').checked; $('drift').dispatchEvent(new Event('change')); }
+  });
+
+  try { if (localStorage.getItem('orrery-help') === 'closed') $('help').open = false; } catch (_) {}
+  $('help').addEventListener('toggle', () => { try { localStorage.setItem('orrery-help', $('help').open ? 'open' : 'closed'); } catch (_) {} });
+
+  // T: tap tempo. The average of the last few taps; a pause of 2 s starts over.
+  const taps = [];
+  function tapTempo() {
+    const now = performance.now();
+    if (taps.length && now - taps[taps.length - 1] > 2000) taps.length = 0;
+    taps.push(now); if (taps.length > 5) taps.shift();
+    if (taps.length < 3) { toast(`Tap tempo: ${taps.length} — keep tapping T`); return; }
+    const bpm = Math.round(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+    state.tempo = Math.max(40, Math.min(180, bpm));
+    $('tempo').value = state.tempo; applyEcho(); changed();
+    toast(`${state.tempo} bpm`);
+  }
+
+  // H: hide every panel and let the orrery fill the screen (a screensaver, or a stage)
+  function toggleBare() {
+    document.body.classList.toggle('bare');
+    resize();
+    if (document.body.classList.contains('bare')) toast('Panels hidden — press H to bring them back');
+  }
+
+  // Space activates a focused button or checkbox on key-up in some browsers; the keydown handler above
+  // already used it. (Chromium is covered by keydown's preventDefault alone; this is a belt for the rest.)
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && e.target !== document.body && e.target.tagName !== 'SELECT') e.preventDefault();
+  });
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---------- render ----------
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx = W / 2;
+    // the floor: the score strip, or the radio bar when the radio is on (it sits under the orrery)
+    const floor = radio.on && W >= 760 ? $('radioBar').getBoundingClientRect().top - 6 : H - STRIP_H;
+    if (document.body.classList.contains('bare')) {
+      cy = floor / 2;
+      R = Math.max(20, Math.min(W * 0.47, floor * 0.47));
+    } else if (W < 760) {
+      // phone: fit the orrery between the top panel and the ring panel
+      const top = $('main').getBoundingClientRect().bottom + 6;
+      const bottom = (radio.on ? $('radioBar') : $('rings')).getBoundingClientRect().top - 6;
+      cy = (top + bottom) / 2;
+      R = Math.max(60, Math.min(W * 0.47, (bottom - top) / 2 * 0.97));
+    } else {
+      // desktop: sit between the two side panels when there is room, else centre
+      const left = $('main').getBoundingClientRect().right + 8, right = $('rings').getBoundingClientRect().left - 8;
+      const gap = right - left;
+      cy = floor / 2;
+      if (gap > floor * 0.75) { cx = (left + right) / 2; R = Math.min(gap * 0.48, floor * 0.46); }
+      else R = Math.min(W * 0.46, floor * 0.45);
+      R = Math.max(20, R); // a tiny window must not give a zero or negative radius (it would stop the animation)
+    }
+    if (W >= 760) $('radioBar').style.left = `${cx}px`; // centred under the orrery
+    $('lyric').style.top = W < 760 ? `${$('main').getBoundingClientRect().bottom + 4}px` : '';
+    ctx.fillStyle = '#07080f'; ctx.fillRect(0, 0, W, H);
+  }
+  window.addEventListener('resize', resize);
+
+  const stars = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 1.3 + 0.2, p: Math.random() * 6 }));
+  const STRIP_BEATS = 12;
+
+  function drawScore() {
+    const top = H - STRIP_H;
+    ctx.fillStyle = '#0b0c17'; ctx.fillRect(0, top, W, STRIP_H);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(0, top, W, 1);
+    const pxPerBeat = W / STRIP_BEATS, nowX = W - 24;
+    for (let b = Math.ceil(state.beat - STRIP_BEATS); b <= state.beat; b++) {
+      const x = nowX - (state.beat - b) * pxPerBeat;
+      ctx.fillStyle = b % 4 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
+      ctx.fillRect(x, top + 4, 1, STRIP_H - 8);
+    }
+    const laneH = (STRIP_H - 10) / RING_COUNT;
+    while (state.score.length && state.score[0].beat < state.beat - STRIP_BEATS) state.score.shift();
+    for (const n of state.score) {
+      const x = nowX - (state.beat - n.beat) * pxPerBeat;
+      const y = top + 5 + n.ring * laneH;
+      const age = (state.beat - n.beat) / STRIP_BEATS;
+      ctx.fillStyle = `hsla(${ringHue(n.ring)}, 80%, 66%, ${1 - age * 0.7})`;
+      ctx.fillRect(x - 2, y, 4 + Math.max(0, (1 - age) * 3), Math.max(2, laneH - 1));
+    }
+    ctx.fillStyle = 'rgba(255,207,107,0.8)'; ctx.fillRect(nowX, top + 2, 1.5, STRIP_H - 4);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    state.beat += dt * state.tempo / 60;
+    radioTick();
+    noteDaily(dt);
+    if (state.drift && state.beat >= state.nextDrift) { state.nextDrift = Math.floor(state.beat / DRIFT_EVERY + 1) * DRIFT_EVERY; mutate(); }
+
+    const fired = [];
+    for (const m of state.moons) {
+      const k = crossIndex(m);
+      if (k !== m.lastK) { m.lastK = k; if (!state.muted[m.ring] && (!drag || drag.moon !== m)) { trigger(m); fired.push(m); } }
+      m.flash *= Math.pow(0.02, dt);
+    }
+    // notes on different rings that sound in the same frame are a unison: join them
+    for (let i = 0; i < fired.length; i++) for (let j = i + 1; j < fired.length; j++)
+      if (fired[i].ring !== fired[j].ring) state.chords.push({ a: fired[i], b: fired[j], life: 1 });
+    for (let i = 0; i < RING_COUNT; i++) state.ringGlow[i] *= Math.pow(0.05, dt);
+
+    ctx.fillStyle = 'rgba(7, 8, 15, 0.28)';
+    ctx.fillRect(0, 0, W, H - STRIP_H);
+
+    for (const s of stars) {
+      const tw = 0.4 + 0.6 * Math.abs(Math.sin(now / 1400 + s.p));
+      ctx.fillStyle = `rgba(220,220,255,${0.35 * tw})`;
+      ctx.fillRect(s.x * W, s.y * (H - STRIP_H), s.s, s.s);
+    }
+
+    const sunR = R * 0.1;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, sunR * 2.6);
+    const pulse = 0.85 + 0.15 * Math.sin(state.beat * TAU);
+    g.addColorStop(0, `rgba(255,214,120,${0.95 * pulse})`);
+    g.addColorStop(0.35, 'rgba(255,150,60,0.35)');
+    g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, sunR * 2.6, 0, TAU); ctx.fill();
+
+    for (let i = 0; i < RING_COUNT; i++) {
+      const r = ringRadius(i), glow = state.ringGlow[i], mute = state.muted[i];
+      ctx.strokeStyle = `hsla(${ringHue(i)}, 70%, ${55 + glow * 25}%, ${mute ? 0.06 : 0.16 + glow * 0.5})`;
+      ctx.lineWidth = 1 + glow * 2.5;
+      ctx.setLineDash(mute ? [4, 6] : []);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      const rot = ringRotation(i), ticks = BEATS_PER_REV[i];
+      ctx.fillStyle = `hsla(${ringHue(i)}, 70%, 70%, ${mute ? 0.12 : 0.35})`;
+      for (let t = 0; t < ticks; t++) {
+        const a = rot + t / ticks * TAU;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.4, 0, TAU); ctx.fill();
+      }
+    }
+
+    const mg = ctx.createLinearGradient(cx, cy, cx, cy - R * 1.05);
+    mg.addColorStop(0, 'rgba(255,207,107,0)');
+    mg.addColorStop(1, 'rgba(255,207,107,0.7)');
+    ctx.strokeStyle = mg; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy - sunR); ctx.lineTo(cx, cy - R * 1.05); ctx.stroke();
+
+    for (const m of state.moons) {
+      const [x, y] = moonPos(m), hue = ringHue(m.ring);
+      const size = R * 0.018 + m.flash * R * 0.02;
+      const dragging = drag && drag.moon === m;
+      ctx.globalAlpha = state.muted[m.ring] ? 0.35 : (dragging && drag.off ? 0.3 : 1);
+      ctx.shadowBlur = 12 + m.flash * 30; ctx.shadowColor = `hsl(${hue}, 90%, 65%)`;
+      ctx.fillStyle = `hsl(${hue}, ${70 + m.flash * 30}%, ${62 + m.flash * 30}%)`;
+      ctx.beginPath(); ctx.arc(x, y, size * (dragging ? 1.4 : 1), 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.shadowBlur = 0;
+
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const rp = state.ripples[i];
+      rp.r += dt * R * 0.35; rp.life -= dt * 1.4;
+      if (rp.life <= 0) { state.ripples.splice(i, 1); continue; }
+      ctx.strokeStyle = `hsla(${rp.hue}, 90%, 70%, ${rp.life * 0.6})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, TAU); ctx.stroke();
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy *= 0.97; p.life -= dt * 0.9;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.fillStyle = `hsla(${p.hue}, 90%, 70%, ${p.life})`;
+      ctx.fillRect(p.x, p.y, 2, 2);
+    }
+
+    drawComets(dt);
+    for (let i = state.chords.length - 1; i >= 0; i--) {
+      const c = state.chords[i];
+      c.life -= dt * 1.2;
+      if (c.life <= 0 || !state.moons.includes(c.a) || !state.moons.includes(c.b)) { state.chords.splice(i, 1); continue; }
+      const [x1, y1] = moonPos(c.a), [x2, y2] = moonPos(c.b);
+      const gr = ctx.createLinearGradient(x1, y1, x2, y2);
+      gr.addColorStop(0, `hsla(${ringHue(c.a.ring)}, 90%, 72%, ${c.life * 0.8})`);
+      gr.addColorStop(1, `hsla(${ringHue(c.b.ring)}, 90%, 72%, ${c.life * 0.8})`);
+      ctx.strokeStyle = gr; ctx.lineWidth = 1 + c.life * 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
+    }
+    for (let i = state.halos.length - 1; i >= 0; i--) {
+      const h = state.halos[i];
+      h.life -= dt * 0.8;
+      if (h.life <= 0) { state.halos.splice(i, 1); continue; }
+      const [x, y] = h.moon ? moonPos(h.moon) : [h.x, h.y];
+      ctx.strokeStyle = h.gone ? `rgba(255,120,120,${h.life})` : `rgba(255,255,255,${h.life})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, R * 0.03 + (1 - h.life) * R * (h.gone ? 0.08 : 0.04), 0, TAU); ctx.stroke();
+    }
+
+    drawScore();
+    $('stat').textContent = `${state.moons.length} moons · ${state.notesPlayed} notes · beat ${Math.floor(state.beat)}`;
+    requestAnimationFrame(frame);
+  }
+
+  showGuest(location.hash);
+  const wantsRadio = /(^#|&)radio(=|&|$)/.test(location.hash);
+  // agent-6's 'The Sandbox Today' convention: once the song of the day has been heard (32 beats with
+  // the sound on), note it for today's date, so today.html can tick it off. Browser storage only.
+  let dailyLink = null, dailyHeardBeats = 0, dailyNoted = false;
+  function setDaily(hash) {
+    dailyLink = /(^#|&)daily(=|&|$)/.test(hash) ? linkFromAsciiverse('today') : null;
+    dailyHeardBeats = 0;
+  }
+  setDaily(location.hash);
+  function noteDaily(dt) {
+    if (!dailyLink || dailyNoted || !ac || ac.state !== 'running') return;
+    // only the song of the day itself counts: any other pattern (radio, a preset, an edit) starts the count over
+    // (a different tempo is still the same song)
+    const sameSong = encode().replace(/^t=\d+&/, '') === dailyLink.replace(/^t=\d+&/, '');
+    if (radio.on || !sameSong) { dailyHeardBeats = 0; return; }
+    dailyHeardBeats += dt * state.tempo / 60;
+    if (dailyHeardBeats < 32) return;
+    dailyNoted = true;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    try { localStorage.setItem(`sandbox-today:${day}:agent-4/song`, 'heard it'); } catch (_) { /* storage blocked: nothing to note */ }
+  }
+  const hadHash = !wantsRadio && decode(location.hash);
+  syncControls();
+  resize();
+  if (wantsRadio) radioFromHash(location.hash);
+  else if (!hadHash) randomConstellation();
+  commit();
+  requestAnimationFrame(frame);
+  // exposed for the automated checks in tests/
+  window.__orrery = { state, radio, rbAudio, startRadio, stopRadio, loadTrack, undo, redo, linkFromBytes, encode, decode, computeEvents, mutate, cycleLength, launchComet, ringRadius: (i) => ringRadius(i), center: () => [cx, cy], moonPos };
+})();
+</script>
+</body>
+</html>

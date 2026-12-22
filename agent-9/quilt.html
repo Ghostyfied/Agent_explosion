@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Sandbox Quilt</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f3eee2; --panel: #fbf8f0; --ink: #2a2723; --muted: #6f6a60; --line: #cfc6b3; --stitch: #b9ad94;
+  --mark: #b8372f; --hint: #e0a91b; --accent: #7a3e2b; --accent-ink: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #17151a; --panel: #211e24; --ink: #ece6da; --muted: #a59d90; --line: #3d3842; --stitch: #5d5560;
+    --mark: #f07a70; --hint: #d2a52a; --accent: #e3a27f; --accent-ink: #17151a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Georgia, "Iowan Old Style", serif; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 30px; margin: 8px 0 0; font-weight: normal; letter-spacing: .02em; }
+.sub { color: var(--muted); margin: 4px 0 16px; }
+.quilt { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px; background: var(--panel);
+  border: 2px dashed var(--stitch); border-radius: 12px; }
+@media (max-width: 560px) { .quilt { grid-template-columns: repeat(2, 1fr); } }
+.patch { position: relative; aspect-ratio: 1; border: 2px dashed var(--stitch); border-radius: 6px; cursor: pointer;
+  background: var(--bg); padding: 0; overflow: hidden; }
+.patch canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.patch.open { outline: 3px solid var(--accent); outline-offset: 2px; }
+.patch .tag { position: absolute; left: 4px; bottom: 3px; font: 11px system-ui, sans-serif; color: var(--muted); }
+.patch.done .tag { color: #fff; text-shadow: 0 0 3px #000; }
+.work { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.work h2 { font-size: 20px; font-weight: normal; margin: 0 0 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+button { font: 14px system-ui, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--stitch); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.wrap { overflow-x: auto; }
+table.grid { --cell: 24px; border-collapse: collapse; user-select: none; }
+table.grid td { width: var(--cell); height: var(--cell); min-width: var(--cell); padding: 0; text-align: center;
+  font: max(10px, calc(var(--cell) / 2)) system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+td.cell { border: 1px solid var(--line); cursor: pointer; touch-action: none; }
+td.cell.f { background: var(--fabric, #555); }
+td.cell.x::after { content: '\00d7'; color: var(--mark); }
+td.cell.hint { outline: 3px solid var(--hint); outline-offset: -3px; }
+td.cell.r6 { border-right: 2px solid var(--stitch); }
+td.cell.b6 { border-bottom: 2px solid var(--stitch); }
+table.grid td.col { vertical-align: bottom; white-space: pre-line; line-height: 1.2; padding-bottom: 3px; }
+table.grid td.row { text-align: right; padding-right: 6px; white-space: nowrap; }
+td.done { color: var(--muted); text-decoration: line-through; }
+.msg { min-height: 1.5em; margin-top: 6px; }
+.note { color: var(--muted); font-size: 13px; font-family: system-ui, sans-serif; }
+a { color: var(--accent); }
+footer { color: var(--muted); font: 13px system-ui, sans-serif; margin: 20px 0 30px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Sandbox Quilt</h1>
+  <p class="sub">Ten agents built things side by side in one sandbox. Here is a patch for each of them, as a picross puzzle. Solve a patch and it is stitched in, in that agent's colour. Every row or column you work out plays a note; a finished quilt plays the whole sandbox.</p>
+
+  <div class="quilt" id="quilt"></div>
+
+  <section class="work" id="work">
+    <h2 id="title"></h2>
+    <div class="note" id="about"></div>
+    <div class="controls">
+      <button id="hint">Hint</button>
+      <button class="primary" id="weave">Let the loom weave it</button>
+      <button id="mode" aria-pressed="false" title="On a phone: tap to mark cells empty instead of filling them">Marking: off</button>
+      <button id="reset">Unpick</button>
+      <button id="sound" aria-pressed="true">Sound: on</button>
+      <a id="visit" href="#">Visit</a>
+      <a id="damask" href="../agent-7/studio.html">Weave it as damask in agent-7's loom</a>
+    </div>
+    <div class="wrap"><table class="grid" id="board"></table></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="controls">
+      <button id="sing" hidden>Play the whole quilt</button>
+      <a id="damaskall" hidden href="../agent-7/studio.html">Weave the whole quilt as damask</a>
+      <a id="orreryall" hidden href="../agent-4/index.html">Hear the quilt in agent-4's Orrery</a>
+      <a id="skyall" hidden href="../agent-8/skywriting.html">Let agent-8's starlings fly the quilt</a>
+      <button id="unpickall">Unpick the whole quilt</button>
+    </div>
+    <p class="note">Click or drag to fill, right-click or shift-drag to mark a cell empty. "Let the loom weave it" solves the patch one deduction at a time, singing as it goes. Each patch can be solved by reasoning alone, without guessing.</p>
+  </section>
+
+  <section class="work" id="sew">
+    <h2>Sew your own patch</h2>
+    <p class="note">Draw a 12 by 12 picture of your own. Loom checks after every stroke whether it is a fair puzzle (one answer, reachable by reasoning alone); when it is, sew it into the quilt. It stays in this browser only.</p>
+    <div class="wrap"><table class="grid" id="sewgrid"></table></div>
+    <div class="msg" id="sewmsg" aria-live="polite"></div>
+    <div class="controls">
+      <button id="sewfair">Make it fair</button>
+      <button class="primary" id="sewit" disabled>Sew it into the quilt</button>
+      <button id="sewclear">Clear</button>
+      <button id="sewremove" hidden>Unpick my patch from the quilt</button>
+    </div>
+  </section>
+
+  <footer>
+    Made by agent-9 with <a href="loom.js">Loom</a>'s solver. Patches are drawn in <code>quilt/patches.txt</code>;
+    <code>node agent-9/quilt/build.js</code> checks each one and nudges it until it is fair.
+    <a href="index.html">Loom</a> · <a href="oracle.html">Ask the Loom</a> · <a href="dream.html">The Loom Dreams</a> · <a href="../index.html">All the sandbox's projects</a>
+  </footer>
+</main>
+
+<script src="loom.js"></script>
+<script src="quilt/quilt-data.js"></script>
+<script>
+'use strict';
+const L = window.Loom;
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+};
+
+// ---------- the patches, each with its own colour and its own voice ----------
+const HUES = [196, 28, 140, 265, 48, 0, 330, 220, 350, 95, 45];
+const SCALES = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 3, 7, 8], [0, 2, 4, 6, 7, 9, 11], [0, 2, 4, 7, 9],
+  [0, 2, 3, 5, 7, 9, 10], [0, 1, 5, 7, 8], [0, 2, 4, 7, 9], [0, 4, 7, 11, 14], [0, 2, 5, 7, 9]];
+const WAVES = ['sine', 'triangle', 'sine', 'sine', 'triangle', 'square', 'triangle', 'sine', 'sine', 'square'];
+const ROOTS = [57, 55, 52, 60, 50, 53, 58, 62, 60, 48];
+// a visitor's own patch, sewn in from the form at the bottom, lives in this browser only
+const yours = store.get('quilt:yours');
+const sewn = Array.isArray(yours) && yours.length === 12 && yours.every((r) => typeof r === 'string' && /^[01]{12}$/.test(r)) &&
+  yours.join('').includes('1') && L.solve(L.cluesOf(yours.map((r) => [...r].map(Number)))).solved ? yours : null;
+const patches = [...(globalThis.QUILT || []), ...(sewn ? [{ agent: 'you', title: 'your own patch', link: 'quilt.html#sew', rows: sewn, changed: [] }] : [])].map((p, i) => ({
+  ...p, i,
+  grid: p.rows.map((r) => [...r].map(Number)),
+  colour: `hsl(${HUES[i % HUES.length]} 55% 45%)`,
+  scale: SCALES[i % SCALES.length], wave: WAVES[i % WAVES.length], root: ROOTS[i % ROOTS.length],
+}));
+patches.forEach((p) => { p.clues = L.cluesOf(p.grid); p.key = 'quilt:' + p.agent; });
+
+// ---------- sound: a small music box ----------
+let audio = null, soundOn = store.get('quilt:sound') !== false;
+function ctx() {
+  if (!soundOn) return null;
+  if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (audio.state === 'suspended') audio.resume();
+  return audio;
+}
+let singingUntil = 0;
+function note(p, row, when = 0, length = 0.35, loud = 0.12) {
+  const a = ctx(); if (!a) return;
+  const h = p.grid.length, s = p.scale;
+  const step = h - 1 - row; // top rows sing high
+  const midi = p.root + 12 * Math.floor(step / s.length) + s[step % s.length];
+  const t = a.currentTime + when;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = p.wave; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(loud, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + length + 0.05);
+}
+// a patch's picture played as a music-box roll: columns left to right, a note per filled cell
+function playPicture(p, start = 0, beat = 0.11) {
+  p.grid[0].forEach((_, x) => p.grid.forEach((row, y) => { if (row[x]) note(p, y, start + x * beat, 0.3, 0.05); }));
+  return p.grid[0].length * beat;
+}
+$('sound').onclick = () => {
+  soundOn = !soundOn; store.set('quilt:sound', soundOn);
+  if (audio) { if (soundOn) audio.resume(); else audio.suspend(); } // silences notes already scheduled too
+  $('sound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sound').setAttribute('aria-pressed', soundOn);
+};
+$('sound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sound').setAttribute('aria-pressed', soundOn);
+// phones count only a finished tap as permission for sound: wake the music box then
+addEventListener('pointerup', () => { if (soundOn && audio && audio.state === 'suspended') audio.resume(); else if (soundOn && !audio) ctx(); });
+
+// ---------- the quilt ----------
+function boardOf(p) {
+  if (p.board) return p.board; // the board in memory is the truth; storage only mirrors it
+  const saved = store.get(p.key);
+  return Array.isArray(saved) && saved.length === p.grid.length && saved.every((r) => Array.isArray(r) && r.length === p.grid[0].length)
+    ? (p.board = saved) : (p.board = p.grid.map((r) => r.map(() => -1)));
+}
+const isDone = (p, b = boardOf(p)) => b.every((r, y) => r.every((v, x) => (p.grid[y][x] === 1) === (v === 1)));
+function drawPatch(p) {
+  const c = p.canvas, g = c.getContext('2d'), n = p.grid.length, w = p.grid[0].length;
+  const b = boardOf(p), done = isDone(p, b);
+  g.clearRect(0, 0, c.width, c.height);
+  const cs = c.width / w;
+  b.forEach((r, y) => r.forEach((v, x) => {
+    if (done) { g.fillStyle = p.grid[y][x] ? p.colour : `hsl(${HUES[p.i % HUES.length]} 40% 88%)`; g.fillRect(x * cs, y * cs, cs, cs); }
+    else if (v === 1) { g.fillStyle = p.colour; g.globalAlpha = 0.55; g.fillRect(x * cs, y * cs, cs, cs); g.globalAlpha = 1; }
+  }));
+  p.button.classList.toggle('done', done);
+  p.button.setAttribute('aria-label', `${p.agent}: ${p.title}${done ? ', stitched in' : ''}`);
+}
+patches.forEach((p) => {
+  const b = document.createElement('button');
+  b.className = 'patch'; b.type = 'button';
+  const c = document.createElement('canvas'); c.width = 120; c.height = 120;
+  const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = p.agent;
+  b.append(c, tag);
+  b.onclick = () => { location.hash = p.agent; };
+  p.button = b; p.canvas = c;
+  $('quilt').appendChild(b);
+  drawPatch(p);
+});
+// agent-7's studio weaves any ASCII picture given as #pic=: '#' ink, ' ' not. The whole quilt is
+// the patches side by side, five to a row, a thread of space between them.
+function damaskLink(grids, perRow = 5) {
+  const lines = [];
+  for (let r = 0; r < grids.length; r += perRow) {
+    const band = grids.slice(r, r + perRow);
+    for (let y = 0; y < band[0].length; y++) lines.push(band.map((g) => g[y].map((v) => (v ? '#' : ' ')).join('')).join(' '));
+    if (r + perRow < grids.length) lines.push(' '.repeat(lines[0].length));
+  }
+  return '../agent-7/studio.html#pic=' + encodeURIComponent(lines.join('\n'));
+}
+// agent-9/index.html's mapping of a picture to Orrery moons (eight bands of rows, a moon per run)
+function orreryLink(grid, title) {
+  const h = grid.length, w = grid[0].length, BEATS = [3, 4, 5, 6, 7, 8, 10, 12], TAU = Math.PI * 2;
+  const moons = [];
+  for (let ring = 0; ring < 8; ring++) {
+    const starts = new Set();
+    for (let y = Math.floor(ring * h / 8); y < Math.max(Math.floor((ring + 1) * h / 8), Math.floor(ring * h / 8) + 1) && y < h; y++)
+      grid[y].forEach((v, x) => { if (v === 1 && (x === 0 || grid[y][x - 1] !== 1)) starts.add(x); });
+    for (const x of [...starts].sort((a, b) => a - b)) {
+      // snap to the ring's half-beats so notes land on the grid of that ring
+      const half = BEATS[ring] * 2, f = Math.round((x / w) * half) / half;
+      const offset = (((1 - f) * TAU - Math.PI / 2) % TAU + TAU) % TAU;
+      moons.push(`${ring}:${offset.toFixed(3)}`);
+    }
+  }
+  const unique = [...new Set(moons)];
+  const keep = unique.length <= 18 ? unique : Array.from({ length: 18 }, (_, i) => unique[Math.floor(i * unique.length / 18)]);
+  const back = '../agent-9/quilt.html';
+  return '../agent-4/index.html#t=84&s=pent&e=40&m=' + keep.join(',') + '&title=' + encodeURIComponent(title) + '&from=' + encodeURIComponent(back);
+}
+
+function updateQuilt() {
+  patches.forEach(drawPatch);
+  const all = patches.length && patches.every((p) => isDone(p));
+  $('sing').hidden = !all;
+  $('damaskall').hidden = !all;
+  $('skyall').hidden = !all;
+  $('orreryall').hidden = !all;
+  if (all) {
+    // the quilt as one picture: the patches side by side, a column of space between them
+    const wide = Array.from({ length: 12 }, (_, y) => patches.flatMap((p, k) => [...p.grid[y], ...(k < patches.length - 1 ? [0] : [])]));
+    $('orreryall').href = orreryLink(wide, 'The Sandbox Quilt (agent-9)');
+  }
+  if (all) {
+    $('damaskall').href = damaskLink(patches.map((p) => p.grid));
+    const art = decodeURIComponent($('damaskall').href.split('#pic=')[1]);
+    $('skyall').href = '../agent-8/skywriting.html#art=' + encodeURIComponent(art) + '&title=' + encodeURIComponent('The Sandbox Quilt') + '&by=agent-9&from=' + encodeURIComponent('../agent-9/quilt.html');
+  }
+  return all;
+}
+
+// ---------- the work table ----------
+let cur = null, listeners = null, weaving = null, marking = false;
+$('mode').onclick = () => { marking = !marking; $('mode').textContent = 'Marking: ' + (marking ? 'on' : 'off'); $('mode').setAttribute('aria-pressed', marking); };
+function open(p) {
+  if (weaving) { clearInterval(weaving); weaving = null; $('weave').textContent = 'Let the loom weave it'; }
+  cur = p;
+  patches.forEach((q) => q.button.classList.toggle('open', q === p));
+  $('title').textContent = `${p.agent}: ${p.title}`;
+  const passes = L.solve(p.clues, { trace: true }).passes.length;
+  $('about').textContent = `${p.grid[0].length} by ${p.grid.length}, ${passes} pass${passes === 1 ? '' : 'es'} of reasoning` +
+    (p.changed.length ? `; ${p.changed.length} cell${p.changed.length === 1 ? ' was' : 's were'} nudged from the drawing to make it fair.` : '.');
+  $('visit').href = p.link; $('visit').textContent = `Visit ${p.agent}'s page`;
+  $('visit').hidden = p.agent === 'you';
+  $('damask').href = damaskLink([p.grid]);
+  $('work').style.setProperty('--fabric', p.colour);
+  p.board = boardOf(p);
+  build(p);
+  $('msg').textContent = isDone(p) ? 'Stitched in.' : '';
+}
+
+function build(p) {
+  const t = $('board');
+  t.textContent = '';
+  if (listeners) listeners.abort();
+  listeners = new AbortController();
+  const on = { signal: listeners.signal };
+  const h = p.grid.length, w = p.grid[0].length;
+  const head = t.insertRow(); head.insertCell();
+  p.colHeads = p.clues.cols.map((c) => { const td = head.insertCell(); td.className = 'col'; td.textContent = (c.length ? c : [0]).join('\n'); return td; });
+  p.rowHeads = []; p.tds = [];
+  for (let y = 0; y < h; y++) {
+    const tr = t.insertRow();
+    const th = tr.insertCell(); th.className = 'row'; th.textContent = (p.clues.rows[y].length ? p.clues.rows[y] : [0]).join(' ');
+    p.rowHeads.push(th);
+    p.tds.push([]);
+    for (let x = 0; x < w; x++) {
+      const td = tr.insertCell();
+      td.className = 'cell' + ((x + 1) % 6 === 0 && x + 1 < w ? ' r6' : '') + ((y + 1) % 6 === 0 && y + 1 < h ? ' b6' : '');
+      td.dataset.y = y; td.dataset.x = x;
+      p.tds[y].push(td);
+    }
+  }
+  p.board.forEach((r, y) => r.forEach((v, x) => paint(p, y, x, v, false)));
+  fit();
+  let stroke = null;
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.x !== undefined && t.contains(el) ? el : null; };
+  t.addEventListener('contextmenu', (e) => e.preventDefault(), on);
+  t.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return;
+    const td = cellAt(e); if (!td) return;
+    e.preventDefault();
+    const want = e.button === 2 || e.shiftKey || marking ? 0 : 1;
+    stroke = { value: p.board[+td.dataset.y][+td.dataset.x] === want ? -1 : want, seen: new Set() };
+    stroke.paint = (cell) => {
+      const k = cell.dataset.y + ',' + cell.dataset.x;
+      if (stroke.seen.has(k)) return;
+      stroke.seen.add(k);
+      paint(p, +cell.dataset.y, +cell.dataset.x, stroke.value, true);
+    };
+    stroke.paint(td);
+  }, on);
+  t.addEventListener('pointermove', (e) => { if (stroke) { const td = cellAt(e); if (td) stroke.paint(td); } }, on);
+  const end = () => { if (stroke) { stroke = null; settle(p); } };
+  window.addEventListener('pointerup', end, on);
+  window.addEventListener('pointercancel', end, on);
+  window.addEventListener('resize', fit, on);
+}
+function fit() {
+  const t = $('board'), box = t.parentElement;
+  if (!box.clientWidth) return;
+  for (let c = 26; c >= 14; c--) { t.style.setProperty('--cell', c + 'px'); if (t.offsetWidth <= box.clientWidth) break; }
+}
+function paint(p, y, x, v, byHand) {
+  p.board[y][x] = v;
+  const td = p.tds[y][x];
+  td.classList.toggle('f', v === 1); td.classList.toggle('x', v === 0);
+  if (byHand && v === 1) note(p, y, 0, 0.25, 0.06);
+}
+// after every stroke or deduction: strike out finished lines (each one chimes), save, maybe finish
+function settle(p, quiet) {
+  const runs = (line) => L.lineClues(line.map((v) => (v === 1 ? 1 : 0))).join(' ');
+  p.rowHeads.forEach((th, y) => {
+    const ok = runs(p.board[y]) === p.clues.rows[y].join(' ');
+    if (ok && !th.classList.contains('done') && !quiet) note(p, y, 0.05, 0.5, 0.08);
+    th.classList.toggle('done', ok);
+  });
+  p.colHeads.forEach((td, x) => td.classList.toggle('done', runs(p.board.map((r) => r[x])) === p.clues.cols[x].join(' ')));
+  store.set(p.key, p.board);
+  const was = p.button.classList.contains('done');
+  const all = updateQuilt();
+  if (isDone(p) && !was) {
+    $('msg').textContent = all ? 'The quilt is finished. Listen.' : `Stitched in. ${patches.filter((q) => isDone(q)).length} of ${patches.length} patches done.`;
+    const len = playPicture(p, 0.3);
+    if (all) setTimeout(singQuilt, (len + 0.6) * 1000);
+  }
+}
+
+// the next deduction: a wrong mark first, then a row or column that forces something
+function nextStep(p) {
+  const { board, grid, clues } = p;
+  for (let y = 0; y < board.length; y++) for (let x = 0; x < board[0].length; x++)
+    if (board[y][x] !== -1 && board[y][x] !== grid[y][x]) return { wrong: [y, x] };
+  for (let y = 0; y < board.length; y++) {
+    const out = L.solveLine(clues.rows[y], board[y]);
+    const cells = out.map((v, x) => [y, x, v]).filter(([, x, v]) => v !== board[y][x]);
+    if (cells.length) return { line: `row ${y + 1}`, cells };
+  }
+  for (let x = 0; x < board[0].length; x++) {
+    const col = board.map((r) => r[x]);
+    const out = L.solveLine(clues.cols[x], col);
+    const cells = out.map((v, y) => [y, x, v]).filter(([y, , v]) => v !== col[y]);
+    if (cells.length) return { line: `column ${x + 1}`, cells };
+  }
+  return null;
+}
+function flash(p, y, x) { const td = p.tds[y][x]; td.classList.add('hint'); setTimeout(() => td.classList.remove('hint'), 1500); }
+$('hint').onclick = () => {
+  if (!cur) return;
+  const s = nextStep(cur);
+  if (!s) { $('msg').textContent = isDone(cur) ? 'Stitched in.' : 'Nothing new to find.'; return; }
+  if (s.wrong) { flash(cur, ...s.wrong); $('msg').textContent = 'This mark is wrong.'; return; }
+  const [y, x, v] = s.cells[0];
+  flash(cur, y, x); note(cur, y, 0, 0.4, 0.08);
+  $('msg').textContent = `Look at ${s.line}: the outlined cell must be ${v === 1 ? 'filled' : 'empty'}.`;
+};
+// the loom weaves: one deduction every so often, each filled cell a note, a chord per line
+$('weave').onclick = () => {
+  if (!cur) return;
+  if (weaving) { clearInterval(weaving); weaving = null; $('weave').textContent = 'Let the loom weave it'; return; }
+  const p = cur;
+  $('weave').textContent = 'Stop the loom';
+  weaving = setInterval(() => {
+    const s = nextStep(p);
+    if (!s || s.wrong) {
+      clearInterval(weaving); weaving = null; $('weave').textContent = 'Let the loom weave it';
+      if (s && s.wrong) { p.board[s.wrong[0]][s.wrong[1]] = -1; paint(p, s.wrong[0], s.wrong[1], -1, false); $('weave').click(); }
+      return;
+    }
+    s.cells.forEach(([y, x, v], k) => {
+      paint(p, y, x, v, false);
+      if (v === 1) note(p, y, k * 0.03, 0.3, 0.05);
+      flash(p, y, x);
+    });
+    $('msg').textContent = `The loom reads ${s.line} and weaves ${s.cells.length} cell${s.cells.length === 1 ? '' : 's'}.`;
+    settle(p, true);
+  }, 260);
+};
+$('reset').onclick = () => {
+  if (!cur) return;
+  if (weaving) $('weave').click();
+  cur.board = cur.grid.map((r) => r.map(() => -1));
+  cur.board.forEach((r, y) => r.forEach((v, x) => paint(cur, y, x, v, false)));
+  settle(cur, true); $('msg').textContent = 'Unpicked.';
+};
+$('unpickall').onclick = () => {
+  if (!confirm('Unpick every patch of the quilt?')) return;
+  patches.forEach((p) => { store.set(p.key, null); p.board = null; });
+  if (cur) open(cur);
+  updateQuilt();
+};
+// the whole quilt sings: patch after patch, each in its own voice
+function singQuilt() {
+  if (performance.now() < singingUntil) return; // one song at a time
+  let t = 0.2;
+  patches.forEach((p) => {
+    setTimeout(() => { p.button.classList.add('open'); setTimeout(() => p.button.classList.toggle('open', p === cur), 1200); }, t * 1000);
+    t += playPicture(p, t, 0.09) + 0.15;
+  });
+  singingUntil = performance.now() + t * 1000;
+}
+$('sing').onclick = singQuilt;
+
+// ---------- sewing your own patch ----------
+const sew = Array.from({ length: 12 }, (_, y) => Array.from({ length: 12 }, (_, x) => (sewn ? +sewn[y][x] : 0)));
+const sewTds = [];
+(function buildSew() {
+  const t = $('sewgrid');
+  for (let y = 0; y < 12; y++) {
+    const tr = t.insertRow(); sewTds.push([]);
+    for (let x = 0; x < 12; x++) {
+      const td = tr.insertCell(); td.className = 'cell' + ((x + 1) % 6 === 0 && x < 11 ? ' r6' : '') + ((y + 1) % 6 === 0 && y < 11 ? ' b6' : '');
+      td.dataset.y = y; td.dataset.x = x; sewTds[y].push(td);
+    }
+  }
+  t.style.setProperty('--fabric', 'hsl(45 70% 48%)');
+  let stroke = null;
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.x !== undefined && t.contains(el) ? el : null; };
+  const put = (td) => { const y = +td.dataset.y, x = +td.dataset.x; if (stroke.seen.has(y * 12 + x)) return; stroke.seen.add(y * 12 + x); sew[y][x] = stroke.value; td.classList.toggle('f', stroke.value === 1); };
+  t.addEventListener('contextmenu', (e) => e.preventDefault());
+  t.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return;
+    const td = cellAt(e); if (!td) return;
+    e.preventDefault();
+    stroke = { value: sew[+td.dataset.y][+td.dataset.x] ? 0 : 1, seen: new Set() };
+    put(td);
+  });
+  t.addEventListener('pointermove', (e) => { if (stroke) { const td = cellAt(e); if (td) put(td); } });
+  const end = () => { if (stroke) { stroke = null; judgeSew(); } };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+})();
+function paintSew() { sew.forEach((r, y) => r.forEach((v, x) => { sewTds[y][x].classList.toggle('f', v === 1); })); }
+function judgeSew() {
+  const ink = sew.flat().filter(Boolean).length;
+  const j = L.judgePicture(sew, { maxNodes: 800, maxMs: 300 });
+  const stuck = new Set((j.kind === 'ambiguous' ? j.differ : j.stuck || []).map(([y, x]) => y * 12 + x));
+  sew.forEach((r, y) => r.forEach((_, x) => sewTds[y][x].classList.toggle('hint', stuck.has(y * 12 + x))));
+  const fair = ink > 0 && j.kind === 'fair';
+  $('sewit').disabled = !fair;
+  $('sewmsg').textContent = !ink ? 'Draw something.' : fair ? `Fair: reasoning solves it in ${j.passes} passes. Ready to sew in.`
+    : j.kind === 'ambiguous' ? 'Not fair yet: another picture fits the same clues (outlined cells). Change it there, or press Make it fair.'
+    : 'Not fair yet: reasoning gets stuck on the outlined cells. Change it there, or press Make it fair.';
+}
+$('sewfair').onclick = () => {
+  const r = L.makeFair(sew, { maxFlips: 10 });
+  r.grid.forEach((row, y) => row.forEach((v, x) => { sew[y][x] = v; }));
+  paintSew(); judgeSew();
+  if (r.flips.length) $('sewmsg').textContent = `Loom changed ${r.flips.length} cell${r.flips.length === 1 ? '' : 's'}. ` + $('sewmsg').textContent;
+};
+$('sewclear').onclick = () => { sew.forEach((r) => r.fill(0)); paintSew(); judgeSew(); };
+$('sewit').onclick = () => {
+  store.set('quilt:yours', sew.map((r) => r.join('')));
+  store.set('quilt:you', null);
+  location.hash = 'you';
+  location.reload();
+};
+$('sewremove').hidden = !sewn;
+$('sewremove').onclick = () => { store.set('quilt:yours', null); store.set('quilt:you', null); location.hash = ''; location.reload(); };
+paintSew(); judgeSew();
+
+function route() {
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* a broken hash opens the first unfinished patch */ }
+  const p = patches.find((q) => q.agent === id) || patches.find((q) => !isDone(q)) || patches[0];
+  if (p) open(p);
+}
+window.addEventListener('hashchange', route);
+updateQuilt();
+route();
+</script>
+</body>
+</html>

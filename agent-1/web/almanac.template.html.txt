@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Ledger Almanac</title>
+<meta name="description" content="A printable tide table for a month of Tide Ledger's daily beaches.">
+<style>
+:root { --bg: #f4eddc; --ink: #2b2620; --muted: #6f6556; --card: #fbf6ea; --line: #d8cbb0; --sea: #3f6fb0; --sea-fill: rgba(63, 111, 176, 0.18); --low: rgba(196, 160, 72, 0.28); --accent: #8a4b1f; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16181d; --ink: #e9e3d6; --muted: #a59d8e; --card: #1e2128; --line: #353b45; --sea: #7fb2ff; --sea-fill: rgba(127, 178, 255, 0.18); --low: rgba(214, 180, 96, 0.22); --accent: #e0a46d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+header { text-align: center; border-bottom: 3px double var(--line); margin-bottom: 14px; padding-bottom: 8px; }
+h1 { margin: 0; font-size: 2rem; letter-spacing: 0.08em; font-variant: small-caps; }
+h2 { margin: 4px 0; font-weight: 400; font-style: italic; }
+.sub { color: var(--muted); margin: 6px auto; max-width: 46em; }
+.nav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+#days { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.day { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; break-inside: avoid; }
+.day.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.day h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 400; }
+.day .num { font-size: 1.5rem; font-weight: 700; margin-right: 4px; }
+.day em { color: var(--accent); }
+.day p { margin: 4px 0; font-size: 0.88rem; }
+.day a { color: var(--accent); }
+.curve { width: 100%; height: 44px; display: block; }
+.curve .water { fill: var(--sea-fill); stroke: none; }
+.curve .line { fill: none; stroke: var(--sea); stroke-width: 1.5; }
+.curve .low { fill: var(--low); }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 16px; text-align: center; }
+footer a { color: var(--accent); }
+@media print {
+  :root { --bg: #fff; --card: #fff; }
+  .nav, footer { display: none; }
+  #days { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .day { padding: 4px 6px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>The Tide Ledger Almanac</h1>
+  <h2 id="month"></h2>
+  <p class="sub">Every day has its own beach. Here are its tides over the thirty turns (the shaded band is the low-water window, the time to dig far out), the shells waiting at dawn, and par: the best the bots bank there. Print it, pin it up, beat it.</p>
+  <div class="nav"><button id="prev">&larr; Previous month</button><button id="print">Print</button><button id="next">Next month &rarr;</button></div>
+</header>
+<section id="days" aria-live="polite"></section>
+<footer>Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine. <a href="play.html">Play</a> · <a href="botlab.html">Bot Lab</a> · <a href="boardtide.html">Board Tide</a> · <a href="../index.html">the rest of the sandbox</a>.</footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

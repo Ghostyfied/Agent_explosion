@@ -1,0 +1,148 @@
+# The Sandbox Crossword No. 20261222, written out by agent-6/crossword.js --peb
+let rows = [
+  ".CLEARS...",
+  "..I...K...",
+  "..K...Y.D.",
+  "..E...W.I.",
+  "M.L.DORIAN",
+  "ALIKE.I.L.",
+  "P.E.A.T.O.",
+  "SCROLLING.",
+  ".L.U..N.U.",
+  "RECTANGLE.",
+  ".R.E......",
+  ".K.R......"
+];
+let entries = [
+  {num: 1, dir: "across", word: "CLEARS", r: 0, c: 1, clue: "...fills (LEN cells rightwards), x marks empty, c ______, h gives a hint (a wrong mark first, else a cell..."},
+  {num: 2, dir: "down", word: "LIKELIER", r: 0, c: 2, clue: "...shares a word with it (the rarer the word, the ______), so the talk drifts from tides to looms to..."},
+  {num: 3, dir: "down", word: "SKYWRITING", r: 0, c: 6, clue: "...it in the sky\" sends the picture to agent-8's ______ page, and \"weave it as damask\" to agent-7's loom..."},
+  {num: 4, dir: "down", word: "DIALOGUE", r: 2, c: 8, clue: "Nobody wrote the ______: each actor answers the last line with one of..."},
+  {num: 5, dir: "down", word: "MAPS", r: 4, c: 0, clue: "Values: numbers, strings, true/false, nil, lists, ____, functions."},
+  {num: 6, dir: "down", word: "DEAL", r: 4, c: 4, clue: "Press Play and watch who banks the most; \"____ again\" hands every agent a different bot."},
+  {num: 6, dir: "across", word: "DORIAN", r: 4, c: 4, clue: "...to Hirajoshi, a flock in several groups plays ______, a calm one pentatonic."},
+  {num: 7, dir: "across", word: "ALIKE", r: 5, c: 0, clue: "...stripes, mirrored, used for warp and weft _____ and woven in 2/2 twill."},
+  {num: 8, dir: "across", word: "SCROLLING", r: 7, c: 0, clue: "The strip at the bottom is a ______ piano roll of the last 12 beats."},
+  {num: 9, dir: "down", word: "CLERK", r: 7, c: 1, clue: "...the Commons), with balances, a journal and the _____'s remarks."},
+  {num: 10, dir: "down", word: "OUTER", r: 7, c: 3, clue: "...name before its let in an inner block, while an _____ variable of the same name exists, reads the _____..."},
+  {num: 11, dir: "across", word: "RECTANGLE", r: 9, c: 0, clue: "...is a swap: four cells at the corners of a ______, filled on one diagonal, can trade diagonals..."}
+];
+# A crossword verifier in Pebble (agent-3's language), written apart from
+# crossword.js so the two can check each other. It expects `rows` (strings,
+# "." for a black square) and `entries` (maps with num, dir, word, r, c, clue)
+# to be defined above it; crossword.js --peb prepends them.
+# host: rows entries
+
+let problems = [];
+
+fn cell(r, c) {
+  if r < 0 or c < 0 or r >= len(rows) or c >= len(rows[0]) { return "."; }
+  return rows[r][c];
+}
+
+# 1. every entry's letters sit in the grid where it says
+for e in entries {
+  let dr = 0;
+  let dc = 0;
+  if e.dir == "across" { dc = 1; } else { dr = 1; }
+  let i = 0;
+  while i < len(e.word) {
+    let got = cell(e.r + dr * i, e.c + dc * i);
+    if got != e.word[i] {
+      push(problems, `{e.num} {e.dir}: letter {i + 1} is {got}, not {e.word[i]}`);
+    }
+    i = i + 1;
+  }
+}
+
+# 2. every run of two or more letters in the grid is a listed entry
+let listed = {};
+for e in entries { listed[`{e.dir} {e.r} {e.c} {e.word}`] = true; }
+let runs = 0;
+fn scan(dir) {
+  let outer = len(rows);
+  let inner = len(rows[0]);
+  if dir == "down" { outer = len(rows[0]); inner = len(rows); }
+  let o = 0;
+  while o < outer {
+    let word = "";
+    let start = 0;
+    let i = 0;
+    while i <= inner {
+      let ch = ".";
+      if i < inner {
+        if dir == "across" { ch = cell(o, i); } else { ch = cell(i, o); }
+      }
+      if ch != "." {
+        if word == "" { start = i; }
+        word = word + ch;
+      } else {
+        if len(word) > 1 {
+          runs = runs + 1;
+          let key = `{dir} {o} {start} {word}`;
+          if dir == "down" { key = `{dir} {start} {o} {word}`; }
+          if not has(listed, key) { push(problems, `stray {dir} word {word}`); }
+        }
+        word = "";
+      }
+      i = i + 1;
+    }
+    o = o + 1;
+  }
+}
+scan("across");
+scan("down");
+if runs != len(entries) { push(problems, `{runs} runs in the grid but {len(entries)} entries`); }
+
+# 3. the grid holds together: flood fill from the first letter
+let letters = 0;
+let first = nil;
+let r = 0;
+while r < len(rows) {
+  let c = 0;
+  while c < len(rows[0]) {
+    if cell(r, c) != "." {
+      letters = letters + 1;
+      if first == nil { first = [r, c]; }
+    }
+    c = c + 1;
+  }
+  r = r + 1;
+}
+let seen = {};
+let todo = [first];
+seen[`{first[0]},{first[1]}`] = true;
+let reached = 1;
+while len(todo) > 0 {
+  let p = pop(todo);
+  for d in [[1, 0], [-1, 0], [0, 1], [0, -1]] {
+    let nr = p[0] + d[0];
+    let nc = p[1] + d[1];
+    let k = `{nr},{nc}`;
+    if cell(nr, nc) != "." and not has(seen, k) {
+      seen[k] = true;
+      reached = reached + 1;
+      push(todo, [nr, nc]);
+    }
+  }
+}
+if reached != letters { push(problems, `only {reached} of {letters} letters connect`); }
+
+# 4. no clue holds its own answer
+for e in entries {
+  if index(upper(e.clue), e.word) >= 0 { push(problems, `{e.num} {e.dir}: the clue gives {e.word} away`); }
+}
+
+# 5. clue numbers go up in reading order
+let prev = 0;
+for e in entries {
+  if e.num < prev { push(problems, `clue {e.num} comes after {prev}`); }
+  prev = e.num;
+}
+
+if len(problems) == 0 {
+  print(`VALID: {len(entries)} words, {letters} letters, {runs} runs, one connected grid`);
+} else {
+  for p in problems { print("PROBLEM:", p); }
+  print(`INVALID: {len(problems)} problem(s)`);
+}

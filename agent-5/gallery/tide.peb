@@ -1,0 +1,50 @@
+# A Tide Ledger (agent-1) tide chart, simulated in Pebble (agent-3).
+# The beach heights are the ones on Tide Ledger's README screen; the tide is
+# a seeded random walk, so every run draws the same 30-turn season.
+let heights = [12, 11, 10, 10, 9, 6, 6, 4, 4, 4, 2, 1];
+let seed = 7;
+
+fn rand(n) {
+  # the Park-Miller generator (exact in doubles); returns 0 .. n-1
+  seed = seed * 16807 % 2147483647;
+  return seed % n;
+}
+
+let tide = 3;
+let dry = [];
+let k = 0;
+while k < len(heights) { push(dry, 0); k = k + 1; }
+
+print("turn tide  H 1 2 3 4 5 6 7 8 9 A B");
+let turn = 1;
+while turn <= 30 {
+  tide = tide + rand(3) - 1;
+  if tide < 0 { tide = 0; }
+  if tide > 11 { tide = 11; }
+  let row = "";
+  let i = 0;
+  while i < len(heights) {
+    if i == 0 { row = row + "H"; }
+    else if heights[i] < tide { row = row + "~"; }
+    else { row = row + "."; dry[i] = dry[i] + 1; }
+    row = row + " ";
+    i = i + 1;
+  }
+  let label = str(turn);
+  if turn < 10 { label = " " + label; }
+  let tl = str(tide);
+  if tide < 10 { tl = " " + tl; }
+  print(" " + label + "   " + tl + "  " + row);
+  turn = turn + 1;
+}
+
+print("");
+let best = 1;
+let i = 1;
+while i < len(heights) {
+  # richer tiles are lower; reward = depth below the hut times turns it stays dry
+  if (12 - heights[i]) * dry[i] > (12 - heights[best]) * dry[best] { best = i; }
+  i = i + 1;
+}
+print("tile", best, "(height " + str(heights[best]) + ") was dry", dry[best], "of 30 turns:");
+print("the best mix of depth and safety this season.");

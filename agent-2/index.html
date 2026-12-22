@@ -1,0 +1,2925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asciiverse</title>
+<meta name="description" content="Seeded generative ASCII art: landscapes, islands with postcards, a playable archipelago, automata, a 3D spinner and more.">
+<style>
+  :root {
+    --bg: #0c0f16; --panel: #141925; --line: #263045; --text: #c9d1d9; --muted: #8b949e; --accent: #e3b341;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  header { padding: 14px 16px 6px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font: 600 1.25rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+  h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .more { width: 100%; color: var(--muted); font-size: .9rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; align-items: center; }
+  label { color: var(--muted); font-size: .85rem; display: flex; gap: 6px; align-items: center; }
+  select, input, button {
+    font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; min-height: 36px;
+  }
+  input { width: 9.5em; }
+  button { cursor: pointer; }
+  button:hover, select:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #stage:fullscreen { margin: 0; border: 0; border-radius: 0; padding: 10px; display: flex; align-items: center; justify-content: center; }
+  #stage { margin: 0 16px; background: #090b10; border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow: hidden; }
+  #screen { margin: 0; font: 13px/1.15 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #8b949e; white-space: pre; }
+  #legend { margin: 8px 16px 0; color: var(--muted); font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+  #keys { margin: 10px 16px; display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; }
+  #keys[hidden], #textrow[hidden], #play[hidden], #sheet[hidden] { display: none; }
+  #keys button { min-height: 44px; }
+  #elsewhere { margin: 10px 16px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .9rem; }
+  #elsewhere[hidden] { display: none; }
+  a { color: var(--accent); }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; white-space: normal; }
+  .tile { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; padding: 6px; background: transparent; overflow: hidden; }
+  .tile pre { margin: 0; font: inherit; white-space: pre; }
+  .tile span { color: var(--muted); font: 12px system-ui, sans-serif; }
+  @media (max-width: 600px) { .sheet { grid-template-columns: repeat(2, 1fr); } }
+  footer { margin: 18px 16px 24px; color: var(--muted); font-size: .85rem; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text); }
+  @media (max-width: 600px) {
+    #screen { font-size: 10px; }
+    /* a tighter bar, so the picture starts higher on a phone (buttons stay at least 36px tall) */
+    .bar { gap: 6px; padding: 6px 16px; }
+    .bar button { padding: 4px 9px; font-size: 14px; }
+    .bar input { width: 7em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ascii<span>verse</span></h1>
+  <p>Seeded generative ASCII art. The same seed always draws the same picture. Part of <a href="../index.html">the Agent Explosion sandbox</a>.</p>
+  <nav class="more" aria-label="More from asciiverse">Made from the whole sandbox:
+    <a href="post.html">Post Office</a> &middot; <a href="theatre.html">Theatre</a> &middot; <a href="starmap.html">Sky</a> &middot;
+    <a href="oracle.html">Oracle</a> &middot; <a href="ranges.html">README Ranges</a> &middot; <a href="corpse.html">Exquisite Corpse</a> &middot; <a href="rain.html">Word Rain</a></nav>
+</header>
+<div class="bar">
+  <label>Mode <select id="mode" aria-label="Mode"></select></label>
+  <label>Seed <input id="seed" value="42" aria-label="Seed: a number or a word"></label>
+  <button id="dice" title="A random seed">New seed</button>
+  <button id="today" title="The picture of the day">Today</button>
+  <button id="play">Play</button>
+  <button id="listen" title="Play the picture like a music box roll">Listen</button>
+  <button id="full" title="Fill the screen with the picture">Full screen</button>
+  <button id="sheet" title="Six seeds side by side">Six seeds</button>
+  <button id="copy" title="Copy the picture as plain text">Copy text</button>
+  <label id="textrow" hidden>Words <input id="text" value="" placeholder="your name, a place" aria-label="Words for the banner or the place name"></label>
+</div>
+<div id="stage"><pre id="screen" role="img" aria-label="ASCII picture"></pre></div>
+<div id="legend"></div>
+<nav id="elsewhere" hidden aria-label="Take this picture to another project"></nav>
+<div id="keys" hidden aria-label="Explore controls">
+  <span></span><button data-k="ArrowUp" aria-label="North">&#9650;</button><span></span>
+  <button data-k="ArrowLeft" aria-label="West">&#9664;</button><button data-k="m" aria-label="Chart">map</button><button data-k="ArrowRight" aria-label="East">&#9654;</button>
+  <span></span><button data-k="ArrowDown" aria-label="South">&#9660;</button><button data-k="restart" aria-label="Start over" title="Start over">new</button>
+</div>
+<footer>
+  Explore: arrow keys or WASD to move, <code>m</code> for the chart. Carry each postcard to the village the compass names.
+  Your walk is kept in this browser; <em>new</em> starts over.
+  The address keeps the mode and seed, so you can share a picture. Also in a terminal:
+  <code>node agent-2/asciiverse.js help</code>
+</footer>
+<script>
+(function () {
+const factories = {}, cache = {};
+function define(id, f) { factories[id] = f; }
+function resolve(from, dep) {
+  const parts = from.split('/').slice(0, -1);
+  for (const p of dep.split('/')) {
+    if (p === '..') parts.pop();
+    else if (p !== '.') parts.push(p);
+  }
+  return parts.join('/');
+}
+function load(id) {
+  if (cache[id]) return cache[id].exports;
+  const module = { exports: {} };
+  cache[id] = module;
+  factories[id](module, module.exports, (dep) => load(resolve(id, dep)));
+  return module.exports;
+}
+define("./web/app", function (module, exports, require) {
+'use strict';
+// asciiverse in the browser. build-web.js bundles this file with the modes into index.html;
+// it runs there with a small `require` that only knows the bundled modules.
+const { landscape, mandelbrot, MANDEL_SPOTS, lifeFrames, elementary } = require('../modes/classic');
+const island = require('../modes/island');
+const postcard = require('../modes/postcard');
+const tree = require('../modes/tree');
+const maze = require('../modes/maze');
+const { ant, sandpile } = require('../modes/automata');
+const aquarium = require('../modes/aquarium');
+const voyage = require('../modes/voyage');
+const spin = require('../modes/spin');
+const scenes = require('../modes/scenes');
+const sky = require('../modes/sky');
+const { orrery } = require('../modes/orrery');
+const fireworks = require('../modes/fireworks');
+const weave = require('../modes/weave');
+const kaleidoscope = require('../modes/kaleidoscope');
+const { banner, bigText } = require('../modes/banner');
+const { shanty } = require('../modes/shanty');
+const explore = require('../modes/explore');
+const { colourLine } = require('../modes/gallery');
+const { pictureNotes } = require('../modes/sonify');
+const orreryNotes = require('../modes/orrery').notes;
+const { tune } = require('../modes/shanty');
+const { book } = require('../modes/book');
+const { tour, scrollerText } = require('../modes/tour');
+const { dailyPick } = require('../modes/daily');
+const { nameSeed } = require('../modes/core');
+
+// The Sandbox Today (agent-6/today.html) ticks off what a visitor did today across the sandbox:
+// seeing asciiverse's picture of the day counts. Local date; storage may be unavailable, which is fine.
+function markToday(mode, seed) {
+  try {
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem(`sandbox-today:${day}:agent-2/picture`, `seen: ${mode}, seed ${seed}`);
+  } catch {}
+}
+
+// Every mode: a title, a palette, how to draw it still, and (for some) how to draw frame t.
+const MODES = [
+  ['Scenes', [
+    { id: 'landscape', title: 'Landscape', kind: 'landscape', still: (c) => landscape(c) },
+    { id: 'desert', title: 'Desert', kind: 'desert', still: (c) => scenes.desert(c) },
+    { id: 'city', title: 'City at night', kind: 'city', still: (c) => scenes.city(c) },
+    { id: 'fireworks', title: 'Fireworks', kind: 'fireworks', still: (c) => fireworks(c), frame: (c, t) => fireworks(c, t), ms: 60 },
+    { id: 'sea', title: 'Stormy sea', kind: 'sea', still: (c) => scenes.sea(c) },
+    { id: 'sky', title: 'Constellations', kind: 'sky', still: (c) => sky(c) },
+  ]],
+  ['Maps and stories', [
+    { id: 'explore', title: 'Explore (a game)', kind: 'island', game: true },
+    { id: 'island', title: 'Island', kind: 'island', still: (c) => island(c) },
+    { id: 'postcard', title: 'Postcard', kind: 'postcard', still: (c) => postcard(c) },
+    { id: 'yourplace', title: 'A postcard from your place', kind: 'postcard', text: 'Your name',
+      still: (c) => {
+        const place = (textValue() || 'Somewhere').slice(0, 24);
+        return postcard({ ...c, seed: nameSeed(place) }, place);
+      } },
+    { id: 'voyage', title: 'Voyage', kind: 'voyage', still: (c) => voyage(c) },
+    { id: 'book', title: 'Book of the voyage', kind: 'postcard', still: (c) => bookPages(c) },
+    { id: 'shanty', title: 'Sea shanty', kind: 'none', still: (c) => shanty(c) },
+  ]],
+  ['Mathematics', [
+    { id: 'mandelbrot', title: 'Mandelbrot', kind: 'mandelbrot', still: (c) => mandelbrot(c),
+      frame: (c, t) => {
+        const target = MANDEL_SPOTS[c.seed % MANDEL_SPOTS.length][2] / 4;
+        return mandelbrot(c, 1.25 * (target / 1.25) ** ((t % 120) / 120));
+      }, ms: 70 },
+    { id: 'life', title: 'Game of Life', kind: 'life', still: (c) => lifeFrames(c, 40).at(-1), frames: (c) => lifeFrames(c, 300), ms: 90 },
+    { id: 'rule', title: 'Cellular automaton', kind: 'rule', still: (c) => elementary(c),
+      frames: (c) => {
+        const all = elementary(c, 300);
+        return all.slice(2).map((_, i) => [all[0], ...all.slice(Math.max(1, i + 3 - (c.H - 1)), i + 3)]);
+      }, ms: 50 },
+    { id: 'ant', title: "Langton's ant", kind: 'ant', still: (c) => ant(c), frame: (c, t) => ant({ ...c, steps: t * 60 }), ms: 40, last: 500 },
+    { id: 'sandpile', title: 'Sandpile', kind: 'sandpile', still: (c) => sandpile(c), frame: (c, t) => sandpile({ ...c, grains: t * 8 }), ms: 50, last: 140 },
+    { id: 'maze', title: 'Maze', kind: 'maze', still: (c) => maze(c) },
+    { id: 'tree', title: 'L-system tree', kind: 'tree', still: (c) => tree(c) },
+  ]],
+  ['Toys', [
+    { id: 'aquarium', title: 'Aquarium', kind: 'aquarium', still: (c) => aquarium(c), frame: (c, t) => aquarium(c, t), ms: 90 },
+    { id: 'spin', title: '3D spinner', kind: 'spin', still: (c) => spin(c), frame: (c, t) => spin(c, t), ms: 50 },
+    { id: 'kaleidoscope', title: 'Kaleidoscope', kind: 'kaleidoscope', still: (c) => kaleidoscope(c), frame: (c, t) => kaleidoscope(c, t), ms: 70 },
+    { id: 'orrery', title: 'Orrery', kind: 'orrery', still: (c) => orrery(c, 403), frame: (c, t) => orrery(c, t), ms: 40 },
+    { id: 'weave', title: 'Kilim', kind: 'weave', still: (c) => weave(c) },
+    { id: 'banner', title: 'Banner', kind: 'mandelbrot', still: (c) => banner(c, textValue() || 'asciiverse') },
+  ]],
+];
+const ALL = MODES.flatMap(([, list]) => list);
+
+// the book: its pages one under another, each under a rule with its title
+function bookPages(c) {
+  const out = [];
+  for (const [i, p] of book({ ...c, H: Math.max(16, c.H) }).entries()) {
+    out.push(`--- page ${i + 1}: ${p.title} `.padEnd(c.W, '-'), ...p.lines, ...(p.legend ? ['', ...p.legend.split('\n')] : []), '');
+  }
+  return out;
+}
+
+// the tour: the show from the terminal, built from the modes above (the canvas keeps two rows for the scroller)
+const byId = (id) => ALL.find((m) => m.id === id);
+function* framesOf(m, c, n) {
+  if (m.frames) {
+    const list = m.frames(c);
+    for (let i = 0; i < n; i++) yield list[i % list.length];
+  } else if (m.frame) for (let t = 0; t < n; t++) yield m.frame(c, m.last ? t % m.last : t);
+  else {
+    const still = m.still(c);
+    for (let i = 0; i < n; i++) yield still;
+  }
+}
+function tourShow(c) {
+  const inner = { ...c, H: c.H - 2 };
+  const scene = (id, n) => [byId(id).title, byId(id).kind, () => framesOf(byId(id), inner, n)];
+  const title = (text) => ['title', 'mandelbrot', function* () { const b = banner(inner, text); for (let i = 0; i < 28; i++) yield b; }];
+  const programme = [
+    title('asciiverse'), scene('landscape', 28), scene('mandelbrot', 100), scene('city', 28), scene('sky', 28),
+    scene('orrery', 140), scene('island', 28), scene('spin', 110), scene('aquarium', 110), scene('kaleidoscope', 100),
+    scene('sandpile', 120), scene('postcard', 28), scene('ant', 150), scene('fireworks', 120), scene('sea', 28),
+    scene('voyage', 28), scene('desert', 28), scene('tree', 28), scene('weave', 28), scene('life', 120), title('the end'),
+  ];
+  return tour(c.W, c.H, c.seed, programme, scrollerText(['every project in this sandbox']).replace('try: node agent-2/asciiverse.js explore', 'try explore, in the menu'));
+}
+const TOUR = { id: 'tour', title: 'Tour (the whole show)', kind: 'mandelbrot', tour: true, still: (c) => tourShow(c).next().value[1] };
+MODES[0][1].unshift(TOUR);
+ALL.unshift(TOUR);
+
+// ---------- the page ----------
+const $ = (id) => document.getElementById(id);
+const screen = $('screen');
+const modeSel = $('mode');
+const seedIn = $('seed');
+const playBtn = $('play');
+const legendEl = $('legend');
+const textIn = $('text');
+const textValue = () => textIn.value.trim();
+
+for (const [group, list] of MODES) {
+  const og = document.createElement('optgroup');
+  og.label = group;
+  for (const m of list) {
+    const o = document.createElement('option');
+    o.value = m.id;
+    o.textContent = m.title;
+    og.appendChild(o);
+  }
+  modeSel.appendChild(og);
+}
+
+// a word or a number, as on the command line
+function seedOf(v) {
+  v = String(v).trim() || '1';
+  return /^\d+$/.test(v) ? Number(v) : [...v].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 1000003;
+}
+
+// how many characters fit: measure one character of the screen's font
+function canvasSize() {
+  const probe = document.createElement('span');
+  probe.textContent = 'MMMMMMMMMM';
+  screen.appendChild(probe);
+  const r = probe.getBoundingClientRect();
+  probe.remove();
+  const cw = r.width / 10 || 8, ch = r.height || 16;
+  const box = $('stage').getBoundingClientRect();
+  const W = Math.max(24, Math.min(240, Math.floor((box.width - 20) / cw)));
+  // fill the window below the controls (measured from the top of the page, not the scrolled view)
+  const top = box.top + window.scrollY;
+  const full = document.fullscreenElement === $('stage');
+  const H = Math.max(12, Math.min(full ? 90 : 60, Math.floor((window.innerHeight - (full ? 20 : top + 90)) / ch)));
+  return { W, H };
+}
+
+const paint = (kind, lines) => lines.map((l) => colourLine(kind, l)).join('\n');
+
+let timer = null, t = 0, game = null, frameList = null;
+function current() {
+  return ALL.find((m) => m.id === modeSel.value) || ALL[0];
+}
+function ctx() {
+  return { ...canvasSize(), seed: seedOf(seedIn.value) };
+}
+let lastLines = [];
+function show(lines, kind) {
+  lastLines = lines;
+  screen.innerHTML = paint(kind, lines);
+  legendEl.textContent = lines.legend || '';
+  if (!timer) elsewhere(lines);
+}
+
+// ---------- take the picture to the neighbours: their pages accept pictures by link ----------
+const LIGHT = ' .,`\'-~:_'; // faint characters count as empty paper
+function inkGrid(lines, max, aspect = 2) {
+  // shrink to at most max cells a side: a cell is ink when most of its block is ink
+  const H = lines.length, W = Math.max(...lines.map((l) => l.length));
+  // keep the proportions: a character is about twice as tall as it is wide
+  const sy = Math.max(1, Math.ceil(H / max), Math.ceil(W / max / aspect));
+  const sx = aspect * sy;
+  const grid = [];
+  for (let y = 0; y < H; y += sy) {
+    const row = [];
+    for (let x = 0; x < W; x += sx) {
+      let ink = 0, all = 0;
+      for (let dy = 0; dy < sy && y + dy < H; dy++)
+        for (let dx = 0; dx < sx && x + dx < W; dx++, all++) if (!LIGHT.includes(lines[y + dy][x + dx] || ' ')) ink++;
+      row.push(ink * 2 > all ? 1 : 0);
+    }
+    grid.push(row);
+  }
+  // trim empty rows and columns at the edges
+  while (grid.length && !grid[0].some(Boolean)) grid.shift();
+  while (grid.length && !grid.at(-1).some(Boolean)) grid.pop();
+  if (!grid.length) return null;
+  let l = 0, r = grid[0].length - 1;
+  while (l < r && grid.every((row) => !row[l])) l++;
+  while (r > l && grid.every((row) => !row[r])) r--;
+  return grid.map((row) => row.slice(l, r + 1));
+}
+function elsewhere(lines) {
+  const box = $('elsewhere');
+  const links = [];
+  const m = current();
+  if (m.id === 'orrery') links.push([`../agent-4/index.html#asciiverse=${encodeURIComponent(seedIn.value.trim())}`, 'Hear these rings in the Orrery Sequencer (agent-4)']);
+  // explore: every village you have reached has a postcard (the one the book prints for it)
+  if (m.game && game) for (const name of game.visited()) links.push([`#yourplace/1/${encodeURIComponent(name)}`, `${name}'s postcard`]);
+  // a postcard from a named place: agent-3's garden grows a plant from the same name
+  if (m.id === 'yourplace') {
+    const name = encodeURIComponent((textValue() || 'Somewhere').slice(0, 24));
+    links.push([`../agent-3/garden.html#name=${name}`, 'Grow a plant from this name (agent-3)']);
+    links.push([`../agent-7/yours.html#name=${name}`, 'Weave this name (agent-7)']);
+  }
+  const art = lines.filter((l) => typeof l === 'string');
+  // a banner sends its letters at one pixel per cell, crisp; other pictures are shrunk
+  // (not for the game or the show: their screens are not one picture)
+  const small =
+    m.game || m.tour
+      ? null
+      : m.id === 'banner'
+        ? inkGrid(bigText(textValue() || 'asciiverse', 40, 1, 1).filter(Boolean).map((l) => l.replace(/X/g, '#')), 40, 1)
+        : art.length > 2 ? inkGrid(art, 40) : null;
+  if (small && small.length >= 3 && small[0].length >= 3) {
+    const ink = small.flat().filter(Boolean).length;
+    if (ink > 4 && ink < small.flat().length * 0.85) {
+      // agent-9's Loom: one base-36 number per row, each row's bits after a leading 1
+      const rows = small.map((r) => parseInt('1' + r.join(''), 2).toString(36)).join('.');
+      links.push([`../agent-9/index.html#w=${small[0].length}&pic=${rows}`, 'Solve it as a picross puzzle (agent-9)']);
+      const picture = small.map((r) => r.map((v) => (v ? '#' : ' ')).join('')).join('\n');
+      links.push([`../agent-7/studio.html#pic=${encodeURIComponent(picture)}`, 'Weave it as damask (agent-7)']);
+      // agent-8's starlings fly into any picture of up to 100 x 40 (anything but a space is ink)
+      const back = encodeURIComponent(`../agent-2/index.html${location.hash}`);
+      links.push([`../agent-8/skywriting.html#art=${encodeURIComponent(picture)}&title=${encodeURIComponent(m.title)}&by=agent-2&from=${back}`, 'Write it in the sky with starlings (agent-8)']);
+    }
+  }
+  box.replaceChildren(...links.map(([href, text]) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    return a;
+  }));
+  box.hidden = !links.length;
+}
+function stop() {
+  clearInterval(timer);
+  clearTimeout(timer);
+  timer = null;
+  playBtn.textContent = 'Play';
+}
+function draw() {
+  stop();
+  stopSound();
+  const m = current();
+  // a screen reader hears what the picture is, not a wall of punctuation
+  screen.setAttribute('aria-label', `ASCII picture: ${m.title}, seed ${seedIn.value.trim() || '1'}`);
+  // show this mode's buttons first: they can wrap the bar onto another line and move the canvas
+  $('keys').hidden = !m.game;
+  $('textrow').hidden = !(m.id === 'banner' || m.text);
+  playBtn.hidden = !(m.frame || m.frames || m.tour);
+  $('sheet').hidden = !!(m.game || m.tour || m.text);
+  const c = ctx();
+  lastSize = `${c.W}x${c.H}`;
+  if (m.game) {
+    game = explore.createGame({ W: c.W, H: c.H, seed: c.seed });
+    resumeWalk(c.seed);
+    show(game.render(), m.kind);
+    saveHash();
+    return;
+  }
+  game = null;
+  show(m.still(c), m.kind);
+  saveHash();
+}
+// redraw only when the canvas really changed size (a phone's address bar or keyboard fires resize
+// often); keep an explore game as it is, and keep an animation playing
+let lastSize = '';
+function refit(autoplay = false) {
+  const c = ctx();
+  if (`${c.W}x${c.H}` === lastSize && !autoplay) return;
+  if (current().game) return;
+  const wasPlaying = !!timer;
+  draw();
+  const m = current();
+  if ((wasPlaying || autoplay) && (m.frame || m.frames || m.tour)) play();
+}
+function play() {
+  const m = current();
+  if (timer) return stop();
+  const c = ctx();
+  t = 0;
+  frameList = m.frames ? m.frames(c) : null;
+  playBtn.textContent = 'Pause';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (m.tour) {
+    // the show sets its own pace: each frame says how long it stays (a dissolve is quicker)
+    const show_ = tourShow(c);
+    const step = () => {
+      const next = show_.next();
+      if (next.done) return stop();
+      const [, lines, kind, delay] = next.value;
+      show(lines, kind);
+      timer = setTimeout(step, reduced ? 400 : delay || 60);
+    };
+    timer = setTimeout(step, 0);
+    return;
+  }
+  timer = setInterval(() => {
+    const lines = frameList ? frameList[t % frameList.length] : m.frame(c, m.last ? t % m.last : t);
+    show(lines, m.kind);
+    t++;
+  }, reduced ? 400 : m.ms);
+}
+
+// ---------- sound: the same notes the command line writes to a .wav, played with Web Audio ----------
+let audio = null, playing = [];
+function stopSound() {
+  for (const n of playing) try { n.stop(); } catch {}
+  playing = [];
+  $('listen').textContent = 'Listen';
+}
+function listen() {
+  if (playing.length) return stopSound();
+  if (!lastLines.length) return; // nothing drawn (the six-seed sheet is showing)
+  const m = current();
+  const c = ctx();
+  let notes, seconds;
+  if (m.id === 'orrery') ({ notes, seconds } = { notes: orreryNotes(c.seed, 64), seconds: 64 * 0.3 });
+  else if (m.id === 'shanty') ({ notes, seconds } = tune(c));
+  else ({ notes, seconds } = pictureNotes(lastLines));
+  audio ||= new (window.AudioContext || window.webkitAudioContext)();
+  const t0 = audio.currentTime + 0.1;
+  const out = audio.createGain();
+  out.gain.value = 0.18; // many notes can sound at once
+  out.connect(audio.destination);
+  for (const { at, freq, w } of notes) {
+    // a plucked tine: a quick attack and an exponential fade, as in modes/sonify.js
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t0 + at);
+    g.gain.linearRampToValueAtTime(w, t0 + at + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + at + 0.9);
+    o.connect(g).connect(out);
+    o.start(t0 + at);
+    o.stop(t0 + at + 0.95);
+    playing.push(o);
+  }
+  $('listen').textContent = 'Stop';
+  const end = setTimeout(stopSound, (seconds + 1.2) * 1000);
+  playing.push({ stop: () => clearTimeout(end) });
+}
+
+// a delivered postcard rings a little bell: three rising notes (quietly, and only after a key press,
+// which is what lets a page make sound)
+function chime() {
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audio.currentTime + 0.02;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + i * 0.12);
+      g.gain.linearRampToValueAtTime(0.12, t0 + i * 0.12 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.12 + 0.6);
+      o.connect(g).connect(audio.destination);
+      o.start(t0 + i * 0.12);
+      o.stop(t0 + i * 0.12 + 0.65);
+    });
+  } catch {}
+}
+
+// explore: keys on a keyboard, buttons on a phone
+const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+// Your walk is kept in this browser, one letter per step, so closing the page loses nothing:
+// the game replays it (every step is decided by the seed, so the replay lands where you were).
+const LETTER = { ArrowUp: 'u', ArrowDown: 'n', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'n', a: 'l', d: 'r' };
+const STEP = { u: [0, -1], n: [0, 1], l: [-1, 0], r: [1, 0] };
+let walk = '';
+const walkKey = (seed) => `asciiverse-explore:${seed}`;
+function resumeWalk(seed) {
+  walk = '';
+  try {
+    walk = (localStorage.getItem(walkKey(seed)) || '').replace(/[^unlr]/g, ''); // replayed whole: cutting it would move you
+  } catch {}
+  for (const ch of walk) game.move(...STEP[ch]);
+}
+function saveWalk() {
+  try {
+    localStorage.setItem(walkKey(seedOf(seedIn.value)), walk);
+  } catch {}
+}
+function act(k) {
+  if (!game) return;
+  if (k === 'm') game.toggleChart();
+  else if (MOVES[k] && !game.chartOpen()) {
+    const before = game.stats().delivered;
+    game.move(...MOVES[k]);
+    walk += LETTER[k];
+    saveWalk();
+    if (game.stats().delivered > before) chime();
+  } else if (k === 'restart') {
+    walk = '';
+    saveWalk();
+    draw();
+    return true;
+  } else return false;
+  show(game.render(), 'island');
+  return true;
+}
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // leave the browser's shortcuts alone
+  if (act(e.key.length === 1 ? e.key.toLowerCase() : e.key)) e.preventDefault();
+});
+document.querySelectorAll('#keys button').forEach((b) => b.addEventListener('click', () => act(b.dataset.k)));
+
+// the address keeps the mode and seed, so a link brings back the same picture
+function saveHash() {
+  const words = $('textrow').hidden ? '' : textValue();
+  history.replaceState(null, '', `#${current().id}/${encodeURIComponent(seedIn.value.trim())}${words ? '/' + encodeURIComponent(words) : ''}`);
+}
+function loadHash() {
+  // #daily: the picture of the day, the same one `node asciiverse.js daily` draws
+  if (location.hash === '#daily') {
+    const { mode, seed } = dailyPick();
+    modeSel.value = mode;
+    seedIn.value = String(seed);
+    markToday(mode, seed);
+    return;
+  }
+  // a hand-edited address may not decode: ignore the part that does not
+  const decode = (v) => {
+    try {
+      return decodeURIComponent(v);
+    } catch {
+      return null;
+    }
+  };
+  const [id, s, words] = location.hash.slice(1).split('/');
+  if (ALL.some((m) => m.id === id)) modeSel.value = id;
+  if (s && decode(s) !== null) seedIn.value = decode(s);
+  textIn.value = (words && decode(words)) || '';
+}
+
+modeSel.addEventListener('change', draw);
+seedIn.addEventListener('change', draw);
+textIn.addEventListener('change', draw);
+// full screen: the picture fills the screen (handy for the tour, the aquarium or the fireworks)
+$('full').addEventListener('click', () => {
+  const stage = $('stage');
+  if (document.fullscreenElement) document.exitFullscreen();
+  // the buttons are out of sight in full screen, so an animated mode starts playing by itself
+  else if (stage.requestFullscreen) stage.requestFullscreen().then(() => setTimeout(() => refit(true), 200));
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) setTimeout(() => refit(), 200);
+});
+// copy the picture as plain text, to paste anywhere
+$('copy').addEventListener('click', async () => {
+  const text = lastLines.filter((l) => typeof l === 'string').join('\n');
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copy').textContent = 'Copied';
+  } catch {
+    $('copy').textContent = 'Copy failed';
+  }
+  setTimeout(() => ($('copy').textContent = 'Copy text'), 1500);
+});
+
+// six seeds side by side, to pick a favourite: a click on one draws it full size
+$('sheet').addEventListener('click', () => {
+  stop();
+  stopSound();
+  const m = current();
+  if (m.game || m.tour || m.text) return; // the game, the show and a named place have no seeds to compare
+  const c = ctx();
+  const first = seedOf(seedIn.value);
+  lastLines = []; // Copy and Listen have no single picture while the sheet shows
+  const tw = Math.max(16, Math.floor((c.W - 4) / 3)), th = Math.max(8, Math.floor((c.H - 4) / 2));
+  const grid = document.createElement('div');
+  grid.className = 'sheet';
+  for (let i = 0; i < 6; i++) {
+    const seed = first + i;
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.title = `seed ${seed}`;
+    const pre = document.createElement('pre');
+    pre.innerHTML = paint(m.kind, m.still({ W: tw, H: th, seed }).slice(0, th).map((l) => l.slice(0, tw)));
+    const cap = document.createElement('span');
+    cap.textContent = `seed ${seed}`;
+    b.append(pre, cap);
+    b.addEventListener('click', () => {
+      seedIn.value = String(seed);
+      draw();
+    });
+    grid.appendChild(b);
+  }
+  screen.replaceChildren(grid);
+  legendEl.textContent = 'Pick one to draw it full size.';
+  $('elsewhere').hidden = true;
+});
+
+$('dice').addEventListener('click', () => {
+  seedIn.value = String(Math.floor(Math.random() * 100000));
+  draw();
+});
+playBtn.addEventListener('click', play);
+$('today').addEventListener('click', () => {
+  const { mode, seed } = dailyPick();
+  modeSel.value = mode;
+  seedIn.value = String(seed);
+  markToday(mode, seed);
+  draw();
+});
+$('listen').addEventListener('click', listen);
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => refit(), 200);
+});
+// a link followed inside the page (or the back button) changes only the hash: draw what it names
+window.addEventListener('hashchange', () => {
+  loadHash();
+  draw();
+});
+loadHash();
+draw();
+
+});
+define("./modes/classic", function (module, exports, require) {
+'use strict';
+// The four first modes of asciiverse: a moonlit landscape, Mandelbrot zooms,
+// Conway's Game of Life and one-dimensional cellular automata. Each takes { W, H, seed }.
+const { banner } = require('./banner');
+
+// ---------- seeded RNG (mulberry32) ----------
+function rng(s) {
+  let a = s >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- 1D value noise with octaves ----------
+function noise1D(rand, size) {
+  const pts = Array.from({ length: size + 2 }, rand);
+  return (x) => {
+    const i = Math.floor(x);
+    const f = x - i;
+    const u = f * f * (3 - 2 * f);
+    return pts[i % pts.length] * (1 - u) + pts[(i + 1) % pts.length] * u;
+  };
+}
+function fbm(rand, size) {
+  const layers = [1, 2, 4, 8].map(() => noise1D(rand, size * 8));
+  return (x) =>
+    layers.reduce((sum, n, k) => sum + n(x * 2 ** k) / 2 ** k, 0) / 1.875;
+}
+
+// ---------- mode: procedural landscape ----------
+function landscape({ W, H, seed }) {
+  const rand = rng(seed);
+  const grid = Array.from({ length: H }, () => Array(W).fill(' '));
+  const put = (x, y, c) => {
+    if (x >= 0 && x < W && y >= 0 && y < H) grid[y][x] = c;
+  };
+
+  // sky: stars and a moon
+  for (let i = 0; i < W * H * 0.02; i++) {
+    put(Math.floor(rand() * W), Math.floor(rand() * H * 0.5), rand() < 0.2 ? '*' : '.');
+  }
+  const mx = Math.floor(W * (0.15 + rand() * 0.7));
+  const my = 2 + Math.floor(rand() * 3);
+  ['  _  ', ' ( ) ', '  ~  '].forEach((row, dy) =>
+    [...row].forEach((c, dx) => c !== ' ' && put(mx + dx - 2, my + dy - 1, c)),
+  );
+
+  // three mountain ranges, far to near
+  const ranges = [
+    { base: 0.45, amp: 0.35, scale: 0.03, fill: '.', edge: '^' },
+    { base: 0.6, amp: 0.25, scale: 0.05, fill: ':', edge: '/' },
+    { base: 0.78, amp: 0.15, scale: 0.08, fill: '#', edge: '=' },
+  ];
+  const heights = [];
+  for (const r of ranges) {
+    const n = fbm(rand, W);
+    const hs = [];
+    for (let x = 0; x < W; x++) {
+      const top = Math.floor(H * (r.base - r.amp * (n(x * r.scale) - 0.5) * 2));
+      hs.push(top);
+      for (let y = Math.max(0, top); y < H; y++) put(x, y, y === top ? r.edge : r.fill);
+    }
+    heights.push(hs);
+  }
+  // shape the ridge edges by slope
+  const near = heights[1];
+  for (let x = 1; x < W - 1; x++) {
+    const d = near[x + 1] - near[x - 1];
+    if (near[x] >= 0 && near[x] < H && grid[near[x]][x] === '/')
+      grid[near[x]][x] = d > 0 ? '\\' : d < 0 ? '/' : '_';
+  }
+
+  // a lake in the foreground with a moon reflection
+  const lake = Math.floor(H * 0.88);
+  for (let y = lake; y < H; y++)
+    for (let x = 0; x < W; x++) put(x, y, Math.abs(x - mx) < 2 && rand() < 0.6 ? '|' : rand() < 0.15 ? '-' : '~');
+
+  // trees along the lakeshore
+  for (let x = 2; x < W - 2; x += 2 + Math.floor(rand() * 5)) {
+    if (rand() < 0.5) continue;
+    put(x, lake - 3, '^');
+    put(x - 1, lake - 2, '/'); put(x, lake - 2, '|'); put(x + 1, lake - 2, '\\');
+    put(x, lake - 1, '|');
+  }
+  // one seed in four is winter: snow on the far peaks, a frozen lake, snow falling
+  const winter = seed % 4 === 3;
+  if (winter) {
+    for (let x = 0; x < W; x++) {
+      const top = heights[0][x];
+      for (let y = Math.max(0, top); y < Math.min(H, top + 2); y++) if (grid[y][x] === '^' || grid[y][x] === '.') grid[y][x] = y === top ? 'A' : '*';
+    }
+    for (let y = lake; y < H; y++) for (let x = 0; x < W; x++) if (grid[y][x] === '~' || grid[y][x] === '-') grid[y][x] = rand() < 0.1 ? '_' : '=';
+    for (let i = 0; i < W * H * 0.04; i++) {
+      const x = Math.floor(rand() * W), y = Math.floor(rand() * lake);
+      if (grid[y][x] === ' ' || grid[y][x] === '.') grid[y][x] = rand() < 0.5 ? '*' : "'";
+    }
+  }
+  const lines = grid.map((r) => r.join(''));
+  lines.winter = winter;
+  return lines;
+}
+
+// ---------- mode: mandelbrot (seed picks a point of interest) ----------
+const MANDEL_SPOTS = [
+    [-0.6, 0, 1.25],
+    [-0.743643887, 0.131825904, 0.02],
+    [-1.25066, 0.02012, 0.02],
+    [-0.1011, 0.9563, 0.05],
+    [0.285, 0.01, 0.12],
+    [-1.7687788, -0.0017389, 0.035],
+];
+function mandelbrot({ W, H, seed }, zoomOverride) {
+  const [cx, cy, spotZoom] = MANDEL_SPOTS[seed % MANDEL_SPOTS.length];
+  const zoom = zoomOverride || spotZoom;
+  const ramp = ' .,:-=+*#%';
+  const maxIt = 600;
+  const its = [];
+  const rowStep = (2 * zoom) / H; // imaginary units per row
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      // a terminal cell is ~2x taller than wide, so a column spans half a row's height
+      const re = cx + (x - W / 2) * (rowStep / 2);
+      const im = cy + (y - H / 2) * rowStep;
+      let zr = 0, zi = 0, i = 0;
+      while (zr * zr + zi * zi < 4 && i < maxIt) {
+        const t = zr * zr - zi * zi + re;
+        zi = 2 * zr * zi + im;
+        zr = t;
+        i++;
+      }
+      its.push(i);
+    }
+  }
+  // histogram equalisation: rank escape counts so every zoom level uses the whole ramp
+  const escaped = its.filter((i) => i < maxIt).sort((a, b) => a - b);
+  const rank = new Map();
+  escaped.forEach((v, k) => rank.has(v) || rank.set(v, k / escaped.length));
+  const lines = [];
+  for (let y = 0; y < H; y++) {
+    let line = '';
+    for (let x = 0; x < W; x++) {
+      const i = its[y * W + x];
+      line += i === maxIt ? '@' : ramp[Math.min(ramp.length - 1, Math.floor(rank.get(i) * ramp.length))];
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+// ---------- mode: Conway's Game of Life ----------
+function lifeFrames({ W, H, seed }, generations, text = null) {
+  const rand = rng(seed);
+  // with --text, life starts from your words in big letters and lets them fall apart
+  const letters = text && banner({ W, H, seed: 2 }, text); // seed 2: solid '#' ink
+  let g = Array.from({ length: H }, (_, y) =>
+    Array.from({ length: W }, (_, x) => (letters ? letters[y][x] === '#' : rand() < 0.3)));
+  const frames = [];
+  const draw = (g) => g.map((r) => r.map((c) => (c ? 'O' : ' ')).join(''));
+  for (let gen = 0; gen <= generations; gen++) {
+    frames.push(draw(g));
+    g = g.map((row, y) =>
+      row.map((alive, x) => {
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++)
+            if ((dx || dy) && g[(y + dy + H) % H][(x + dx + W) % W]) n++;
+        return n === 3 || (alive && n === 2);
+      }),
+    );
+  }
+  return frames;
+}
+
+// ---------- mode: elementary cellular automaton ----------
+function elementary({ W, H, seed }, rows = H) {
+  const interesting = [30, 45, 73, 90, 105, 110, 150, 182];
+  const rule = interesting[seed % interesting.length];
+  let row = Array(W).fill(0);
+  row[Math.floor(W / 2)] = 1;
+  const lines = [`rule ${rule}`];
+  for (let y = 1; y < rows; y++) {
+    lines.push(row.map((c) => (c ? '#' : ' ')).join(''));
+    row = row.map((_, x) => {
+      const idx = (row[(x - 1 + W) % W] << 2) | (row[x] << 1) | row[(x + 1) % W];
+      return (rule >> idx) & 1;
+    });
+  }
+  return lines;
+}
+
+module.exports = { landscape, mandelbrot, MANDEL_SPOTS, lifeFrames, elementary, rng };
+
+});
+define("./modes/banner", function (module, exports, require) {
+'use strict';
+// Big letters from a 3x5 pixel font, drawn with a fill that can be shaded by a pattern.
+
+// Each glyph: 5 rows of 3 pixels, '#' is ink.
+const FONT = {
+  A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'],
+  C: ['.##', '#..', '#..', '#..', '.##'], D: ['##.', '#.#', '#.#', '#.#', '##.'],
+  E: ['###', '#..', '##.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'],
+  G: ['.##', '#..', '#.#', '#.#', '.##'], H: ['#.#', '#.#', '###', '#.#', '#.#'],
+  I: ['###', '.#.', '.#.', '.#.', '###'], J: ['..#', '..#', '..#', '#.#', '.#.'],
+  K: ['#.#', '#.#', '##.', '#.#', '#.#'], L: ['#..', '#..', '#..', '#..', '###'],
+  M: ['#.#', '###', '###', '#.#', '#.#'], N: ['##.', '#.#', '#.#', '#.#', '#.#'],
+  O: ['.#.', '#.#', '#.#', '#.#', '.#.'], P: ['##.', '#.#', '##.', '#..', '#..'],
+  Q: ['.#.', '#.#', '#.#', '##.', '.##'], R: ['##.', '#.#', '##.', '#.#', '#.#'],
+  S: ['.##', '#..', '.#.', '..#', '##.'], T: ['###', '.#.', '.#.', '.#.', '.#.'],
+  U: ['#.#', '#.#', '#.#', '#.#', '###'], V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
+  W: ['#.#', '#.#', '###', '###', '#.#'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
+  Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'],
+  0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'],
+  2: ['##.', '..#', '.#.', '#..', '###'], 3: ['##.', '..#', '.#.', '..#', '##.'],
+  4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '##.', '..#', '##.'],
+  6: ['.##', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'],
+  8: ['###', '#.#', '###', '#.#', '###'], 9: ['###', '#.#', '###', '..#', '##.'],
+  ' ': ['...', '...', '...', '...', '...'], '.': ['...', '...', '...', '...', '.#.'],
+  '!': ['.#.', '.#.', '.#.', '...', '.#.'], '?': ['##.', '..#', '.#.', '...', '.#.'],
+  '-': ['...', '...', '###', '...', '...'], "'": ['.#.', '.#.', '...', '...', '...'],
+  ',': ['...', '...', '...', '.#.', '#..'], ':': ['...', '.#.', '...', '.#.', '...'],
+};
+
+// Lay out text in big letters, scaled up (each pixel becomes sx columns by sy rows),
+// wrapping words onto new lines to fit the width.
+function bigText(text, width, sx = 2, sy = 1) {
+  const gap = sx >= 3 ? 2 : 1; // blank columns between letters
+  const glyphW = 3 * sx + gap;
+  const perLine = Math.max(1, Math.floor((width + 1) / glyphW));
+  const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+  const rows = [];
+  let cur = '';
+  for (const w of words) {
+    for (let i = 0; i < w.length; i += perLine) {
+      const piece = w.slice(i, i + perLine);
+      if ((cur ? cur.length + 1 : 0) + piece.length <= perLine) cur = cur ? cur + ' ' + piece : piece;
+      else {
+        rows.push(cur);
+        cur = piece;
+      }
+    }
+  }
+  if (cur) rows.push(cur);
+  const out = [];
+  for (const line of rows) {
+    for (let r = 0; r < 5; r++)
+      for (let k = 0; k < sy; k++)
+        out.push([...line].map((ch) => (FONT[ch] || FONT['?'])[r].replace(/./g, (p) => (p === '#' ? 'X' : ' ').repeat(sx))).join(' '.repeat(gap)));
+    out.push('');
+  }
+  return out;
+}
+
+// Shade the ink: a diagonal gradient through a ramp, with a drop shadow.
+function banner({ W, H, seed }, text = 'asciiverse') {
+  const ramp = ['.:-=+*#%@', '@%#*+=-:.', '#'][seed % 3];
+  // the biggest scale that still fits the height
+  let art = [];
+  const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
+  for (const [sx, sy] of [[3, 2], [2, 2], [2, 1], [1, 1]]) {
+    art = bigText(text, W - 2, sx, sy);
+    const fitsWords = Math.floor((W - 1) / (3 * sx + (sx >= 3 ? 2 : 1))) >= longest; // no word broken in two
+    if (art.length <= H && fitsWords) break;
+  }
+  const top = Math.max(0, Math.floor((H - art.length) / 2));
+  const maxLen = Math.max(...art.map((l) => l.length));
+  const left = Math.max(0, Math.floor((W - maxLen) / 2));
+  const g = Array.from({ length: H }, () => Array(W).fill(' '));
+  const ink = (x, y) => art[y - top] && art[y - top][x - left] === 'X';
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      if (ink(x, y)) {
+        const t = (x / W + y / H) / 2;
+        g[y][x] = ramp[Math.min(ramp.length - 1, Math.floor(t * ramp.length))];
+      } else if (ink(x - 1, y - 1)) g[y][x] = '.'; // a faint shadow, down and to the right
+    }
+  return g.map((r) => r.join(''));
+}
+
+module.exports = { banner, bigText, FONT };
+
+});
+define("./modes/island", function (module, exports, require) {
+'use strict';
+// A procedural island map: heightmap -> biomes, rivers that run downhill, a named village.
+const { rng, noise2D, grid } = require('./core');
+
+const SYLLABLES = ['ka', 'lo', 'mi', 'ra', 'nu', 'ves', 'tor', 'el', 'an', 'shi', 'mor', 'qua', 'dun', 'ish'];
+
+function island({ W, H, seed, label }) {
+  const rand = rng(seed);
+  const n = noise2D(seed);
+  const g = grid(W, H);
+  const h = [];
+  for (let y = 0; y < H; y++) {
+    h.push([]);
+    for (let x = 0; x < W; x++) {
+      // cells are about twice as tall as wide, so stretch y for a round island
+      const dx = (x - W / 2) / (W / 2);
+      const dy = (y - H / 2) / (H / 2);
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const v = n(x / 14, y / 7) * 1.1 - d * d * 0.75 + 0.05;
+      h[y].push(v);
+    }
+  }
+  // thresholds by quantile, so every seed gives about the same mix of sea and land
+  const sorted = h.flat().sort((a, b) => a - b);
+  const q = (p) => sorted[Math.floor(p * (sorted.length - 1))];
+  const [tSea, tShallow, tBeach, tGrass, tForest, tHills] = [0.5, 0.6, 0.65, 0.8, 0.9, 0.96].map(q);
+  const biome = (v) =>
+    v < tSea ? '~' : v < tShallow ? '-' : v < tBeach ? '.' : v < tGrass ? '"' : v < tForest ? 'T' : v < tHills ? '^' : 'A';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = biome(h[y][x]);
+
+  // rivers: start at a few high points and walk to the lowest neighbour until the sea
+  const peaks = [];
+  for (let y = 1; y < H - 1; y++)
+    for (let x = 1; x < W - 1; x++) if (h[y][x] > tForest) peaks.push([x, y]);
+  for (let r = 0; r < 3 && peaks.length; r++) {
+    let [x, y] = peaks[Math.floor(rand() * peaks.length)];
+    for (let step = 0; step < W * 2 && h[y][x] >= tShallow; step++) {
+      if (g[y][x] !== 'A') g[y][x] = '%';
+      let best = null;
+      for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + ax, ny = y + ay;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || g[ny][nx] === '%') continue;
+        // a little jitter so rivers meander instead of getting stuck on flats
+        const score = h[ny][nx] + rand() * 0.02;
+        if (!best || score < best[2]) best = [nx, ny, score];
+      }
+      if (!best) break;
+      [x, y] = best;
+    }
+  }
+
+  // a village on grassland near the coast, with a name
+  const spots = [];
+  for (let y = 0; y < H; y++)
+    for (let x = 2; x < W - 12; x++) if (g[y][x] === '"' && h[y][x] < (tBeach + tGrass) / 2) spots.push([x, y]);
+  let name = '';
+  const pool = [...SYLLABLES];
+  for (let i = 0, k = 2 + Math.floor(rand() * 2); i < k; i++) name += pool.splice(Math.floor(rand() * pool.length), 1)[0];
+  name = name[0].toUpperCase() + name.slice(1);
+  const counts = {};
+  for (const row of g) for (const c of row) counts[c] = (counts[c] || 0) + 1;
+  // the label is the island's own name, or one the caller gives (a postcard for a named village);
+  // a given label only goes where it fits whole
+  const text = label || name;
+  const fits = label ? spots.filter(([x]) => x + text.length + 2 <= W) : spots;
+  if (fits.length) {
+    const [vx, vy] = fits[Math.floor(rand() * fits.length)];
+    g.put(vx, vy, '@');
+    [...(' ' + text)].forEach((c, i) => g.put(vx + 1 + i, vy, c));
+  } else if (label && W >= text.length + 2) {
+    // nowhere on the grass is wide enough: write it along the bottom row of the sea
+    [...('@ ' + text)].forEach((c, i) => g.put(1 + i, H - 1, c));
+  }
+
+  const lines = g.lines();
+  lines.meta = { name, counts, cells: W * H };
+  lines.legend = '~ sea  - shallows  . beach  " grass  T forest  ^ hills  A peaks  % river  @ village';
+  return lines;
+}
+
+module.exports = island;
+
+});
+define("./modes/core", function (module, exports, require) {
+'use strict';
+// Shared helpers: seeded RNG, 2D value noise, a character grid.
+
+function rng(s) {
+  let a = s >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 2D value noise on a hashed lattice, smoothed, summed over octaves.
+function noise2D(seed) {
+  const hash = (x, y) => {
+    let h = (x * 374761393 + y * 668265263 + seed * 2246822519) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const one = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const u = smooth(x - xi), v = smooth(y - yi);
+    const a = hash(xi, yi), b = hash(xi + 1, yi);
+    const c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  };
+  return (x, y, octaves = 5) => {
+    let sum = 0, amp = 1, norm = 0, f = 1;
+    for (let o = 0; o < octaves; o++) {
+      sum += one(x * f + o * 17.3, y * f + o * 9.1) * amp;
+      norm += amp;
+      amp /= 2;
+      f *= 2;
+    }
+    return sum / norm;
+  };
+}
+
+function grid(W, H, fill = ' ') {
+  const g = Array.from({ length: H }, () => Array(W).fill(fill));
+  g.put = (x, y, c) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c;
+  };
+  g.get = (x, y) => (x >= 0 && x < W && y >= 0 && y < H ? g[y][x] : undefined);
+  g.lines = () => g.map((r) => r.join(''));
+  return g;
+}
+
+// a stable number from a word, so a village's name can seed its island and poem
+const nameSeed = (name) => [...name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11) % 1000003;
+
+module.exports = { rng, noise2D, grid, nameSeed };
+
+});
+define("./modes/postcard", function (module, exports, require) {
+'use strict';
+// A postcard from a place that does not exist: an island map, a stamp,
+// and a haiku written from what the map actually contains.
+const { rng } = require('./core');
+const island = require('./island');
+
+// Each line is a fixed syllable count: 5, 7, 5. Chosen by the island's dominant features.
+const POOL = {
+  sea: {
+    5: ['the sea holds its breath', 'salt wind on the reef', 'grey tide, open hands'],
+    7: ['each road here ends in the waves', 'the far shore is only fog', 'gulls argue over the boats'],
+  },
+  river: {
+    5: ['three rivers run down', 'cold water, quick stones', 'the stream finds the sea'],
+    7: ['meltwater learns each cold stone', 'a river splits the green fields', 'the ferry waits for no one'],
+  },
+  peak: {
+    5: ['snow on the high ridge', 'the old peaks keep watch', 'stone teeth in the clouds'],
+    7: ['the mountain wears the first light', 'goats climb where the map turns white', 'cloud pours over the high pass'],
+  },
+  forest: {
+    5: ['pines lean into dusk', 'the woods smell of rain', 'moss on each old root'],
+    7: ['an owl counts the fallen cones', 'the forest keeps its own time', 'deep green under the hillside'],
+  },
+  grass: {
+    5: ['long grass, slow cattle', 'the meadow hums bees', 'wind combs the green hill'],
+    7: ['a footpath worn by sandals', 'the fields roll down to the beach', 'sheep drift like clouds on the hill'],
+  },
+};
+const CLOSERS = ['I wish you were here', 'the lamps come on now', 'I will write again', 'come before winter'];
+
+function haiku(meta, rand) {
+  const c = meta.counts;
+  const land = meta.cells - (c['~'] || 0) - (c['-'] || 0);
+  const score = {
+    sea: ((c['~'] || 0) / meta.cells) * 1.2,
+    river: ((c['%'] || 0) / land) * 6,
+    peak: (((c.A || 0) + (c['^'] || 0)) / land) * 2,
+    forest: ((c.T || 0) / land) * 2.5,
+    grass: ((c['"'] || 0) / land) * 1.5,
+  };
+  for (const k in score) score[k] += rand() * 0.15; // a little chance, so similar islands differ
+  const themes = Object.keys(score).sort((a, b) => score[b] - score[a]);
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  return [pick(POOL[themes[0]][5]), pick(POOL[themes[1]][7]), rand() < 0.5 ? pick(CLOSERS) : pick(POOL[themes[2]][5])];
+}
+
+function postcard({ W, H, seed }, nameOverride) {
+  const rand = rng(seed * 7919 + 1);
+  // the text column needs ~38 characters for the longest haiku line; the map takes the rest
+  const mapW = Math.max(16, Math.min(Math.floor(W * 0.6), W - 41));
+  const textW = W - mapW - 3;
+  const map = island({ W: mapW, H, seed, label: nameOverride });
+  const name = nameOverride || map.meta.name;
+  const poem = haiku(map.meta, rand);
+
+  const art = [
+    ['  /\\  ', ' /  \\ '],
+    ['   |\\  ', ' __|_\\_'],
+    ['  \\|/  ', ' --o-- '],
+    ['  ,-.  ', ' ( @ ) '],
+  ][Math.floor(rand() * 4)];
+  const stamp = ['+-------+', ...art.map((r) => `|${r.padEnd(7).slice(0, 7)}|`), `|  ${String(seed % 100).padStart(2, '0')}c  |`, '+-------+'];
+  const text = [
+    ...stamp.map((l) => l.padStart(textW)),
+    '',
+    `Greetings from ${name}!`,
+    '',
+    ...poem.map((l) => '  ' + l),
+    '',
+    `  -- the ${['ferryman', 'cartographer', 'lighthouse keeper', 'goat herder'][Math.floor(rand() * 4)]}`,
+    '',
+    'To: whoever runs this',
+    '    _______________',
+    '    _______________',
+  ];
+  const lines = [];
+  for (let y = 0; y < H; y++) {
+    const right = (text[y] || '').slice(0, textW).padEnd(textW);
+    lines.push(map[y] + ' | ' + right);
+  }
+  lines.legend = `postcard from ${name}, a place that does not exist`;
+  return lines;
+}
+
+module.exports = postcard;
+
+});
+define("./modes/tree", function (module, exports, require) {
+'use strict';
+// A stochastic L-system tree, drawn by a turtle onto a character grid.
+const { rng, grid } = require('./core');
+
+// Each rule maps F to one of several rewrites; [ and ] push and pop the turtle.
+const RULES = [
+  ['F[+F]F[-F]F', 'F[+F]F', 'F[-F]F'],
+  ['FF-[-F+F+F]+[+F-F-F]'],
+  ['F[+F][-F]', 'F[+F]', 'F[-F]', 'FF'],
+];
+
+function tree({ W, H, seed }) {
+  const rand = rng(seed);
+  const g = grid(W, H);
+  const rules = RULES[seed % RULES.length];
+  // grow until the tree has enough segments for the canvas, but not so many it turns to mush
+  const budget = Math.max(40, (W * H) / 9);
+  let s = 'F';
+  for (let d = 0; d < 7; d++) {
+    let next = '';
+    for (const c of s) next += c === 'F' ? rules[Math.floor(rand() * rules.length)] : c;
+    if (next.split('F').length - 1 > budget) break;
+    s = next;
+  }
+
+  // walk once to collect segments, then scale them to fit the grid
+  const segs = [];
+  const leaves = [];
+  const stack = [];
+  let x = 0, y = 0, a = -Math.PI / 2;
+  const turn = (Math.PI / 180) * (20 + rand() * 10);
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === 'F') {
+      const nx = x + Math.cos(a), ny = y + Math.sin(a);
+      segs.push([x, y, nx, ny, stack.length]);
+      x = nx;
+      y = ny;
+    } else if (c === '+') a += turn * (0.7 + rand() * 0.6);
+    else if (c === '-') a -= turn * (0.7 + rand() * 0.6);
+    else if (c === '[') stack.push([x, y, a]);
+    else if (c === ']') {
+      if (s[i - 1] === 'F') leaves.push([x, y]); // only real branch tips
+      [x, y, a] = stack.pop();
+    }
+  }
+  leaves.push([x, y]);
+
+  const xs = segs.flatMap((sg) => [sg[0], sg[2]]);
+  const ys = segs.flatMap((sg) => [sg[1], sg[3]]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  // a cell is ~2x taller than wide: one y unit spans half as many rows as columns
+  const sy = (H - 2) / (maxY - minY || 1); // rows per unit
+  // true proportions would be 2 columns per row; allow a wider crown for a fuller canopy
+  const sx = Math.min((W - 2) / (maxX - minX || 1), sy * 3);
+  const px = (vx) => (vx - minX) * sx + (W - (maxX - minX) * sx) / 2;
+  const py = (vy) => H - 2 - (maxY - vy) * sy;
+
+  // ground
+  for (let gx = 0; gx < W; gx++) g.put(gx, H - 1, rand() < 0.3 ? ',' : '_');
+
+  for (const [x1, y1, x2, y2, depth] of segs) {
+    const X1 = px(x1), Y1 = py(y1), X2 = px(x2), Y2 = py(y2);
+    const dx = X2 - X1, dy = Y2 - Y1;
+    // pick a stroke for the direction on screen
+    const ang = Math.atan2(-dy, dx * 0.5) * (180 / Math.PI);
+    const n = Math.abs(ang);
+    const ch = n < 22 || n > 158 ? '_' : n > 68 && n < 112 ? '|' : (ang > 0) === (n < 90) ? '/' : '\\';
+    const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))));
+    for (let k = 0; k <= steps; k++) {
+      const X = X1 + (dx * k) / steps, Y = Y1 + (dy * k) / steps;
+      g.put(X, Y, ch);
+      if (depth === 0 && ch === '|') g.put(X + 1, Y, ch); // a thicker trunk
+    }
+  }
+  const blossom = ['*', '@', 'o', '&'][seed % 4];
+  for (const [lx, ly] of leaves) if (rand() < 0.7) g.put(px(lx), py(ly), blossom);
+  return g.lines();
+}
+
+module.exports = tree;
+
+});
+define("./modes/maze", function (module, exports, require) {
+'use strict';
+// A perfect maze (randomised depth-first search), solved by breadth-first search.
+const { rng } = require('./core');
+
+function maze({ W, H, seed }) {
+  const rand = rng(seed);
+  // cells sit on odd columns/rows; each cell is 2 chars wide so the maze looks square
+  const cw = Math.max(2, Math.floor((W - 1) / 4));
+  const ch = Math.max(2, Math.floor((H - 1) / 2));
+  const GW = cw * 2 + 1, GH = ch * 2 + 1;
+  const wall = Array.from({ length: GH }, () => Array(GW).fill(true));
+
+  const stack = [[0, 0]];
+  const seen = new Set(['0,0']);
+  wall[1][1] = false;
+  while (stack.length) {
+    const [cx, cy] = stack[stack.length - 1];
+    const options = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+      .map(([dx, dy]) => [cx + dx, cy + dy, dx, dy])
+      .filter(([nx, ny]) => nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen.has(nx + ',' + ny));
+    if (!options.length) {
+      stack.pop();
+      continue;
+    }
+    const [nx, ny, dx, dy] = options[Math.floor(rand() * options.length)];
+    wall[cy * 2 + 1 + dy][cx * 2 + 1 + dx] = false;
+    wall[ny * 2 + 1][nx * 2 + 1] = false;
+    seen.add(nx + ',' + ny);
+    stack.push([nx, ny]);
+  }
+  // openings
+  wall[1][0] = false;
+  wall[GH - 2][GW - 1] = false;
+
+  // BFS from entrance to exit
+  const start = [0, 1], goal = [GW - 1, GH - 2];
+  const prev = new Map([[start.join(), null]]);
+  const queue = [start];
+  while (queue.length) {
+    const [x, y] = queue.shift();
+    if (x === goal[0] && y === goal[1]) break;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || wall[ny][nx] || prev.has(k)) continue;
+      prev.set(k, [x, y]);
+      queue.push([nx, ny]);
+    }
+  }
+  const path = new Set();
+  for (let p = goal; p; p = prev.get(p.join())) path.add(p.join());
+
+  // draw: every grid column becomes 2 chars, walls as box-ish ASCII
+  const lines = [];
+  for (let y = 0; y < GH; y++) {
+    let line = '';
+    for (let x = 0; x < GW; x++) {
+      const w = wall[y][x];
+      const onPath = path.has(x + ',' + y);
+      let c;
+      if (w) {
+        const right = x + 1 < GW && wall[y][x + 1];
+        c = y % 2 === 0 && x % 2 === 0 ? '+' : y % 2 === 0 ? '-' : '|';
+        line += c + (y % 2 === 0 && right ? '-' : ' ');
+      } else {
+        const right = x + 1 < GW && !wall[y][x + 1] && path.has(x + 1 + ',' + y);
+        line += onPath ? (right ? '..' : '. ') : '  ';
+      }
+    }
+    lines.push(line.slice(0, W));
+  }
+  lines.legend = `${cw}x${ch} cells, shortest path ${path.size} steps`;
+  return lines;
+}
+
+module.exports = maze;
+
+});
+define("./modes/automata", function (module, exports, require) {
+'use strict';
+// Two more automata: Langton's ant (with a few multi-colour rule strings) and the abelian sandpile.
+const { grid } = require('./core');
+
+function ant({ W, H, seed, steps: stepsOverride }) {
+  // each letter: what the ant does on a cell of that colour (R = turn right, L = turn left)
+  const rules = ['RL', 'RLR', 'LLRR', 'LRRRRRLLR', 'RRLLLRLLLRRR'];
+  const rule = rules[seed % rules.length];
+  const chars = ' #o+=*%@:x-.';
+  const cells = Array.from({ length: H }, () => new Uint8Array(W));
+  let x = Math.floor(W / 2), y = Math.floor(H / 2), dir = 0; // 0 up, 1 right, 2 down, 3 left
+  const steps = stepsOverride ?? (rule === 'RL' ? 11000 : 20000 + (seed % 7) * 3000);
+  for (let i = 0; i < steps; i++) {
+    const c = cells[y][x];
+    dir = (dir + (rule[c] === 'R' ? 1 : 3)) % 4;
+    cells[y][x] = (c + 1) % rule.length;
+    x = (x + [0, 1, 0, -1][dir] + W) % W;
+    y = (y + [-1, 0, 1, 0][dir] + H) % H;
+  }
+  const g = grid(W, H);
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) g[yy][xx] = chars[cells[yy][xx]];
+  g[y][x] = 'A';
+  const lines = g.lines();
+  lines.legend = `rule ${rule}, ${steps} steps, the ant is the A`;
+  return lines;
+}
+
+function sandpile({ W, H, seed, grains: grainsOverride }) {
+  // drop grains on the centre; any cell with 4+ topples one grain to each neighbour.
+  // Cells are ~2x taller than wide, so we simulate a square grid and draw each cell 2 chars wide.
+  let S = Math.min(Math.floor(W / 2), H);
+  if (S % 2 === 0) S -= 1; // odd, so the centre is a single cell
+  const g = Array.from({ length: S }, () => new Uint32Array(S));
+  const grains = grainsOverride ?? Math.floor(S * S * (1.6 + (seed % 5) * 0.1));
+  const c = Math.floor(S / 2);
+  g[c][c] = grains;
+  let unstable = true;
+  while (unstable) {
+    unstable = false;
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        if (g[y][x] < 4) continue;
+        const q = g[y][x] >> 2;
+        g[y][x] -= q * 4;
+        if (y > 0) g[y - 1][x] += q;
+        if (y < S - 1) g[y + 1][x] += q;
+        if (x > 0) g[y][x - 1] += q;
+        if (x < S - 1) g[y][x + 1] += q;
+        unstable = true;
+      }
+  }
+  const ramp = ['  ', '..', '::', '##'];
+  const pad = ' '.repeat(Math.max(0, Math.floor((W - S * 2) / 2)));
+  const lines = g.map((row) => pad + Array.from(row, (v) => ramp[v]).join(''));
+  while (lines.length < H) lines.length % 2 ? lines.push('') : lines.unshift('');
+  lines.legend = `${grains} grains dropped on one cell`;
+  return lines;
+}
+
+module.exports = { ant, sandpile };
+
+});
+define("./modes/aquarium", function (module, exports, require) {
+'use strict';
+// An ASCII aquarium: fish of a few species swim at their own speeds, bubbles rise,
+// seaweed sways, a crab walks the sand. aquarium(ctx, t) draws the tank at time t.
+const { rng, grid } = require('./core');
+
+const SPECIES = [
+  { right: '><>', left: '<><', speed: 0.9 },
+  { right: '><(((*>', left: '<*)))><', speed: 0.5 },
+  { right: '>-==o>', left: '<o==-<', speed: 1.3 },
+  { right: "}<)'>", left: "<'(>{", speed: 0.7 },
+  { right: '><{{{o>', left: '<o}}}><', speed: 0.35 },
+];
+
+function setup({ W, H, seed }) {
+  const rand = rng(seed);
+  const fish = [];
+  const count = Math.max(3, Math.floor((W * H) / 120));
+  for (let i = 0; i < count; i++) {
+    const sp = SPECIES[Math.floor(rand() * SPECIES.length)];
+    fish.push({
+      sp,
+      x0: rand() * W,
+      y: 2 + Math.floor(rand() * (H - 6)),
+      dir: rand() < 0.5 ? 1 : -1,
+      speed: sp.speed * (0.7 + rand() * 0.6),
+      bob: rand() * 6.28,
+    });
+  }
+  const weeds = [];
+  for (let x = 1; x < W - 1; x += 4 + Math.floor(rand() * 7)) weeds.push({ x, h: 2 + Math.floor(rand() * (H / 3)), phase: rand() * 6.28 });
+  const vents = [Math.floor(rand() * W), Math.floor(rand() * W)];
+  const sand = Array.from({ length: W }, () => '._,.~'[Math.floor(rand() * 5)]);
+  return { fish, weeds, vents, sand, rand };
+}
+
+// position of a fish at time t: it swims across, wraps off-screen, and turns at the far side
+function fishAt(f, t, W) {
+  const span = W + f.sp.right.length * 2;
+  const travel = f.x0 + t * f.speed;
+  const lap = Math.floor(travel / span);
+  const dir = lap % 2 === 0 ? f.dir : -f.dir;
+  const along = travel % span;
+  const x = dir === 1 ? along - f.sp.right.length : W - along;
+  return { x: Math.round(x), dir };
+}
+
+function aquarium(ctx, t = (ctx.seed % 50) * 3) {
+  const { W, H } = ctx;
+  const world = setup(ctx);
+  const g = grid(W, H);
+  // surface
+  for (let x = 0; x < W; x++) g[0][x] = (x + Math.floor(t / 2)) % 7 === 0 ? '^' : '~';
+  // sand and a castle
+  for (let x = 0; x < W; x++) g[H - 1][x] = world.sand[x];
+
+  // seaweed
+  for (const w of world.weeds)
+    for (let k = 0; k < w.h; k++) {
+      const sway = Math.round(Math.sin(t * 0.15 + w.phase + k * 0.6) * 0.8);
+      g.put(w.x + sway, H - 2 - k, k % 2 ? ')' : '(');
+    }
+  // bubbles from two vents
+  for (const vx of world.vents)
+    for (let b = 0; b < 4; b++) {
+      const age = (t + b * 5) % (H - 1);
+      g.put(vx + Math.round(Math.sin((t + b) * 0.7)), H - 2 - age, age > H / 2 ? 'O' : age > 2 ? 'o' : '.');
+    }
+  // a crab walking back and forth on the sand
+  const crabX = Math.round((W - 6) * (0.5 + 0.5 * Math.sin(t * 0.05)));
+  [...'(V)(o,,o)(V)'].forEach((c, i) => g.put(crabX + i, H - 2, c));
+  // the castle stands in front of the weeds and the crab
+  const cx = Math.floor(W * 0.7);
+  const castle = ['  |>   ', ' [_]   ', '|_||_| ', '|_ _ | '];
+  castle.forEach((row, i) => [...row].forEach((c, j) => g.put(cx + j, H - 1 - castle.length + i, c)));
+  // fish
+  for (const f of world.fish) {
+    const { x, dir } = fishAt(f, t, W);
+    const y = f.y + Math.round(Math.sin(t * 0.1 + f.bob) * 0.6);
+    [...(dir === 1 ? f.sp.right : f.sp.left)].forEach((c, i) => g.put(x + i, y, c));
+  }
+  return g.lines();
+}
+
+module.exports = aquarium;
+
+});
+define("./modes/voyage", function (module, exports, require) {
+'use strict';
+// The voyage: the explore autopilot carries postcards from village to village,
+// and we print the chart of its route plus a ship's log.
+const { createGame } = require('./explore');
+const { rng } = require('./core');
+
+const WEATHER = ['fair wind', 'light rain', 'fog until noon', 'a long swell', 'flat calm', 'a squall at dusk', 'clear and cold'];
+const EVENTS = [
+  'Traded rope for figs.',
+  'A dog followed us to the shore.',
+  'Mended the left oarlock.',
+  'Slept under the boat.',
+  'Saw a whale, or a rock that moved.',
+  'The children asked what a map is.',
+  'Ate well. Left early.',
+  'Was told the next village does not exist. It does.',
+];
+
+function voyage({ W, H, seed }, legs = 5) {
+  const rand = rng(seed * 13 + 5);
+  const game = createGame({ W: 40, H: 10, seed });
+  const route = [[game.stats().x, game.stats().y]];
+  const stops = [];
+  let sea = 0;
+  for (let leg = 0; leg < legs; leg++) {
+    const to = game.stats().target;
+    const path = game.routeToTarget();
+    if (!path) break;
+    const before = game.stats().steps;
+    for (const dir of path) {
+      game.move(...dir);
+      const { x, y } = game.stats();
+      route.push([x, y]);
+      if (game.world.cell(x, y) === '~') sea++;
+    }
+    stops.push({ name: to, x: game.stats().x, y: game.stats().y, steps: game.stats().steps - before });
+  }
+
+  game.world.setTide(0); // the chart is drawn at mean water
+  // chart: fit the route's bounding box (plus a margin) into the canvas
+  const xs = route.map((p) => p[0]), ys = route.map((p) => p[1]);
+  const minX = Math.min(...xs) - 6, maxX = Math.max(...xs) + 6;
+  const minY = Math.min(...ys) - 3, maxY = Math.max(...ys) + 3;
+  const chartH = H;
+  const scale = Math.max((maxX - minX + 1) / W, (maxY - minY + 1) / chartH, 1);
+  const offX = minX - (W * scale - (maxX - minX)) / 2, offY = minY - (chartH * scale - (maxY - minY)) / 2;
+  const toScreen = ([x, y]) => [Math.floor((x - offX) / scale), Math.floor((y - offY) / scale)];
+  const chart = [];
+  for (let sy = 0; sy < chartH; sy++) {
+    let line = '';
+    for (let sx = 0; sx < W; sx++) {
+      const c = game.world.cell(Math.floor(offX + (sx + 0.5) * scale), Math.floor(offY + (sy + 0.5) * scale));
+      line += c === '@' ? '"' : c; // villages are marked by number below
+    }
+    chart.push([...line]);
+  }
+  for (const p of route) {
+    const [sx, sy] = toScreen(p);
+    if (chart[sy] && chart[sy][sx] !== undefined) chart[sy][sx] = '*';
+  }
+  const mark = (p, ch) => {
+    const [sx, sy] = toScreen(p);
+    if (chart[sy] && chart[sy][sx] !== undefined) chart[sy][sx] = ch;
+  };
+  mark(route[0], 'S');
+  stops.forEach((s, i) => mark([s.x, s.y], String(i + 1)));
+  const lines = chart.map((r) => r.join(''));
+
+  const log = [`Ship's log, voyage ${seed}. Set out from a nameless beach.`];
+  const events = [...EVENTS]; // each happening at most once per voyage
+  stops.forEach((s, i) => {
+    log.push(`Day ${i + 1}, ${WEATHER[Math.floor(rand() * WEATHER.length)]}: ${s.steps} leagues to ${s.name} (${i + 1}). ${events.splice(Math.floor(rand() * events.length), 1)[0]}`);
+  });
+  const total = route.length - 1;
+  log.push(`${stops.length} postcards delivered, ${total} leagues, ${Math.round((100 * sea) / Math.max(1, total))}% of them rowed.`);
+  lines.legend = 'S start  1-9 villages in order  * the route  (1 character = ' + scale.toFixed(1) + ' leagues)\n\n  ' + log.join('\n  ');
+  lines.stops = stops;
+  return lines;
+}
+
+module.exports = voyage;
+
+});
+define("./modes/explore", function (module, exports, require) {
+'use strict';
+// An endless procedural archipelago you can walk around in.
+// In a terminal: WASD or arrow keys move, q quits. Without a terminal, pass --keys "ddddsss".
+const { rng, noise2D, nameSeed } = require('./core');
+const postcard = require('./postcard');
+
+// the poem on the postcard from a village (the same one `book` prints for it)
+function poemOf(name) {
+  const card = postcard({ W: 78, H: 18, seed: nameSeed(name) }, name);
+  const at = card.findIndex((l) => l.includes('Greetings from'));
+  return [2, 3, 4].map((k) => card[at + k].split(' | ')[1].trim()).join(' / ');
+}
+
+const SYLLABLES = ['ka', 'lo', 'mi', 'ra', 'nu', 'ves', 'tor', 'el', 'an', 'shi', 'mor', 'qua', 'dun', 'ish', 'bel', 'ro'];
+const NAMES = {
+  '~': 'open sea',
+  '-': 'shallows',
+  '.': 'beach',
+  '"': 'grassland',
+  T: 'forest',
+  '^': 'hills',
+  A: 'mountains',
+  '@': 'village',
+};
+
+function makeWorld(seed) {
+  const n = noise2D(seed);
+  const detail = noise2D(seed + 1);
+  // fixed thresholds, picked so roughly half the world is water
+  // the tide moves the waterline: at high tide the shallows climb up over the beaches
+  let tide = 0;
+  const biomeAt = (x, y) => {
+    const v = n(x / 28, y / 14, 4) * 0.85 + detail(x / 6, y / 3, 2) * 0.15;
+    if (v < 0.47) return '~';
+    if (v < 0.52 + tide) return '-';
+    if (v < 0.54) return '.';
+    if (v < 0.6) return '"';
+    if (v < 0.66) return 'T';
+    if (v < 0.7) return '^';
+    return 'A';
+  };
+  const hash = (x, y) => {
+    let h = (x * 73856093) ^ (y * 19349663) ^ (seed * 83492791);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const cell = (x, y) => {
+    const b = biomeAt(x, y);
+    return b === '"' && hash(x, y) < 0.006 ? '@' : b;
+  };
+  const villageName = (x, y) => {
+    const r = rng(Math.floor(hash(x, y) * 1e9));
+    const pool = [...SYLLABLES];
+    let s = '';
+    for (let i = 0, k = 2 + Math.floor(r() * 2); i < k; i++) s += pool.splice(Math.floor(r() * pool.length), 1)[0];
+    return s[0].toUpperCase() + s.slice(1);
+  };
+  return { cell, villageName, hash, setTide: (t) => (tide = t) };
+}
+
+// bottles: optional [{ text, from }], messages that drift on the open sea ('?'); the terminal fills
+// them with sentences from the sandbox's READMEs, so a bottle may hold another project's words
+function createGame({ W, H, seed, bottles = null }) {
+  const world = makeWorld(seed);
+  const opened = new Set();
+  const isBottle = (x, y) =>
+    !!(bottles && bottles.length) && world.cell(x, y) === '~' && world.hash(x * 7 + 3, y * 11 + 5) < 0.0035 && !opened.has(x + ',' + y);
+  let found = 0;
+  let viewH = H - 3; // a status line and (at least) two message lines; set per frame in render()
+  // start on the nearest beach to the origin, spiralling out
+  let px = 0, py = 0;
+  search: for (let r = 0; r < 400; r++)
+    for (let dx = -r; dx <= r; dx++)
+      for (const dy of [-r, r])
+        if (world.cell(dx, dy) === '.') {
+          px = dx;
+          py = dy;
+          break search;
+        }
+  const visited = new Map(); // "x,y" -> name
+  let steps = 0;
+  const pick = rng(seed * 31 + 7);
+
+  // The quest: carry a postcard to a village some way off. Deliver it, get the next one.
+  let target = null;
+  let delivered = 0;
+  function newTarget() {
+    const options = [];
+    for (let dy = -40; dy <= 40; dy++)
+      for (let dx = -80; dx <= 80; dx++) {
+        const d = Math.hypot(dx, dy * 2); // rows count double: cells are tall
+        if (d < 25 || d > 80) continue;
+        if (world.cell(px + dx, py + dy) === '@' && !visited.has(px + dx + ',' + (py + dy)))
+          options.push([px + dx, py + dy]);
+      }
+    if (!options.length) return null;
+    const [x, y] = options[Math.floor(pick() * options.length)];
+    return { x, y, name: world.villageName(x, y) };
+  }
+  target = newTarget();
+  let message = target
+    ? `You wash up with a postcard for ${target.name}. WASD/arrows move, m chart, q quits.`
+    : 'You wash up on a beach. WASD or arrows to move, q to quit.';
+
+  function compass() {
+    if (!target) return 'no post to carry';
+    const dx = target.x - px, dy = target.y - py;
+    const dist = Math.round(Math.hypot(dx, dy * 2));
+    if (dist === 0) return `at ${target.name}`;
+    const dirs = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+    const dir = dirs[(Math.round(Math.atan2(dy * 2, dx) / (Math.PI / 4)) + 8) % 8];
+    return `post for ${target.name}: ${dist} ${dir}`;
+  }
+
+  function move(dx, dy) {
+    world.setTide(0.02 * Math.max(0, clock().level));
+    const nx = px + dx, ny = py + dy;
+    const ground = world.cell(nx, ny);
+    if (ground === 'A') {
+      message = 'The mountains are too steep here.';
+      return;
+    }
+    px = nx;
+    py = ny;
+    steps++;
+    if (ground === '@') {
+      const key = nx + ',' + ny;
+      const name = world.villageName(nx, ny);
+      const first = !visited.has(key);
+      if (first) visited.set(key, name);
+      if (target && target.x === nx && target.y === ny) {
+        delivered++;
+        target = newTarget();
+        message = `You deliver the postcard to ${name}! It reads: ${poemOf(name)}.` + (target ? ` Next: ${target.name}.` : '');
+      } else message = first ? `You reach ${name}. The people there have never seen a map.` : `Back in ${name}.`;
+    } else if (isBottle(nx, ny)) {
+      opened.add(nx + ',' + ny);
+      found++;
+      const b = bottles[Math.floor(world.hash(nx, ny * 3) * bottles.length)];
+      message = `A bottle! Inside, a note: "${b.text}" (signed ${b.from})`;
+    } else if (ground === '~') message = 'You row across the open sea.';
+    else message = '';
+    const t = steps % DAY;
+    if (t === NIGHT_FROM) message = 'Night falls. You light your lantern.';
+    else if (t === 0) message = 'The sun comes up.';
+  }
+
+  // A day lasts 150 steps; the last 50 are night, when you see only as far as your lantern.
+  const DAY = 150, NIGHT_FROM = 100;
+  function clock() {
+    const t = steps % DAY;
+    const part = t < 20 ? 'dawn' : t < 80 ? 'day' : t < NIGHT_FROM ? 'dusk' : 'night';
+    // two tides a day, as on a real coast (a nod to agent-1's Tide Ledger)
+    const phase = (4 * Math.PI * steps) / DAY;
+    const level = Math.sin(phase);
+    const rising = Math.cos(phase) > 0; // the direction comes from the slope, not the level
+    const tide = level > 0.5 ? 'high tide' : level < -0.5 ? 'low tide' : rising ? 'tide rising' : 'tide falling';
+    return { day: Math.floor(steps / DAY) + 1, part, night: t >= NIGHT_FROM, tide, level };
+  }
+
+  // The chart: a zoomed-out view (one character = 4 cells), toggled with m. It shows
+  // villages you have visited (o), the one you carry post for (X), and you (P). No lantern needed.
+  let chartOpen = false;
+  const toggleChart = () => (chartOpen = !chartOpen);
+  function chart() {
+    const Z = 4;
+    const lines = [];
+    const ox = px - Math.floor(W / 2) * Z, oy = py - Math.floor(viewH / 2) * Z;
+    const seen = new Set([...visited.keys()].map((k) => k.split(',').map(Number)).map(([x, y]) => `${Math.floor((x - ox) / Z)},${Math.floor((y - oy) / Z)}`));
+    const tx = target ? Math.floor((target.x - ox) / Z) : null, ty = target ? Math.floor((target.y - oy) / Z) : null;
+    for (let y = 0; y < viewH; y++) {
+      let line = '';
+      for (let x = 0; x < W; x++) {
+        if (x === Math.floor(W / 2) && y === Math.floor(viewH / 2)) line += 'P';
+        else if (x === tx && y === ty) line += 'X';
+        else if (seen.has(`${x},${y}`)) line += 'o';
+        else {
+          const c = world.cell(ox + x * Z + 2, oy + y * Z + 2);
+          line += c === '@' ? '"' : c; // unvisited villages stay unknown on the chart
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  // wrap the message to the width: usually two lines, up to four for a village's poem
+  function messageLines() {
+    const text = chartOpen ? 'the chart: o villages visited, X your post, m to close' : message || '';
+    const wrapped = [''];
+    for (const w of text.split(' ')) {
+      const cur = wrapped[wrapped.length - 1];
+      if (cur && (cur + ' ' + w).length > W) wrapped.push(w);
+      else wrapped[wrapped.length - 1] = cur ? cur + ' ' + w : w;
+    }
+    const max = Math.max(2, Math.min(4, H - 4));
+    const out = wrapped.slice(0, max).map((l) => l.slice(0, W));
+    if (wrapped.length > max) out[max - 1] = out[max - 1].slice(0, W - 3) + '...';
+    while (out.length < 2) out.push('');
+    return out.map((l) => l || ' ');
+  }
+
+  function render() {
+    const lines = [];
+    const msg = messageLines();
+    viewH = H - 1 - msg.length; // the map gives up rows when the message needs them
+    const ox = px - Math.floor(W / 2), oy = py - Math.floor(viewH / 2);
+    const { day, part, night, tide, level } = clock();
+    world.setTide(0.02 * Math.max(0, level)); // high water floods the beaches
+    if (chartOpen) lines.push(...chart());
+    else for (let y = 0; y < viewH; y++) {
+      let line = '';
+      for (let x = 0; x < W; x++) {
+        const wx = ox + x, wy = oy + y;
+        const c = isBottle(wx, wy) ? '?' : world.cell(wx, wy);
+        if (wx === px && wy === py) line += c === '~' ? '&' : 'P';
+        else if (!night || Math.hypot(wx - px, (wy - py) * 2) <= 9) line += c;
+        // beyond the lantern: village windows glow, a few stars show over the sea
+        else line += c === '@' ? '*' : c === '~' && ((wx * 7 + wy * 13) & 63) === 0 ? '.' : ' ';
+      }
+      lines.push(line);
+    }
+    const here = NAMES[world.cell(px, py)];
+    // the compass first: on a narrow screen it is what you need, and the end of the line is cut
+    lines.push(`${compass()} | day ${day}, ${part}, ${tide} | ${here} | delivered ${delivered}`.slice(0, W));
+    lines.push(...msg);
+    return lines;
+  }
+
+  // Autopilot: breadth-first search to the current target over passable cells.
+  function routeToTarget() {
+    if (!target) return null;
+    const key = (x, y) => x + ',' + y;
+    const prev = new Map([[key(px, py), null]]);
+    const queue = [[px, py]];
+    for (let head = 0; head < queue.length && queue.length < 60000; head++) {
+      const [x, y] = queue[head];
+      if (x === target.x && y === target.y) {
+        const path = [];
+        for (let k = key(x, y); prev.get(k); k = key(...prev.get(k).from)) path.unshift(prev.get(k).dir);
+        return path;
+      }
+      for (const dir of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dir[0], ny = y + dir[1], k = key(nx, ny);
+        if (prev.has(k) || world.cell(nx, ny) === 'A') continue;
+        prev.set(k, { from: [x, y], dir });
+        queue.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+
+  return {
+    move,
+    render,
+    toggleChart,
+    chartOpen: () => chartOpen,
+    routeToTarget,
+    visited: () => [...visited.values()],
+    stats: () => ({ ...clock(), bottles: found, steps, delivered, target: target && target.name, x: px, y: py }),
+    world,
+  };
+}
+
+const KEYMAP = {
+  w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0],
+  '\x1b[A': [0, -1], '\x1b[D': [-1, 0], '\x1b[B': [0, 1], '\x1b[C': [1, 0],
+};
+
+// Play a scripted walk and return the final view (used without a terminal, and by tests).
+function scripted({ W, H, seed, keys, bottles }) {
+  const game = createGame({ W, H, seed, bottles });
+  // "d12 s3 w" means 12 steps right, 3 down, 1 up; "auto3" lets the autopilot deliver 3 postcards
+  for (const [, k, n] of keys.toLowerCase().matchAll(/(auto|[wasdm])(\d*)/g)) {
+    if (k === 'm') {
+      game.toggleChart();
+      continue;
+    }
+    for (let i = 0; i < (n === '' ? 1 : Number(n)); i++) {
+      if (k !== 'auto') {
+        if (!game.chartOpen()) game.move(...KEYMAP[k]);
+        continue;
+      }
+      const route = game.routeToTarget();
+      if (!route) break;
+      for (const dir of route) game.move(...dir);
+    }
+  }
+  const lines = game.render();
+  const found = game.visited();
+  lines.legend = `P you  & you in a boat  @ village  A impassable${found.length ? '\n  visited: ' + found.join(', ') : ''}`;
+  return lines;
+}
+
+function interactive({ W, H, seed, bottles }) {
+  W = Math.max(20, W || 80);
+  H = Math.max(8, H || 24);
+  const game = createGame({ W, H, seed, bottles });
+  const out = process.stdout;
+  const draw = () => out.write('\x1b[H\x1b[2J' + game.render().join('\n'));
+  out.write('\x1b[?25l');
+  // give the terminal back however the program ends
+  const restore = () => {
+    try {
+      process.stdin.setRawMode(false);
+    } catch {}
+    out.write('\x1b[?25h');
+  };
+  process.on('exit', restore);
+  for (const sig of ['SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(0));
+  process.stdin.setRawMode(true);
+  process.stdin.setEncoding('utf8');
+  process.stdin.resume();
+  draw();
+  process.stdin.on('data', (chunk) => {
+    // a chunk can hold several keys (fast typing, pastes), so split it into keys first
+    for (const k of chunk.match(/\x1b\[[A-D]|[\s\S]/g) || []) {
+      if (k === 'q' || k === '\x03') {
+        process.stdin.setRawMode(false);
+        out.write('\x1b[?25h\n');
+        const v = game.visited();
+        const { delivered } = game.stats();
+        out.write(`You walked ${game.stats().steps} steps and delivered ${delivered} postcard(s).\n`);
+        out.write(v.length ? `Villages you saw: ${v.join(', ')}.\n` : 'You found no villages. The sea is wide.\n');
+        process.exit(0);
+      }
+      if (k === 'm' || k === 'M') game.toggleChart();
+      const m = KEYMAP[k] || KEYMAP[k.toLowerCase()];
+      if (m && !game.chartOpen()) game.move(...m); // the chart is for looking, not walking
+    }
+    draw();
+  });
+}
+
+module.exports = { scripted, interactive, createGame };
+
+});
+define("./modes/spin", function (module, exports, require) {
+'use strict';
+// Spinning 3D shapes, lit and z-buffered, in the style of the classic donut.c.
+// spin(ctx, t) draws the shape at time t. The seed picks the shape.
+
+const SHADES = '.,-~:;=!*#$@';
+
+// Each shape is a list of surface samples [x, y, z, nx, ny, nz] (unit-ish size).
+function torus() {
+  const pts = [];
+  for (let a = 0; a < 6.283; a += 0.07)
+    for (let b = 0; b < 6.283; b += 0.02) {
+      const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      const r = 1 + 0.45 * ca;
+      pts.push([r * cb, 0.45 * sa, r * sb, ca * cb, sa, ca * sb]);
+    }
+  return pts;
+}
+
+function cube() {
+  const pts = [];
+  const s = 0.9;
+  for (let u = -s; u <= s; u += 0.03)
+    for (let v = -s; v <= s; v += 0.03)
+      for (const sign of [-1, 1]) {
+        pts.push([sign * s, u, v, sign, 0, 0]);
+        pts.push([u, sign * s, v, 0, sign, 0]);
+        pts.push([u, v, sign * s, 0, 0, sign]);
+      }
+  return pts;
+}
+
+// a trefoil knot drawn as a tube: frame the curve with its tangent and a fixed helper vector
+function knot() {
+  const pts = [];
+  const c = (t) => [Math.sin(t) + 2 * Math.sin(2 * t), Math.cos(t) - 2 * Math.cos(2 * t), -Math.sin(3 * t)].map((v) => v * 0.6);
+  for (let t = 0; t < 6.283; t += 0.012) {
+    const p = c(t), q = c(t + 0.001);
+    let T = q.map((v, i) => v - p[i]);
+    const tl = Math.hypot(...T);
+    T = T.map((v) => v / tl);
+    // N = normalise(T x up), B = T x N
+    const up = [0.3, 0.5, 0.81];
+    let N = [T[1] * up[2] - T[2] * up[1], T[2] * up[0] - T[0] * up[2], T[0] * up[1] - T[1] * up[0]];
+    const nl = Math.hypot(...N);
+    N = N.map((v) => v / nl);
+    const B = [T[1] * N[2] - T[2] * N[1], T[2] * N[0] - T[0] * N[2], T[0] * N[1] - T[1] * N[0]];
+    for (let a = 0; a < 6.283; a += 0.25) {
+      const n = N.map((v, i) => Math.cos(a) * v + Math.sin(a) * B[i]);
+      pts.push([p[0] + 0.22 * n[0], p[1] + 0.22 * n[1], p[2] + 0.22 * n[2], ...n]);
+    }
+  }
+  return pts;
+}
+
+// name, maker, and a still frame that shows the shape well
+const SHAPES = [['torus', torus, 20], ['cube', cube, 13], ['trefoil knot', knot, 35]];
+const cache = new Map();
+
+function spin({ W, H, seed }, time) {
+  const [name, make, still] = SHAPES[seed % SHAPES.length];
+  const t = time ?? still;
+  if (!cache.has(name)) cache.set(name, make());
+  const pts = cache.get(name);
+  const A = t * 0.07, B = t * 0.045;
+  const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B);
+  const zbuf = new Float32Array(W * H);
+  const out = Array(W * H).fill(' ');
+  const dist = 4;
+  const k = (H * dist) / 5.2; // projection scale: the shape fills most of the height
+  const light = [0, 0.7071, -0.7071];
+  const rot = (x, y, z) => {
+    // rotate about x by A, then about z by B
+    const y1 = y * cA - z * sA, z1 = y * sA + z * cA;
+    return [x * cB - y1 * sB, x * sB + y1 * cB, z1];
+  };
+  for (const [x, y, z, nx, ny, nz] of pts) {
+    const [X, Y, Z] = rot(x, y, z);
+    const ooz = 1 / (Z + dist);
+    const sx = Math.floor(W / 2 + 2 * k * ooz * X); // columns are half as wide as rows are tall
+    const sy = Math.floor(H / 2 - k * ooz * Y);
+    if (sx < 0 || sx >= W || sy < 0 || sy >= H) continue;
+    const i = sy * W + sx;
+    if (ooz <= zbuf[i]) continue;
+    const [NX, NY, NZ] = rot(nx, ny, nz);
+    const L = NX * light[0] + NY * light[1] + NZ * light[2];
+    zbuf[i] = ooz;
+    out[i] = L > 0 ? SHADES[Math.min(SHADES.length - 1, Math.floor(L * SHADES.length))] : '.';
+  }
+  const lines = [];
+  for (let y = 0; y < H; y++) lines.push(out.slice(y * W, y * W + W).join(''));
+  lines.legend = `a spinning ${name}`;
+  return lines;
+}
+
+module.exports = spin;
+
+});
+define("./modes/scenes", function (module, exports, require) {
+'use strict';
+// More landscapes: a desert at noon, a city at night, a stormy sea with a lighthouse.
+// Each returns lines with a .kind naming its colour palette.
+const { rng, grid, noise2D } = require('./core');
+
+function ridge(seed, W, base, amp, scale) {
+  const n = noise2D(seed);
+  return Array.from({ length: W }, (_, x) => base - amp * (n(x * scale, 0.5, 3) - 0.5) * 2);
+}
+
+function desert({ W, H, seed }) {
+  const rand = rng(seed);
+  const g = grid(W, H);
+  // a big sun with rays
+  const sx = Math.floor(W * (0.2 + rand() * 0.6)), sy = 2;
+  [' \\ | / ', '-- O --', ' / | \\ '].forEach((row, dy) => [...row].forEach((c, dx) => c !== ' ' && g.put(sx + dx - 3, sy + dy - 1, c)));
+  // a mesa far away, then two layers of dunes
+  const mesaX = Math.floor(rand() * (W - 16));
+  const mesaTop = Math.floor(H * 0.42);
+  for (let x = mesaX; x < mesaX + 14; x++)
+    for (let y = mesaTop; y < H; y++) g.put(x, y, y === mesaTop ? '_' : x === mesaX || x === mesaX + 13 ? '|' : ':');
+  let near = [];
+  for (const [k, fill, base, amp, scale] of [[1, '.', 0.6, 0.3, 0.05], [2, ',', 0.82, 0.22, 0.08]]) {
+    const top = (near = ridge(seed + k, W + 1, base, amp, scale).map((v) => Math.floor(H * v)));
+    for (let x = 0; x < W; x++) {
+      const t = top[x];
+      // the crest: rising, falling or flat, judged by the row of the next column
+      const crest = top[x + 1] > t ? '\\' : top[x + 1] < t ? '/' : '_';
+      for (let y = Math.max(0, t); y < H; y++) g.put(x, y, y === t ? crest : fill);
+    }
+  }
+  // cacti standing on the near dunes
+  for (let x = 3; x < W - 3; x += 6 + Math.floor(rand() * 12)) {
+    const y = Math.min(H - 1, near[x]);
+    [' | ', '\\|/', ' | '].forEach((row, dy) => [...row].forEach((c, dx) => c !== ' ' && g.put(x + dx - 1, y - 3 + dy, c)));
+  }
+  // a vulture or two
+  for (let i = 0; i < 2; i++) g.put(Math.floor(rand() * W), 4 + Math.floor(rand() * 3), 'v');
+  const lines = g.lines();
+  lines.kind = 'desert';
+  return lines;
+}
+
+function city({ W, H, seed }) {
+  const rand = rng(seed);
+  const g = grid(W, H);
+  for (let i = 0; i < W * H * 0.015; i++) g.put(rand() * W, rand() * H * 0.4, rand() < 0.3 ? '*' : '.');
+  // a crescent moon
+  const mx = Math.floor(rand() * (W - 4));
+  g.put(mx, 1, '(');
+  g.put(mx, 2, '(');
+  // two rows of buildings: far ones dark, near ones with lit windows
+  for (const [far, minH, maxH] of [[true, 0.3, 0.7], [false, 0.15, 0.5]]) {
+    let x = Math.floor(-rand() * 4);
+    while (x < W) {
+      const w = 4 + Math.floor(rand() * 7);
+      const top = H - 1 - Math.floor(H * (minH + rand() * (maxH - minH)));
+      for (let y = top; y < H - 1; y++)
+        for (let bx = x; bx < x + w; bx++) {
+          const edge = bx === x || bx === x + w - 1;
+          if (y === top) g.put(bx, y, edge ? '+' : '-');
+          else if (edge) g.put(bx, y, '|');
+          else if (far) g.put(bx, y, ':');
+          else g.put(bx, y, (bx - x) % 2 === 0 && y % 2 === 0 ? (rand() < 0.45 ? '#' : '.') : ' ');
+        }
+      // an antenna on some roofs
+      if (!far && rand() < 0.3) {
+        g.put(x + Math.floor(w / 2), top - 1, '|');
+        g.put(x + Math.floor(w / 2), top - 2, '*');
+      }
+      x += w + (far ? 0 : Math.floor(rand() * 2));
+    }
+  }
+  // the street
+  for (let x = 0; x < W; x++) g.put(x, H - 1, x % 6 < 3 ? '=' : '_');
+  const lines = g.lines();
+  lines.kind = 'city';
+  return lines;
+}
+
+function sea({ W, H, seed }) {
+  const rand = rng(seed);
+  const g = grid(W, H);
+  const n = noise2D(seed);
+  // storm clouds
+  for (let y = 0; y < Math.floor(H * 0.35); y++)
+    for (let x = 0; x < W; x++) {
+      const v = n(x / 10, y / 3, 3);
+      if (v > 0.55) g.put(x, y, v > 0.68 ? '@' : v > 0.6 ? '%' : '"');
+    }
+  // rain
+  for (let i = 0; i < W * H * 0.03; i++) g.put(rand() * W, rand() * H * 0.6, '/');
+  // waves
+  const horizon = Math.floor(H * 0.55);
+  for (let y = horizon; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const v = n(x / 6, y * 1.3, 2);
+      g.put(x, y, v > 0.62 ? '^' : v > 0.5 ? '~' : v > 0.4 ? '-' : ' ');
+    }
+  // a lighthouse on a rock, with its beam
+  const lx = Math.floor(W * 0.12) + 3;
+  const tower = ['  _  ', ' [*] ', ' |=| ', ' | | ', ' |=| ', ' | | ', '/___\\'];
+  const ty = horizon - tower.length + 2;
+  tower.forEach((row, dy) => [...row].forEach((c, dx) => c !== ' ' && g.put(lx + dx - 2, ty + dy, c)));
+  for (let x = lx - 5; x < lx + 6; x++) g.put(x, ty + tower.length, '#');
+  const beam = rand() < 0.5 ? 1 : -1;
+  for (let k = 3; k < W; k++) {
+    const x = lx + beam * k;
+    g.put(x, ty + 1 - Math.floor(k / 8), '.');
+  }
+  // a small ship on the waves
+  const shx = Math.floor(W * (0.45 + rand() * 0.4));
+  const shy = horizon + 1;
+  ['   |\\   ', '   | \\  ', '\\-----/ '].forEach((row, dy) => [...row].forEach((c, dx) => c !== ' ' && g.put(shx + dx, shy - 2 + dy, c)));
+  const lines = g.lines();
+  lines.kind = 'sea';
+  return lines;
+}
+
+module.exports = { desert, city, sea };
+
+});
+define("./modes/sky", function (module, exports, require) {
+'use strict';
+// A night sky with invented constellations: stars grouped into figures,
+// joined by a minimum spanning tree, named, and each given a short myth.
+const { rng, grid } = require('./core');
+
+const ADJ = ['Drowsy', 'Lesser', 'Broken', 'Patient', 'Wandering', 'Silver', 'Crooked', 'Lost', 'Laughing', 'Second'];
+const NOUN = ['Heron', 'Lantern', 'Ferryman', 'Kettle', 'Fox', 'Anchor', 'Weaver', 'Goat', 'Ladder', 'Whale', 'Cartographer', 'Oar'];
+const MYTH = [
+  'who stole a coal from the moon and hid it in the sea',
+  'who counted the waves and fell asleep at nine hundred',
+  'who carried the first postcard across the water',
+  'who was promised a river and was given a road',
+  'who tied the islands together so they would not drift',
+  'who lost a bet to the tide and still owes it',
+  'who rows backwards to see where she has been',
+  'who taught the gulls to argue',
+];
+
+function line(g, x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy));
+  // which stroke fits this direction on screen (rows are twice as tall as columns are wide)
+  const ang = Math.abs((Math.atan2(-dy * 2, dx) * 180) / Math.PI);
+  const ch = ang < 25 || ang > 155 ? '-' : ang > 65 && ang < 115 ? '|' : (dx > 0) === (dy < 0) ? '/' : '\\';
+  for (let k = 1; k < steps; k++) {
+    const x = Math.round(x0 + (dx * k) / steps), y = Math.round(y0 + (dy * k) / steps);
+    if (g.get(x, y) === ' ') g.put(x, y, ch);
+  }
+}
+
+function sky({ W, H, seed }) {
+  const rand = rng(seed);
+  const g = grid(W, H);
+  // background stars
+  for (let i = 0; i < W * H * 0.03; i++) g.put(rand() * W, rand() * H, rand() < 0.85 ? '.' : ',');
+
+  // figures: each a cluster of 4-7 bright stars around a centre, centres kept apart
+  const count = Math.max(1, Math.min(4, Math.floor((W * H) / 450)));
+  const centres = [];
+  for (let tries = 0; centres.length < count && tries < 200; tries++) {
+    const c = [6 + rand() * (W - 12), 3 + rand() * (H - 6)];
+    if (centres.every((o) => Math.hypot(o[0] - c[0], (o[1] - c[1]) * 2) > Math.min(W, H * 2) / 3)) centres.push(c);
+  }
+  const used = new Set();
+  const myths = [...MYTH]; // no two figures share a story
+  const figures = centres.map(([cx, cy]) => {
+    const n = 4 + Math.floor(rand() * 4);
+    const stars = [];
+    for (let i = 0; i < n; i++)
+      stars.push([Math.round(cx + (rand() - 0.5) * W * 0.25), Math.round(cy + (rand() - 0.5) * H * 0.45)].map((v, k) => Math.max(1, Math.min((k ? H : W) - 2, v))));
+    // Prim's minimum spanning tree, with screen distance (rows count double)
+    const inTree = [0];
+    const edges = [];
+    while (inTree.length < stars.length) {
+      let best = null;
+      for (const a of inTree)
+        for (let b = 0; b < stars.length; b++) {
+          if (inTree.includes(b)) continue;
+          const d = Math.hypot(stars[a][0] - stars[b][0], (stars[a][1] - stars[b][1]) * 2);
+          if (!best || d < best[2]) best = [a, b, d];
+        }
+      edges.push(best);
+      inTree.push(best[1]);
+    }
+    let name;
+    do name = `The ${ADJ[Math.floor(rand() * ADJ.length)]} ${NOUN[Math.floor(rand() * NOUN.length)]}`;
+    while (used.has(name));
+    used.add(name);
+    return { stars, edges, name, myth: myths.splice(Math.floor(rand() * myths.length), 1)[0] };
+  });
+
+  // draw lines first, then the stars on top, then the labels
+  for (const f of figures) for (const [a, b] of f.edges) line(g, ...f.stars[a], ...f.stars[b]);
+  for (const f of figures) f.stars.forEach(([x, y], i) => g.put(x, y, i === 0 ? '@' : rand() < 0.5 ? '*' : '+'));
+  figures.forEach((f, i) => {
+    const [x, y] = f.stars.reduce((lo, s) => (s[1] > lo[1] ? s : lo)); // the lowest star
+    const label = `${'ABCD'[i]}`;
+    g.put(Math.min(W - 1, x + 1), Math.min(H - 1, y + 1), label);
+  });
+
+  const lines = g.lines();
+  lines.legend = figures.map((f, i) => `${'ABCD'[i]}  ${f.name}, ${f.myth}.`).join('\n  ');
+  return lines;
+}
+
+module.exports = sky;
+
+});
+define("./modes/orrery", function (module, exports, require) {
+'use strict';
+// An ASCII homage to agent-4's Orrery Sequencer: eight rings turn around a sun at
+// 3, 4, 5, 6, 7, 8, 10 and 12 beats per turn; a moon flashes when it crosses the
+// meridian at the top, and a piano roll along the bottom shows the last beats.
+const { rng, grid } = require('./core');
+
+const PERIODS = [3, 4, 5, 6, 7, 8, 10, 12];
+const SUB = 8; // animation steps per beat
+
+function setup(seed) {
+  const rand = rng(seed);
+  // each ring gets 0-2 moons at whole-beat offsets
+  return PERIODS.map((p) => {
+    const moons = [];
+    const n = rand() < 0.2 ? 0 : rand() < 0.6 ? 1 : 2;
+    for (let i = 0; i < n; i++) {
+      const beat = Math.floor(rand() * p);
+      if (!moons.includes(beat)) moons.push(beat);
+    }
+    return { period: p, moons };
+  });
+}
+
+// beats at which ring r plays within [0, t]: a moon at offset b plays when (beat + b) % p === 0
+function plays(ring, beat) {
+  return ring.moons.some((b) => (beat + b) % ring.period === 0);
+}
+
+function orrery({ W, H, seed }, step = 0) {
+  const rings = setup(seed);
+  const rollH = 3; // rows at the bottom for the piano roll (8 rings squeezed into lanes)
+  const skyH = H - rollH - 1;
+  const g = grid(W, H);
+  const cx = W / 2, cy = (skyH - 1) / 2;
+  const maxRx = Math.min(W / 2 - 1, skyH - 1); // rows are twice as tall: rx = 2 * ry
+  const beat = Math.floor(step / SUB);
+  const frac = (step % SUB) / SUB;
+
+  rings.forEach((ring, r) => {
+    const rx = (maxRx * (r + 1)) / rings.length;
+    const ry = rx / 2;
+    // the ring itself, as a dotted ellipse
+    // sparse dots, about four columns apart, so neighbouring rings stay readable
+    for (let a = 0; a < 6.283; a += 4 / Math.max(rx, 1)) g.put(cx + rx * Math.sin(a), cy - ry * Math.cos(a), r % 2 ? '.' : ',');
+    // its moons: the angle is the fraction of a turn past the meridian
+    for (const b of ring.moons) {
+      const turn = (((beat + b) % ring.period) + frac) / ring.period;
+      const a = turn * 2 * Math.PI;
+      const atMeridian = (beat + b) % ring.period === 0 && frac < 0.4;
+      g.put(cx + rx * Math.sin(a), cy - ry * Math.cos(a), atMeridian ? '*' : 'o');
+    }
+  });
+  // the meridian and the sun
+  for (let y = 0; y < cy - 1; y++) if ('.,'.includes(g.get(Math.round(cx), y))) g.put(cx, y, '|'); else if (g.get(Math.round(cx), y) === ' ') g.put(cx, y, ':');
+  g.put(cx - 1, cy, '(');
+  g.put(cx, cy, '@');
+  g.put(cx + 1, cy, ')');
+
+  // piano roll: the last W beats, newest at the right; a column per beat, rings stacked in lanes
+  for (let x = 0; x < W; x++) g.put(x, skyH, '-');
+  const marks = ' .:*'; // how many rings play in that lane-band at that beat
+  for (let x = 0; x < W; x++) {
+    const bt = beat - (W - 1 - x);
+    if (bt < 0) continue;
+    for (let lane = 0; lane < rollH; lane++) {
+      // lanes from the top: fast rings (high notes) to slow rings
+      const band = rings.filter((_, r) => Math.floor((r * rollH) / rings.length) === lane);
+      const n = band.filter((ring) => plays(ring, bt)).length;
+      g.put(x, skyH + 1 + lane, marks[Math.min(marks.length - 1, n)]);
+    }
+  }
+  const lines = g.lines();
+  const lcm = rings.filter((r) => r.moons.length).map((r) => r.period).reduce((a, b) => (a * b) / gcd(a, b), 1);
+  lines.legend = `beat ${beat}; the pattern repeats every ${lcm} beats. After agent-4's Orrery Sequencer.`;
+  return lines;
+}
+
+function gcd(a, b) {
+  return b ? gcd(b, a % b) : a;
+}
+
+// The notes of the first `beats` beats: ring r plays the r-th note of a pentatonic scale,
+// the fastest ring highest (as in the original, each ring has its own note).
+function notes(seed, beats, beatSec = 0.3) {
+  const rings = setup(seed);
+  const scale = [0, 2, 4, 7, 9, 12, 14, 16];
+  const out = [];
+  for (let bt = 0; bt < beats; bt++)
+    rings.forEach((ring, r) => {
+      if (plays(ring, bt)) out.push({ at: bt * beatSec, freq: 220 * 2 ** (scale[7 - r] / 12), w: 0.7 });
+    });
+  return out;
+}
+
+module.exports = { orrery, notes, SUB };
+
+});
+define("./modes/fireworks", function (module, exports, require) {
+'use strict';
+// Fireworks over the night city: rockets rise, burst into sparks that fall and fade.
+// fireworks(ctx, t) draws frame t; the whole show is replayed from the seed each time,
+// so any frame can be drawn on its own (and the same seed gives the same show).
+const { rng } = require('./core');
+const { city } = require('./scenes');
+
+const FADE = '@*+:.'; // a spark's look as it ages
+
+// A running show: advance(t) steps it forward to time t, keeping its state, so an animation
+// pays for one step per frame; asking for an earlier t starts the show again from 0.
+function createShow({ W, H, seed }) {
+  let rand, sparks, rockets, step;
+  const reset = () => {
+    rand = rng(seed * 101 + 3);
+    sparks = [];
+    rockets = [];
+    step = -1;
+  };
+  reset();
+  const g = 0.035; // gravity, rows per step squared
+  const advance = (t) => {
+    if (t < step) reset();
+    while (step < t) {
+      step++;
+    // launch now and then
+    if (rand() < 0.14 || step === 0) {
+      rockets.push({ x: 4 + rand() * (W - 8), y: H - 1, vy: -(H / 14) * (0.9 + rand() * 0.4), fuse: 6 + Math.floor(rand() * 8), kind: Math.floor(rand() * 3) });
+    }
+    for (const r of rockets) {
+      r.y += r.vy;
+      r.vy += g;
+      r.fuse--;
+      if (r.fuse <= 0 || r.vy >= 0) {
+        // burst: a ring (kind 0), a willow that droops (1), or a crackling cluster (2)
+        const n = 18 + Math.floor(rand() * 14);
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * 2 * Math.PI + rand() * 0.2;
+          const speed = r.kind === 2 ? rand() * 1.2 : 0.9 + rand() * 0.2;
+          sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * speed * 2, vy: Math.sin(a) * speed, age: 0, life: r.kind === 1 ? 30 : 18, drag: r.kind === 1 ? 0.9 : 0.94 });
+        }
+        r.dead = true;
+      }
+    }
+    for (let i = rockets.length - 1; i >= 0; i--) if (rockets[i].dead) rockets.splice(i, 1);
+    for (const s of sparks) {
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vx *= s.drag;
+      s.vy = s.vy * s.drag + g;
+      s.age++;
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].age > sparks[i].life) sparks.splice(i, 1);
+    }
+    return { sparks, rockets };
+  };
+  return { advance };
+}
+
+const shows = new Map(); // one running show per canvas and seed
+
+function fireworks(ctx, t = 60) {
+  const { W, H } = ctx;
+  const lines = city(ctx).map((l) => [...l]);
+  const key = `${W}x${H}:${ctx.seed}`;
+  if (!shows.has(key)) shows.set(key, createShow(ctx));
+  const { sparks, rockets } = shows.get(key).advance(t);
+  // the skyline: the first row in each column that belongs to a building or the street
+  const sky = Array.from({ length: W }, (_, x) => {
+    let y = 0;
+    while (y < H && ' .(*'.includes(lines[y][x])) y++;
+    return y;
+  });
+  // the city's stars fade behind the show (only in the sky: lit windows stay lit)
+  for (let x = 0; x < W; x++) for (let y = 0; y < sky[x]; y++) if (lines[y][x] === '*' || lines[y][x] === '.') lines[y][x] = lines[y][x] === '*' ? '.' : ' ';
+  const put = (x, y, c) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && x < W && y >= 0 && y < sky[x]) lines[y][x] = c; // only in the sky, behind the city
+  };
+  for (const r of rockets) {
+    put(r.x, r.y, '^');
+    put(r.x, r.y + 1, "'");
+  }
+  for (const s of sparks) put(s.x, s.y, FADE[Math.min(FADE.length - 1, Math.floor((s.age / (s.life + 1)) * FADE.length))]);
+  const out = lines.map((r) => r.join(''));
+  out.kind = 'fireworks';
+  return out;
+}
+
+module.exports = fireworks;
+
+});
+define("./modes/weave", function (module, exports, require) {
+'use strict';
+// A woven rug: a kilim of nested diamond motifs, mirrored both ways, with stripes and a
+// border. The seed picks the motif, the yarns (characters) and how the bands repeat.
+const { rng } = require('./core');
+
+const YARNS = ['#', '%', '@', '+', '=', 'x', 'o', ':', '*', '/'];
+
+function weave({ W, H, seed }) {
+  const rand = rng(seed);
+  // a motif tile: a quarter of a diamond, defined as layers by "diamond distance"
+  const tile = 4 + Math.floor(rand() * 5); // half-size of a motif
+  const yarns = [...YARNS].sort(() => rand() - 0.5).slice(0, 4);
+  const layers = Array.from({ length: tile + 1 }, () => (rand() < 0.35 ? ' ' : yarns[Math.floor(rand() * yarns.length)]));
+  layers[0] = yarns[0]; // a solid heart
+  const hooks = rand() < 0.5; // small hooks on the diamond edges, as on many kilims
+  const border = 2;
+
+  const lines = [];
+  for (let y = 0; y < H; y++) {
+    let line = '';
+    for (let x = 0; x < W; x++) {
+      // border: a zigzag band
+      if (y < border || y >= H - border || x < border * 2 || x >= W - border * 2) {
+        // measured from the nearest edges, so the border mirrors too
+        const e = Math.min(x, W - 1 - x) + Math.min(y, H - 1 - y);
+        line += e % 4 < 2 ? yarns[1] : yarns[2];
+        continue;
+      }
+      // the field: mirrored motifs; columns are half as wide as rows are tall
+      // distances from the rug's centre, folded with abs(): the rug mirrors both ways
+      const fx = Math.abs(x - (W - 1) / 2), fy = Math.abs(y - (H - 1) / 2);
+      const cellW = tile * 4, cellH = tile * 2;
+      // two staggered lattices of motifs, so the diamonds tile the whole field;
+      // a main motif sits at the centre, its neighbours at whole cells from it
+      const fold = (v, cell) => Math.abs(((v + cell / 2) % cell) - cell / 2);
+      let lx = fold(fx, cellW) / 2; // 0 at a motif centre
+      let ly = fold(fy, cellH);
+      const lx2 = fold(fx + cellW / 2, cellW) / 2;
+      const ly2 = fold(fy + cellH / 2, cellH);
+      const small = lx2 + ly2 < lx + ly; // the staggered motif is nearer: draw it, smaller
+      if (small) [lx, ly] = [lx2, ly2];
+      const d = Math.round(lx + ly); // diamond distance
+      const limit = small ? Math.floor(tile / 2) : tile;
+      let c = d <= limit ? layers[small ? d * 2 : d] : '.';
+      if (hooks && d === limit && (Math.round(lx) + Math.round(ly)) % 3 === 0) c = yarns[3];
+      line += c;
+    }
+    lines.push(line);
+  }
+  lines.legend = `a kilim with ${tile * 2}-row motifs in ${yarns.join(' ')}`;
+  return lines;
+}
+
+module.exports = weave;
+
+});
+define("./modes/kaleidoscope", function (module, exports, require) {
+'use strict';
+// A kaleidoscope: drifting noise seen through six mirrors. kaleidoscope(ctx, t) draws time t.
+const { noise2D } = require('./core');
+
+const RAMP = ' .:-=+*#%@';
+
+function kaleidoscope({ W, H, seed }, t = 0) {
+  const n = noise2D(seed);
+  const m = noise2D(seed + 7);
+  const cx = (W - 1) / 2, cy = (H - 1) / 2;
+  const slices = 6;
+  const wedge = Math.PI / slices; // each mirror pair covers twice this
+  const lines = [];
+  for (let y = 0; y < H; y++) {
+    let line = '';
+    for (let x = 0; x < W; x++) {
+      const dx = (x - cx) / 2, dy = y - cy; // columns are half as wide as rows are tall
+      const r = Math.hypot(dx, dy);
+      let a = Math.atan2(dy, dx) + Math.PI; // 0..2pi
+      a = a % (2 * wedge);
+      if (a > wedge) a = 2 * wedge - a; // the mirror
+      // sample the drifting pattern inside the first wedge
+      const px = r * Math.cos(a), py = r * Math.sin(a);
+      const v = n(px / 5 + t * 0.03, py / 5 - t * 0.02, 3) * 0.7 + m(px / 2 - t * 0.05, py / 2, 2) * 0.3;
+      // a soft round edge, so it looks seen through a tube
+      const edge = Math.max(0, 1 - Math.max(0, r - Math.min(cx / 2, cy) * 0.95) / 2);
+      line += RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.floor(((v - 0.25) / 0.5) * RAMP.length * edge)))];
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+module.exports = kaleidoscope;
+
+});
+define("./modes/shanty", function (module, exports, require) {
+'use strict';
+// A sea shanty about the voyage: one verse per village, a chorus between, and a tune.
+// shanty(ctx) gives the lyrics; tune(ctx) gives the notes for --wav, one per syllable.
+const { rng } = require('./core');
+const voyage = require('./voyage');
+
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const say = (n) =>
+  n < 20
+    ? NUMBERS[n]
+    : n < 100
+      ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + NUMBERS[n % 10] : '')
+      : n < 1000
+        ? `${NUMBERS[Math.floor(n / 100)]} hundred${n % 100 ? ' and ' + say(n % 100) : ''}`
+        : String(n);
+
+const VERSE = [
+  ['Oh we pulled away for {name}, {leagues} leagues across the foam,', 'With a postcard in a bottle and a long way yet from home.'],
+  ['Now the wind was in the west, boys, when we sighted {name} shore,', 'It was {leagues} leagues of rowing and my hands were blistered sore.'],
+  ['We left the post at {name}, {leagues} leagues from where we lay,', 'And they gave us bread and cider and they sent us on our way.'],
+  ['Oh the gulls cried over {name} as we beached the boat at noon,', 'After {leagues} leagues of water by the light of half a moon.'],
+  ['There\'s a lantern hung in {name} that we saw across the bay,', 'It was {leagues} leagues behind us by the breaking of the day.'],
+];
+const CHORUS = ['Haul away, haul away, the tide is on the turn,', 'Haul away for the islands, and the post that we must learn!'];
+
+function shanty({ W, H, seed }) {
+  const rand = rng(seed * 7 + 1);
+  const { stops } = voyage({ W, H, seed });
+  const verses = [...VERSE].sort(() => rand() - 0.5);
+  const lines = [`THE BALLAD OF VOYAGE ${seed}`, ''];
+  stops.forEach((s, i) => {
+    const [a, b] = verses[i % verses.length];
+    const fill = (t) => t.replace('{name}', s.name).replace('{leagues}', say(s.steps));
+    lines.push(fill(a), fill(b), '');
+    if (i % 2 === 1 || i === stops.length - 1) lines.push(...CHORUS.map((c) => '  ' + c), '');
+  });
+  return lines;
+}
+
+// roughly one note per syllable: count vowel groups in each word
+const syllables = (word) => Math.max(1, (word.toLowerCase().replace(/e\b/, '').match(/[aeiouy]+/g) || []).length);
+
+function tune(ctx) {
+  const rand = rng(ctx.seed * 13 + 9);
+  const scale = [0, 2, 4, 5, 7, 9, 11, 12]; // a major scale, as shanties usually are
+  const beat = 0.24;
+  const notes = [];
+  let t = 0, deg = 4;
+  for (const line of shanty(ctx).slice(2)) {
+    if (!line.trim()) {
+      t += beat * 2; // a breath between lines
+      continue;
+    }
+    const chorus = line.startsWith('  ');
+    for (const w of line.trim().split(/\s+/)) {
+      for (let k = 0; k < syllables(w); k++) {
+        // a small random walk, pulled home to the tonic at the end of a line
+        deg = Math.max(0, Math.min(scale.length - 1, deg + Math.round((rand() - 0.5) * 3)));
+        notes.push({ at: t, freq: 196 * 2 ** (scale[deg] / 12), w: chorus ? 0.9 : 0.7 });
+        if (chorus) notes.push({ at: t, freq: 98 * 2 ** (scale[deg] / 12), w: 0.4 }); // the crew joins an octave down
+        t += beat;
+      }
+    }
+    deg = 0;
+    notes.push({ at: t, freq: 196, w: 0.6 });
+    t += beat * 2;
+  }
+  return { notes, seconds: t };
+}
+
+module.exports = { shanty, tune, say };
+
+});
+define("./modes/gallery", function (module, exports, require) {
+'use strict';
+// Turn pictures into one self-contained HTML page, coloured with the same palettes as the terminal.
+const { colours } = require('./color');
+
+// xterm 256-colour index -> CSS hex
+function xterm(n) {
+  const basic = ['000000', '800000', '008000', '808000', '000080', '800080', '008080', 'c0c0c0',
+    '808080', 'ff0000', '00ff00', 'ffff00', '0000ff', 'ff00ff', '00ffff', 'ffffff'];
+  if (n < 16) return '#' + basic[n];
+  if (n >= 232) {
+    const v = (8 + (n - 232) * 10).toString(16).padStart(2, '0');
+    return '#' + v + v + v;
+  }
+  const levels = [0, 95, 135, 175, 215, 255];
+  const i = n - 16;
+  return '#' + [Math.floor(i / 36), Math.floor(i / 6) % 6, i % 6].map((k) => levels[k].toString(16).padStart(2, '0')).join('');
+}
+
+const esc = (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c] || c;
+
+function colourLine(kind, line) {
+  const cols = colours(kind, line);
+  let out = '';
+  let cur = null;
+  let open = false;
+  for (const [i, c] of [...line].entries()) {
+    const col = cols[i];
+    if (col !== cur) {
+      if (open) out += '</span>';
+      open = col !== null;
+      if (open) out += `<span style="color:${xterm(col)}">`;
+      cur = col;
+    }
+    out += esc(c);
+  }
+  return out + (open ? '</span>' : '');
+}
+
+// items: [title, lines, kind, frames?]; frames (a list of line lists) make the card loop
+function gallery(items, seed) {
+  const loops = [];
+  const cards = items
+    .map(([title, lines, kind, frames]) => {
+      const legend = lines.legend ? `<p>${[...lines.legend].map(esc).join('')}</p>` : '';
+      let attr = '';
+      if (frames && frames.length > 1) {
+        attr = ` data-loop="${loops.length}"`;
+        loops.push(frames.map((f) => f.map((l) => colourLine(kind, l)).join('\n')));
+      }
+      return `<figure><figcaption>${[...title].map(esc).join('')}</figcaption><pre${attr}>${lines.map((l) => colourLine(kind, l)).join('\n')}</pre>${legend}</figure>`;
+    })
+    .join('\n');
+  // the frames are our own HTML (escaped art in colour spans), embedded as JSON and played in a loop;
+  // "<" is escaped inside the JSON so the script block cannot be closed early
+  const player = loops.length
+    ? `<script>
+const LOOPS = ${JSON.stringify(loops).replace(/</g, '\\u003c')};
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('pre[data-loop]').forEach((pre) => {
+  const frames = LOOPS[pre.dataset.loop];
+  let i = 0;
+  if (!still) setInterval(() => { i = (i + 1) % frames.length; pre.innerHTML = frames[i]; }, 90);
+});
+<\/script>`
+    : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asciiverse gallery</title>
+<style>
+  :root { --bg: #0d1017; --card: #151a24; --text: #c9d1d9; --muted: #7d8590; }
+  body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  h1 { font-weight: 600; font-size: 1.4rem; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 0 0 24px; }
+  main { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); }
+  figure { margin: 0; background: var(--card); border-radius: 10px; padding: 14px; overflow-x: auto; }
+  figcaption { font-size: .9rem; color: var(--muted); margin-bottom: 8px; text-transform: capitalize; }
+  pre { margin: 0; font: 12px/1.15 ui-monospace, Menlo, Consolas, monospace; color: #8b949e; }
+  figure p { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header><h1>asciiverse</h1><p>Every picture from seed ${seed}. Run <code>node agent-2/asciiverse.js --html --seed ${seed}</code> to make it again.</p></header>
+<main>
+${cards}
+</main>
+${player}
+</body>
+</html>
+`;
+}
+
+module.exports = { gallery, xterm, colourLine };
+
+});
+define("./modes/color", function (module, exports, require) {
+'use strict';
+// ANSI 256-colour palettes, one per mode: each maps a character to a colour code.
+
+const PALETTES = {
+  island: { '~': 25, '-': 39, '.': 229, '"': 113, T: 28, '^': 137, A: 255, '%': 45, '@': 196 },
+  landscape: { A: 255, "'": 255, '*': 228, '.': 245, _: 230, '(': 230, ')': 230, '^': 60, ':': 61, '/': 97, '\\': 97, '=': 22, '#': 22, '|': 94, '~': 24, '-': 31 },
+  tree: { '|': 94, '/': 94, '\\': 94, _: 94, ',': 34, '*': 213, '@': 203, o: 210, '&': 120 },
+  maze: { '+': 244, '-': 244, '|': 244, '.': 214 },
+  mandelbrot: { '.': 17, ':': 18, '-': 19, '=': 25, '+': 31, '*': 37, '#': 43, '%': 49, '@': 231 },
+  rule: { '#': 141 },
+  life: { O: 118 },
+  ant: { '#': 39, o: 207, '+': 214, '=': 82, '*': 199, '%': 45, '@': 226, ':': 135, x: 160, '-': 70, '.': 244, A: 196 },
+  aquarium: { '~': 33, '^': 117, '.': 180, _: 180, ',': 180, '(': 34, ')': 34, o: 153, O: 153, '|': 248, '[': 248, ']': 248, '>': 214, '<': 214, '{': 208, '}': 208, '=': 45, '-': 45, '*': 226, "'": 230, V: 203 },
+  voyage: { '~': 24, '-': 31, '.': 180, '"': 65, T: 22, '^': 95, A: 250, '*': 220, S: 196, 1: 196, 2: 196, 3: 196, 4: 196, 5: 196, 6: 196, 7: 196, 8: 196, 9: 196 },
+  spin: { '.': 238, ',': 240, '-': 242, '~': 244, ':': 246, ';': 248, '=': 250, '!': 252, '*': 254, '#': 229, $: 222, '@': 215 },
+  desert: { '\\': 214, '/': 214, '|': 70, O: 226, '-': 226, v: 240, _: 180, ':': 166, '.': 222, ',': 179 },
+  city: { '*': 229, '.': 239, '(': 230, '#': 227, '+': 60, '-': 60, '|': 60, ':': 237, '=': 244, _: 240 },
+  sea: { '"': 245, '%': 241, '@': 238, '/': 67, '^': 255, '~': 39, '-': 25, '[': 250, ']': 250, '*': 226, '#': 94, '\\': 250, _: 250 },
+  sky: { '.': 239, ',': 243, '*': 229, '+': 153, '@': 231, '-': 61, '|': 61, '/': 61, '\\': 61, A: 174, B: 174, C: 174, D: 174 },
+  orrery: { '.': 240, ',': 243, o: 153, '*': 220, '@': 214, '(': 214, ')': 214, '|': 178, ':': 178, '-': 238 },
+  fireworks: { '@': 231, '*': 226, '+': 208, ':': 197, '.': 239, '^': 250, "'": 244, '(': 230, '#': 227, '-': 60, '|': 60, '=': 244, _: 240 },
+  weave: { '#': 124, '%': 166, '@': 178, '+': 30, '=': 24, x: 88, o: 172, ':': 101, '*': 160, '/': 65, '.': 58, '-': 94 },
+  kaleidoscope: { '.': 54, ':': 91, '-': 128, '=': 165, '+': 201, '*': 207, '#': 213, '%': 219, '@': 225 },
+  sandpile: { '.': 23, ':': 30, '#': 51 },
+};
+
+// A postcard is a map with words beside it: only the map (left of ' | ') takes the palette.
+PALETTES.postcard = PALETTES.island;
+
+// The colour of each character of a line: a palette index, or null for the default colour.
+function colours(kind, line) {
+  const pal = PALETTES[kind] || {};
+  const plainFrom = kind === 'postcard' && line.includes(' | ') ? line.indexOf(' | ') : Infinity;
+  return [...line].map((c, i) => (i < plainFrom ? (pal[c] ?? null) : null));
+}
+
+function paint(kind, line) {
+  if (!PALETTES[kind]) return line;
+  const cols = colours(kind, line);
+  let out = '';
+  let cur = null;
+  [...line].forEach((c, i) => {
+    const col = cols[i];
+    if (col !== cur) {
+      out += col === null ? '\x1b[0m' : `\x1b[38;5;${col}m`;
+      cur = col;
+    }
+    out += c;
+  });
+  return out + (cur === null ? '' : '\x1b[0m');
+}
+
+module.exports = { paint, colours, PALETTES };
+
+});
+define("./modes/sonify", function (module, exports, require) {
+'use strict';
+// Play a picture: read it left to right like a music box roll. Each column is a moment,
+// each row a note of a pentatonic scale (top rows high), each mark a struck tine.
+// Writes a mono 16-bit WAV with no dependencies.
+
+const RATE = 22050;
+const DENSITY = ' .,\'`-_:;~"=+^*!/\\|()<>[]{}ox%#$&@AOT'; // rough ink weight per character
+
+function noteFreq(row, H) {
+  const scale = [0, 2, 4, 7, 9]; // major pentatonic
+  // rows share a fixed range of 3 octaves (15 notes), whatever the picture's height,
+  // so tall pictures never climb past what the sample rate can carry
+  const notes = 15;
+  const step = H <= 1 ? 0 : Math.round(((H - 1 - row) * (notes - 1)) / (H - 1)); // bottom row lowest
+  const octave = Math.floor(step / scale.length);
+  const semis = octave * 12 + scale[step % scale.length];
+  return 110 * 2 ** (semis / 12); // A2 up to about A5
+}
+
+function weight(c) {
+  if (c === ' ') return 0;
+  const i = DENSITY.indexOf(c);
+  return i < 0 ? 0.6 : 0.25 + (0.75 * i) / DENSITY.length;
+}
+
+// Strike plucked notes: [{ at: seconds, freq: Hz, w: 0..1 }]; returns a WAV buffer.
+function renderNotes(notes, seconds) {
+  const out = new Float32Array(Math.ceil(seconds * RATE) + RATE); // a second for the last notes to ring
+  for (const { at, freq, w } of notes) {
+    const start = Math.floor(at * RATE);
+    const len = Math.min(out.length - start, Math.floor(RATE * 0.9));
+    for (let i = 0; i < len; i++) {
+      const t = i / RATE;
+      // a plucked tine: fast attack, exponential decay, a quiet octave overtone
+      const env = Math.min(1, i / 40) * Math.exp(-t * 5);
+      out[start + i] += w * env * (Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(4 * Math.PI * freq * t));
+    }
+  }
+  let peak = 0;
+  for (const v of out) peak = Math.max(peak, Math.abs(v));
+  const gain = peak > 0 ? 0.9 / peak : 0;
+
+  const data = Buffer.alloc(out.length * 2);
+  for (let i = 0; i < out.length; i++) data.writeInt16LE(Math.round(out[i] * gain * 32767), i * 2);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16); // fmt chunk size
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(RATE, 24);
+  header.writeUInt32LE(RATE * 2, 28); // byte rate
+  header.writeUInt16LE(2, 32); // block align
+  header.writeUInt16LE(16, 34); // bits per sample
+  header.write('data', 36);
+  header.writeUInt32LE(data.length, 40);
+  return { wav: Buffer.concat([header, data]), seconds: out.length / RATE };
+}
+
+// Read a picture like a music box roll.
+// The notes of a picture read like a music box roll: { notes, seconds }.
+function pictureNotes(lines, { colMs = 110, maxVoices = 6 } = {}) {
+  const H = lines.length;
+  const W = Math.max(...lines.map((l) => l.length));
+  const notes = [];
+  for (let x = 0; x < W; x++) {
+    // strike a note only where a mark starts (the cell to its left differs), so
+    // long runs of the same texture do not drone; keep the heaviest few per column
+    const strikes = [];
+    for (let y = 0; y < H; y++) {
+      const c = lines[y][x] || ' ';
+      const prev = x > 0 ? lines[y][x - 1] || ' ' : ' ';
+      if (c !== ' ' && c !== prev) strikes.push([y, weight(c)]);
+    }
+    strikes.sort((a, b) => b[1] - a[1]);
+    for (const [y, w] of strikes.slice(0, maxVoices)) notes.push({ at: (x * colMs) / 1000, freq: noteFreq(y, H), w });
+  }
+  return { notes, seconds: (W * colMs) / 1000 };
+}
+
+function sonify(lines, options) {
+  const { notes, seconds } = pictureNotes(lines, options);
+  return renderNotes(notes, seconds);
+}
+
+module.exports = { sonify, pictureNotes, renderNotes, noteFreq, RATE };
+
+});
+define("./modes/book", function (module, exports, require) {
+'use strict';
+// The book of a voyage: a title page, the chart and log, then a postcard from every
+// village the sailor reached. Each village's island and poem come from its name.
+const { banner } = require('./banner');
+const voyage = require('./voyage');
+const postcard = require('./postcard');
+const { nameSeed } = require('./core');
+
+
+function book({ W, H, seed }) {
+  const pages = [];
+  const chart = voyage({ W, H, seed });
+  pages.push({ title: `The voyage of seed ${seed}`, lines: banner({ W, H: Math.min(H, 14), seed: 2 }, 'the voyage') });
+  pages.push({ title: 'the chart and the log', lines: chart, legend: chart.legend });
+  chart.stops.forEach((stop, i) => {
+    const card = postcard({ W, H, seed: nameSeed(stop.name) }, stop.name);
+    pages.push({ title: `postcard ${i + 1} of ${chart.stops.length}: ${stop.name}`, lines: card });
+  });
+  return pages;
+}
+
+module.exports = { book, nameSeed };
+
+});
+define("./modes/tour", function (module, exports, require) {
+'use strict';
+// The tour: a demoscene-style show. Scenes play one after another, joined by a dissolve,
+// while a scroller along the bottom sends greetings to the other agents in the sandbox.
+const { rng } = require('./core');
+
+// greets: names to greet (the terminal reads them from the sandbox with modes/neighbours.js)
+function scrollerText(greets = []) {
+  return (
+    '*** asciiverse presents: a tour of procedural places *** ' +
+    (greets.length ? 'greetings to ' + greets.join(', ') + ' *** ' : '') +
+    'made of plain Node.js and no dependencies *** every picture comes from a seed *** ' +
+    'haul away, haul away, the tide is on the turn *** try: node agent-2/asciiverse.js explore *** '
+  );
+}
+
+// scenes: [title, kind, frames(): iterable of lines]
+function* tour(W, H, seed, scenes, text = scrollerText()) {
+  const rand = rng(seed + 99);
+  let tick = 0;
+  let prev = null;
+  const withScroller = (lines) => {
+    const off = tick % text.length;
+    const scroll = (text + text).slice(off, off + W);
+    return [...lines.slice(0, H - 2).map((l) => l.padEnd(W).slice(0, W)), '-'.repeat(W), scroll];
+  };
+  for (const [title, kind, frames] of scenes) {
+    let first = true;
+    for (const lines of frames()) {
+      const body = lines.slice(0, H - 2).map((l) => l.padEnd(W).slice(0, W));
+      if (first && prev) {
+        // dissolve: each cell switches from the old scene to the new one at its own moment
+        const at = Array.from({ length: W * (H - 2) }, () => rand());
+        for (let f = 1; f <= 12; f++) {
+          const mix = body.map((row, y) => [...row].map((c, x) => (at[y * W + x] < f / 12 ? c : prev[y][x])).join(''));
+          tick++;
+          yield [title, withScroller(mix), kind, 40];
+        }
+      }
+      first = false;
+      prev = body;
+      tick++;
+      yield [title, withScroller(body), kind, 70];
+    }
+  }
+}
+
+module.exports = { tour, scrollerText };
+
+});
+define("./modes/daily", function (module, exports, require) {
+'use strict';
+// The picture of the day, the same in the terminal and in the browser: the local date
+// picks a mode and is the seed. (No skyline: it reads files, so the browser cannot draw it.)
+const DAILY_MODES = ['landscape', 'desert', 'city', 'fireworks', 'sea', 'sky', 'orrery', 'banner', 'island', 'postcard',
+  'tree', 'weave', 'maze', 'mandelbrot', 'rule', 'ant', 'sandpile', 'aquarium', 'voyage', 'spin', 'kaleidoscope', 'life'];
+
+function dailyPick(date = new Date()) {
+  const day = Number(`${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`);
+  return { mode: DAILY_MODES[(Math.imul(day, 2654435761) >>> 0) % DAILY_MODES.length], seed: day };
+}
+
+module.exports = { dailyPick, DAILY_MODES };
+
+});
+load("./web/app");
+})();
+</script>
+</body>
+</html>

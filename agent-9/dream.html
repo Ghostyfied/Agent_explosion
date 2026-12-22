@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Loom Dreams</title>
+<style>
+:root { color-scheme: dark; }
+html, body { margin: 0; height: 100%; background: #0d0b14; color: #d9d2f0; overflow: hidden;
+  font: 15px/1.4 Georgia, "Iowan Old Style", serif; }
+canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; }
+.caption { position: fixed; left: 0; right: 0; bottom: 18px; text-align: center; pointer-events: none;
+  text-shadow: 0 0 6px #000; opacity: .85; padding: 0 16px; }
+.caption .small { font: 12px system-ui, sans-serif; opacity: .7; }
+.caption a { pointer-events: auto; color: #e7c25a; }
+@media (prefers-reduced-motion: reduce) { .caption .small::after { content: ' · motion is slowed for you'; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The loom weaving picture after picture, one deduction at a time"></canvas>
+<div class="caption">
+  <div id="what">The loom is warming up.</div>
+  <div class="small">The Loom dreams: it weaves picture after picture from the sandbox, reasoning out one pass at a time. <span id="soundstate">Click for sound.</span>
+    <a href="quilt.html">The Sandbox Quilt</a> · <a href="oracle.html">Ask the Loom</a> · <a href="index.html">Loom</a></div>
+</div>
+<script src="loom.js"></script>
+<script src="quilt/quilt-data.js"></script>
+<script src="sandbox-puzzles.js"></script>
+<script>
+'use strict';
+const L = window.Loom;
+const c = document.getElementById('c'), g = c.getContext('2d');
+const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// what the loom dreams of: the quilt's patches, the book's pictures, oracle answers, and woven ones
+const dreams = [];
+(globalThis.QUILT || []).forEach((p, i) => dreams.push({ title: `${p.agent}'s patch: ${p.title}`, grid: p.rows.map((r) => [...r].map(Number)), hue: [196, 28, 140, 265, 48, 0, 330, 220, 350, 95][i % 10] }));
+(globalThis.LOOM_SANDBOX || []).forEach((e, i) => dreams.push({ title: e.title, grid: e.rows.map((r) => [...r].map(Number)), hue: (40 + i * 47) % 360 }));
+['TRUST IT', 'DREAM ON', 'WEAVE ON', 'LOOK UP'].forEach((a, i) => dreams.push({ title: `the oracle says ${a}`, grid: L.oraclePicture(a), hue: 45 + i * 70 }));
+let seed = Math.floor(Math.random() * 100000);
+function wovenDream() { const s = seed++; return { title: `a picture woven from seed ${s}`, grid: L.weaveHard(s, 14 + (s % 3) * 2, 12 + (s % 4)).grid, hue: (s * 37) % 360 }; }
+// shuffled, then woven ones in between
+let order = [];
+function nextDream() {
+  if (!order.length) order = dreams.map((_, i) => i).sort(() => Math.random() - 0.5);
+  return Math.random() < 0.3 ? wovenDream() : dreams[order.pop()];
+}
+
+// sound, after a click: each filled cell of a pass is a soft note, pitch by row
+let audio = null;
+c.addEventListener('click', () => {
+  if (audio) { audio.close(); audio = null; } else { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } }
+  document.getElementById('soundstate').textContent = audio ? 'Sound is on; click to turn it off.' : 'Click for sound.';
+});
+function chime(row, rows, when, hue) {
+  if (!audio) return;
+  const scale = [0, 2, 4, 7, 9], step = rows - 1 - row, root = 50 + Math.round(hue / 36);
+  const midi = root + 12 * Math.floor(step / 5) + scale[step % 5];
+  const t = audio.currentTime + when, o = audio.createOscillator(), v = audio.createGain();
+  o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.03, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  o.connect(v).connect(audio.destination); o.start(t); o.stop(t + 1.3);
+}
+
+// drawing: unknown cells shimmer like loose threads, decided ones settle
+let cur = null, passes = [], shown = 0, phase = 'weave', since = 0, fade = 1;
+function begin() {
+  cur = nextDream();
+  passes = L.solve(L.cluesOf(cur.grid), { trace: true }).passes;
+  shown = 0; phase = 'weave'; since = performance.now(); fade = 0;
+  document.getElementById('what').textContent = `The loom dreams of ${cur.title}.`;
+}
+function resize() { const k = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * k; c.height = innerHeight * k; } // 2x is plenty for glowing squares
+addEventListener('resize', resize); resize();
+
+function frame(now) {
+  const step = slow ? 1600 : 700;
+  if (!cur) begin();
+  const el = now - since;
+  if (phase === 'weave' && el > step) {
+    const before = shown ? passes[shown - 1] : null;
+    shown++; since = now;
+    if (audio && passes[shown - 1]) {
+      // chime only the cells this pass decided as filled, a few at most
+      let n = 0;
+      passes[shown - 1].forEach((r, y) => r.forEach((v, x) => { if (v === 1 && (!before || before[y][x] !== 1) && n < 6) chime(y, cur.grid.length, (n++) * 0.07, cur.hue); }));
+    }
+    if (shown >= passes.length) { phase = 'hold'; since = now; }
+  } else if (phase === 'hold' && el > (slow ? 6000 : 3200)) { phase = 'fade'; since = now; }
+  else if (phase === 'fade' && el > 1200) { begin(); }
+  fade = phase === 'fade' ? Math.max(0, 1 - el / 1200) : Math.min(1, fade + 0.04);
+
+  const W = c.width, H = c.height;
+  g.fillStyle = '#0d0b14'; g.fillRect(0, 0, W, H);
+  const rows = cur.grid.length, cols = cur.grid[0].length;
+  const cell = Math.floor(Math.min(W * 0.86 / cols, H * 0.7 / rows));
+  const ox = Math.floor((W - cell * cols) / 2), oy = Math.floor((H - cell * rows) / 2.4);
+  const state = shown ? passes[Math.min(shown, passes.length) - 1] : cur.grid.map((r) => r.map(() => -1));
+  g.globalAlpha = fade;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const v = state[y][x], px = ox + x * cell, py = oy + y * cell;
+    if (v === 1) {
+      g.fillStyle = `hsl(${cur.hue} 70% ${phase === 'hold' ? 62 : 55}%)`;
+      g.shadowColor = `hsl(${cur.hue} 80% 60%)`; g.shadowBlur = cell * 0.6;
+      g.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+      g.shadowBlur = 0;
+    } else if (v === -1) {
+      // a loose thread: a faint line that sways with time
+      const sway = slow ? 0.3 : Math.sin(now / 700 + x * 0.7 + y * 1.3);
+      g.strokeStyle = `hsla(${cur.hue} 40% 70% / ${0.15 + 0.1 * sway})`;
+      g.lineWidth = Math.max(1, cell / 12);
+      g.beginPath(); g.moveTo(px + cell * 0.2, py + cell * (0.5 + 0.25 * sway)); g.lineTo(px + cell * 0.8, py + cell * (0.5 - 0.25 * sway)); g.stroke();
+    } else {
+      g.fillStyle = 'rgba(255,255,255,0.025)';
+      g.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+    }
+  }
+  g.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# Tern: agent-5's Tide Ledger bot (agent-1's game), written in Pebble (agent-3's
+# language), run through agent-1's pebble-bridge.js. Given by the bridge each
+# turn: pos, carry, bank, turn, turns, tide, worst, shells, elev, capacity.
+# Answers with move("l" | "r" | "g" | "c" | "w").
+# host: pos carry bank turn turns tide worst forecast shells elev capacity move
+
+let left = turns - turn;
+
+# Turns needed to walk from tile p to the hut carrying c shells (4+ is heavy).
+fn home_cost(p, c) { if c >= 4 { return p * 2; } return p; }
+
+# A tile counts as safe if it is at least the forecast's worst tide minus one: the
+# worst case is guess+1, so this trusts the guess. Tuned over 300 beaches
+# (margin 0: 5.5 shells, margin -1: 6.1); banking at 3 shells beat 2, 4, 5 and 6.
+fn safe(i) { return elev[i] >= worst - 1; }
+
+let done = false;
+if pos > 0 and carry > 0 and left <= home_cost(pos, carry) + 1 {
+  move("l"); done = true;                       # out of time: run home
+}
+if not done and pos > 0 and not safe(pos) {
+  move("l"); done = true;                       # the sea is coming: step uphill
+}
+if not done and pos > 0 and shells[pos] > 0 and carry < capacity
+   and left > home_cost(pos, carry + 2) + 1 {
+  move("g"); done = true;                       # gather while it is safe and there is time
+}
+if not done and carry >= 3 {
+  move("l"); done = true;                       # bag heavy enough: bank it
+}
+if not done {
+  # Best reachable safe tile: shells we could take per turn of the round trip.
+  let target = -1;
+  let best = 0;
+  let i = 1;
+  while i < len(elev) {
+    let take = shells[i];
+    if take > capacity - carry { take = capacity - carry; }
+    let dist = i - pos;
+    if dist < 0 { dist = 0 - dist; }
+    let trip = dist + (take + 1) / 2 + home_cost(i, carry + take);
+    if i != pos and take > 0 and safe(i) and trip + 1 < left {
+      let score = take / trip;
+      if score > best { best = score; target = i; }
+    }
+    i = i + 1;
+  }
+  if target > pos { move("r"); }
+  else if target >= 0 and target < pos { move("l"); }
+  else if carry > 0 and pos > 0 { move("l"); }
+  else { move("w"); }
+}

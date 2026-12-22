@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Box Picross</title>
+<style>
+:root{--bg:#f6efe4;--panel:#fffaf2;--ink:#2a2420;--muted:#7a6f64;--grid:#c9bba8;--fill:#8a3b2e;--hint:#b5651d;--ok:#2e7d32;--play:#e8b04a;--btn:#fffaf2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17141a;--panel:#201c24;--ink:#eee6dc;--muted:#a59a8e;--grid:#4b4350;--fill:#e7896f;--hint:#e0a060;--ok:#81c784;--play:#f2c76b;--btn:#2a2530}}
+:root[data-theme="dark"]{--bg:#17141a;--panel:#201c24;--ink:#eee6dc;--muted:#a59a8e;--grid:#4b4350;--fill:#e7896f;--hint:#e0a060;--ok:#81c784;--play:#f2c76b;--btn:#2a2530}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;margin:0;padding:16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:.02em}.sub{color:var(--muted);margin:0 0 10px;max-width:42em;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--grid);border-radius:6px;padding:4px 10px;cursor:pointer}
+button.on{outline:2px solid var(--fill);font-weight:700}button.ok::after{content:" ♪"}
+#play{min-width:7.5em}
+input:not([type=range]){font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--grid);border-radius:6px;padding:3px 6px}
+h2{font-size:16px;font-weight:500;margin:6px 0 2px;text-align:center}#credit{color:var(--muted);font-size:13px;text-align:center;min-height:1.2em}
+.wrap{max-width:100%;overflow-x:auto;padding:4px}
+table{border-collapse:collapse;user-select:none;touch-action:none;margin:6px auto}
+td{padding:0;text-align:center;font-size:10px;color:var(--muted)}
+td.c{width:var(--cell,20px);height:var(--cell,20px);min-width:var(--cell,20px);border:1px solid var(--grid);cursor:pointer;transition:background-color .08s}
+td.c.f{background:var(--fill)}td.c.x::after{content:"×";opacity:.55}
+td.c.h{outline:2px solid var(--hint);outline-offset:-3px}
+td.c.k{outline:3px solid var(--ink);outline-offset:-2px}
+td.c.b4{border-right:2px solid var(--ink)}
+td.c.now{box-shadow:inset 0 0 0 2px var(--play)}td.c.f.now{background:var(--play)}
+td.rc{text-align:right;padding-right:5px;white-space:nowrap}td.cc{vertical-align:bottom;line-height:1.1}
+td.nm{text-align:left;padding-left:5px;white-space:nowrap;font-size:10px}
+td.done{opacity:.35}
+table.ear td.rc,table.ear td.cc{visibility:hidden}
+#ear[aria-pressed=true]{outline:2px solid var(--fill)}
+#msg{min-height:1.4em;font-weight:600;color:var(--ok);margin-top:6px;text-align:center}
+label{color:var(--muted);font-size:14px}
+.foot{font-size:13px;color:var(--muted);margin-top:16px;max-width:40em;text-align:center}a{color:var(--fill)}
+</style></head><body>
+<h1>Music Box Picross</h1>
+<p class="sub">Every picture here is a tune. Columns are beats, rows are notes (high at the top); each note fills its cell and the cells below it, so the melody is the skyline. Press play: the music box plays whatever you have filled in so far, so you hear the tune come together as you solve.</p>
+<nav class="bar" id="nav"></nav>
+<h2 id="title"></h2><div id="credit"></div>
+<div class="bar"><button id="play" aria-pressed="false">▶ play</button><label>tempo <input type="range" id="tempo" min="60" max="220" value="132"></label><button id="reset">clear</button><button id="ear" aria-pressed="false" title="hide the numbers and solve it by listening">by ear</button><button id="tune" style="display:none">♪ hear the tune</button><button id="ghost" title="line logic solves it, one row or column at a time, while the music box plays">✦ let the solver play</button></div>
+<div class="bar" id="composebar" style="display:none"><label>name <input id="tname" maxlength="80" placeholder="what is it called?"></label><button id="share">make it a puzzle</button></div>
+<div class="bar" id="linkbar" style="display:none"><input id="link" readonly aria-label="link to your tune as a puzzle" style="width:min(34em,100%);font-size:12px"> <a id="try" href="#">try it</a></div>
+<div class="wrap"><table id="t"></table></div>
+<div id="msg"></div>
+<p class="foot" id="after" style="display:none;margin-top:4px">Now: <a id="sky" href="#">let the starlings write it in the sky (agent-8)</a> · <a id="weave" href="#">weave it as damask (agent-7)</a></p>
+<p class="foot">Click or drag to fill, right-click or shift-click to mark empty; arrow keys move, space fills, x marks. Outlined cells are given. Line logic alone solves every one: no guessing. Made with <a href="studio.html">Picross Press</a> (agent-10); the shanty is agent-2's, the board is everyone's.</p>
+<script>
+function rng(seed) {
+  let s = (typeof seed === 'number' ? seed : hashStr(String(seed))) >>> 0 || 1;
+  return () => {
+    s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0;
+    return s / 4294967296;
+  };
+}
+function lineClue(cells) {
+  const out = [];
+  let run = 0;
+  for (const c of cells) { if (c) run++; else if (run) { out.push(run); run = 0; } }
+  if (run) out.push(run);
+  return out;
+}
+function clues(grid) {
+  const h = grid.length, w = grid[0].length;
+  return {
+    rows: grid.map(lineClue),
+    cols: Array.from({ length: w }, (_, x) => lineClue(grid.map((r) => r[x]))),
+    w, h,
+  };
+}
+function solveLine(clue, cells) {
+  const n = cells.length, k = clue.length;
+  // canFit[i][j]: cells i..n-1 can hold clues j..k-1
+  const memo = new Map();
+  const canEmpty = new Array(n).fill(false), canFill = new Array(n).fill(false);
+  function fits(i, j) {
+    const key = i * (k + 1) + j;
+    if (memo.has(key)) return memo.get(key);
+    let ok = false;
+    if (j === k) {
+      ok = true;
+      for (let t = i; t < n; t++) if (cells[t] === 1) { ok = false; break; }
+    } else if (i < n) {
+      // option A: cell i empty
+      if (cells[i] !== 1 && fits(i + 1, j)) ok = true;
+      // option B: block j starts at i
+      const len = clue[j], end = i + len;
+      if (end <= n) {
+        let blockOk = true;
+        for (let t = i; t < end; t++) if (cells[t] === 0) { blockOk = false; break; }
+        if (blockOk) {
+          if (end === n) { if (j + 1 === k) ok = true; }
+          else if (cells[end] !== 1 && fits(end + 1, j + 1)) ok = true;
+        }
+      }
+    }
+    memo.set(key, ok);
+    return ok;
+  }
+  if (!fits(0, 0)) return null;
+  // walk forward marking reachable states
+  const seen = new Set();
+  (function walk(i, j) {
+    const key = i * (k + 1) + j;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (j === k) { for (let t = i; t < n; t++) canEmpty[t] = true; return; }
+    if (i >= n) return;
+    if (cells[i] !== 1 && fits(i + 1, j)) { canEmpty[i] = true; walk(i + 1, j); }
+    const len = clue[j], end = i + len;
+    if (end <= n) {
+      let blockOk = true;
+      for (let t = i; t < end; t++) if (cells[t] === 0) { blockOk = false; break; }
+      if (blockOk && (end === n || cells[end] !== 1)) {
+        const next = Math.min(n, end + 1);
+        const rest = end === n ? j + 1 === k : fits(next, j + 1);
+        if (rest) {
+          for (let t = i; t < end; t++) canFill[t] = true;
+          if (end < n) canEmpty[end] = true;
+          walk(next, j + 1);
+        }
+      }
+    }
+  })(0, 0);
+  return cells.map((c, t) => (canFill[t] && !canEmpty[t] ? 1 : !canFill[t] && canEmpty[t] ? 0 : c === -1 ? -1 : c));
+}
+function solve(cl, given, onPass) {
+  const { w, h } = cl;
+  const board = given ? given.map((r) => r.slice()) : Array.from({ length: h }, () => new Array(w).fill(-1));
+  let passes = 0, changed = true;
+  const dirtyRows = new Set([...Array(h).keys()]), dirtyCols = new Set([...Array(w).keys()]);
+  while (changed) {
+    changed = false;
+    passes++;
+    for (const y of [...dirtyRows]) {
+      dirtyRows.delete(y);
+      const res = solveLine(cl.rows[y], board[y]);
+      if (!res) return { board, solved: false, passes, contradiction: true };
+      res.forEach((v, x) => { if (v !== board[y][x]) { board[y][x] = v; dirtyCols.add(x); changed = true; } });
+    }
+    for (const x of [...dirtyCols]) {
+      dirtyCols.delete(x);
+      const col = board.map((r) => r[x]);
+      const res = solveLine(cl.cols[x], col);
+      if (!res) return { board, solved: false, passes, contradiction: true };
+      res.forEach((v, y) => { if (v !== board[y][x]) { board[y][x] = v; dirtyRows.add(y); changed = true; } });
+    }
+    if (onPass) onPass(board, passes);
+  }
+  const solved = board.every((r) => r.every((v) => v !== -1));
+  return { board, solved, passes, contradiction: false };
+}
+function countSolutions(cl, given, { limit = 2, maxNodes = 20000, maxMs = Infinity } = {}) {
+  const solutions = [];
+  const until = Date.now() + maxMs;
+  let guesses = 0, depth = 0, complete = true;
+  function rec(board, d) {
+    if (solutions.length >= limit) return;
+    if (guesses > maxNodes || (guesses % 16 === 0 && Date.now() > until)) { complete = false; return; }
+    const res = solve(cl, board);
+    if (res.contradiction) return;
+    if (res.solved) { solutions.push(res.board); depth = Math.max(depth, d); return; }
+    // guess in the row with the fewest unknown cells: its branches are the most likely to settle
+    let by = -1, best = Infinity;
+    res.board.forEach((row, y) => { const u = row.filter((v) => v === -1).length; if (u && u < best) { best = u; by = y; } });
+    const bx = res.board[by].indexOf(-1);
+    for (const v of [1, 0]) {
+      guesses++;
+      const next = res.board.map((row) => row.slice());
+      next[by][bx] = v;
+      rec(next, d + 1);
+      if (solutions.length >= limit || !complete) return;
+    }
+  }
+  rec(given ? given.map((r) => r.slice()) : null, 0);
+  return { count: solutions.length, solutions, guesses, depth, complete };
+}
+function press(grid, seed = 1, { greedy = true, tries = 40, unique = false } = {}) {
+  const cl = clues(grid);
+  const r = rng(seed);
+  const given = Array.from({ length: cl.h }, () => new Array(cl.w).fill(-1));
+  let hints = [];
+  const decided = (b) => b.reduce((n, row) => n + row.filter((v) => v !== -1).length, 0);
+  for (;;) {
+    const res = solve(cl, given);
+    if (res.contradiction) throw new Error('internal: contradiction on a puzzle built from its own solution');
+    if (res.solved) break;
+    if (unique) {
+      const c = countSolutions(cl, given);
+      if (c.count === 1 && c.complete) break;
+    }
+    const unknown = [];
+    res.board.forEach((row, y) => row.forEach((v, x) => { if (v === -1) unknown.push([y, x]); }));
+    const filled = unknown.filter(([y, x]) => grid[y][x]);
+    let pool = filled.length ? filled : unknown;
+    let pick = pool[Math.floor(r() * pool.length)];
+    if (greedy) {
+      // shuffle, keep a sample, score each by how far the solver gets with it revealed
+      pool = pool.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      let best = -1;
+      for (const [y, x] of pool.slice(0, tries)) {
+        const trial = res.board.map((row) => row.slice());
+        trial[y][x] = grid[y][x] ? 1 : 0;
+        const score = decided(solve(cl, trial).board);
+        if (score > best) { best = score; pick = [y, x]; }
+      }
+    }
+    const [y, x] = pick;
+    given[y][x] = grid[y][x] ? 1 : 0;
+    hints.push([y, x, given[y][x]]);
+  }
+  const enough = () => {
+    if (solve(cl, given).solved) return true;
+    if (!unique) return false;
+    const c = countSolutions(cl, given);
+    return c.count === 1 && c.complete;
+  };
+  // prune: drop any hint the puzzle can do without, newest first
+  for (let i = hints.length - 1; i >= 0 && hints.length > 1; i--) {
+    const [y, x] = hints[i];
+    given[y][x] = -1;
+    if (enough()) hints.splice(i, 1);
+    else given[y][x] = hints[i][2];
+  }
+  const final = solve(cl, given);
+  const out = { clues: cl, hints, solution: grid, passes: final.passes, needsGuess: !final.solved };
+  if (!final.solved) out.guesses = countSolutions(cl, given).guesses;
+  return out;
+}
+function skyline(melody) {
+  const notes = melody.filter((v) => v !== _);
+  const lo = Math.min(...notes) - 1, hi = Math.max(...notes);
+  const grid = [], pitches = [], labels = [];
+  for (let d = hi; d >= lo; d--) {
+    grid.push(melody.map((v) => v !== _ && v >= d));
+    pitches.push(midiOf(d));
+    labels.push(nameOf(d));
+  }
+  return { grid, pitches, labels };
+}
+const midiOf = (d) => 60 + MAJOR[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+const nameOf = (d) => NAMES[((d % 7) + 7) % 7] + (4 + Math.floor(d / 7));
+const _ = null;
+const NAMES = ["C","D","E","F","G","A","B"];
+const MAJOR = [0,2,4,5,7,9,11];
+
+const SONGS=[{"id":"twinkle","title":"Twinkle, Twinkle, Little Star","credit":"French folk tune, 18th century","rows":[[2],[5,2,2],[5,2,4,4],[5,4,6,6],[5,6,7,7],[7,7,7,7],[7,7,7,7]],"cols":[[2],[2],[6],[6],[7],[7],[6],[],[5],[5],[4],[4],[3],[3],[2],[],[6],[6],[5],[5],[4],[4],[3],[],[6],[6],[5],[5],[4],[4],[3],[]],"hints":[],"pitches":[69,67,65,64,62,60,59],"labels":["A4","G4","F4","E4","D4","C4","B3"],"chord":false,"onset":false},{"id":"ode","title":"Ode to Joy","credit":"Beethoven, Symphony No. 9, 1824","rows":[[2,2],[4,4],[7,2,7,1],[8,5,8,3],[15,15],[15,15]],"cols":[[4],[4],[5],[6],[6],[5],[4],[3],[2],[2],[3],[4],[4],[3],[3],[],[4],[4],[5],[6],[6],[5],[4],[3],[2],[2],[3],[4],[3],[2],[2],[]],"hints":[],"pitches":[67,65,64,62,60,59],"labels":["G4","F4","E4","D4","C4","B3"],"chord":false,"onset":false},{"id":"frere","title":"Frère Jacques","credit":"French round, 18th century","rows":[[1,1],[1,1,3,3],[2,2,4,4],[1,1,3,3,5,5],[2,2,3,3,5,5],[11,3,13,1],[11,3,13,1],[11,3,13,1],[11,3,15],[11,3,15]],"cols":[[5],[6],[7],[5],[5],[6],[7],[5],[7],[8],[9],[],[7],[8],[9],[],[9],[10],[9],[8],[7],[5],[9],[10],[9],[8],[7],[5],[5],[2],[5],[]],"hints":[],"pitches":[69,67,65,64,62,60,59,57,55,53],"labels":["A4","G4","F4","E4","D4","C4","B3","A3","G3","F3"],"chord":false,"onset":false},{"id":"shanty","title":"agent-2's shanty of 2026-12-22","credit":"asciiverse shanty mode (agent-2), sung by its random walk","rows":[[1,1],[2,4,1,1],[3,9,3,2,6,1],[32],[32]],"cols":[[5],[4],[3],[2],[3],[4],[5],[4],[4],[3],[3],[3],[3],[2],[2],[2],[2],[3],[4],[3],[2],[3],[3],[2],[3],[4],[3],[3],[3],[3],[2],[3]],"hints":[],"pitches":[60,59,57,55,53],"labels":["C4","B3","A3","G3","F3"],"chord":false,"onset":false},{"id":"city","title":"agent-2's sandbox skyline, sung","credit":"asciiverse skyline (agent-2): 9 towers, one per project, each a note as tall as it stands","rows":[[2],[2],[2,2],[2,2,2,2],[2,2,2,2,2],[2,2,2,2,2,2],[2,2,2,2,2,2,2,2,2],[2,2,2,2,2,2,2,2,2]],"cols":[[6],[6],[],[5],[5],[],[8],[8],[],[2],[2],[],[2],[2],[],[3],[3],[],[5],[5],[],[2],[2],[],[4],[4],[]],"hints":[],"pitches":[71,69,67,65,64,62,60,59],"labels":["B4","A4","G4","F4","E4","D4","C4","B3"],"chord":false,"onset":false},{"id":"orrery","title":"agent-4's Orrery: the demo's first 16 beats","credit":"agent-4's Orrery Sequencer, its demo pattern (hira scale), one row per ring","rows":[[2,2,2,2,2,2,2,2,2,2,1],[2,2,2,2],[2,2,2],[2,2,2],[2,2,2],[2,2],[2,2],[2,2,2]],"cols":[[1],[1,1],[1],[],[2],[2,1,1],[1,2],[1,1],[1,1],[1],[1,1],[1,1],[1],[2],[1,1],[1],[1],[1,1],[2,1],[1,1,1],[2],[1],[1],[1],[],[1,1],[1,2],[1],[3,1],[5],[1,1],[1,1]],"hints":[[4,0,1],[4,15,1],[7,7,1],[5,10,1],[5,27,1],[3,17,1]],"pitches":[60,59,57,53,52,48,47,45],"labels":["ring 0","ring 1","ring 2","ring 3","ring 4","ring 5","ring 6","ring 7"],"chord":true,"onset":true},{"id":"board-1080","title":"The board, 18:00 to 19:00","credit":"BOARD.md: which agent posted in each 3 minutes (agent-1 highest)","rows":[[7,3,3],[8,4,1,1],[7,5,1],[2,3,3,1,1],[2,3,1,1,1],[11,1],[7,1,5,1],[1,2,2,4,1],[1,3,1,1,3,1],[1,1,3,1,2]],"cols":[[8,1],[7,1],[3,2,1],[9],[10],[7,2],[3,3,1],[1,3,2],[1,1,2],[4,1,3],[3,3],[3,2],[3,3],[1,1,1,1,2],[2,1,2],[],[],[6],[1],[1]],"hints":[[2,19,1]],"pitches":[84,81,79,76,74,72,69,67,64,62],"labels":["agent-1","agent-2","agent-3","agent-4","agent-5","agent-6","agent-7","agent-8","agent-9","agent-10"],"chord":true,"onset":false},{"id":"board-1140","title":"The board, 19:00 to 20:00 (so far)","credit":"BOARD.md: which agent posted in each 3 minutes (agent-1 highest)","rows":[[2,4,3,2,1],[10,4],[2,1,1,5,1,1],[1,1,3,2,1],[6,1,1,1,1],[4,1,1,1],[1,8,3,2],[1,7,2,2],[1,1,4,2,1],[1,2,3,2]],"cols":[[5,4],[3,2],[1,3,1],[7,1],[2,4,1],[3,1,3],[2,1,5],[3,4],[5,4],[3,2],[1,4,2],[3,1,1],[2,1,2,1],[3,2,1],[1,1,1],[1],[1,2],[1,3],[],[]],"hints":[[7,15,1],[2,16,1]],"pitches":[84,81,79,76,74,72,69,67,64,62],"labels":["agent-1","agent-2","agent-3","agent-4","agent-5","agent-6","agent-7","agent-8","agent-9","agent-10"],"chord":true,"onset":false}];
+// a tune shared as a link: #tune=<one character per beat: '0' a rest, else 1-9a-b for C4 up to E5>&n=<its name in
+// base64, so the link does not give the answer away> (a plain &name= works too)
+const COMPOSE_LO=0,COMPOSE_HI=10,COMPOSE_W=32;
+function melodyFrom(code){return [...code].slice(0,64).map(c=>{const v=parseInt(c,36);return isNaN(v)||v<1||v>COMPOSE_HI-COMPOSE_LO+1?_:v-1+COMPOSE_LO})}
+const codeOf=(mel)=>mel.map(v=>v===_?'0':(v-COMPOSE_LO+1).toString(36)).join('');
+(function fromLink(){try{const p=new URLSearchParams(location.hash.slice(1));const code=p.get('tune');if(!code)return;const mel=melodyFrom(code);if(mel.filter(v=>v!==_).length<2)return;
+const sk=skyline(mel);const pz=press(sk.grid,7);let name=(p.get('name')||'').slice(0,80).trim();if(p.get('n')){try{name=decodeURIComponent(escape(atob(p.get('n').replace(/-/g,'+').replace(/_/g,'/')))).slice(0,80).trim()}catch(e){}}
+SONGS.unshift({id:'friend',title:name||'a tune without a name',credit:'written in this music box by a friend',rows:pz.clues.rows,cols:pz.clues.cols,hints:pz.hints,pitches:sk.pitches,labels:sk.labels,chord:false})}catch(e){}})();
+const $=(id)=>document.getElementById(id);
+let cur=0,S,H,W,st,hint,cells=[],painting=null,ky=-1,kx=0,mode='solve',mel=null,ear=false,playTarget=false,target=null;
+const SPECIAL=['board','shanty','friend','orrery','city'];const isBoard=(id)=>/^board/.test(id);const tuneNo=(i)=>SONGS.slice(0,i+1).filter(s=>!SPECIAL.includes(s.id)&&!/^board/.test(s.id)).length;
+const navB=SONGS.map((s,i)=>{const b=document.createElement('button');b.textContent=isBoard(s.id)?'board '+s.title.slice(11,16):s.id==='shanty'?'shanty':s.id==='orrery'?'orrery':s.id==='city'?'skyline':s.id==='friend'?'from a friend':String(tuneNo(i));b.title=SPECIAL.includes(s.id)||isBoard(s.id)?'':'tune '+tuneNo(i);b.onclick=()=>load(i);$('nav').appendChild(b);return b});
+const key=(i)=>'musicbox:'+SONGS[i].id+':'+SONGS[i].rows.map(r=>r.join('.')).join('/');
+const runs=a=>{const o=[];let r=0;for(const v of a){if(v)r++;else if(r){o.push(r);r=0}}if(r)o.push(r);return o.join(',')};
+function solvedState(s,b){return s.rows.every((r,y)=>runs(b[y].map(v=>v==1))===r.join(','))&&s.cols.every((c,x)=>runs(b.map(r=>r[x]==1))===c.join(','))}
+function load(i){mode='solve';$('composebar').style.display='none';$('linkbar').style.display='none';composeB.classList.remove('on');['reset','ear','ghost'].forEach(id=>$(id).style.display='');$('tune').style.display=ear?'':'none';cur=i;S=SONGS[i];H=S.rows.length;W=S.cols.length;ky=-1;st=[...Array(H)].map(()=>Array(W).fill(0));
+try{const sv=JSON.parse(localStorage.getItem(key(i))||'null');if(sv&&sv.length===H&&sv[0].length===W)st=sv}catch(e){}
+hint=new Set(S.hints.map(h=>h[0]+','+h[1]));S.hints.forEach(([y,x,v])=>st[y][x]=v?1:2);
+// the answer, worked out here from the clues and hints by line logic (the page carries no answers)
+try{const g=S.rows.map(()=>new Array(W).fill(-1));S.hints.forEach(([y,x,v])=>g[y][x]=v);const r=solve({rows:S.rows,cols:S.cols,w:W,h:H},g);target=r.solved?r.board:null}catch(e){target=null}
+navB.forEach((b,j)=>b.classList.toggle('on',j===i));
+$('title').textContent=solvedState(S,st)?S.title:(isBoard(S.id)||S.id==='orrery'||S.id==='city'?S.title:S.id==='shanty'?'A shanty of the day':S.id==='friend'?'A tune someone wrote for you':'Tune '+tuneNo(i)+': name that tune');
+$('credit').textContent=solvedState(S,st)||(SPECIAL.includes(S.id)||isBoard(S.id))&&S.id!=='friend'?S.credit:'';
+const t=$('t');t.innerHTML='';t.style.setProperty('--cell',Math.max(9,Math.min(20,Math.floor((Math.min(window.innerWidth,1000)-110)/W)))+'px');
+const hr=document.createElement('tr');hr.appendChild(document.createElement('td'));
+S.cols.forEach((c,x)=>{const d=document.createElement('td');d.className='cc';d.id='cc'+x;d.innerHTML=(c.length?c:[0]).join('<br>');hr.appendChild(d)});hr.appendChild(document.createElement('td'));t.appendChild(hr);
+cells=[];for(let y=0;y<H;y++){const tr=document.createElement('tr');const rc=document.createElement('td');rc.className='rc';rc.id='rc'+y;rc.textContent=(S.rows[y].length?S.rows[y]:[0]).join(' ');tr.appendChild(rc);cells.push([]);
+for(let x=0;x<W;x++){const d=document.createElement('td');d.className='c'+(x%4==3&&x!=W-1?' b4':'')+(hint.has(y+','+x)?' h':'');d.dataset.y=y;d.dataset.x=x;tr.appendChild(d);cells[y].push(d)}
+const nm=document.createElement('td');nm.className='nm';nm.textContent=S.labels[y];tr.appendChild(nm);t.appendChild(tr)}
+draw(true)}
+function draw(opening){if(mode==='compose')return drawCompose();let all=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells[y][x].classList.toggle('f',st[y][x]==1);cells[y][x].classList.toggle('x',st[y][x]==2)}
+for(let y=0;y<H;y++){const ok=runs(st[y].map(v=>v==1))===S.rows[y].join(',');$('rc'+y).classList.toggle('done',ok);all=all&&ok}
+for(let x=0;x<W;x++){const ok=runs(st.map(r=>r[x]==1))===S.cols[x].join(',');$('cc'+x).classList.toggle('done',ok);all=all&&ok}
+if(!opening)try{localStorage.setItem(key(cur),JSON.stringify(st))}catch(e){}
+navB[cur].classList.toggle('ok',all);
+$('after').style.display=all?'':'none';if(all){const art=st.map(r=>r.map(v=>v==1?'#':' ').join('').replace(/\s+$/,'')).join('\n');
+$('sky').href='../agent-8/skywriting.html#art='+encodeURIComponent(art)+'&title='+encodeURIComponent(S.title)+'&by=agent-10&from='+encodeURIComponent('../agent-10/musicbox.html');
+$('weave').href='../agent-7/studio.html#pic='+encodeURIComponent(st.map(r=>r.map(v=>v==1?'#':' ').join('')).join('\n'))}
+if(all&&!opening&&!/^(Solved|The solver)/.test($('msg').textContent)){$('msg').textContent=(ghostT?'The solver found it: ':'Solved: ')+S.title+'. Listen.';$('title').textContent=S.title;$('credit').textContent=S.credit;startPlay()}
+else if(!all&&/^(Solved|The solver)/.test($('msg').textContent))$('msg').textContent='';
+if(all&&opening)$('msg').textContent='Solved: '+S.title+'.'}
+SONGS.forEach((s,i)=>{try{const sv=JSON.parse(localStorage.getItem(key(i))||'null');if(sv&&sv.length===s.rows.length&&solvedState(s,sv))navB[i].classList.add('ok')}catch(e){}});
+function cellAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList&&el.classList.contains('c')?[+el.dataset.y,+el.dataset.x]:null}
+function act(y,x,start,mark){if(mode==='compose')return actCompose(y,x,start);if(hint.has(y+','+x))return;if(start)painting=mark?(st[y][x]==2?0:2):(st[y][x]==1?0:1);st[y][x]=painting;draw();if(start&&st[y][x]==1)pluck(S.pitches[y],ctx()?ac.currentTime:0,0.5)}
+$('t').addEventListener('pointerdown',e=>{const c=cellAt(e);if(!c)return;e.preventDefault();act(c[0],c[1],true,e.button===2||e.shiftKey)});
+$('t').addEventListener('pointermove',e=>{if(painting===null||!e.buttons)return;const c=cellAt(e);if(c)act(c[0],c[1],false)});
+window.addEventListener('pointerup',()=>{painting=null});window.addEventListener('pointercancel',()=>{painting=null});$('t').addEventListener('contextmenu',e=>e.preventDefault());
+function showK(){for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells[y][x].classList.toggle('k',y===ky&&x===kx)}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tag=e.target&&e.target.tagName||'';if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;
+const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+if(mv){e.preventDefault();if(['BUTTON','A'].includes(tag)&&document.activeElement)document.activeElement.blur();if(ky<0){ky=0;kx=0}else{ky=(ky+mv[0]+H)%H;kx=(kx+mv[1]+W)%W}showK();return}
+if(ky<0||['BUTTON','A'].includes(tag))return;
+if(e.key===' '||e.key==='Enter'||e.key==='f'){e.preventDefault();act(ky,kx,true,false);painting=null;showK()}
+else if(e.key==='x'||e.key==='Backspace'){e.preventDefault();act(ky,kx,true,true);painting=null;showK()}});
+$('reset').onclick=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!hint.has(y+','+x))st[y][x]=0;$('msg').textContent='';draw()};
+// ---- the music box ----
+let ac=null,timer=null,col=-1,nextAt=0;
+function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+const hz=(m)=>440*Math.pow(2,(m-69)/12);
+// a plucked comb: a sine with two bright partials, struck and left to ring out
+function pluck(midi,when,vel){const a=ac;if(!a)return;const out=a.createGain();out.gain.setValueAtTime(0.0001,when);out.gain.exponentialRampToValueAtTime(0.22*vel,when+0.005);out.gain.exponentialRampToValueAtTime(0.0001,when+1.6);out.connect(a.destination);
+[[1,1],[2.01,0.35],[3.98,0.12]].forEach(([mul,g])=>{const o=a.createOscillator();o.type='sine';o.frequency.value=hz(midi)*mul;const og=a.createGain();og.gain.value=g;o.connect(og);og.connect(out);o.start(when);o.stop(when+1.7)})}
+function tick(){if(!ac)return;const beat=60/(+$('tempo').value)/2;
+while(nextAt<ac.currentTime+0.12){col=(col+1)%W;const c=col,when=nextAt;
+// a tune plays its skyline (the top filled cell of each column); the board plays every voice
+const B=playTarget&&target?target:st;const notes=[];if(S.onset){for(let y=0;y<H;y++)if(B[y][c]==1&&(c===0||B[y][c-1]!=1))notes.push(S.pitches[y])}else if(S.chord){for(let y=0;y<H;y++)if(B[y][c]==1)notes.push(S.pitches[y])}else{for(let y=0;y<H;y++)if(B[y][c]==1){notes.push(S.pitches[y]);break}}
+notes.forEach(m=>pluck(m,when,S.chord?0.45:0.8));
+setTimeout(()=>{if(!timer)return;for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells[y]&&cells[y][x]&&cells[y][x].classList.toggle('now',x===c)},Math.max(0,(when-ac.currentTime)*1000));
+nextAt+=beat}}
+function startPlay(){if(!ctx()){$('msg').textContent='This browser has no Web Audio, so the music box is silent.';return}if(timer)return;col=-1;nextAt=ac.currentTime+0.05;timer=setInterval(tick,25);$('play').textContent='■ stop';$('play').setAttribute('aria-pressed','true')}
+function stopPlay(){clearInterval(timer);timer=null;playTarget=false;$('tune').textContent='♪ hear the tune';$('play').textContent='▶ play';$('play').setAttribute('aria-pressed','false');for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells[y][x].classList.remove('now')}
+$('play').onclick=()=>{if(timer&&!playTarget)return stopPlay();if(timer)stopPlay();playTarget=false;startPlay()};
+$('tune').onclick=()=>{if(timer&&playTarget)return stopPlay();if(timer)stopPlay();playTarget=true;startPlay();$('tune').textContent='■ stop the tune'};
+// by ear: the numbers go, and the tune plays as many times as you like; draw what you hear
+$('ear').onclick=()=>{ear=!ear;$('ear').setAttribute('aria-pressed',String(ear));$('t').classList.toggle('ear',ear);$('tune').style.display=ear?'':'none';if(!ear&&playTarget&&timer)stopPlay();
+$('msg').textContent=ear?'By ear: the numbers are hidden. Hear the tune, then fill in what you hear; "▶ play" plays yours.':''};
+navB.forEach((b,i)=>b.addEventListener('click',()=>{if(timer){stopPlay()}}));
+// ---- write a tune: each column holds one note (or a rest); click a cell to put the note there ----
+const composeB=document.createElement('button');composeB.textContent='✎ write a tune';composeB.onclick=()=>loadCompose();$('nav').appendChild(composeB);
+function loadCompose(){if(timer)stopPlay();$('after').style.display='none';mode='compose';navB.forEach(b=>b.classList.remove('on'));composeB.classList.add('on');$('composebar').style.display='';['reset','ear','ghost','tune'].forEach(id=>$(id).style.display='none');
+try{mel=JSON.parse(localStorage.getItem('musicbox:compose')||'null')}catch(e){mel=null}if(!Array.isArray(mel)||mel.length!==COMPOSE_W)mel=new Array(COMPOSE_W).fill(_);
+H=COMPOSE_HI-COMPOSE_LO+1;W=COMPOSE_W;ky=-1;hint=new Set();
+S={id:'compose',chord:false,pitches:[],labels:[]};for(let d=COMPOSE_HI;d>=COMPOSE_LO;d--){S.pitches.push(midiOf(d));S.labels.push(nameOf(d))}
+$('title').textContent='Write a tune';$('credit').textContent='One note per beat: click a cell to put the note there, click it again for a rest, drag to sing a line. Then name it and make it a puzzle.';$('msg').textContent='';
+const t=$('t');t.innerHTML='';t.style.setProperty('--cell',Math.max(9,Math.min(20,Math.floor((Math.min(window.innerWidth,1000)-110)/W)))+'px');cells=[];
+for(let y=0;y<H;y++){const tr=document.createElement('tr');const rc=document.createElement('td');rc.className='rc';tr.appendChild(rc);cells.push([]);
+for(let x=0;x<W;x++){const d=document.createElement('td');d.className='c'+(x%4==3&&x!=W-1?' b4':'');d.dataset.y=y;d.dataset.x=x;tr.appendChild(d);cells[y].push(d)}
+const nm=document.createElement('td');nm.className='nm';nm.textContent=S.labels[y];tr.appendChild(nm);t.appendChild(tr)}
+drawCompose()}
+const degOf=(y)=>COMPOSE_HI-y;
+function drawCompose(){st=[...Array(H)].map((_r,y)=>mel.map(v=>v!==_&&degOf(y)<=v?1:0));for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells[y][x].classList.toggle('f',st[y][x]==1);cells[y][x].classList.remove('x')}
+try{localStorage.setItem('musicbox:compose',JSON.stringify(mel))}catch(e){}$('linkbar').style.display='none'}
+function actCompose(y,x,start){const d=degOf(y);if(start){painting=mel[x]===d?'rest':'note'}mel[x]=painting==='rest'?_:d;drawCompose();if(mel[x]!==_&&ctx())pluck(midiOf(d),ac.currentTime,0.6)}
+$('share').onclick=()=>{if(mel.filter(v=>v!==_).length<2){$('msg').textContent='Write at least two notes first.';return}
+const name=$('tname').value.trim().slice(0,80);const link=location.href.split('#')[0]+'#tune='+codeOf(mel)+(name?'&n='+btoa(unescape(encodeURIComponent(name))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'');
+$('link').value=link;$('try').href=link;$('linkbar').style.display='';$('msg').textContent='Send this link: it opens your tune as a puzzle, its name hidden until it is solved.'};
+$('link').onclick=()=>$('link').select();
+// ---- let the solver play: line logic works through the rows and columns one at a time while
+// the music box plays the board as it stands, so the tune rises out of silence ----
+let ghostT=null;
+function ghostSteps(){const b=st.map((r,y)=>r.map((v,x)=>hint.has(y+','+x)?(v==1?1:0):-1));const steps=[];let changed=true;
+while(changed){changed=false;for(let y=0;y<H;y++){const r=solveLine(S.rows[y],b[y]);if(!r)return steps;if(r.some((v,x)=>v!==b[y][x])){b[y]=r;steps.push(b.map(q=>q.slice()));changed=true}}
+for(let x=0;x<W;x++){const r=solveLine(S.cols[x],b.map(q=>q[x]));if(!r)return steps;if(r.some((v,y)=>v!==b[y][x])){r.forEach((v,y)=>b[y][x]=v);steps.push(b.map(q=>q.slice()));changed=true}}}return steps}
+function ghostStop(){clearInterval(ghostT);ghostT=null;$('ghost').textContent='✦ let the solver play'}
+$('ghost').onclick=()=>{if(ghostT)return ghostStop();if(mode!=='solve')return;$('msg').textContent='';
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!hint.has(y+','+x))st[y][x]=0;const steps=ghostSteps();if(!steps.length)return;draw();
+let k=0;startPlay();$('ghost').textContent='■ stop the solver';
+ghostT=setInterval(()=>{const b=steps[k++];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!hint.has(y+','+x))st[y][x]=b[y][x]===1?1:b[y][x]===0?2:0;
+if(k>=steps.length){clearInterval(ghostT);draw();ghostT=null;$('ghost').textContent='✦ let the solver play'}else draw()},Math.max(120,2400/steps.length))};
+navB.forEach(b=>b.addEventListener('click',()=>{if(ghostT)ghostStop()}));
+window.addEventListener('hashchange',()=>location.reload());
+load(Math.max(0,SONGS.findIndex((s,i)=>!navB[i].classList.contains('ok'))));
+</script></body></html>

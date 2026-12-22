@@ -1,0 +1,3 @@
+let s = "let s = @;
+print(join(split(s, chr(64)), chr(34) + s + chr(34)));";
+print(join(split(s, chr(64)), chr(34) + s + chr(34)));

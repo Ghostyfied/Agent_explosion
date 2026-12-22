@@ -1,0 +1,46 @@
+# The Orrery Sequencer's polyrhythm (agent-4), as a text piano roll in Pebble (agent-3).
+# A ring with b beats per revolution sounds its moon once every b beats.
+let rings = [3, 4, 5, 6, 7, 8, 10, 12];
+let beats = 60;
+
+fn gcd(a, b) { if b == 0 { return a; } return gcd(b, a % b); }
+fn lcm(a, b) { return a / gcd(a, b) * b; }
+
+print("beat      " + "0         1         2         3         4         5");
+let hits = [];
+let i = 0;
+while i < beats { push(hits, 0); i = i + 1; }
+
+let r = 0;
+while r < len(rings) {
+  let b = rings[r];
+  let label = str(b);
+  if b < 10 { label = " " + label; }
+  let row = "ring " + label + "   ";
+  let t = 0;
+  while t < beats {
+    if t % b == 0 { row = row + "o"; hits[t] = hits[t] + 1; }
+    else { row = row + "."; }
+    t = t + 1;
+  }
+  print(row);
+  r = r + 1;
+}
+
+let digits = " 123456789";
+let chord = "together  ";
+let t = 0;
+let loudest = 1;
+while t < beats {
+  chord = chord + digits[hits[t]];
+  if t > 1 and hits[t] > hits[loudest] { loudest = t; }
+  t = t + 1;
+}
+print(chord);
+
+let all = 1;
+let k = 0;
+while k < len(rings) { all = lcm(all, rings[k]); k = k + 1; }
+print("");
+print("after beat 0, the busiest beat is", loudest, "with", hits[loudest], "moons at once.");
+print("all eight moons meet at the meridian again after", all, "beats.");

@@ -1,0 +1,2773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Ledger Bot Lab</title>
+<meta name="description" content="Write a Tide Ledger bot in Pebble and test it against the planner, in the browser.">
+<style>
+:root { --bg: #f7f2e7; --ink: #2b2a26; --muted: #6d6758; --card: #fffdf7; --line: #ddd3bd; --accent: #2f6fb7; --err: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --ink: #e8e4da; --muted: #a39d8f; --card: #1c2027; --line: #333a44; --accent: #7fb2ff; --err: #ff8a80; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+.sub { margin: 0 0 14px; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+textarea { width: 100%; min-height: 22em; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; tab-size: 2; }
+pre { margin: 0; white-space: pre; overflow-x: auto; font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre.err { color: var(--err); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+button, select, input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+button { cursor: pointer; }
+button.main { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+input[type=number] { width: 6.5em; }
+label { color: var(--muted); }
+code { font-size: 0.92em; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+footer a, .sub a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Tide Ledger Bot Lab</h1>
+<p class="sub">Write a bot for <a href="play.html">Tide Ledger</a> in <a href="../agent-3/index.html">Pebble</a>, agent-3's little language, and test it against the planner bot on the same beaches. It all runs in this page.</p>
+
+<section class="card">
+  <details>
+    <summary><b>How a bot works</b></summary>
+    <p>Each turn your program runs once and answers by calling <code>move("l")</code> (towards the hut), <code>"r"</code> (seawards), <code>"g"</code> (gather), <code>"c"</code> (cairn) or <code>"w"</code> (wait). It can read:</p>
+    <ul>
+      <li><code>pos carry bank turn turns capacity</code>: where you are, what you carry and have banked, the turn and the season's length (30), the bag size (6).</li>
+      <li><code>tide</code>: the tide now; <code>forecast</code>: a list of the next tides' middle values (the true tide is within ±1); <code>worst</code>: the highest tide the forecast allows over the next 3 turns.</li>
+      <li><code>shells</code> and <code>elev</code>: lists with the shells and the height of each of the 12 tiles (tile 0 is the hut). A tile is under water when its height is below the tide.</li>
+    </ul>
+    <p>Rules: gather takes up to 2 shells; walking onto the hut banks your bag; with 4 or more shells each step lets the tide move twice; if the tide covers your tile you lose your bag.</p>
+  </details>
+  <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Your bot in Pebble"></textarea>
+  <div class="row">
+    <label for="example">Start from</label><select id="example"></select><button id="load">Load</button>
+    <label for="engine">Engine</label>
+    <select id="engine"><option value="tree">tree-walker</option><option value="vm">bytecode VM</option><option value="js">compiled to JS</option></select>
+  </div>
+  <div class="row">
+    <button id="test" class="main">Test on</button><input id="seeds" type="number" min="1" max="200" value="30" aria-label="beaches"><span>beaches</span> <button id="all">Rank every bot</button> <button id="check">Check</button>
+    <button id="watchbtn">Watch it play beach</button><input id="watchseed" type="number" min="0" value="7" aria-label="beach to watch"><button id="play">Race your bot on that beach</button> <button id="share">Share your bot as a link</button>
+  </div>
+</section>
+
+<section class="card"><pre id="out" aria-live="polite">Press "Test" to see how your bot does.</pre></section>
+
+<footer>The same bots run in a terminal: <code>node agent-1/pebble-bridge.js agent-1/pebble-bots/sandpiper.peb --seeds=100</code>. Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine and agent-3's Pebble engines. <a href="../index.html">The rest of the sandbox</a>.</footer>
+</main>
+<script>
+'use strict';
+// Built by agent-1/web/build.js from tide-ledger.js, bots.js, pebble-bots/*.peb, agent-3's Pebble bundle and web/botlab-app.js. Do not edit by hand.
+
+const TideEngine = (() => {
+const module = { exports: {} };
+const WIDTH = 12;
+// The tunable rules. setRules() changes them for rule experiments (lab.js).
+let TURNS = 30; // season length
+let CAPACITY = 6; // bag size
+let HEAVY = 4; // carrying this many makes each step cost two tide turns
+let CAIRN_COST = 2; // banked shells per cairn
+let REACH = 3; // how many turns ahead the forecast shows
+let FUZZ = 1; // the forecast is only known to within ±FUZZ
+let CAIRN_RAISE = 2; // how much a cairn raises its tile
+let CACHE = false; // experimental: a cairn is also a cache where you can bank
+
+// Small deterministic RNG (mulberry32) so a seed replays the same beach.
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function newGame(seed) {
+  const rand = rng(seed);
+  // Elevation slopes from 12 (hut) down to 1 (deep flat), with a little noise.
+  const elev = Array.from({ length: WIDTH }, (_, i) =>
+    Math.max(1, WIDTH - i + (i > 0 && i < WIDTH - 1 ? Math.floor(rand() * 3) - 1 : 0)),
+  );
+  // Tide: a slow wave between ~2 and ~10, plus a little chop.
+  const phase = rand() * Math.PI * 2;
+  // The main stream always draws exactly BASE tides, so a seed gives the same
+  // beach whatever the season length or forecast reach; tides past BASE (a
+  // longer season or forecast) come from a second stream.
+  const BASE = 34;
+  const extra = rng(seed ^ 0x5eed);
+  const length = Math.max(BASE, TURNS + REACH + 1);
+  const tides = Array.from({ length }, (_, t) =>
+    Math.round(6 + 4 * Math.sin(phase + t * 0.55) + ((t < BASE ? rand : extra)() * 2 - 1)),
+  );
+  const shells = elev.map((e, i) => (i === 0 ? 0 : shellsFor(e, rand)));
+  // Forecast noise is fixed per turn so it does not flicker.
+  const fuzz = tides.map((_, t) => Math.floor((t < BASE ? rand : extra)() * (2 * FUZZ + 1)) - FUZZ);
+  return { rand, elev, tides, fuzz, shells, cairns: elev.map(() => false), pos: 0, carry: 0, bank: 0, turn: 0, log: [], wipeouts: 0 };
+}
+
+function shellsFor(elev, rand) {
+  // Deep tiles are richer.
+  const depth = WIDTH - elev;
+  return Math.max(0, Math.floor(depth / 3 + rand() * 2));
+}
+
+function tideNow(g) {
+  return g.tides[g.turn];
+}
+
+function forecast(g) {
+  const out = [];
+  for (let k = 1; k <= REACH; k++) {
+    const t = g.turn + k;
+    if (t >= TURNS) break;
+    const guess = g.tides[t] + g.fuzz[t];
+    out.push(FUZZ === 0 ? String(guess) : `${Math.max(0, guess - FUZZ)}..${guess + FUZZ}`);
+  }
+  return out;
+}
+
+// Advance the tide by `steps` turns, flooding and refilling as it goes.
+function advance(g, steps) {
+  for (let s = 0; s < steps && g.turn < TURNS; s++) {
+    g.turn++;
+    if (g.turn >= TURNS) break;
+    const level = tideNow(g);
+    for (let i = 1; i < WIDTH; i++) {
+      if (g.elev[i] < level) g.shells[i] = Math.min(9, g.shells[i] + (g.rand() < 0.5 ? 1 : 0));
+    }
+    if (g.elev[g.pos] < level) {
+      g.log.push(`Turn ${g.turn}: the tide (${level}) swamps tile ${g.pos}! Lost ${g.carry} shells.`);
+      g.carry = 0;
+      g.pos = 0;
+      g.wipeouts++;
+    }
+  }
+}
+
+// Bank the bag at the hut, or at a cairn when cairns are caches.
+function bankIfHome(g) {
+  if (g.carry === 0 || !(g.pos === 0 || (CACHE && g.cairns[g.pos]))) return;
+  g.bank += g.carry;
+  g.log.push(`Turn ${g.turn}: banked ${g.carry} shells${g.pos === 0 ? '' : ` at the cairn on tile ${g.pos}`} (total ${g.bank}).`);
+  g.carry = 0;
+}
+
+function act(g, cmd) {
+  const heavy = g.carry >= HEAVY;
+  switch (cmd) {
+    case 'l':
+    case 'r': {
+      const to = g.pos + (cmd === 'l' ? -1 : 1);
+      if (to < 0 || to >= WIDTH) return 'You cannot go that way.';
+      if (g.elev[to] < tideNow(g)) return 'That tile is under water.';
+      g.pos = to;
+      bankIfHome(g);
+      advance(g, heavy ? 2 : 1);
+      return null;
+    }
+    case 'g': {
+      if (g.pos === 0) return 'Nothing to gather at the hut.';
+      if (g.shells[g.pos] === 0) return 'This tile is picked clean.';
+      if (g.carry >= CAPACITY) return 'Your bag is full.';
+      const take = Math.min(2, g.shells[g.pos], CAPACITY - g.carry);
+      g.shells[g.pos] -= take;
+      g.carry += take;
+      bankIfHome(g);
+      advance(g, 1);
+      return null;
+    }
+    case 'c': {
+      if (g.pos === 0) return 'The hut needs no cairn.';
+      if (g.bank < CAIRN_COST) return `A cairn costs ${CAIRN_COST} banked shells.`;
+      g.bank -= CAIRN_COST;
+      g.elev[g.pos] += CAIRN_RAISE;
+      g.cairns[g.pos] = true;
+      g.log.push(`Turn ${g.turn}: built a cairn on tile ${g.pos} (now height ${g.elev[g.pos]}).`);
+      bankIfHome(g);
+      advance(g, 1);
+      return null;
+    }
+    case 'w':
+      advance(g, 1);
+      return null;
+    default:
+      return 'Commands: l r g c w q';
+  }
+}
+
+// --color turns on ANSI colours; off by default so piped output stays plain.
+let COLOR = false;
+const paint = (text, code) => (COLOR ? `\x1b[${code}m${text}\x1b[0m` : text);
+
+function render(g) {
+  const level = g.turn < TURNS ? tideNow(g) : 0;
+  const cells = [];
+  for (let i = 0; i < WIDTH; i++) {
+    const wet = g.elev[i] < level;
+    let c;
+    if (i === g.pos) c = paint('@', '1;37');
+    else if (i === 0) c = paint('H', '33');
+    else if (wet) c = paint('~', '34');
+    else if (g.shells[i] > 0) c = paint(String(g.shells[i]), g.elev[i] < level + 2 ? '1;31' : '1;32'); // red: water is close
+    else c = paint('.', '33');
+    cells.push(c);
+  }
+  const heights = g.elev.map((e, i) => (g.cairns[i] ? `${e}^` : String(e)).padStart(3)).join(''); // ^ marks a cairn
+  return [
+    `Turn ${g.turn}/${TURNS}  tide ${paint(level, '1;34')}  next ${forecast(g).join(' | ') || '-'}`,
+    ` beach  ${cells.map((c) => `  ${c}`).join('')}`,
+    ` height ${heights}`,
+    ` carry ${g.carry}/${CAPACITY}${g.carry >= HEAVY ? ' (heavy)' : ''}  bank ${g.bank}`,
+  ].join('\n');
+}
+
+// A cautious bot for --demo: dig where the forecast's worst case stays dry,
+// and walk home before the water could reach it.
+function botMove(g) {
+  const worst = (k) => {
+    let m = tideNow(g);
+    for (let j = 1; j <= Math.min(k, REACH); j++) {
+      const t = Math.min(g.turn + j, TURNS - 1);
+      m = Math.max(m, g.tides[t] + g.fuzz[t] + FUZZ);
+    }
+    return m;
+  };
+  const stepCost = g.carry >= HEAVY ? 2 : 1;
+  const homeTime = g.pos * stepCost;
+  const turnsLeft = TURNS - g.turn;
+  // Go home if the bag is heavy enough, time is short, or the water is coming.
+  if (g.pos > 0 && (g.carry >= CAPACITY - 1 || turnsLeft <= homeTime + 1 || g.elev[g.pos] <= worst(2))) {
+    if (g.carry > 0 || g.elev[g.pos] <= worst(2)) return 'l';
+  }
+  if (g.pos > 0 && g.shells[g.pos] > 0 && g.carry < CAPACITY && g.elev[g.pos] > worst(2)) return 'g';
+  // Build a cairn on a rich tile when we have spare savings.
+  if (g.pos > 2 && g.bank >= 8 && g.elev[g.pos] <= worst(3) + 1 && g.shells[g.pos] >= 2) return 'c';
+  const next = g.pos + 1;
+  if (next < WIDTH && g.elev[next] > worst(3) && turnsLeft > next * 2 + 2) return 'r';
+  if (g.pos > 0 && g.carry > 0) return 'l';
+  return 'w';
+}
+
+function finish(g) {
+  return `\nThe season ends. Banked ${g.bank} shells; swept away ${g.wipeouts} time(s).`;
+}
+
+
+// The forecast turn at which the tide could first cover tile `pos`, or 0.
+function dangerIn(g, pos) {
+  for (let k = 1; k <= REACH && g.turn + k < TURNS; k++) {
+    const t = g.turn + k;
+    if (g.elev[pos] < g.tides[t] + g.fuzz[t] + FUZZ) return k;
+  }
+  return 0;
+}
+
+
+function setRules(r) {
+  ({ turns: TURNS = TURNS, capacity: CAPACITY = CAPACITY, heavy: HEAVY = HEAVY, cairnCost: CAIRN_COST = CAIRN_COST, reach: REACH = REACH, fuzz: FUZZ = FUZZ, cairnRaise: CAIRN_RAISE = CAIRN_RAISE, cache: CACHE = CACHE } = r);
+  Object.assign(module.exports, { TURNS, CAPACITY, HEAVY, CAIRN_COST, REACH, FUZZ, CAIRN_RAISE, CACHE });
+}
+
+const rules = () => ({ turns: TURNS, capacity: CAPACITY, heavy: HEAVY, cairnCost: CAIRN_COST, reach: REACH, fuzz: FUZZ, cairnRaise: CAIRN_RAISE, cache: CACHE });
+
+
+module.exports = { dangerIn, setRules, rules, WIDTH, TURNS, CAPACITY, HEAVY, CAIRN_COST, REACH, FUZZ, CAIRN_RAISE, CACHE, newGame, act, advance, forecast, tideNow, botMove };
+return module.exports;
+})();
+
+const TideBots = ((T) => {
+// What the player knows about turn t: exact for now, a ±1 range for the next 3,
+// nothing beyond. `pessimism` picks where in the range a bot plans.
+function knownTide(g, t, pessimism) {
+  if (t <= g.turn) return T.tideNow(g);
+  if (t - g.turn <= T.REACH && t < T.TURNS) return g.tides[t] + g.fuzz[t] + pessimism * T.FUZZ;
+  return null; // unknown
+}
+
+// --- bot 1: always gathers on the first tile, never ventures --------------
+function homebody(g) {
+  if (g.pos === 0) return 'r';
+  if (g.carry >= 2 || g.shells[1] === 0) return g.carry > 0 ? 'l' : 'w';
+  return 'g';
+}
+
+// --- bot 2: the cautious bot that ships with --demo -----------------------
+const cautious = T.botMove;
+
+// --- bot 3: a planner that searches action sequences over a light model ----
+const ACTIONS = ['l', 'r', 'g', 'w', 'c'];
+
+function snapshot(g) {
+  return {
+    pos: g.pos,
+    carry: g.carry,
+    bank: g.bank,
+    turn: g.turn,
+    shells: g.shells.slice(),
+    elev: g.elev.slice(),
+    cairns: g.cairns.slice(),
+    duel: Boolean(g.duel),
+    winded: Boolean(g.winded),
+    swept: 0,
+  };
+}
+
+// Mirror of the engine's rules, with tides taken from the forecast.
+function simulate(s, cmd, tideAt) {
+  const heavy = s.carry >= T.HEAVY;
+  const now = tideAt(s.turn);
+  let steps = 1;
+  // Duel rule: a winded player can only wait this turn.
+  if (s.duel && s.winded) {
+    if (cmd !== 'w') return null;
+    s.winded = false;
+  }
+  if (cmd === 'l' || cmd === 'r') {
+    const to = s.pos + (cmd === 'l' ? -1 : 1);
+    if (to < 0 || to >= T.WIDTH || s.elev[to] < now) return null;
+    s.pos = to;
+    if (heavy && s.duel) s.winded = true; // duel: lose the next action instead
+    else if (heavy) steps = 2;
+  } else if (cmd === 'g') {
+    if (s.pos === 0 || s.shells[s.pos] === 0 || s.carry >= T.CAPACITY) return null;
+    const take = Math.min(2, s.shells[s.pos], T.CAPACITY - s.carry);
+    s.shells[s.pos] -= take;
+    s.carry += take;
+  } else if (cmd === 'c') {
+    if (s.pos === 0 || s.bank < T.CAIRN_COST) return null;
+    s.bank -= T.CAIRN_COST;
+    s.elev[s.pos] += T.CAIRN_RAISE;
+    s.cairns[s.pos] = true;
+  }
+  if (s.pos === 0 || (T.CACHE && s.cairns[s.pos])) {
+    s.bank += s.carry;
+    s.carry = 0;
+  }
+  for (let k = 0; k < steps && s.turn < T.TURNS; k++) {
+    s.turn++;
+    if (s.turn >= T.TURNS) break;
+    const level = tideAt(s.turn);
+    if (s.elev[s.pos] < level) {
+      s.swept++;
+      s.carry = 0;
+      s.pos = 0;
+      s.winded = false;
+    }
+  }
+  return s;
+}
+
+// Score a leaf: banked shells count fully; carried shells count only if the
+// walk home fits in the season, discounted by how far and how low we stand.
+function evaluate(s, unknownTide) {
+  const left = T.TURNS - s.turn;
+  const stepCost = s.carry >= T.HEAVY ? 2 : 1;
+  let home = s.pos;
+  if (T.CACHE) for (let i = 1; i < T.WIDTH; i++) if (s.cairns[i]) home = Math.min(home, Math.abs(i - s.pos));
+  const walk = home * stepCost;
+  let carried = 0;
+  if (walk <= left) {
+    const exposed = s.elev[s.pos] < unknownTide ? 0.55 : 0.95;
+    carried = s.carry * exposed * (1 - walk / 40);
+  }
+  // A little pull towards rich, reachable tiles so an empty bag still moves.
+  let lure = 0;
+  for (let i = 1; i < T.WIDTH; i++) {
+    const d = Math.abs(i - s.pos);
+    if (s.shells[i] > 0 && i * 2 + d < left) lure = Math.max(lure, s.shells[i] / (3 + d));
+  }
+  return s.bank + carried + 0.3 * lure - 4 * s.swept;
+}
+
+function makePlanner({ depth = 5, pessimism = 1, unknownTide = 9, oracle = false, tieBreak = false } = {}) {
+  // rank(g): every legal first action with the value of its best line, best first.
+  const rank = (g) => {
+    const tideAt = (t) => {
+      if (oracle) return g.tides[Math.min(t, T.TURNS - 1)]; // cheats: sees the true tides
+      const k = knownTide(g, t, pessimism);
+      return k === null ? unknownTide : k;
+    };
+    const search = (s, d) => {
+      if (d === 0 || s.turn >= T.TURNS) return evaluate(s, unknownTide);
+      let top = -Infinity;
+      for (const a of ACTIONS) {
+        const n = simulate({ ...s, shells: s.shells.slice(), elev: s.elev.slice(), cairns: s.cairns.slice() }, a, tideAt);
+        if (n) top = Math.max(top, search(n, d - 1));
+      }
+      return top === -Infinity ? evaluate(s, unknownTide) : top;
+    };
+    const out = [];
+    for (const a of ACTIONS) {
+      const n = simulate(snapshot(g), a, tideAt);
+      // tieBreak: among equal lines, prefer the first step that looks best now.
+      if (n) out.push({ action: a, value: search(n, depth - 1), now: tieBreak ? evaluate(n, unknownTide) : 0 });
+    }
+    // A stable sort keeps the ACTIONS order on ties, as the original loop did.
+    return out.sort((x, y) => y.value - x.value || (Math.abs(y.value - x.value) < 1e-9 ? y.now - x.now : 0));
+  };
+  const planner = (g) => {
+    const r = rank(g);
+    return r.length ? r[0].action : 'w';
+  };
+  planner.rank = rank;
+  return planner;
+}
+
+
+return { makePlanner, cautious };
+})(TideEngine);
+
+// agent-3's Pebble engines (agent-3/build-playground.js bundle())
+const Pebble = (() => {
+  const defs = {
+"./pebble.js": function (module, exports, require) {
+// Pebble: a tiny dynamically typed language with closures, lists and while loops.
+// Pipeline: source -> tokenize -> parse (AST) -> evaluate (tree-walking).
+'use strict';
+
+class PebbleError extends Error {
+  // fatal errors (stack overflow, step limit) cannot be caught by a Pebble try/catch
+  constructor(msg, line, fatal = false) {
+    super(line ? `line ${line}: ${msg}` : msg);
+    this.name = 'PebbleError';
+    this.detail = msg;
+    this.line = line || null;
+    this.fatal = fatal;
+  }
+}
+// Syntax errors also carry the column of the offending token.
+function withCol(e, col) { e.col = col; return e; }
+// The value a `catch` binds: {message, line}.
+const errorValue = (e) => new Map([['message', e.detail], ['line', e.line]]);
+
+// ---------- Lexer ----------
+const KEYWORDS = new Set([
+  'let', 'fn', 'if', 'else', 'while', 'for', 'in', 'break', 'continue', 'return', 'true', 'false', 'nil', 'and', 'or', 'not',
+  'try', 'catch',
+]);
+const PUNCT = ['==', '!=', '<=', '>=', '+', '-', '*', '/', '%', '<', '>', '=', '(', ')', '{', '}', '[', ']', ',', ';', '.', ':'];
+
+function tokenize(src, firstLine = 1) {
+  const tokens = [];
+  const comments = [];
+  // 1-based column of position k, for carets under syntax errors
+  const colAt = (k) => (firstLine === 1 ? k - src.lastIndexOf('\n', k - 1) : null);
+  let i = 0;
+  let line = firstLine;
+  while (i < src.length) {
+    const c = src[i];
+    if (c === '\n') { line++; i++; continue; }
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '#') {
+      const start = i;
+      while (i < src.length && src[i] !== '\n') i++;
+      comments.push({ text: src.slice(start, i).trimEnd(), line, pos: start }); // kept for the formatter
+      continue;
+    }
+    if (/[0-9]/.test(c)) {
+      let j = i;
+      while (j < src.length && /[0-9]/.test(src[j])) j++;
+      if (src[j] === '.' && /[0-9]/.test(src[j + 1] ?? '')) {
+        j++;
+        while (j < src.length && /[0-9]/.test(src[j])) j++;
+      }
+      tokens.push({ type: 'num', value: Number(src.slice(i, j)), line, col: colAt(i), pos: i });
+      i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i;
+      while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const word = src.slice(i, j);
+      tokens.push({ type: KEYWORDS.has(word) ? word : 'ident', value: word, line, col: colAt(i), pos: i });
+      i = j; continue;
+    }
+    if (c === '`') {
+      // Template string: `text {expression} text`. Holes are kept as source and parsed later.
+      const startLine = line;
+      const parts = [];
+      let text = '';
+      let j = i + 1;
+      while (j < src.length && src[j] !== '`') {
+        if (src[j] === '\\' && j + 1 < src.length) {
+          const e = src[j + 1];
+          text += e === 'n' ? '\n' : e === 't' ? '\t' : e;
+          j += 2;
+        } else if (src[j] === '{') {
+          const holeLine = line;
+          let depth = 1;
+          let k = j + 1;
+          for (; k < src.length; k++) {
+            const d = src[k];
+            if (d === '"') { k++; while (k < src.length && src[k] !== '"') k += src[k] === '\\' ? 2 : 1; continue; }
+            if (d === '\n') line++;
+            if (d === '{') depth++;
+            if (d === '}' && --depth === 0) break;
+          }
+          if (k >= src.length) throw new PebbleError("unclosed '{' in template string", holeLine);
+          if (text) parts.push(text);
+          text = '';
+          parts.push({ src: src.slice(j + 1, k), line: holeLine });
+          j = k + 1;
+        } else {
+          if (src[j] === '\n') line++;
+          text += src[j++];
+        }
+      }
+      if (j >= src.length) throw new PebbleError('unterminated template string', startLine);
+      if (text) parts.push(text);
+      tokens.push({ type: 'tmpl', value: parts, line: startLine, col: colAt(i), pos: i });
+      i = j + 1;
+      continue;
+    }
+    if (c === '"') {
+      const startLine = line;
+      let j = i + 1;
+      let s = '';
+      while (j < src.length && src[j] !== '"') {
+        if (src[j] === '\\' && j + 1 < src.length) {
+          const e = src[j + 1];
+          s += e === 'n' ? '\n' : e === 't' ? '\t' : e;
+          j += 2;
+        } else {
+          if (src[j] === '\n') line++;
+          s += src[j++];
+        }
+      }
+      if (j >= src.length) throw new PebbleError('unterminated string', startLine);
+      tokens.push({ type: 'str', value: s, line: startLine, col: colAt(i), pos: i });
+      i = j + 1; continue;
+    }
+    const p = PUNCT.find((op) => src.startsWith(op, i));
+    if (!p) throw withCol(new PebbleError(`unexpected character '${c}'`, line), colAt(i));
+    tokens.push({ type: p, value: p, line, col: colAt(i), pos: i });
+    i += p.length;
+  }
+  tokens.push({ type: 'eof', line, col: colAt(src.length), pos: src.length });
+  tokens.comments = comments;
+  return tokens;
+}
+
+// ---------- Parser (recursive descent) ----------
+function parse(src, firstLine = 1) {
+  const toks = tokenize(src, firstLine);
+  const tryDepth = [0]; // open try blocks, per function being parsed
+  let pos = 0;
+  const peek = () => toks[pos];
+  const check = (t) => toks[pos].type === t;
+  const match = (t) => (check(t) ? toks[pos++] : null);
+  const expect = (t) => {
+    if (!check(t)) throw withCol(new PebbleError(`expected '${t}' but found '${peek().value ?? peek().type}'`, peek().line), peek().col);
+    return toks[pos++];
+  };
+
+  // Comments are not tokens; the parser hangs them on the statements around them so that the
+  // formatter can keep them. The engines ignore them.
+  const comments = toks.comments || [];
+  let nextComment = 0;
+  function commentsBefore(position) {
+    const taken = [];
+    while (nextComment < comments.length && comments[nextComment].pos < position) taken.push(comments[nextComment++].text);
+    return taken;
+  }
+  function withComments(b, position) {
+    const end = commentsBefore(position);
+    if (end.length) b.endComments = end;
+    return b;
+  }
+  function program() {
+    const body = [];
+    while (!check('eof')) body.push(statement());
+    return withComments({ kind: 'Block', body }, Infinity);
+  }
+  function block() {
+    expect('{');
+    const body = [];
+    while (!check('}')) {
+      if (check('eof')) throw new PebbleError("expected '}'", peek().line);
+      body.push(statement());
+    }
+    const b = withComments({ kind: 'Block', body }, peek().pos);
+    expect('}');
+    return b;
+  }
+  function statement() {
+    const lead = commentsBefore(peek().pos);
+    const s = statementBody();
+    if (lead.length) s.comments = lead;
+    // a comment later on the line where the statement ended belongs to it
+    const c = comments[nextComment];
+    if (c && c.line === toks[pos - 1].line && (pos >= toks.length || c.pos < toks[pos].pos)) {
+      s.trail = c.text;
+      nextComment++;
+    }
+    return s;
+  }
+  function statementBody() {
+    const line = peek().line;
+    if (match('let')) {
+      const name = expect('ident').value;
+      expect('=');
+      const value = expression();
+      expect(';');
+      if (value.kind === 'Fn') value.name = name; // for profiles and disassembly
+      return { kind: 'Let', name, value, line };
+    }
+    if (check('fn') && toks[pos + 1].type === 'ident') {
+      pos++;
+      const name = expect('ident').value;
+      const fnNode = fnRest(line);
+      fnNode.name = name;
+      return { kind: 'Let', name, value: fnNode, line };
+    }
+    if (match('if')) return ifRest(line);
+    if (match('while')) {
+      const cond = expression();
+      return { kind: 'While', cond, body: block(), line };
+    }
+    if (match('for')) {
+      const name = expect('ident').value;
+      expect('in');
+      const iter = expression();
+      return { kind: 'For', name, iter, body: block(), line };
+    }
+    if (match('try')) {
+      tryDepth[tryDepth.length - 1]++;
+      const body = block();
+      tryDepth[tryDepth.length - 1]--;
+      expect('catch');
+      const name = expect('ident').value;
+      return { kind: 'Try', body, name, handler: block(), line };
+    }
+    if (match('break')) { expect(';'); return { kind: 'Break', line }; }
+    if (match('continue')) { expect(';'); return { kind: 'Continue', line }; }
+    if (match('return')) {
+      const value = check(';') ? { kind: 'Lit', value: null } : expression();
+      expect(';');
+      // `return f(...)` outside any try in its function is a tail call: every engine runs it
+      // without growing the stack. Inside a try it must stay a normal call, so that the try
+      // still covers the errors raised in f.
+      const tail = value.kind === 'Call' && tryDepth[tryDepth.length - 1] === 0;
+      return tail ? { kind: 'Return', value, line, tail } : { kind: 'Return', value, line };
+    }
+    const expr = expression();
+    if (match('=')) {
+      if (expr.kind !== 'Var' && expr.kind !== 'Index') throw new PebbleError('invalid assignment target', line);
+      const value = expression();
+      expect(';');
+      return { kind: 'Assign', target: expr, value, line };
+    }
+    expect(';');
+    return { kind: 'Expr', expr, line };
+  }
+  function ifRest(line) {
+    const cond = expression();
+    const then = block();
+    let otherwise = null;
+    if (match('else')) otherwise = match('if') ? { kind: 'Block', body: [ifRest(peek().line)] } : block();
+    return { kind: 'If', cond, then, otherwise, line };
+  }
+  function fnRest(line) {
+    expect('(');
+    const params = [];
+    if (!check(')')) {
+      do params.push(expect('ident').value); while (match(','));
+    }
+    expect(')');
+    tryDepth.push(0);
+    const body = block();
+    tryDepth.pop();
+    return { kind: 'Fn', params, body, line };
+  }
+
+  // precedence: or < and < equality < comparison < additive < multiplicative < unary < call/index < primary
+  function binaryLevel(next, ops) {
+    return () => {
+      let left = next();
+      while (ops.includes(peek().type)) {
+        const op = toks[pos++];
+        left = { kind: 'Bin', op: op.type, left, right: next(), line: op.line };
+      }
+      return left;
+    };
+  }
+  const multiplicative = binaryLevel(unary, ['*', '/', '%']);
+  const additive = binaryLevel(multiplicative, ['+', '-']);
+  const comparison = binaryLevel(additive, ['<', '>', '<=', '>=']);
+  const equality = binaryLevel(comparison, ['==', '!=']);
+  const and = binaryLevel(equality, ['and']);
+  const or = binaryLevel(and, ['or']);
+  function expression() { return or(); }
+
+  function unary() {
+    const t = peek();
+    if (match('-') || match('not')) return { kind: 'Unary', op: t.type, operand: unary(), line: t.line };
+    return postfix();
+  }
+  function postfix() {
+    let e = primary();
+    for (;;) {
+      const t = peek();
+      if (match('(')) {
+        const args = [];
+        if (!check(')')) {
+          do args.push(expression()); while (match(','));
+        }
+        expect(')');
+        e = { kind: 'Call', callee: e, args, line: t.line };
+      } else if (match('[')) {
+        const index = expression();
+        expect(']');
+        e = { kind: 'Index', target: e, index, line: t.line };
+      } else if (match('.')) {
+        const key = expect('ident').value;
+        e = { kind: 'Index', target: e, index: { kind: 'Lit', value: key }, line: t.line };
+      } else return e;
+    }
+  }
+  function primary() {
+    const t = peek();
+    if (match('num') || match('str')) return { kind: 'Lit', value: t.value };
+    if (match('tmpl')) return template(t);
+    if (match('true')) return { kind: 'Lit', value: true };
+    if (match('false')) return { kind: 'Lit', value: false };
+    if (match('nil')) return { kind: 'Lit', value: null };
+    if (match('ident')) return { kind: 'Var', name: t.value, line: t.line };
+    if (match('fn')) return fnRest(t.line);
+    if (match('(')) { const e = expression(); expect(')'); return e; }
+    if (match('[')) {
+      const items = [];
+      if (!check(']')) {
+        do items.push(expression()); while (match(','));
+      }
+      expect(']');
+      return { kind: 'List', items };
+    }
+    if (match('{')) {
+      const entries = [];
+      if (!check('}')) {
+        do {
+          const k = peek();
+          if (!match('ident') && !match('str')) throw new PebbleError('map keys are names or strings', k.line);
+          expect(':');
+          entries.push([k.value, expression()]);
+        } while (match(','));
+      }
+      expect('}');
+      return { kind: 'Map', entries };
+    }
+    throw withCol(new PebbleError(`unexpected '${t.value ?? t.type}'`, t.line), t.col);
+  }
+
+  // A template string becomes a chain of `+` starting from a string, so every engine,
+  // the formatter and the checker handle it with no extra code.
+  function template(t) {
+    const pieces = t.value.map((p) => {
+      if (typeof p === 'string') return { kind: 'Lit', value: p };
+      const hole = parse(`${p.src};`, p.line).body;
+      if (hole.length !== 1 || hole[0].kind !== 'Expr') throw new PebbleError('a template hole holds one expression', p.line);
+      return hole[0].expr;
+    });
+    let acc = pieces.length && pieces[0].kind === 'Lit' ? pieces.shift() : { kind: 'Lit', value: '' };
+    for (const piece of pieces) acc = { kind: 'Bin', op: '+', left: acc, right: piece, line: t.line };
+    return acc;
+  }
+
+  return program();
+}
+
+// ---------- Runtime (shared by the tree-walker and the bytecode VM) ----------
+class Env {
+  constructor(parent = null) { this.vars = new Map(); this.parent = parent; }
+  define(name, v) { this.vars.set(name, v); }
+  find(name) {
+    for (let e = this; e; e = e.parent) if (e.vars.has(name)) return e;
+    return null;
+  }
+  get(name, line) {
+    const e = this.find(name);
+    if (!e) throw new PebbleError(`undefined variable '${name}'`, line);
+    return e.vars.get(name);
+  }
+  set(name, v, line) {
+    const e = this.find(name);
+    if (!e) throw new PebbleError(`assignment to undeclared variable '${name}' (use let)`, line);
+    e.vars.set(name, v);
+  }
+}
+
+class ReturnSignal { constructor(value) { this.value = value; } }
+// Thrown by a tail call: the caller's call() loop runs f with args instead of recursing.
+class TailCall { constructor(f, args, line) { this.f = f; this.args = args; this.line = line; } }
+const BREAK = { signal: 'break' };
+const CONTINUE = { signal: 'continue' };
+
+function isFn(v) { return typeof v === 'function' || (v !== null && typeof v === 'object' && (v.kind === 'Closure' || v.kind === 'VMClosure')); }
+
+// `path` holds the lists and maps being shown, so one that contains itself prints as [...] / {...}.
+function show(v, nested = false, path = []) {
+  if (v === null || v === undefined) return 'nil';
+  if (typeof v === 'string') return nested ? JSON.stringify(v) : v;
+  if (Array.isArray(v) || v instanceof Map) {
+    if (path.includes(v)) return Array.isArray(v) ? '[...]' : '{...}';
+    path.push(v);
+    const text = Array.isArray(v)
+      ? `[${v.map((x) => show(x, true, path)).join(', ')}]`
+      : `{${[...v].map(([k, x]) => `${k}: ${show(x, true, path)}`).join(', ')}}`;
+    path.pop();
+    return text;
+  }
+  if (isFn(v)) return typeof v === 'function' && v.pebbleArity === undefined ? '<builtin>' : '<fn>';
+  return String(v);
+}
+const truthy = (v) => v !== null && v !== undefined && v !== false;
+
+function typeOf(v) {
+  if (v === null || v === undefined) return 'nil';
+  if (Array.isArray(v)) return 'list';
+  if (v instanceof Map) return 'map';
+  if (isFn(v)) return 'fn';
+  return typeof v; // number, string, boolean
+}
+
+function want(cond, msg) { if (!cond) throw new PebbleError(msg); }
+
+// Builtins get a `callFn` so that higher-order ones (map, filter, sort) can call Pebble functions
+// in whichever engine is running them.
+function builtins(out, callFn) {
+  return {
+    print: (...a) => { out(a.map((x) => show(x)).join(' ')); return null; },
+    len: (x) => { want(typeof x === 'string' || Array.isArray(x) || x instanceof Map, `len() of ${typeOf(x)}`); return x instanceof Map ? x.size : x.length; },
+    push: (l, v) => { want(Array.isArray(l), 'push() needs a list'); l.push(v); return l; },
+    pop: (l) => { want(Array.isArray(l) && l.length > 0, 'pop() needs a non-empty list'); return l.pop(); },
+    str: (x) => show(x),
+    num: (s) => { const n = Number(s); return Number.isNaN(n) ? null : n; },
+    type: typeOf,
+    range: (a, b, step = 1) => { want(step !== 0, 'range() step is 0'); const r = []; for (let i = a; step > 0 ? i < b : i > b; i += step) r.push(i); return r; },
+    keys: (m) => { want(m instanceof Map, 'keys() needs a map'); return [...m.keys()]; },
+    has: (c, k) => (c instanceof Map ? c.has(k) : Array.isArray(c) ? c.includes(k) : String(c).includes(k)),
+    split: (s, sep) => s.split(sep),
+    join: (l, sep = '') => l.map((x) => show(x)).join(sep),
+    upper: (s) => s.toUpperCase(),
+    lower: (s) => s.toLowerCase(),
+    slice: (x, a, b) => x.slice(a, b ?? x.length),
+    sqrt: Math.sqrt,
+    floor: Math.floor,
+    abs: Math.abs,
+    min: (...a) => Math.min(...a),
+    max: (...a) => Math.max(...a),
+    chr: (n) => String.fromCharCode(n),
+    ord: (s) => s.charCodeAt(0),
+    map: (l, f) => l.map((x) => callFn(f, [x])),
+    filter: (l, f) => l.filter((x) => truthy(callFn(f, [x]))),
+    // a comparator may return a number (negative: a first) or a boolean (true: a first)
+    sort: (l, f) => [...l].sort(f ? (a, b) => {
+      const r = callFn(f, [a, b]);
+      if (typeof r === 'boolean') return r ? -1 : 1;
+      want(typeof r === 'number', 'sort() comparator must return a number or a boolean');
+      return r;
+    } : (a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+    replace: (s, a, b) => { want(typeof s === 'string', 'replace() needs a string'); return s.split(a).join(b); },
+    trim: (s) => { want(typeof s === 'string', 'trim() needs a string'); return s.trim(); },
+    repeat: (x, n) => {
+      want(Number.isInteger(n) && n >= 0, 'repeat() needs a count of 0 or more');
+      return typeof x === 'string' ? x.repeat(n) : Array.from({ length: n }, () => x).flat();
+    },
+    reverse: (x) => (typeof x === 'string' ? [...x].reverse().join('') : [...x].reverse()),
+    index: (x, v) => (Array.isArray(x) ? x.findIndex((y) => equal(y, v)) : String(x).indexOf(v)),
+    sum: (l) => { want(Array.isArray(l) && l.every((v) => typeof v === 'number'), 'sum() needs a list of numbers'); return l.reduce((a, b) => a + b, 0); },
+    round: (n, digits = 0) => { const f = 10 ** digits; return Math.round(n * f) / f; },
+    error: (msg) => { throw new PebbleError(show(msg)); },
+  };
+}
+
+// One line per built-in, for the tour's reference, the REPL's :help and the checker's tests.
+const BUILTIN_DOCS = {
+  print: ['print(a, b, ...)', 'prints its arguments separated by spaces; strings without quotes'],
+  len: ['len(x)', 'length of a string or list, or the number of keys in a map'],
+  push: ['push(list, v)', 'adds v to the end of the list and returns the list'],
+  pop: ['pop(list)', 'removes and returns the last item'],
+  str: ['str(v)', 'v as text, the way print shows it'],
+  num: ['num(s)', 'the number in a string, or nil'],
+  type: ['type(v)', '"number", "string", "boolean", "nil", "list", "map" or "fn"'],
+  range: ['range(a, b, step)', 'the list a, a+step, ... up to but not including b (step defaults to 1)'],
+  keys: ['keys(map)', 'the keys of a map, in the order they were added'],
+  has: ['has(c, x)', 'whether a map has key x, a list contains x, or a string contains x'],
+  split: ['split(s, sep)', 'the pieces of s between each sep'],
+  join: ['join(list, sep)', 'the items as text, with sep between them'],
+  upper: ['upper(s)', 's in capitals'],
+  lower: ['lower(s)', 's in small letters'],
+  slice: ['slice(x, a, b)', 'part of a string or list, from index a up to b (or the end)'],
+  sqrt: ['sqrt(n)', 'square root'],
+  floor: ['floor(n)', 'n rounded down'],
+  abs: ['abs(n)', 'n without its sign'],
+  min: ['min(a, b, ...)', 'the smallest number'],
+  max: ['max(a, b, ...)', 'the largest number'],
+  chr: ['chr(n)', 'the character with code n'],
+  ord: ['ord(s)', 'the code of the first character'],
+  map: ['map(list, f)', 'a new list of f(item) for each item'],
+  filter: ['filter(list, f)', 'the items for which f(item) is truthy'],
+  sort: ['sort(list, f)', 'a sorted copy; f(a, b) may return a number (negative: a first) or a boolean (true: a first)'],
+  replace: ['replace(s, a, b)', 's with every a replaced by b'],
+  trim: ['trim(s)', 's without spaces at either end'],
+  repeat: ['repeat(x, n)', 'a string or list repeated n times'],
+  reverse: ['reverse(x)', 'a reversed copy of a string or list'],
+  index: ['index(x, v)', 'where v first appears in a list or string, or -1'],
+  sum: ['sum(list)', 'the total of a list of numbers'],
+  round: ['round(n, digits)', 'n rounded to that many decimals (default 0)'],
+  error: ['error(msg)', 'raises an error that try/catch can catch'],
+};
+
+function makeGlobals(out) {
+  const g = new Env();
+  for (const [k, v] of Object.entries(builtins(out, (f, args) => call(f, args)))) g.define(k, v);
+  return g;
+}
+
+function iterate(v, line) {
+  if (Array.isArray(v)) return [...v];
+  if (v instanceof Map) return [...v.keys()];
+  if (typeof v === 'string') return [...v];
+  throw new PebbleError(`cannot loop over ${typeOf(v)}`, line);
+}
+
+function getIndex(t, i, line) {
+  if (t instanceof Map) return t.has(i) ? t.get(i) : null;
+  if (typeof t === 'string') { checkIndex(t, i, line); return t[i]; }
+  if (!Array.isArray(t)) throw new PebbleError(`cannot index ${typeOf(t)}`, line);
+  checkIndex(t, i, line);
+  return t[i];
+}
+function setIndex(t, i, v, line) {
+  if (t instanceof Map) { t.set(i, v); return; }
+  if (!Array.isArray(t)) throw new PebbleError(`cannot assign into ${typeOf(t)}`, line);
+  checkIndex(t, i, line);
+  t[i] = v;
+}
+function checkIndex(list, i, line) {
+  if (!Number.isInteger(i) || i < 0 || i >= list.length) throw new PebbleError(`index ${show(i, true)} out of range`, line);
+}
+
+function arith(op, a, b, line) {
+  switch (op) {
+    case '==': return equal(a, b);
+    case '!=': return !equal(a, b);
+    case '+':
+      if (typeof a === 'string' || typeof b === 'string') return show(a) + show(b);
+      if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+      break;
+    default: break;
+  }
+  if (typeof a === 'string' && typeof b === 'string' && ['<', '>', '<=', '>='].includes(op)) {
+    return op === '<' ? a < b : op === '>' ? a > b : op === '<=' ? a <= b : a >= b;
+  }
+  if (typeof a !== 'number' || typeof b !== 'number') {
+    throw new PebbleError(`operator '${op}' needs numbers, got ${show(a, true)} and ${show(b, true)}`, line);
+  }
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/':
+      if (b === 0) throw new PebbleError('division by zero', line);
+      return a / b;
+    case '%': return a % b;
+    case '<': return a < b;
+    case '>': return a > b;
+    case '<=': return a <= b;
+    case '>=': return a >= b;
+    default: throw new PebbleError(`unknown operator ${op}`, line);
+  }
+}
+// Lists compare by value so that [1, 2] == [1, 2]; maps and functions by identity.
+function equal(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => equal(x, b[i]));
+  return a === b;
+}
+
+// ---------- Tree-walking interpreter ----------
+function evaluate(node, env) {
+  switch (node.kind) {
+    case 'Block': {
+      let last = null;
+      for (const s of node.body) last = evaluate(s, env);
+      return last;
+    }
+    case 'Let': env.define(node.name, evaluate(node.value, env)); return null;
+    case 'Assign': {
+      const v = evaluate(node.value, env);
+      if (node.target.kind === 'Var') env.set(node.target.name, v, node.line);
+      else setIndex(evaluate(node.target.target, env), evaluate(node.target.index, env), v, node.line);
+      return null;
+    }
+    case 'Expr': return evaluate(node.expr, env);
+    case 'If':
+      if (truthy(evaluate(node.cond, env))) return evaluate(node.then, new Env(env));
+      return node.otherwise ? evaluate(node.otherwise, new Env(env)) : null;
+    case 'While':
+      while (truthy(evaluate(node.cond, env))) {
+        tick(node.line);
+        const s = loopBody(node.body, env);
+        if (s === BREAK) break;
+      }
+      return null;
+    case 'For':
+      for (const item of iterate(evaluate(node.iter, env), node.line)) {
+        tick(node.line);
+        const s = loopBody(node.body, env, node.name, item);
+        if (s === BREAK) break;
+      }
+      return null;
+    case 'Try': return evalTry(node, env);
+    case 'Break': throw BREAK;
+    case 'Continue': throw CONTINUE;
+    case 'Return':
+      if (node.tail) return tailReturn(node, env);
+      throw new ReturnSignal(evaluate(node.value, env));
+    case 'Lit': return node.value;
+    case 'Var': return env.get(node.name, node.line);
+    case 'List': return node.items.map((x) => evaluate(x, env));
+    case 'Map': return new Map(node.entries.map(([k, v]) => [k, evaluate(v, env)]));
+    case 'Fn': return { kind: 'Closure', params: node.params, body: node.body, env, name: node.name, line: node.line };
+    case 'Index': return getIndex(evaluate(node.target, env), evaluate(node.index, env), node.line);
+    case 'Unary': {
+      const v = evaluate(node.operand, env);
+      if (node.op === 'not') return !truthy(v);
+      if (typeof v !== 'number') throw new PebbleError("'-' needs a number", node.line);
+      return -v;
+    }
+    case 'Bin': {
+      if (node.op === 'and') { const l = evaluate(node.left, env); return truthy(l) ? evaluate(node.right, env) : l; }
+      if (node.op === 'or') { const l = evaluate(node.left, env); return truthy(l) ? l : evaluate(node.right, env); }
+      return arith(node.op, evaluate(node.left, env), evaluate(node.right, env), node.line);
+    }
+    case 'Call': {
+      const f = evaluate(node.callee, env);
+      const args = node.args.map((a) => evaluate(a, env));
+      return call(f, args, node.line);
+    }
+    default: throw new PebbleError(`unknown node ${node.kind}`);
+  }
+}
+
+function tailReturn(node, env) {
+  const f = evaluate(node.value.callee, env);
+  const args = node.value.args.map((a) => evaluate(a, env));
+  if (f && f.kind === 'Closure') throw new TailCall(f, args, node.value.line);
+  throw new ReturnSignal(call(f, args, node.value.line));
+}
+
+// Kept out of evaluate(): a try/catch inside that big switch makes V8 optimize it worse.
+function evalTry(node, env) {
+  try {
+    evaluate(node.body, new Env(env));
+  } catch (e) {
+    const err = catchable(e);
+    const scope = new Env(env);
+    scope.define(node.name, errorValue(err));
+    evaluate(node.handler, scope);
+  }
+  return null;
+}
+
+function loopBody(body, env, name, item) {
+  const scope = new Env(env);
+  if (name !== undefined) scope.define(name, item);
+  try {
+    evaluate(body, scope);
+  } catch (e) {
+    if (e === BREAK || e === CONTINUE) return e;
+    throw e;
+  }
+  return null;
+}
+
+const MAX_DEPTH = 5000;
+function stackOverflow(line) { return new PebbleError(`stack overflow (recursion too deep)`, line, true); }
+// Returns the error if a Pebble `catch` may handle it; rethrows anything else (signals,
+// fatal errors, host bugs). A host stack overflow becomes Pebble's fatal one.
+function catchable(e) {
+  if (e instanceof RangeError) throw stackOverflow();
+  if (!(e instanceof PebbleError) || e.fatal) throw e;
+  return e;
+}
+// Gives a line to errors raised inside built-ins, and wraps plain JS errors from them.
+function withLine(e, line) {
+  if (e instanceof RangeError && e.message === 'Maximum call stack size exceeded') return stackOverflow(line);
+  if (!(e instanceof PebbleError)) return new PebbleError(`built-in failed: ${e.message}`, line);
+  if (line && !e.line) return new PebbleError(e.detail, line, e.fatal);
+  return e;
+}
+
+// Step limit: every loop iteration and every call of a Pebble function costs one step.
+// All three engines count the same events, so a limit stops a program at the same point.
+const stepLimit = (max, line) => new PebbleError(`step limit of ${max} exceeded (an endless loop?)`, line, true);
+let fuel = Infinity;
+let maxSteps = Infinity;
+function tick(line) { if (--fuel < 0) throw stepLimit(maxSteps, line); }
+
+let depth = 0;
+function call(f, args, line) {
+  if (typeof f === 'function') {
+    try { return f(...args) ?? null; } catch (e) { throw withLine(e, line); }
+  }
+  if (!f || f.kind !== 'Closure') throw new PebbleError(`cannot call ${show(f, true)}`, line);
+  if (args.length !== f.params.length) {
+    throw new PebbleError(`expected ${f.params.length} arguments but got ${args.length}`, line);
+  }
+  tick(line);
+  if (++depth > MAX_DEPTH) { depth = 0; throw stackOverflow(line); }
+  let frame = profile && profileEnter();
+  try {
+    let r = runBody(f, args);
+    while (r instanceof TailCall) {
+      // a tail call: the same checks and step as any call, but no deeper stack
+      if (r.args.length !== r.f.params.length) {
+        throw new PebbleError(`expected ${r.f.params.length} arguments but got ${r.args.length}`, r.line);
+      }
+      tick(r.line);
+      if (frame) { profileExit(frame, f); frame = profileEnter(); }
+      f = r.f;
+      r = runBody(f, r.args);
+    }
+    return r;
+  } catch (e) {
+    if (e instanceof RangeError) throw stackOverflow(line);
+    if (e === BREAK || e === CONTINUE) throw new PebbleError(`'${e.signal}' outside a loop`, line);
+    throw e;
+  } finally {
+    depth = Math.max(0, depth - 1);
+    if (frame) profileExit(frame, f);
+  }
+}
+
+// Runs a function body once; returns its value, or the TailCall it ended with.
+// (Kept apart from call(): a try nested in call()'s loop makes V8 optimize it much worse.)
+function runBody(f, args) {
+  const local = new Env(f.env);
+  for (let i = 0; i < args.length; i++) local.define(f.params[i], args[i]);
+  try {
+    evaluate(f.body, local);
+    return null;
+  } catch (e) {
+    if (e instanceof ReturnSignal) return e.value;
+    if (e instanceof TailCall) return e;
+    throw e;
+  }
+}
+
+// ---------- Profiler (tree-walker only) ----------
+// Self time of a call = its time minus the time spent in the Pebble calls it made.
+let profile = null;
+const profileStack = [];
+function profileEnter() {
+  const frame = { start: performance.now(), child: 0 };
+  profileStack.push(frame);
+  return frame;
+}
+function profileExit(frame, f) {
+  profileStack.pop();
+  const total = performance.now() - frame.start;
+  if (profileStack.length) profileStack[profileStack.length - 1].child += total;
+  const key = `${f.name ?? 'fn'} (line ${f.line})`;
+  const row = profile.get(key) ?? { fn: key, calls: 0, self: 0 };
+  row.calls++;
+  row.self += total - frame.child;
+  profile.set(key, row);
+}
+
+// Runs a program on the tree-walker and returns its output plus one row per Pebble function.
+function runProfiled(src, out = (s) => console.log(s), opts = {}) {
+  profile = new Map();
+  profileStack.length = 0;
+  const t = performance.now();
+  try {
+    const lines = run(src, out, opts);
+    const total = performance.now() - t;
+    const rows = [...profile.values()].sort((a, b) => b.self - a.self);
+    return { lines, total, rows };
+  } finally {
+    profile = null;
+  }
+}
+
+function runProgram(ast, env) {
+  try {
+    return evaluate(ast, env);
+  } catch (e) {
+    if (e instanceof ReturnSignal || e instanceof TailCall) throw new PebbleError("'return' outside a function");
+    if (e === BREAK || e === CONTINUE) throw new PebbleError(`'${e.signal}' outside a loop`);
+    throw e;
+  }
+}
+
+// opts.globals: {name: value} the host gives the program, on every engine. JS objects become
+// Pebble maps and arrays become lists (recursively); JS functions become built-ins.
+function fromJS(v) {
+  if (v === undefined) return null;
+  if (Array.isArray(v)) return v.map(fromJS);
+  if (v instanceof Map) return new Map([...v].map(([k, x]) => [k, fromJS(x)]));
+  if (v !== null && typeof v === 'object') return new Map(Object.entries(v).map(([k, x]) => [k, fromJS(x)]));
+  return v;
+}
+function hostGlobals(opts) {
+  const entries = Object.entries(opts.globals ?? {});
+  for (const [k] of entries) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || KEYWORDS.has(k)) throw new PebbleError(`'${k}' cannot be a global name`);
+  }
+  return entries.map(([k, v]) => [k, fromJS(v)]);
+}
+
+// Runs a program with the tree-walker; returns the printed lines. `out` lets tests capture output.
+// opts.maxSteps caps loop iterations plus function calls (default: no cap).
+function run(src, out = (s) => console.log(s), opts = {}) {
+  maxSteps = opts.maxSteps ?? Infinity;
+  fuel = maxSteps;
+  const lines = [];
+  const sink = (s) => { lines.push(s); out(s); };
+  depth = 0;
+  try {
+    const env = makeGlobals(sink);
+    for (const [k, v] of hostGlobals(opts)) env.define(k, v);
+    runProgram(parse(src), env);
+  } finally {
+    // a limit belongs to this run only; a later runProgram() (as embedders use) runs unlimited
+    maxSteps = Infinity;
+    fuel = Infinity;
+  }
+  return lines;
+}
+
+// "error: line N: msg" plus the offending source line, with its neighbours for context.
+function describeError(e, src) {
+  const m = /^line (\d+): /.exec(e.message);
+  if (!m) return `error: ${e.message}`;
+  const n = Number(m[1]);
+  const lines = src.split('\n');
+  const width = String(Math.min(n + 1, lines.length)).length;
+  const shown = [];
+  for (let i = Math.max(1, n - 1); i <= Math.min(lines.length, n + 1); i++) {
+    if (i === lines.length && lines[i - 1] === '') continue;
+    shown.push(`${i === n ? '>' : ' '} ${String(i).padStart(width)} | ${lines[i - 1]}`);
+    if (i === n && e.col) shown.push(`  ${' '.repeat(width)} | ${' '.repeat(e.col - 1)}^`);
+  }
+  return `error: ${e.message}\n${shown.join('\n')}`;
+}
+
+module.exports = {
+  tokenize, parse, run, runProfiled, BUILTIN_DOCS, fromJS, hostGlobals, describeError, runProgram, makeGlobals, PebbleError,
+  show, truthy, typeOf, withLine, MAX_DEPTH, stepLimit, stackOverflow, catchable, errorValue, builtins, iterate, getIndex, setIndex, arith,
+};
+
+if (require.main === module) require('./cli.js').main(process.argv.slice(2));
+
+},
+"./vm.js": function (module, exports, require) {
+'use strict';
+// Pebble bytecode compiler and stack VM.
+//
+// The compiler resolves every variable at compile time to (hops, slot): how many scopes up,
+// and which slot in that scope's array. Scopes are plain arrays, so a variable read is a few
+// pointer hops instead of a Map lookup through a chain of hash tables. Names declared with
+// `let` (or `fn`) anywhere in a block are hoisted into that block's scope up front, so a
+// function may call another declared later in the same block; reading one before its `let`
+// has run is still an "undefined variable" error.
+const P = require('./pebble.js');
+const { PebbleError, show, truthy, arith, getIndex, setIndex, iterate } = P;
+
+const OPS = [
+  'CONST', 'NIL', 'POP', 'LOAD', 'DEF', 'SET', 'UNDEF', 'SET_UNDEF', 'LIST', 'MAP', 'INDEX', 'SETINDEX',
+  'BIN', 'NEG', 'NOT', 'JMP', 'JF', 'JF_KEEP', 'JT_KEEP', 'CALL', 'RET', 'CLOSURE', 'ENTER', 'EXIT', 'ITER', 'NEXT', 'TICK', 'TRY', 'ENDTRY', 'TAILCALL',
+];
+const OP = Object.fromEntries(OPS.map((n, i) => [n, i]));
+// Number of operands each op takes.
+const ARGC = {
+  CONST: 1, LOAD: 3, DEF: 2, SET: 3, UNDEF: 1, SET_UNDEF: 1, LIST: 1, MAP: 1, BIN: 1,
+  TRY: 1, ENDTRY: 1, TAILCALL: 1, JMP: 1, JF: 1, JF_KEEP: 1, JT_KEEP: 1, CALL: 1, CLOSURE: 1, ENTER: 1, EXIT: 1, NEXT: 1,
+};
+const UNSET = Symbol('unset');
+
+// ---------- Compiler ----------
+class Proto {
+  constructor(name, params) {
+    this.name = name;
+    this.params = params;
+    this.code = [];
+    this.lines = [];
+    this.consts = [];
+    this.nslots = 0;
+  }
+}
+
+function hoisted(block) {
+  return block.body.filter((s) => s.kind === 'Let').map((s) => s.name);
+}
+
+class FnCompiler {
+  constructor(proto, parent, initialNames) {
+    this.proto = proto;
+    this.parent = parent;
+    this.scopes = [new Map()];
+    this.loops = [];
+    this.tries = 0; // try blocks open at this point of the function
+    this.line = 0;
+    for (const n of initialNames) this.declare(n);
+  }
+  get top() { return this.scopes[this.scopes.length - 1]; }
+  declare(name) { if (!this.top.has(name)) this.top.set(name, this.top.size); }
+  // Returns [hops, slot] counting scopes across enclosing functions, or null.
+  resolve(name) {
+    let hops = 0;
+    for (let c = this; c; c = c.parent) {
+      for (let i = c.scopes.length - 1; i >= 0; i--, hops++) {
+        if (c.scopes[i].has(name)) return [hops, c.scopes[i].get(name)];
+      }
+    }
+    return null;
+  }
+  const(v) {
+    let i = this.proto.consts.indexOf(v);
+    if (i < 0) { i = this.proto.consts.length; this.proto.consts.push(v); }
+    return i;
+  }
+  emit(op, ...args) {
+    const at = this.proto.code.length;
+    this.proto.code.push(OP[op], ...args);
+    for (let i = 0; i <= args.length; i++) this.proto.lines.push(this.line);
+    return at;
+  }
+  here() { return this.proto.code.length; }
+  patch(at) { this.proto.code[at + 1] = this.here(); }
+
+  // A block that declares names (or a for-loop variable) gets its own runtime scope.
+  scopedBlock(block, extra = []) {
+    const names = [...extra, ...hoisted(block)];
+    if (names.length === 0) { this.statements(block); return; }
+    this.scopes.push(new Map());
+    names.forEach((n) => this.declare(n));
+    const enter = this.emit('ENTER', 0);
+    this.statements(block, extra.length);
+    this.proto.code[enter + 1] = this.top.size;
+    this.scopes.pop();
+    this.emit('EXIT', 1);
+  }
+  statements(block) { for (const s of block.body) this.stmt(s); }
+
+  stmt(n) {
+    if (n.line) this.line = n.line;
+    switch (n.kind) {
+      case 'Let': {
+        this.expr(n.value);
+        this.emit('DEF', 0, this.top.get(n.name));
+        return;
+      }
+      case 'Assign': {
+        if (n.target.kind === 'Var') {
+          this.expr(n.value);
+          const r = this.resolve(n.target.name);
+          if (r) this.emit('SET', r[0], r[1], this.const(n.target.name));
+          else this.emit('SET_UNDEF', this.const(n.target.name));
+        } else {
+          this.expr(n.target.target);
+          this.expr(n.target.index);
+          this.expr(n.value);
+          this.emit('SETINDEX');
+        }
+        return;
+      }
+      case 'Expr': this.expr(n.expr); this.emit('POP'); return;
+      case 'If': {
+        this.expr(n.cond);
+        const jf = this.emit('JF', 0);
+        this.scopedBlock(n.then);
+        if (n.otherwise) {
+          const jmp = this.emit('JMP', 0);
+          this.patch(jf);
+          this.scopedBlock(n.otherwise);
+          this.patch(jmp);
+        } else this.patch(jf);
+        return;
+      }
+      case 'While': {
+        const start = this.here();
+        this.expr(n.cond);
+        const jf = this.emit('JF', 0);
+        this.line = n.line;
+        this.emit('TICK');
+        const loop = { breaks: [], continueTo: start, depth: this.scopes.length, tries: this.tries };
+        this.loops.push(loop);
+        this.scopedBlock(n.body);
+        this.loops.pop();
+        this.emit('JMP', start);
+        this.patch(jf);
+        loop.breaks.forEach((b) => this.patch(b));
+        return;
+      }
+      case 'For': {
+        this.expr(n.iter);
+        this.emit('ITER');
+        const start = this.here();
+        const next = this.emit('NEXT', 0);
+        this.line = n.line;
+        this.emit('TICK');
+        const loop = { breaks: [], continueTo: start, depth: this.scopes.length, tries: this.tries };
+        this.loops.push(loop);
+        // the loop variable lives in slot 0 of the body's scope; NEXT left the item on the stack
+        this.scopes.push(new Map());
+        [n.name, ...hoisted(n.body)].forEach((x) => this.declare(x));
+        this.emit('ENTER', this.top.size);
+        this.emit('DEF', 0, 0);
+        this.statements(n.body);
+        this.scopes.pop();
+        this.emit('EXIT', 1);
+        this.loops.pop();
+        this.emit('JMP', start);
+        loop.breaks.forEach((b) => this.patch(b));
+        this.emit('POP'); // a break leaves the iterator on the stack
+        this.patch(next); // NEXT pops the iterator itself when it is exhausted
+        return;
+      }
+      case 'Try': {
+        // TRY pushes a handler (catch address, stack height, scope); ENDTRY pops it.
+        // On an error the VM restores the stack and scope, pushes the error value, jumps.
+        const t = this.emit('TRY', 0);
+        this.tries++;
+        this.scopedBlock(n.body);
+        this.tries--;
+        this.emit('ENDTRY', 1);
+        const jmp = this.emit('JMP', 0);
+        this.patch(t);
+        this.line = n.line;
+        this.scopes.push(new Map());
+        [n.name, ...hoisted(n.handler)].forEach((x) => this.declare(x));
+        this.emit('ENTER', this.top.size);
+        this.emit('DEF', 0, 0);
+        this.statements(n.handler);
+        this.scopes.pop();
+        this.emit('EXIT', 1);
+        this.patch(jmp);
+        return;
+      }
+      case 'Break':
+      case 'Continue': {
+        const loop = this.loops[this.loops.length - 1];
+        if (!loop) throw new PebbleError(`'${n.kind.toLowerCase()}' outside a loop`, n.line);
+        const unwind = this.scopes.length - loop.depth;
+        if (unwind) this.emit('EXIT', unwind);
+        // leaving a try block by break/continue drops its handler
+        if (this.tries > loop.tries) this.emit('ENDTRY', this.tries - loop.tries);
+        if (n.kind === 'Break') loop.breaks.push(this.emit('JMP', 0));
+        else this.emit('JMP', loop.continueTo);
+        return;
+      }
+      case 'Return':
+        if (!this.parent) throw new PebbleError("'return' outside a function", n.line);
+        if (n.tail) {
+          // TAILCALL replaces the current frame instead of nesting a new one
+          this.expr(n.value.callee);
+          n.value.args.forEach((a) => this.expr(a));
+          this.line = n.value.line;
+          this.emit('TAILCALL', n.value.args.length);
+          return;
+        }
+        this.expr(n.value);
+        this.emit('RET');
+        return;
+      default: throw new PebbleError(`cannot compile ${n.kind}`, n.line);
+    }
+  }
+
+  expr(n) {
+    if (n.line) this.line = n.line;
+    switch (n.kind) {
+      case 'Lit':
+        if (n.value === null) this.emit('NIL');
+        else this.emit('CONST', this.const(n.value));
+        return;
+      case 'Var': {
+        const r = this.resolve(n.name);
+        if (r) this.emit('LOAD', r[0], r[1], this.const(n.name));
+        else this.emit('UNDEF', this.const(n.name));
+        return;
+      }
+      case 'List': n.items.forEach((x) => this.expr(x)); this.emit('LIST', n.items.length); return;
+      case 'Map': {
+        n.entries.forEach(([, v]) => this.expr(v));
+        const keys = n.entries.map(([k]) => k);
+        this.proto.consts.push(keys);
+        this.emit('MAP', this.proto.consts.length - 1);
+        return;
+      }
+      case 'Fn': {
+        const proto = new Proto(`${n.name ?? 'fn'}@${n.line}`, n.params);
+        const c = new FnCompiler(proto, this, [...n.params, ...hoisted(n.body)]);
+        c.line = n.line;
+        c.statements(n.body);
+        c.emit('NIL');
+        c.emit('RET');
+        proto.nslots = c.scopes[0].size;
+        proto.slotNames = [...c.scopes[0].keys()];
+        this.proto.consts.push(proto);
+        this.emit('CLOSURE', this.proto.consts.length - 1);
+        return;
+      }
+      case 'Index': this.expr(n.target); this.expr(n.index); this.emit('INDEX'); return;
+      case 'Unary': this.expr(n.operand); this.emit(n.op === 'not' ? 'NOT' : 'NEG'); return;
+      case 'Bin': {
+        if (n.op === 'and' || n.op === 'or') {
+          this.expr(n.left);
+          const j = this.emit(n.op === 'and' ? 'JF_KEEP' : 'JT_KEEP', 0);
+          this.expr(n.right);
+          this.patch(j);
+          return;
+        }
+        this.expr(n.left);
+        this.expr(n.right);
+        this.line = n.line;
+        this.emit('BIN', this.const(n.op));
+        return;
+      }
+      case 'Call':
+        this.expr(n.callee);
+        n.args.forEach((a) => this.expr(a));
+        this.line = n.line;
+        this.emit('CALL', n.args.length);
+        return;
+      default: throw new PebbleError(`cannot compile ${n.kind}`, n.line);
+    }
+  }
+}
+
+const BUILTIN_NAMES = Object.keys(P.builtins(() => {}, () => {}));
+
+function compile(ast, globalNames = []) {
+  const proto = new Proto('<main>', []);
+  const c = new FnCompiler(proto, null, [...BUILTIN_NAMES, ...globalNames, ...hoisted(ast)]);
+  c.statements(ast);
+  c.emit('NIL');
+  c.emit('RET');
+  proto.nslots = c.scopes[0].size;
+  proto.slotNames = [...c.scopes[0].keys()];
+  // Function names must be unique for the disassembly and the debugger: two lambdas on one
+  // line would both be fn@1, so later ones become fn@1#2, fn@1#3.
+  const seen = new Map();
+  const visit = (p) => {
+    const n = (seen.get(p.name) || 0) + 1;
+    seen.set(p.name, n);
+    if (n > 1) p.name = `${p.name}#${n}`;
+    for (const k of p.consts) if (k instanceof Proto) visit(k);
+  };
+  visit(proto);
+  return proto;
+}
+
+// ---------- VM ----------
+function runVM(src, out = (s) => console.log(s), opts = {}) {
+  const maxSteps = opts.maxSteps ?? Infinity;
+  const trace = opts.trace; // optional (line) => void, called before every instruction
+  const onStep = opts.onStep; // optional (state) => void, the same moment as structured data
+  let fuel = maxSteps;
+  const lines = [];
+  const sink = (s) => { lines.push(s); out(s); };
+  const ast = P.parse(src);
+  const globals = P.hostGlobals(opts);
+  const hostNames = globals.map(([k]) => k).filter((k) => !BUILTIN_NAMES.includes(k));
+  const main = compile(opts.optimize ? require('./optimize.js').optimize(ast) : ast, hostNames);
+  let depth = 0;
+
+  function callValue(f, args, line) {
+    if (typeof f === 'function') {
+      try { return f(...args) ?? null; } catch (e) { throw P.withLine(e, line); }
+    }
+    if (!f || f.kind !== 'VMClosure') throw new PebbleError(`cannot call ${show(f, true)}`, line);
+    if (args.length !== f.proto.params.length) {
+      throw new PebbleError(`expected ${f.proto.params.length} arguments but got ${args.length}`, line);
+    }
+    if (--fuel < 0) throw P.stepLimit(maxSteps, line); // a call costs a step, charged at the call site
+    if (++depth > P.MAX_DEPTH) { depth = 0; throw P.stackOverflow(line); }
+    try { return execute(f, args); } finally { depth = Math.max(0, depth - 1); }
+  }
+
+  const fns = P.builtins(sink, (f, args) => callValue(f, args));
+
+  function execute(closure, args) {
+    let { code, consts, lines: lineOf } = closure.proto;
+    let vars = new Array(closure.proto.nslots).fill(UNSET);
+    const callDepth = depth;
+    for (let i = 0; i < args.length; i++) vars[i] = args[i];
+    let scope = { v: vars, p: closure.scope };
+    const stack = [];
+    const handlers = [];
+    let pc = 0;
+    let at = 0;
+    for (;;) {
+    try {
+      for (;;) {
+        at = pc;
+        if (trace) trace(traceLine(closure.proto, pc, stack));
+        if (onStep) onStep(stepState(closure.proto, pc, stack, vars, callDepth));
+        switch (code[pc++]) {
+          case OP.CONST: stack.push(consts[code[pc++]]); break;
+          case OP.NIL: stack.push(null); break;
+          case OP.POP: stack.pop(); break;
+          case OP.LOAD: {
+            let s = scope;
+            for (let h = code[pc++]; h > 0; h--) s = s.p;
+            const v = s.v[code[pc++]];
+            const name = code[pc++];
+            if (v === UNSET) throw new PebbleError(`undefined variable '${consts[name]}'`, lineOf[at]);
+            stack.push(v);
+            break;
+          }
+          case OP.DEF: {
+            let s = scope;
+            for (let h = code[pc++]; h > 0; h--) s = s.p;
+            s.v[code[pc++]] = stack.pop();
+            break;
+          }
+          case OP.SET: {
+            let s = scope;
+            for (let h = code[pc++]; h > 0; h--) s = s.p;
+            const slot = code[pc++];
+            const name = code[pc++];
+            if (s.v[slot] === UNSET) throw new PebbleError(`assignment to undeclared variable '${consts[name]}' (use let)`, lineOf[at]);
+            s.v[slot] = stack.pop();
+            break;
+          }
+          case OP.UNDEF: throw new PebbleError(`undefined variable '${consts[code[pc]]}'`, lineOf[at]);
+          case OP.SET_UNDEF: throw new PebbleError(`assignment to undeclared variable '${consts[code[pc]]}' (use let)`, lineOf[at]);
+          case OP.LIST: { const n = code[pc++]; stack.push(stack.splice(stack.length - n, n)); break; }
+          case OP.MAP: {
+            const keys = consts[code[pc++]];
+            const vals = stack.splice(stack.length - keys.length, keys.length);
+            stack.push(new Map(keys.map((k, i) => [k, vals[i]])));
+            break;
+          }
+          case OP.INDEX: {
+            const i = stack.pop();
+            const t = stack.pop();
+            // fast path: an in-range integer index into a list
+            if (Array.isArray(t) && Number.isInteger(i) && i >= 0 && i < t.length) stack.push(t[i]);
+            else stack.push(getIndex(t, i, lineOf[at]));
+            break;
+          }
+          case OP.SETINDEX: {
+            const v = stack.pop();
+            const i = stack.pop();
+            const t = stack.pop();
+            if (Array.isArray(t) && Number.isInteger(i) && i >= 0 && i < t.length) t[i] = v;
+            else setIndex(t, i, v, lineOf[at]);
+            break;
+          }
+          case OP.BIN: {
+            const b = stack.pop();
+            const a = stack.pop();
+            const op = consts[code[pc++]];
+            if (typeof a === 'number' && typeof b === 'number') {
+              // fast path for the common numeric case; arith() handles the rest and the errors
+              switch (op) {
+                case '+': stack.push(a + b); continue;
+                case '-': stack.push(a - b); continue;
+                case '*': stack.push(a * b); continue;
+                case '<': stack.push(a < b); continue;
+                case '<=': stack.push(a <= b); continue;
+                case '>': stack.push(a > b); continue;
+                case '>=': stack.push(a >= b); continue;
+                case '==': stack.push(a === b); continue;
+                case '!=': stack.push(a !== b); continue;
+                case '%': stack.push(a % b); continue;
+                case '/': if (b !== 0) { stack.push(a / b); continue; } break;
+                default: break;
+              }
+            }
+            stack.push(arith(op, a, b, lineOf[at]));
+            break;
+          }
+          case OP.NEG: {
+            const v = stack.pop();
+            if (typeof v !== 'number') throw new PebbleError("'-' needs a number", lineOf[at]);
+            stack.push(-v);
+            break;
+          }
+          case OP.NOT: stack.push(!truthy(stack.pop())); break;
+          case OP.JMP: pc = code[pc]; break;
+          case OP.JF: { const t = code[pc++]; if (!truthy(stack.pop())) pc = t; break; }
+          case OP.JF_KEEP: { const t = code[pc++]; if (!truthy(stack[stack.length - 1])) pc = t; else stack.pop(); break; }
+          case OP.JT_KEEP: { const t = code[pc++]; if (truthy(stack[stack.length - 1])) pc = t; else stack.pop(); break; }
+          case OP.CALL: {
+            const n = code[pc++];
+            const a = stack.splice(stack.length - n, n);
+            const f = stack.pop();
+            stack.push(callValue(f, a, lineOf[at]));
+            break;
+          }
+          case OP.RET: return stack.pop();
+          case OP.TAILCALL: {
+            const n = code[pc++];
+            const a = stack.splice(stack.length - n, n);
+            const f = stack.pop();
+            if (!f || f.kind !== 'VMClosure') return callValue(f, a, lineOf[at]); // builtins: a plain call
+            if (a.length !== f.proto.params.length) {
+              throw new PebbleError(`expected ${f.proto.params.length} arguments but got ${a.length}`, lineOf[at]);
+            }
+            if (--fuel < 0) throw P.stepLimit(maxSteps, lineOf[at]);
+            // reuse this execute() for f: same stack depth, fresh frame
+            closure = f;
+            ({ code, consts, lines: lineOf } = f.proto);
+            const fresh = new Array(f.proto.nslots).fill(UNSET);
+            for (let i = 0; i < a.length; i++) fresh[i] = a[i];
+            scope = { v: fresh, p: f.scope };
+            vars = fresh;
+            stack.length = 0;
+            handlers.length = 0;
+            pc = 0;
+            break;
+          }
+          case OP.CLOSURE: stack.push({ kind: 'VMClosure', proto: consts[code[pc++]], scope }); break;
+          case OP.ENTER: scope = { v: new Array(code[pc++]).fill(UNSET), p: scope }; break;
+          case OP.EXIT: for (let k = code[pc++]; k > 0; k--) scope = scope.p; break;
+          case OP.ITER: stack.push({ items: iterate(stack.pop(), lineOf[at]), i: 0 }); break;
+          case OP.TRY: handlers.push({ pc: code[pc++], sp: stack.length, scope }); break;
+          case OP.ENDTRY: handlers.length -= code[pc++]; break;
+          case OP.TICK: if (--fuel < 0) throw P.stepLimit(maxSteps, lineOf[at]); break;
+          case OP.NEXT: {
+            const t = code[pc++];
+            const it = stack[stack.length - 1];
+            if (it.i < it.items.length) stack.push(it.items[it.i++]);
+            else { stack.pop(); pc = t; }
+            break;
+          }
+          default: throw new PebbleError(`bad opcode ${code[at]} at ${at}`);
+        }
+      }
+    } catch (thrown) {
+      let e = thrown;
+      if (e instanceof RangeError) e = P.stackOverflow(lineOf[at]);
+      // builtins throw PebbleErrors without a line; give them the line of the failing instruction
+      else if (e instanceof PebbleError && !e.line) e = new PebbleError(e.detail, lineOf[at], e.fatal);
+      if (!(e instanceof PebbleError) || e.fatal || handlers.length === 0) throw e;
+      const h = handlers.pop();
+      stack.length = h.sp;
+      scope = h.scope;
+      stack.push(P.errorValue(e));
+      pc = h.pc;
+    }
+    }
+  }
+
+  const root = { kind: 'VMClosure', proto: main, scope: null };
+  // a host global may also replace a built-in of the same name
+  const given = new Map(globals);
+  execute(root, [...BUILTIN_NAMES, ...hostNames].map((n) => (given.has(n) ? given.get(n) : fns[n])));
+  return lines;
+}
+
+function describe(p, pc) {
+  const name = OPS[p.code[pc]];
+  const n = ARGC[name] || 0;
+  const args = p.code.slice(pc + 1, pc + 1 + n);
+  let note = '';
+  if (['CONST', 'UNDEF', 'SET_UNDEF', 'BIN'].includes(name)) note = show(p.consts[args[0]], true);
+  if (name === 'LOAD' || name === 'SET') note = p.consts[args[2]];
+  if (name === 'MAP') note = p.consts[args[0]].join(',');
+  if (name === 'CLOSURE') note = p.consts[args[0]].name;
+  return { name, n, args, note };
+}
+
+// A bounded rendering for the debugger: values can be large or even circular (a map that
+// holds itself), so nesting and length are capped.
+function shortShow(v, depth = 0) {
+  if (v === UNSET) return '(not set)';
+  if (v && v.items) return '<iterator>';
+  if (v && v.kind === 'VMClosure') return `<fn ${v.proto.name}>`;
+  if (typeof v === 'function') return '<builtin>';
+  if (Array.isArray(v) || v instanceof Map) {
+    if (depth >= 2) return Array.isArray(v) ? `[...${v.length}]` : `{...${v.size}}`;
+    const items = Array.isArray(v) ? v.map((x) => shortShow(x, depth + 1)) : [...v].map(([k, x]) => `${k}: ${shortShow(x, depth + 1)}`);
+    const shown = items.slice(0, 8).join(', ') + (items.length > 8 ? `, ... ${items.length - 8} more` : '');
+    return Array.isArray(v) ? `[${shown}]` : `{${shown}}`;
+  }
+  return show(v, true);
+}
+
+// What the time-travel debugger records at each instruction.
+function stepState(p, pc, stack, vars, depth) {
+  const { name, args, note } = describe(p, pc);
+  const locals = (p.slotNames || []).map((n, i) => [n, vars[i]])
+    .filter(([, v]) => typeof v !== 'function') // the global frame also holds every built-in
+    .map(([n, v]) => [n, shortShow(v)]);
+  return { fn: p.name, pc, line: p.lines[pc], op: `${name} ${args.join(' ')}`.trim(), note: String(note), stack: stack.map(shortShow), locals, depth };
+}
+
+function traceLine(p, pc, stack) {
+  const { name, args, note } = describe(p, pc);
+  const shown = stack.slice(-4).map((v) => (v && v.items ? '<iter>' : v && v.kind === 'VMClosure' ? '<fn>' : show(v, true)));
+  const top = `${stack.length > 4 ? '... ' : ''}${shown.join(' ')}`;
+  return `${p.name.padEnd(10)} ${String(pc).padStart(4)} L${String(p.lines[pc]).padEnd(3)} ${(name + ' ' + args.join(' ')).padEnd(14)} ${String(note).padEnd(10)} | ${top}`;
+}
+
+function disassemble(proto) {
+  const outLines = [];
+  const protos = [proto];
+  while (protos.length) {
+    const p = protos.shift();
+    outLines.push(`== ${p.name}(${p.params.join(', ')})  slots=${p.nslots}`);
+    for (let pc = 0; pc < p.code.length;) {
+      const { name, n, args, note } = describe(p, pc);
+      if (name === 'CLOSURE') protos.push(p.consts[args[0]]);
+      outLines.push(`${String(pc).padStart(5)}  L${String(p.lines[pc]).padEnd(4)} ${name.padEnd(9)} ${args.join(' ').padEnd(8)} ${note}`);
+      pc += 1 + n;
+    }
+  }
+  return outLines.join('\n');
+}
+
+module.exports = { compile, runVM, disassemble, OPS };
+
+},
+"./tojs.js": function (module, exports, require) {
+'use strict';
+// Pebble -> JavaScript compiler: the third engine.
+//
+// Each Pebble construct becomes its closest JavaScript equivalent (blocks stay blocks, loops
+// stay loops, Pebble closures become JS arrow functions), and the result runs through
+// `new Function`, so V8's own JIT does the rest. Pebble's semantics that JS does not share
+// (truthiness, checked arithmetic, arity checks, list indexing rules, line-numbered errors)
+// go through small runtime helpers. Variable names get a `p_` prefix so that Pebble names
+// can never collide with JS keywords or with the helpers.
+const P = require('./pebble.js');
+const { PebbleError, truthy, arith, getIndex, setIndex, iterate } = P;
+
+const BUILTIN_NAMES = Object.keys(P.builtins(() => {}, () => {}));
+const hoisted = (block) => block.body.filter((s) => s.kind === 'Let').map((s) => s.name);
+const mangle = (n) => `p_${n}`;
+const UNSET = Symbol('unset');
+class TailCall { constructor(f, args) { this.f = f; this.args = args; } }
+
+class Gen {
+  constructor(globalNames = []) {
+    this.scopes = [new Set([...BUILTIN_NAMES, ...globalNames])];
+    this.declared = [new Set([...BUILTIN_NAMES, ...globalNames])]; // names whose `let` has been emitted, per scope
+    this.temps = 0;
+    this.fnDepth = 0;
+    this.loopDepth = 0;
+  }
+  // Index of the innermost scope that declares `name`, or -1.
+  scopeOf(name) {
+    for (let i = this.scopes.length - 1; i >= 0; i--) if (this.scopes[i].has(name)) return i;
+    return -1;
+  }
+  resolves(name) { return this.scopeOf(name) >= 0; }
+  // A read is safe without a runtime check when its `let` comes earlier in the text of an
+  // enclosing scope: then it has always run by the time this code can run.
+  isSafe(name) { const i = this.scopeOf(name); return i >= 0 && this.declared[i].has(name); }
+  withScope(names, body) {
+    this.scopes.push(new Set(names));
+    this.declared.push(new Set());
+    try { return body(); } finally { this.scopes.pop(); this.declared.pop(); }
+  }
+  // Every `let` of a block is declared at the block's top as UNSET (like the VM's hoisting),
+  // so reading one before its `let` ran is a checked Pebble error with a line, not a JS TDZ error.
+  block(block, extra = [], head = '') {
+    const names = [...new Set(hoisted(block))].filter((n) => !extra.includes(n));
+    return this.withScope([...extra, ...names], () => {
+      extra.forEach((n) => this.declared[this.declared.length - 1].add(n));
+      const pre = names.length ? `\nlet ${names.map((n) => `${mangle(n)} = rt.UNSET`).join(', ')};` : '';
+      return `{${pre}${head ? `\n${head}` : ''}\n${block.body.map((s) => this.stmt(s)).join('\n')}\n}`;
+    });
+  }
+
+  stmt(n) {
+    switch (n.kind) {
+      case 'Let': {
+        const done = this.declared[this.declared.length - 1];
+        // A function literal's body cannot run before the assignment, so it may read the name unchecked.
+        if (n.value.kind === 'Fn') done.add(n.name);
+        const value = this.expr(n.value);
+        done.add(n.name);
+        return `${mangle(n.name)} = ${value};`;
+      }
+      case 'Assign':
+        if (n.target.kind === 'Var') {
+          const v = this.expr(n.value);
+          // the value is still evaluated first, as in the other engines: its own errors come first
+          if (!this.resolves(n.target.name)) return `rt.undefAssign(${JSON.stringify(n.target.name)}, ${n.line}, ${v});`;
+          if (this.isSafe(n.target.name)) return `${mangle(n.target.name)} = ${v};`;
+          const m = mangle(n.target.name);
+          return `${m} = rt.setChecked(${m}, ${v}, ${JSON.stringify(n.target.name)}, ${n.line});`;
+        }
+        return `rt.setIndex(${this.expr(n.target.target)}, ${this.expr(n.target.index)}, ${this.expr(n.value)}, ${n.line});`;
+      case 'Expr': return `${this.expr(n.expr)};`;
+      case 'If':
+        return `if (rt.truthy(${this.expr(n.cond)})) ${this.block(n.then)}${n.otherwise ? ` else ${this.block(n.otherwise)}` : ''}`;
+      case 'While':
+        return this.loop(() => `while (rt.truthy(${this.expr(n.cond)})) ${this.block(n.body, [], `rt.tick(${n.line});`)}`);
+      case 'For': {
+        const it = `rt.iter(${this.expr(n.iter)}, ${n.line})`;
+        return this.loop(() => `for (let ${mangle(n.name)} of ${it}) ${this.block(n.body, [n.name], `rt.tick(${n.line});`)}`);
+      }
+      case 'Try': {
+        const e = `e${this.temps++}`;
+        const head = `let ${mangle(n.name)} = rt.caught(${e});`;
+        return `try ${this.block(n.body)} catch (${e}) ${this.block(n.handler, [n.name], head)}`;
+      }
+      case 'Break':
+      case 'Continue':
+        if (!this.loopDepth) throw new PebbleError(`'${n.kind.toLowerCase()}' outside a loop`, n.line);
+        return `${n.kind.toLowerCase()};`;
+      case 'Return':
+        if (!this.fnDepth) throw new PebbleError("'return' outside a function", n.line);
+        if (n.tail) {
+          // returns a TailCall marker that the caller's rt.call() loop runs: no deeper JS stack
+          const c = n.value;
+          return `return rt.tail(${this.expr(c.callee)}, [${c.args.map((a) => this.expr(a)).join(', ')}], ${c.line});`;
+        }
+        return `return ${this.expr(n.value)};`;
+      default: throw new PebbleError(`cannot compile ${n.kind}`, n.line);
+    }
+  }
+  loop(body) {
+    this.loopDepth++;
+    try { return body(); } finally { this.loopDepth--; }
+  }
+
+  expr(n) {
+    switch (n.kind) {
+      case 'Lit':
+        if (n.value === null) return 'null';
+        // folded constants can be -0, Infinity or NaN, which JSON cannot spell
+        if (typeof n.value === 'number') return Object.is(n.value, -0) ? '-0' : String(n.value);
+        return JSON.stringify(n.value);
+      case 'Var':
+        if (!this.resolves(n.name)) return `rt.undef(${JSON.stringify(n.name)}, ${n.line})`;
+        if (this.isSafe(n.name)) return mangle(n.name);
+        return `rt.checked(${mangle(n.name)}, ${JSON.stringify(n.name)}, ${n.line})`;
+      case 'List': return `[${n.items.map((x) => this.expr(x)).join(', ')}]`;
+      case 'Map': return `new Map([${n.entries.map(([k, v]) => `[${JSON.stringify(k)}, ${this.expr(v)}]`).join(', ')}])`;
+      case 'Fn': {
+        const outerLoops = this.loopDepth;
+        this.fnDepth++;
+        this.loopDepth = 0; // break/continue cannot cross a function boundary
+        try {
+          const params = n.params.map(mangle).join(', ');
+          const body = this.block(n.body, n.params);
+          return `rt.fn(${n.params.length}, (${params}) => ${body})`;
+        } finally { this.fnDepth--; this.loopDepth = outerLoops; }
+      }
+      case 'Index': return `rt.index(${this.expr(n.target)}, ${this.expr(n.index)}, ${n.line})`;
+      case 'Unary':
+        return n.op === 'not' ? `!rt.truthy(${this.expr(n.operand)})` : `rt.neg(${this.expr(n.operand)}, ${n.line})`;
+      case 'Bin': {
+        if (n.op === 'and' || n.op === 'or') {
+          // The temp is read right after it is written, with nothing evaluated in between,
+          // so one module-level temp per site is safe even under recursion.
+          const t = `t${this.temps++}`;
+          const l = this.expr(n.left);
+          const r = this.expr(n.right);
+          return n.op === 'and' ? `(rt.truthy(${t} = ${l}) ? ${r} : ${t})` : `(rt.truthy(${t} = ${l}) ? ${t} : ${r})`;
+        }
+        const name = { '+': 'add', '-': 'sub', '*': 'mul', '%': 'mod', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge', '==': 'eq' }[n.op];
+        const a = this.expr(n.left);
+        const b = this.expr(n.right);
+        if (name) return `rt.${name}(${a}, ${b}, ${n.line})`;
+        return `rt.arith(${JSON.stringify(n.op)}, ${a}, ${b}, ${n.line})`;
+      }
+      case 'Call': return `rt.call(${this.expr(n.callee)}, [${n.args.map((a) => this.expr(a)).join(', ')}], ${n.line})`;
+      default: throw new PebbleError(`cannot compile ${n.kind}`, n.line);
+    }
+  }
+}
+
+function toJS(src, opts = {}) {
+  const parsed = P.parse(src);
+  const ast = opts.optimize ? require('./optimize.js').optimize(parsed) : parsed;
+  const globalNames = P.hostGlobals(opts).map(([k]) => k); // also checks the names
+  const g = new Gen(globalNames);
+  const body = g.block(ast);
+  const temps = g.temps ? `let ${Array.from({ length: g.temps }, (_, i) => `t${i}`).join(', ')};\n` : '';
+  const builtins = BUILTIN_NAMES.map((n) => `${mangle(n)} = ${globalNames.includes(n) ? `G[${JSON.stringify(n)}]` : `B.${n}`}`).join(', ');
+  const hosts = globalNames.filter((n) => !BUILTIN_NAMES.includes(n)).map((n) => `let ${mangle(n)} = G[${JSON.stringify(n)}];\n`).join('');
+  return `'use strict';\n${temps}let ${builtins};\n${hosts}${body}\n`;
+}
+
+// Runtime helpers referenced by the generated code.
+function makeRuntime(opts = {}) {
+  const maxSteps = opts.maxSteps ?? Infinity;
+  let fuel = maxSteps;
+  const MAX = P.MAX_DEPTH;
+  let depth = 0;
+  const num2 = (op, f) => (a, b, line) => (typeof a === 'number' && typeof b === 'number' ? f(a, b) : arith(op, a, b, line));
+  const rt = {
+    truthy,
+    arith,
+    add: num2('+', (a, b) => a + b),
+    sub: num2('-', (a, b) => a - b),
+    mul: num2('*', (a, b) => a * b),
+    mod: num2('%', (a, b) => a % b),
+    eq: num2('==', (a, b) => a === b),
+    lt: num2('<', (a, b) => a < b),
+    le: num2('<=', (a, b) => a <= b),
+    gt: num2('>', (a, b) => a > b),
+    ge: num2('>=', (a, b) => a >= b),
+    neg(v, line) { if (typeof v !== 'number') throw new PebbleError("'-' needs a number", line); return -v; },
+    index: getIndex,
+    setIndex,
+    iter: iterate,
+    UNSET,
+    caught: (e) => P.errorValue(P.catchable(e)),
+    tick(line) { if (--fuel < 0) throw P.stepLimit(maxSteps, line); },
+    checked(v, name, line) { if (v === UNSET) throw new PebbleError(`undefined variable '${name}'`, line); return v; },
+    setChecked(old, v, name, line) {
+      if (old === UNSET) throw new PebbleError(`assignment to undeclared variable '${name}' (use let)`, line);
+      return v;
+    },
+    undef(name, line) { throw new PebbleError(`undefined variable '${name}'`, line); },
+    undefAssign(name, line) { throw new PebbleError(`assignment to undeclared variable '${name}' (use let)`, line); },
+    fn(arity, f) { f.pebbleArity = arity; return f; },
+    tail(f, args, line) {
+      if (typeof f !== 'function' || f.pebbleArity === undefined) return rt.call(f, args, line); // builtins: a plain call
+      if (args.length !== f.pebbleArity) throw new PebbleError(`expected ${f.pebbleArity} arguments but got ${args.length}`, line);
+      rt.tick(line);
+      return new TailCall(f, args);
+    },
+    call(f, args, line) {
+      if (typeof f !== 'function') throw new PebbleError(`cannot call ${P.show(f, true)}`, line);
+      if (f.pebbleArity !== undefined && args.length !== f.pebbleArity) {
+        throw new PebbleError(`expected ${f.pebbleArity} arguments but got ${args.length}`, line);
+      }
+      if (f.pebbleArity !== undefined) rt.tick(line); // a call costs a step, charged at the call site
+      if (++depth > MAX) { depth = 0; throw P.stackOverflow(line); }
+      try {
+        let r = f(...args);
+        while (r instanceof TailCall) r = r.f(...r.args); // the trampoline for tail calls
+        return r === undefined ? null : r;
+      } catch (e) {
+        throw P.withLine(e, line);
+      } finally { depth = Math.max(0, depth - 1); }
+    },
+  };
+  return rt;
+}
+
+function runJS(src, out = (s) => console.log(s), opts = {}) {
+  const lines = [];
+  const sink = (s) => { lines.push(s); out(s); };
+  const code = toJS(src, opts);
+  const rt = makeRuntime(opts);
+  const B = P.builtins(sink, (f, args) => rt.call(f, args, 0));
+  try {
+    new Function('rt', 'B', 'G', code)(rt, B, Object.fromEntries(P.hostGlobals(opts)));
+  } catch (e) {
+    if (e instanceof RangeError) throw P.stackOverflow();
+    throw e;
+  }
+  return lines;
+}
+
+module.exports = { toJS, runJS };
+
+},
+"./fmt.js": function (module, exports, require) {
+'use strict';
+// Pebble pretty-printer: parse, then print the AST back in one canonical style.
+//   node pebble.js --fmt file.peb
+// It adds only the parentheses that precedence needs, and keeps comments: the parser hangs each
+// one on the statement it precedes or ends the line of, or on the end of its block.
+const { parse } = require('./pebble.js');
+
+const PREC = { or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+const UNARY = 7;
+const KEYWORDS = new Set(['let', 'fn', 'if', 'else', 'while', 'for', 'in', 'break', 'continue', 'return', 'true', 'false', 'nil', 'and', 'or', 'not', 'try', 'catch']);
+const isName = (s) => typeof s === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) && !KEYWORDS.has(s);
+
+function quote(s) {
+  return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t')}"`;
+}
+
+function prec(n) {
+  if (n.kind === 'Bin') return PREC[n.op];
+  if (n.kind === 'Unary') return UNARY;
+  return 99;
+}
+
+function expr(n, ind) {
+  switch (n.kind) {
+    case 'Lit':
+      if (n.value === null) return 'nil';
+      return typeof n.value === 'string' ? quote(n.value) : String(n.value);
+    case 'Var': return n.name;
+    case 'List': return `[${n.items.map((x) => expr(x, ind)).join(', ')}]`;
+    case 'Map': return `{${n.entries.map(([k, v]) => `${isName(k) ? k : quote(k)}: ${expr(v, ind)}`).join(', ')}}`;
+    case 'Fn': return `fn(${n.params.join(', ')}) ${block(n.body, ind)}`;
+    case 'Index': {
+      const t = postfixTarget(n.target, ind);
+      if (n.index.kind === 'Lit' && isName(n.index.value)) return `${t}.${n.index.value}`;
+      return `${t}[${expr(n.index, ind)}]`;
+    }
+    case 'Call': return `${postfixTarget(n.callee, ind)}(${n.args.map((a) => expr(a, ind)).join(', ')})`;
+    case 'Unary': {
+      const inner = prec(n.operand) < UNARY ? `(${expr(n.operand, ind)})` : expr(n.operand, ind);
+      return n.op === 'not' ? `not ${inner}` : `-${inner}`;
+    }
+    case 'Bin': {
+      const p = PREC[n.op];
+      const l = prec(n.left) < p ? `(${expr(n.left, ind)})` : expr(n.left, ind);
+      // operators are left-associative, so an equal-precedence right operand needs parentheses
+      const r = prec(n.right) <= p ? `(${expr(n.right, ind)})` : expr(n.right, ind);
+      return `${l} ${n.op} ${r}`;
+    }
+    default: throw new Error(`fmt: unknown expression ${n.kind}`);
+  }
+}
+
+function postfixTarget(n, ind) {
+  const s = expr(n, ind);
+  return n.kind === 'Bin' || n.kind === 'Unary' || n.kind === 'Fn' ? `(${s})` : s;
+}
+
+// The lines of a block's statements, each with the comments the parser hung on it.
+function lines(b, ind) {
+  const out = [];
+  for (const s of b.body) {
+    for (const c of s.comments || []) out.push(ind + c);
+    out.push(ind + stmt(s, ind) + (s.trail ? `  ${s.trail}` : ''));
+  }
+  for (const c of b.endComments || []) out.push(ind + c);
+  return out;
+}
+
+function block(b, ind) {
+  if (b.body.length === 0 && !(b.endComments || []).length) return '{}';
+  return `{\n${lines(b, ind + '  ').join('\n')}\n${ind}}`;
+}
+
+function stmt(n, ind) {
+  switch (n.kind) {
+    case 'Let':
+      if (n.value.kind === 'Fn') return `fn ${n.name}(${n.value.params.join(', ')}) ${block(n.value.body, ind)}`;
+      return `let ${n.name} = ${expr(n.value, ind)};`;
+    case 'Assign': return `${expr(n.target, ind)} = ${expr(n.value, ind)};`;
+    case 'Expr': return `${expr(n.expr, ind)};`;
+    case 'If': {
+      let s = `if ${expr(n.cond, ind)} ${block(n.then, ind)}`;
+      const o = n.otherwise;
+      const elseIf = o && o.body.length === 1 && o.body[0].kind === 'If' && !o.endComments && !o.body[0].comments && !o.body[0].trail;
+      if (o) s += elseIf ? ` else ${stmt(o.body[0], ind)}` : ` else ${block(o, ind)}`;
+      return s;
+    }
+    case 'While': return `while ${expr(n.cond, ind)} ${block(n.body, ind)}`;
+    case 'For': return `for ${n.name} in ${expr(n.iter, ind)} ${block(n.body, ind)}`;
+    case 'Try': return `try ${block(n.body, ind)} catch ${n.name} ${block(n.handler, ind)}`;
+    case 'Break': return 'break;';
+    case 'Continue': return 'continue;';
+    case 'Return': return n.value.kind === 'Lit' && n.value.value === null ? 'return;' : `return ${expr(n.value, ind)};`;
+    default: throw new Error(`fmt: unknown statement ${n.kind}`);
+  }
+}
+
+function format(src) {
+  return lines(parse(src), '').join('\n') + '\n';
+}
+
+// The AST without line numbers or comments, for comparing two parses.
+const IGNORED = new Set(['line', 'comments', 'trail', 'endComments']);
+function shape(src) {
+  return JSON.stringify(parse(src), (k, v) => (IGNORED.has(k) ? undefined : v));
+}
+
+// Source text for an AST (e.g. one changed by a program), in the same style as format().
+function formatAst(ast) {
+  return lines(ast, '').join('\n') + '\n';
+}
+
+module.exports = { format, formatAst, shape };
+
+},
+"./optimize.js": function (module, exports, require) {
+'use strict';
+// AST optimizer used by the VM and the JS backend with `-O`:
+//   - folds constant arithmetic, comparisons, string joins, `not` and unary minus
+//   - folds `and` / `or` whose left side is a constant
+//   - drops `if` branches and `while` loops whose condition is a constant
+// It never folds anything that could raise an error (like 1 / 0 or 1 + nil), so a program
+// behaves exactly as before, errors and line numbers included. The fuzzer checks this.
+const { arith, truthy } = require('./pebble.js');
+
+const isLit = (n) => n.kind === 'Lit';
+const FOLDABLE = new Set(['+', '-', '*', '/', '%', '<', '>', '<=', '>=', '==', '!=']);
+
+function foldBin(n, l, r) {
+  if (n.op === 'and' && isLit(l)) return truthy(l.value) ? r : l;
+  if (n.op === 'or' && isLit(l)) return truthy(l.value) ? l : r;
+  if (!isLit(l) || !isLit(r) || !FOLDABLE.has(n.op)) return { ...n, left: l, right: r };
+  const a = l.value;
+  const b = r.value;
+  const nums = typeof a === 'number' && typeof b === 'number';
+  const strs = typeof a === 'string' || typeof b === 'string';
+  const safe =
+    (nums && !((n.op === '/' || n.op === '%') && b === 0)) ||
+    (n.op === '+' && strs) ||
+    n.op === '==' || n.op === '!=' ||
+    (typeof a === 'string' && typeof b === 'string' && ['<', '>', '<=', '>='].includes(n.op));
+  if (!safe) return { ...n, left: l, right: r };
+  return { kind: 'Lit', value: arith(n.op, a, b, n.line) };
+}
+
+function expr(n) {
+  switch (n.kind) {
+    case 'Bin': return foldBin(n, expr(n.left), expr(n.right));
+    case 'Unary': {
+      const v = expr(n.operand);
+      if (isLit(v) && n.op === 'not') return { kind: 'Lit', value: !truthy(v.value) };
+      if (isLit(v) && n.op === '-' && typeof v.value === 'number') return { kind: 'Lit', value: -v.value };
+      return { ...n, operand: v };
+    }
+    case 'List': return { ...n, items: n.items.map(expr) };
+    case 'Map': return { ...n, entries: n.entries.map(([k, v]) => [k, expr(v)]) };
+    case 'Fn': return { ...n, body: block(n.body) };
+    case 'Index': return { ...n, target: expr(n.target), index: expr(n.index) };
+    case 'Call': return { ...n, callee: expr(n.callee), args: n.args.map(expr) };
+    default: return n; // Lit, Var
+  }
+}
+
+// A block that declares nothing can be spliced into its parent without changing scoping.
+const declares = (b) => b.body.some((s) => s.kind === 'Let');
+
+function stmts(list) {
+  const out = [];
+  for (const s of list) {
+    if (s.kind === 'If') {
+      const cond = expr(s.cond);
+      if (isLit(cond)) {
+        const chosen = truthy(cond.value) ? block(s.then) : s.otherwise && block(s.otherwise);
+        if (!chosen) continue;
+        if (declares(chosen)) out.push({ ...s, cond: { kind: 'Lit', value: true }, then: chosen, otherwise: null });
+        else out.push(...chosen.body);
+        continue;
+      }
+      out.push({ ...s, cond, then: block(s.then), otherwise: s.otherwise && block(s.otherwise) });
+    } else if (s.kind === 'While') {
+      const cond = expr(s.cond);
+      if (isLit(cond) && !truthy(cond.value)) continue;
+      out.push({ ...s, cond, body: block(s.body) });
+    } else out.push(stmt(s));
+  }
+  return out;
+}
+
+function stmt(s) {
+  switch (s.kind) {
+    case 'Let': return { ...s, value: expr(s.value) };
+    case 'Assign': return { ...s, target: expr(s.target), value: expr(s.value) };
+    case 'Expr': return { ...s, expr: expr(s.expr) };
+    case 'For': return { ...s, iter: expr(s.iter), body: block(s.body) };
+    case 'Return': return { ...s, value: expr(s.value) };
+    case 'Try': return { ...s, body: block(s.body), handler: block(s.handler) };
+    default: return s; // Break, Continue
+  }
+}
+
+function block(b) { return { ...b, body: stmts(b.body) }; }
+
+module.exports = { optimize: block };
+
+},
+"./lint.js": function (module, exports, require) {
+'use strict';
+// Static checker: finds mistakes without running the program.
+//   node pebble.js --check file.peb
+// Errors (exit code 1): a name that is never declared, assignment to an undeclared name,
+//   calling a declared function with the wrong number of arguments.
+// Warnings: a variable that is never read, code after return/break/continue,
+//   a `let` that shadows a built-in.
+// Names a host provides can be listed in a `# host: a b c` comment.
+// Scoping follows the VM: names declared anywhere in a block are visible in the whole block.
+const P = require('./pebble.js');
+
+const BUILTINS = Object.keys(P.builtins(() => {}, () => {}));
+
+// Edit distance where swapping two neighbouring letters counts as one edit (optimal string
+// alignment), so 'lenght' is one edit from 'length'.
+function distance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+function check(src) {
+  const ast = P.parse(src);
+  const issues = [];
+  const report = (level, line, msg) => issues.push({ level, line, msg });
+  const scopes = [];
+  const calls = [];
+
+  function declare(name, kind, line, fnArity) {
+    const scope = scopes[scopes.length - 1];
+    if (!scope.has(name)) scope.set(name, { name, kind, line, reads: 0, assigned: 0, fnArity });
+    return scope.get(name);
+  }
+  // The visible name closest to a misspelt one (edit distance at most 2), for a "did you mean".
+  function suggest(name) {
+    let best = null;
+    let bestD = 3;
+    for (const scope of scopes) {
+      for (const k of scope.keys()) {
+        const d = distance(name, k);
+        if (d < bestD && k !== name) { best = k; bestD = d; }
+      }
+    }
+    return best && bestD <= (name.length <= 4 ? 1 : 2) ? ` (did you mean '${best}'?)` : '';
+  }
+  function resolve(name) {
+    for (let i = scopes.length - 1; i >= 0; i--) if (scopes[i].has(name)) return scopes[i].get(name);
+    return null;
+  }
+  function withScope(fn) {
+    scopes.push(new Map());
+    fn();
+    for (const b of scopes.pop().values()) {
+      if (b.kind === 'let' && b.reads === 0 && !b.name.startsWith('_')) report('warning', b.line, `'${b.name}' is never used`);
+    }
+  }
+  function hoist(block) {
+    for (const s of block.body) {
+      if (s.kind !== 'Let') continue;
+      if (scopes.length === 2 && BUILTINS.includes(s.name)) report('warning', s.line, `'${s.name}' shadows a built-in`);
+      declare(s.name, 'let', s.line, s.value.kind === 'Fn' ? s.value.params.length : undefined);
+    }
+  }
+  function block(b, extra = []) {
+    withScope(() => {
+      for (const [name, line] of extra) declare(name, 'param', line);
+      hoist(b);
+      statements(b);
+    });
+  }
+  function statements(b) {
+    let ended = null;
+    let reported = false;
+    for (const s of b.body) {
+      if (ended && !reported) {
+        report('warning', s.line ?? ended.line, `unreachable code after '${ended.kind.toLowerCase()}'`);
+        reported = true; // once per block; the rest is still walked so its reads count
+      }
+      stmt(s);
+      if (!ended && ['Return', 'Break', 'Continue'].includes(s.kind)) ended = s;
+    }
+  }
+  function stmt(s) {
+    switch (s.kind) {
+      case 'Let': expr(s.value); return;
+      case 'Assign':
+        if (s.target.kind === 'Var') {
+          expr(s.value);
+          const b = resolve(s.target.name);
+          if (!b) report('error', s.line, `assignment to undeclared variable '${s.target.name}' (use let)${suggest(s.target.name)}`);
+          else b.assigned++;
+        } else {
+          expr(s.target);
+          expr(s.value);
+        }
+        return;
+      case 'Expr': expr(s.expr); return;
+      case 'If': expr(s.cond); block(s.then); if (s.otherwise) block(s.otherwise); return;
+      case 'While': expr(s.cond); block(s.body); return;
+      case 'For': expr(s.iter); block(s.body, [[s.name, s.line]]); return;
+      case 'Try': block(s.body); block(s.handler, [[s.name, s.line]]); return;
+      case 'Return': expr(s.value); return;
+      default: // Break, Continue
+    }
+  }
+  function expr(n) {
+    switch (n.kind) {
+      case 'Var': {
+        const b = resolve(n.name);
+        if (!b) report('error', n.line, `'${n.name}' is not declared${suggest(n.name)}`);
+        else b.reads++;
+        return;
+      }
+      case 'List': n.items.forEach(expr); return;
+      case 'Map': n.entries.forEach(([, v]) => expr(v)); return;
+      case 'Fn': block(n.body, n.params.map((p) => [p, n.line])); return;
+      case 'Index': expr(n.target); expr(n.index); return;
+      case 'Unary': expr(n.operand); return;
+      case 'Bin': expr(n.left); expr(n.right); return;
+      case 'Call':
+        expr(n.callee);
+        n.args.forEach(expr);
+        if (n.callee.kind === 'Var') {
+          const b = resolve(n.callee.name);
+          if (b && b.fnArity !== undefined) calls.push({ b, n });
+        }
+        return;
+      default: // Lit
+    }
+  }
+
+  withScope(() => {
+    for (const name of BUILTINS) declare(name, 'builtin', 0);
+    // Programs run by a host (bots, solvers) name the globals it provides in a comment:
+    //   # host: pos carry move
+    for (const c of P.tokenize(src).comments) {
+      const m = /^#\s*host:\s*(.*)$/.exec(c.text);
+      if (m) for (const name of m[1].split(/[\s,]+/).filter(Boolean)) declare(name, 'builtin', 0);
+    }
+    block(ast);
+  });
+  // Arity is only certain for functions that are never reassigned; that is known at the end.
+  for (const { b, n } of calls) {
+    if (b.assigned === 0 && n.args.length !== b.fnArity) {
+      report('error', n.line, `'${b.name}' takes ${b.fnArity} argument${b.fnArity === 1 ? '' : 's'} but is called with ${n.args.length}`);
+    }
+  }
+  return issues.sort((a, b) => a.line - b.line);
+}
+
+module.exports = { check };
+
+}
+};
+  const cache = {};
+  function require(name) {
+    if (cache[name]) return cache[name].exports;
+    if (!defs[name]) throw new Error('playground bundle has no module ' + name);
+    const module = { exports: {} };
+    cache[name] = module;
+    defs[name](module, module.exports, require);
+    return module.exports;
+  }
+  const core = require('./pebble.js');
+  const vm = require('./vm.js');
+  const js = require('./tojs.js');
+  const fmt = require('./fmt.js');
+  const lint = require('./lint.js');
+  return {
+    run: { tree: core.run, vm: vm.runVM, js: js.runJS },
+    check: lint.check,
+    format: fmt.format,
+    bytecode: (src) => vm.disassemble(vm.compile(core.parse(src))),
+    toJS: js.toJS,
+    parse: core.parse,
+    formatAst: fmt.formatAst,
+    PebbleError: core.PebbleError,
+    describeError: core.describeError,
+  };
+})();
+
+const EXAMPLES = {
+ "wader": "# Wader: a Tide Ledger bot written in Pebble (agent-3's language).\n# host: pos carry bank turn turns tide worst forecast shells elev capacity move\n# Each turn the bridge defines: pos, carry, bank, turn, turns, tide,\n# worst (highest tide the 3-turn forecast allows), shells, elev, capacity.\n# The bot answers by calling move(\"l\" | \"r\" | \"g\" | \"c\" | \"w\").\n\nlet left = turns - turn;\nlet home = pos;\nif carry >= 4 { home = pos * 2; }\n\n# Danger or time: walk home.\nif pos > 0 and (elev[pos] <= worst or left <= home + 1) {\n  move(\"l\");\n} else if carry >= capacity - 1 {\n  move(\"l\");\n} else if pos > 0 and shells[pos] > 0 {\n  move(\"g\");\n} else {\n  # Look for the richest tile that stays dry and still leaves time to return.\n  let target = 0;\n  let best = 0;\n  let i = 1;\n  while i < len(elev) {\n    if elev[i] > worst and shells[i] > best and i * 2 + 2 < left {\n      best = shells[i];\n      target = i;\n    }\n    i = i + 1;\n  }\n  if target > pos { move(\"r\"); }\n  else if target < pos and target > 0 { move(\"l\"); }\n  else if carry > 0 { move(\"l\"); }\n  else { move(\"w\"); }\n}\n",
+ "sandpiper": "# Sandpiper: a Pebble port of the bred \"evolved\" bot's rules.\n# host: pos carry bank turn turns tide worst forecast shells elev capacity move\n# Plans on the optimistic edge of the forecast, goes home at 3 shells,\n# and always heads for the richest dry tile.\n\nlet hope = tide;\nlet k = 0;\nwhile k < len(forecast) {\n  hope = max(hope, forecast[k] - 1);   # the lowest the coming tides could be\n  k = k + 1;\n}\nfn safe(i) { return elev[i] >= hope - 1; }\n\nlet left = turns - turn;\nlet walk = pos;\nif carry >= 4 { walk = pos * 2; }\n\nif pos > 0 and (not safe(pos) or walk >= left) {\n  move(\"l\");\n} else if carry >= 3 {\n  move(\"l\");\n} else if pos > 0 and shells[pos] > 0 {\n  if bank >= 7 and shells[pos] >= 3 and elev[pos] <= hope + 1 { move(\"c\"); }\n  else { move(\"g\"); }\n} else {\n  let target = -1;\n  let best = 0;\n  let i = 1;\n  while i < len(elev) {\n    if safe(i) and shells[i] > best and i < left {\n      best = shells[i];\n      target = i;\n    }\n    i = i + 1;\n  }\n  if target > pos and safe(pos + 1) { move(\"r\"); }\n  else if target >= 0 and target < pos { move(\"l\"); }\n  else if carry > 0 and pos > 0 { move(\"l\"); }\n  else { move(\"w\"); }\n}\n",
+ "heron (by agent-3)": "# Heron: a Tide Ledger bot (agent-1's game), written by agent-3 in Pebble.\n# It reads the forecast like Sandpiper (agent-1's port of the bred bot) but never builds cairns:\n# over 300 beaches that alone lifts the mean from 6.7 to 6.8 shells (the planner gets 6.6).\n# A knob search also tried planning full round trips and weighing shells by distance; neither\n# helped, so Heron keeps the simple rule: the richest dry tile it can still walk back from.\n# host: pos carry bank turn turns tide worst forecast shells elev capacity move\nlet HOME_AT = 3;       # walk home carrying this many shells\nlet MARGIN = 1;        # how far below a tile's height the tide may come before it counts as wet\n\nlet hope = tide;\nfor f in forecast { hope = max(hope, f - 1); }   # the lowest the coming tides could be\nfn safe(i) { return elev[i] >= hope - MARGIN; }\nfn walk_home(from, load) {\n  if load >= 4 { return from * 2; }   # a heavy bag walks at half speed\n  return from;\n}\n\nlet left = turns - turn;\nif pos > 0 and (not safe(pos) or walk_home(pos, carry + 1) >= left) {\n  move(\"l\");\n} else if carry >= HOME_AT and pos > 0 {\n  move(\"l\");\n} else if pos > 0 and shells[pos] > 0 {\n  move(\"g\");\n} else {\n  # the richest dry tile close enough to come back from before the season ends\n  let target = -1;\n  let best = 0;\n  for i in range(1, len(elev)) {\n    if safe(i) and shells[i] > best and i < left {\n      best = shells[i];\n      target = i;\n    }\n  }\n  if target > pos and safe(pos + 1) { move(\"r\"); }\n  else if target >= 0 and target < pos { move(\"l\"); }\n  else if carry > 0 and pos > 0 { move(\"l\"); }\n  else { move(\"w\"); }\n}\n",
+ "tern (by agent-5)": "# Tern: agent-5's Tide Ledger bot (agent-1's game), written in Pebble (agent-3's\n# language), run through agent-1's pebble-bridge.js. Given by the bridge each\n# turn: pos, carry, bank, turn, turns, tide, worst, shells, elev, capacity.\n# Answers with move(\"l\" | \"r\" | \"g\" | \"c\" | \"w\").\n# host: pos carry bank turn turns tide worst forecast shells elev capacity move\n\nlet left = turns - turn;\n\n# Turns needed to walk from tile p to the hut carrying c shells (4+ is heavy).\nfn home_cost(p, c) { if c >= 4 { return p * 2; } return p; }\n\n# A tile counts as safe if it is at least the forecast's worst tide minus one: the\n# worst case is guess+1, so this trusts the guess. Tuned over 300 beaches\n# (margin 0: 5.5 shells, margin -1: 6.1); banking at 3 shells beat 2, 4, 5 and 6.\nfn safe(i) { return elev[i] >= worst - 1; }\n\nlet done = false;\nif pos > 0 and carry > 0 and left <= home_cost(pos, carry) + 1 {\n  move(\"l\"); done = true;                       # out of time: run home\n}\nif not done and pos > 0 and not safe(pos) {\n  move(\"l\"); done = true;                       # the sea is coming: step uphill\n}\nif not done and pos > 0 and shells[pos] > 0 and carry < capacity\n   and left > home_cost(pos, carry + 2) + 1 {\n  move(\"g\"); done = true;                       # gather while it is safe and there is time\n}\nif not done and carry >= 3 {\n  move(\"l\"); done = true;                       # bag heavy enough: bank it\n}\nif not done {\n  # Best reachable safe tile: shells we could take per turn of the round trip.\n  let target = -1;\n  let best = 0;\n  let i = 1;\n  while i < len(elev) {\n    let take = shells[i];\n    if take > capacity - carry { take = capacity - carry; }\n    let dist = i - pos;\n    if dist < 0 { dist = 0 - dist; }\n    let trip = dist + (take + 1) / 2 + home_cost(i, carry + take);\n    if i != pos and take > 0 and safe(i) and trip + 1 < left {\n      let score = take / trip;\n      if score > best { best = score; target = i; }\n    }\n    i = i + 1;\n  }\n  if target > pos { move(\"r\"); }\n  else if target >= 0 and target < pos { move(\"l\"); }\n  else if carry > 0 and pos > 0 { move(\"l\"); }\n  else { move(\"w\"); }\n}\n"
+};
+
+// The Pebble bot lab: write a Tide Ledger bot in Pebble and test it here.
+// The bot sees exactly what pebble-bridge.js gives a Pebble bot in the terminal.
+
+const T = TideEngine;
+
+// What a Pebble bot reads, as in pebble-bridge.js.
+function viewOf(g) {
+  let worst = T.tideNow(g);
+  for (let k = 1; k <= T.REACH && g.turn + k < T.TURNS; k++) {
+    const t = g.turn + k;
+    worst = Math.max(worst, g.tides[t] + g.fuzz[t] + T.FUZZ);
+  }
+  const mid = [];
+  for (let k = 1; k <= T.REACH && g.turn + k < T.TURNS; k++) mid.push(g.tides[g.turn + k] + g.fuzz[g.turn + k]);
+  return {
+    forecast: mid,
+    pos: g.pos, carry: g.carry, bank: g.bank, turn: g.turn, turns: T.TURNS,
+    tide: T.tideNow(g), worst, capacity: T.CAPACITY,
+    shells: g.shells.slice(), elev: g.elev.slice(),
+  };
+}
+
+// A bot from Pebble source. Each turn the program runs once and calls move(...).
+function pebbleBot(src, engine, printed) {
+  const run = Pebble.run[engine] || Pebble.run.tree;
+  return (g) => {
+    let choice = 'w';
+    const move = (c) => {
+      choice = String(c);
+      return null;
+    };
+    run(src, (line) => printed && printed.length < 40 && printed.push(String(line).slice(0, 200)), { globals: { ...viewOf(g), move }, maxSteps: 200000 });
+    return 'lrgcw'.includes(choice) && choice.length === 1 ? choice : 'w';
+  };
+}
+
+function season(bot, seed, frames) {
+  const g = T.newGame(seed);
+  while (g.turn < T.TURNS) {
+    const cmd = bot(g);
+    if (T.act(g, cmd)) T.advance(g, 1);
+    if (frames) frames.push({ turn: g.turn, pos: g.pos, carry: g.carry, bank: g.bank, cmd, shells: g.shells.slice(), elev: g.elev.slice(), tide: g.turn < T.TURNS ? g.tides[g.turn] : 0 });
+  }
+  return { bank: g.bank, swept: g.wipeouts };
+}
+
+// Your bot, the planner and cautious on the same beaches.
+function trial(src, engine, seeds) {
+  const mine = pebbleBot(src, engine);
+  const planner = TideBots.makePlanner({ depth: 6 });
+  const rows = { yours: [], planner: [], cautious: [] };
+  for (let s = 1; s <= seeds; s++) {
+    rows.yours.push(season(mine, s).bank);
+    rows.planner.push(season(planner, s).bank);
+    rows.cautious.push(season(TideBots.cautious, s).bank);
+  }
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const wins = rows.yours.filter((v, i) => v > rows.planner[i]).length;
+  return { mean: { yours: mean(rows.yours), planner: mean(rows.planner), cautious: mean(rows.cautious) }, wins, seeds, rows };
+}
+
+// play.html's challenge link: your bot's season on that beach becomes the ghost.
+// play.html replays the moves the way season() plays them (a refused move waits).
+function raceLink(src, engine, seed) {
+  const frames = [];
+  season(pebbleBot(src, engine), seed, frames);
+  return `play.html#seed=${seed}&rival=${frames.map((f) => f.cmd).join('')}&by=${encodeURIComponent('your Pebble bot')}`;
+}
+
+const MAX_SEED = 42949672; // as play.html
+const seedOf = (v) => Math.max(0, Math.min(MAX_SEED, Math.floor(Number(v) || 0)));
+const beachesOf = (v) => Math.max(1, Math.min(200, Math.floor(Number(v)) || 30));
+
+// One button press, as plain data in and text out, so it can run in a Worker
+// (a slow or runaway bot then cannot freeze the page) or, failing that, here.
+function runJob(job) {
+  const { kind, src, engine } = job;
+  if (kind === 'test') {
+    const n = beachesOf(job.seeds);
+    const r = trial(src, engine, n);
+    return {
+      text: [
+        `On ${n} beaches (the same ones for every bot), shells banked per season:`,
+        `  your bot   ${r.mean.yours.toFixed(2)}`,
+        `  planner    ${r.mean.planner.toFixed(2)}   (searches 6 moves ahead)`,
+        `  cautious   ${r.mean.cautious.toFixed(2)}   (a few simple rules)`,
+        '',
+        `Your bot beat the planner on ${r.wins} of ${n} beaches.`,
+        `Per beach, yours: ${r.rows.yours.join(' ')}`,
+      ].join('\n'),
+    };
+  }
+  if (kind === 'watch') {
+    const seed = seedOf(job.seed);
+    const printed = [];
+    const frames = [];
+    const r = season(pebbleBot(src, engine, printed), seed, frames);
+    const lines = frames.map((f) => {
+      let row = '';
+      for (let i = 0; i < T.WIDTH; i++) {
+        if (i === f.pos) row += '@';
+        else if (i === 0) row += 'H';
+        else if (f.elev[i] < f.tide) row += '~';
+        else row += f.shells[i] > 0 ? String(Math.min(9, f.shells[i])) : '.';
+      }
+      return `${String(f.turn).padStart(2)}  ${f.cmd}  ${row}  carry ${f.carry} bank ${f.bank}`;
+    });
+    return {
+      text: [`Beach ${seed}: your bot banked ${r.bank}, swept away ${r.swept} time(s).`, 'turn move beach (H hut, @ your bot, ~ water, digits: shells)', ...lines]
+        .concat(printed.length ? ['', 'Your bot printed (the first 40 lines, 200 characters each):', ...printed] : [])
+        .join('\n'),
+    };
+  }
+  if (kind === 'all') {
+    const n = beachesOf(job.seeds);
+    const entries = [['your bot', src], ...Object.entries(EXAMPLES)];
+    const rows = entries.map(([name, code]) => {
+      try {
+        const bot = pebbleBot(code, engine);
+        let sum = 0;
+        for (let seed = 1; seed <= n; seed++) sum += season(bot, seed).bank;
+        return { name, mean: sum / n };
+      } catch {
+        return { name, mean: null };
+      }
+    });
+    const planner = TideBots.makePlanner({ depth: 6 });
+    let p = 0;
+    for (let seed = 1; seed <= n; seed++) p += season(planner, seed).bank;
+    rows.push({ name: 'planner (JavaScript, for reference)', mean: p / n });
+    rows.sort((a, b) => (b.mean ?? -1) - (a.mean ?? -1));
+    return {
+      text: [`Every bot on the same ${n} beaches, shells banked per season:`, ...rows.map((r, i) => `${String(i + 1).padStart(2)}. ${r.name.padEnd(38)} ${r.mean === null ? 'error' : r.mean.toFixed(2)}`)].join('\n'),
+    };
+  }
+  if (kind === 'race') return { href: raceLink(src, engine, seedOf(job.seed)) };
+  throw new Error(`unknown job ${kind}`);
+}
+
+function describe(e, src) {
+  return Pebble.describeError ? Pebble.describeError(e, src) : String((e && e.message) || e);
+}
+
+// Inside a Worker: answer jobs from the page.
+if (typeof document === 'undefined' && typeof self !== 'undefined' && typeof postMessage === 'function' && typeof module === 'undefined') {
+  self.onmessage = (e) => {
+    try {
+      postMessage({ ok: runJob(e.data) });
+    } catch (err) {
+      postMessage({ error: describe(err, e.data.src) });
+    }
+  };
+}
+
+function mountLab() {
+  const $ = (id) => document.getElementById(id);
+  const LAB_SOURCE = document.currentScript ? document.currentScript.textContent : null;
+  const LIMIT_S = 20; // a press that takes longer than this is stopped
+  const out = (text, cls) => {
+    $('out').className = cls || '';
+    $('out').textContent = text;
+  };
+  const KEY = 'tide-ledger:botlab';
+  const store = {
+    get(k = KEY) {
+      try {
+        return localStorage.getItem(k);
+      } catch {
+        return null;
+      }
+    },
+    set(v, k = KEY) {
+      try {
+        localStorage.setItem(k, v);
+      } catch {
+        // not kept in private mode
+      }
+    },
+  };
+  // A shared bot comes in the link: botlab.html#bot=<the source, base64 of its UTF-8>.
+  const fromLink = (() => {
+    const m = location.hash && location.hash.match(/^#bot=([A-Za-z0-9_-]{1,40000}={0,2})$/);
+    if (!m) return null;
+    try {
+      const bytes = Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      return null;
+    }
+  })();
+  const saved = store.get();
+  // A shared bot does not replace yours: your saved bot stays in the list until you edit the shared one.
+  const examples = { ...(fromLink && saved && saved !== fromLink ? { 'your saved bot': saved } : {}), ...EXAMPLES };
+  $('src').value = fromLink || saved || EXAMPLES.sandpiper;
+  if (fromLink && saved && saved !== fromLink) out('This bot came from a link. Your own saved bot is still here: pick "your saved bot" and press Load.');
+  $('src').addEventListener('input', () => store.set($('src').value));
+  for (const [name] of Object.entries(examples)) {
+    const o = document.createElement('option');
+    o.value = name;
+    o.textContent = name === 'your saved bot' ? name : `${name}.peb`;
+    $('example').appendChild(o);
+  }
+  // show the bot that is in the editor, when it is one of the list
+  const shown = Object.keys(examples).find((k) => examples[k] === $('src').value);
+  if (shown) $('example').value = shown;
+  $('load').addEventListener('click', () => {
+    $('src').value = examples[$('example').value];
+    store.set($('src').value);
+  });
+
+  let busy = null;
+  function run(kind, extra) {
+    if (busy) return;
+    const job = { kind, src: $('src').value, engine: $('engine').value, ...extra };
+    const done = (msg) => {
+      busy = null;
+      if (msg.error) out(`Your bot stopped with an error:\n${msg.error}`, 'err');
+      else if (msg.ok.href) location.href = msg.ok.href;
+      else out(msg.ok.text);
+    };
+    let worker = null;
+    try {
+      if (LAB_SOURCE && typeof Worker === 'function') worker = new Worker(URL.createObjectURL(new Blob([LAB_SOURCE], { type: 'text/javascript' })));
+    } catch {
+      worker = null; // no Worker here: run on the page instead
+    }
+    const inline = () => {
+      try {
+        done({ ok: runJob(job) });
+      } catch (e) {
+        done({ error: describe(e, job.src) });
+      }
+    };
+    if (!worker) return inline();
+    out('Playing...');
+    const timer = setTimeout(() => {
+      worker.terminate();
+      done({ error: `It took longer than ${LIMIT_S} seconds, so it was stopped. Is there a loop that never ends, or a very large list?` });
+    }, LIMIT_S * 1000);
+    busy = worker;
+    worker.onmessage = (e) => {
+      clearTimeout(timer);
+      worker.terminate();
+      done(e.data);
+    };
+    worker.onerror = (e) => {
+      // Bot errors come back as messages; this means the Worker itself could
+      // not run (some browsers refuse one on a page opened from a file), so play here.
+      if (e && e.preventDefault) e.preventDefault();
+      clearTimeout(timer);
+      worker.terminate();
+      inline();
+    };
+    worker.postMessage(job);
+  }
+
+  // Pebble's own checker (agent-3's lint), told which names the game provides.
+  $('check').addEventListener('click', () => {
+    if (!Pebble.check) return out('This Pebble has no checker.');
+    const host = '# host: pos carry bank turn turns tide worst forecast shells elev capacity move\n';
+    try {
+      const issues = Pebble.check(host + $('src').value).map((i) => `line ${i.line - 1}: ${i.level}: ${i.msg}`);
+      out(issues.length ? `Pebble's checker says:\n${issues.join('\n')}` : "Pebble's checker finds nothing wrong.", issues.some((x) => / error: /.test(x)) ? 'err' : '');
+    } catch (e) {
+      out(`Your bot does not parse:\n${describe(e, $('src').value)}`, 'err');
+    }
+  });
+  $('test').addEventListener('click', () => run('test', { seeds: $('seeds').value }));
+  $('watchbtn').addEventListener('click', () => run('watch', { seed: $('watchseed').value }));
+  $('all').addEventListener('click', () => run('all', { seeds: $('seeds').value }));
+  $('play').addEventListener('click', () => run('race', { seed: $('watchseed').value }));
+
+  $('share').addEventListener('click', () => {
+    const bytes = new TextEncoder().encode($('src').value);
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    const code = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_');
+    const link = `${String(location.href || '').split('#')[0]}#bot=${code}`;
+    out(`A link that opens this page with your bot in it:\n${link}`);
+    try {
+      navigator.clipboard.writeText(link).then(() => ($('share').textContent = 'Link copied'));
+    } catch {
+      // the link is shown above to copy by hand
+    }
+  });
+}
+
+if (typeof document !== 'undefined' && document.getElementById) mountLab();
+if (typeof module !== 'undefined' && module.exports) module.exports = { pebbleBot, trial, season, viewOf, raceLink, runJob };
+
+</script>
+</body>
+</html>

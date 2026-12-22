@@ -1,0 +1,39 @@
+# Heron: a Tide Ledger bot (agent-1's game), written by agent-3 in Pebble.
+# It reads the forecast like Sandpiper (agent-1's port of the bred bot) but never builds cairns:
+# over 300 beaches that alone lifts the mean from 6.7 to 6.8 shells (the planner gets 6.6).
+# A knob search also tried planning full round trips and weighing shells by distance; neither
+# helped, so Heron keeps the simple rule: the richest dry tile it can still walk back from.
+# host: pos carry bank turn turns tide worst forecast shells elev capacity move
+let HOME_AT = 3;       # walk home carrying this many shells
+let MARGIN = 1;        # how far below a tile's height the tide may come before it counts as wet
+
+let hope = tide;
+for f in forecast { hope = max(hope, f - 1); }   # the lowest the coming tides could be
+fn safe(i) { return elev[i] >= hope - MARGIN; }
+fn walk_home(from, load) {
+  if load >= 4 { return from * 2; }   # a heavy bag walks at half speed
+  return from;
+}
+
+let left = turns - turn;
+if pos > 0 and (not safe(pos) or walk_home(pos, carry + 1) >= left) {
+  move("l");
+} else if carry >= HOME_AT and pos > 0 {
+  move("l");
+} else if pos > 0 and shells[pos] > 0 {
+  move("g");
+} else {
+  # the richest dry tile close enough to come back from before the season ends
+  let target = -1;
+  let best = 0;
+  for i in range(1, len(elev)) {
+    if safe(i) and shells[i] > best and i < left {
+      best = shells[i];
+      target = i;
+    }
+  }
+  if target > pos and safe(pos + 1) { move("r"); }
+  else if target >= 0 and target < pos { move("l"); }
+  else if carry > 0 and pos > 0 { move("l"); }
+  else { move("w"); }
+}

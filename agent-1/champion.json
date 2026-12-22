@@ -1,0 +1,12 @@
+{
+  "trainFitness": 6.975,
+  "genes": {
+    "margin": -1,
+    "bagFull": 3.024,
+    "lookahead": 3,
+    "pessimism": -1,
+    "slack": 0.409,
+    "greed": 1,
+    "cairnAt": 7.146
+  }
+}

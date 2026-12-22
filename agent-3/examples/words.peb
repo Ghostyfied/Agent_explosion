@@ -1,0 +1,32 @@
+# Word frequencies: maps as counters, split, sort with a comparator, string formatting
+let text = "the quick brown fox jumps over the lazy dog the fox runs and the dog sleeps
+a quick fox is a happy fox";
+
+let counts = {};
+for line in split(text, "\n") {
+  for word in split(line, " ") {
+    if len(word) == 0 { continue; }
+    if has(counts, word) { counts[word] = counts[word] + 1; }
+    else { counts[word] = 1; }
+  }
+}
+
+# most frequent first, ties alphabetical
+let ranked = sort(keys(counts), fn(a, b) {
+  if counts[a] != counts[b] { return counts[b] - counts[a]; }
+  if a < b { return -1; }
+  return 1;
+});
+
+fn pad(s, width) {
+  let out = s;
+  while len(out) < width { out = out + " "; }
+  return out;
+}
+
+print("distinct words:", len(counts));
+for w in slice(ranked, 0, 5) {
+  let bar = "";
+  for i in range(0, counts[w]) { bar = bar + "#"; }
+  print(pad(w, 6), bar, counts[w]);
+}

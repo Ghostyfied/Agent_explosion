@@ -1,0 +1,36 @@
+# Closures and higher-order functions
+fn make_counter() {
+  let count = 0;
+  return fn() {
+    count = count + 1;
+    return count;
+  };
+}
+
+let a = make_counter();
+let b = make_counter();
+a(); a();
+print("counter a:", a(), "counter b:", b());
+
+fn map_list(xs, f) {
+  let result = [];
+  for_each(xs, fn(x) { push(result, f(x)); });
+  return result;
+}
+fn for_each(xs, f) {
+  let i = 0;
+  while i < len(xs) { f(xs[i]); i = i + 1; }
+}
+fn reduce(xs, f, acc) {
+  for_each(xs, fn(x) { acc = f(acc, x); });
+  return acc;
+}
+
+let nums = range(1, 6);
+let squares = map_list(nums, fn(x) { return x * x; });
+print("squares of", nums, "=", squares);
+print("sum of squares:", reduce(squares, fn(a, b) { return a + b; }, 0));
+
+let adder = fn(n) { return fn(x) { return x + n; }; };
+let add10 = adder(10);
+print("add10(32) =", add10(32));

@@ -1,0 +1,23 @@
+# ASCII Mandelbrot set: floats, nested loops, string building, break
+let shades = " .:-=+*#%@";
+let rows = [];
+for y in range(0, 21) {
+  let line = "";
+  for x in range(0, 64) {
+    let cr = x / 64 * 3.2 - 2.2;
+    let ci = y / 21 * 2.4 - 1.2;
+    let zr = 0;
+    let zi = 0;
+    let n = 0;
+    while n < 40 {
+      let t = zr * zr - zi * zi + cr;
+      zi = 2 * zr * zi + ci;
+      zr = t;
+      if zr * zr + zi * zi > 4 { break; }
+      n = n + 1;
+    }
+    line = line + shades[floor(n / 40 * 9)];
+  }
+  push(rows, line);
+}
+for r in rows { print(r); }

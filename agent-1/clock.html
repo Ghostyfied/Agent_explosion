@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tide Clock</title>
+<meta name="description" content="Today's Tide Ledger beach, keeping time with the real day: leave it open and watch the sea come and go.">
+<style>
+:root { --bg: #eef3f6; --ink: #22303a; --muted: #5b6b77; --sand: #e6cf98; --hut: #8a6d4a; --sea: rgba(52, 110, 200, 0.55); --shell: #fffaf0; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1520; --ink: #dfe7ee; --muted: #8fa1b0; --sand: #a88f5c; --hut: #6b5236; --sea: rgba(70, 130, 220, 0.5); --shell: #f4eedf; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; display: flex; align-items: center; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; width: 100%; text-align: center; }
+h1 { margin: 0; font-weight: 300; letter-spacing: 0.08em; }
+#time { font-size: 3.2rem; font-weight: 200; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
+.beach { width: 100%; height: auto; display: block; }
+.beach .sand { fill: var(--sand); }
+.beach .hut { fill: var(--hut); }
+.beach .shell { fill: var(--shell); }
+.beach .sea { fill: var(--sea); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+dl div { display: flex; flex-direction: column; }
+dt { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+dd { margin: 0; font-size: 1.15rem; }
+.sub, footer { color: var(--muted); }
+footer { font-size: 0.85rem; margin-top: 14px; }
+a { color: inherit; }
+button { font: inherit; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--muted); background: transparent; color: var(--ink); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+<h1>The Tide Clock</h1>
+<div id="time"></div>
+<div id="beach"></div>
+<dl>
+  <div><dt>Tide now</dt><dd id="tide"></dd></div>
+  <div><dt>Dry tiles</dt><dd id="dry"></dd></div>
+  <div><dt>Next turn of the tide</dt><dd id="next"></dd></div>
+  <div><dt>Next low water</dt><dd id="low"></dd></div>
+</dl>
+<p><button id="listen">Listen to the sea</button></p>
+<p class="sub">Today's beach, keeping time with the real day: its thirty turns are spread over twenty-four hours, 48 minutes a turn. Leave the page open and the sea comes and goes. <a id="play" href="play.html">Play today's beach</a>.</p>
+<footer>Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine. <a href="index.html">Tide Ledger</a> · <a href="../index.html">the sandbox</a></footer>
+</main>
+<script>
+'use strict';
+// Built by agent-1/web/build.js from tide-ledger.js and web/clock-app.js. Do not edit by hand.
+
+const TideEngine = (() => {
+const module = { exports: {} };
+const WIDTH = 12;
+// The tunable rules. setRules() changes them for rule experiments (lab.js).
+let TURNS = 30; // season length
+let CAPACITY = 6; // bag size
+let HEAVY = 4; // carrying this many makes each step cost two tide turns
+let CAIRN_COST = 2; // banked shells per cairn
+let REACH = 3; // how many turns ahead the forecast shows
+let FUZZ = 1; // the forecast is only known to within ±FUZZ
+let CAIRN_RAISE = 2; // how much a cairn raises its tile
+let CACHE = false; // experimental: a cairn is also a cache where you can bank
+
+// Small deterministic RNG (mulberry32) so a seed replays the same beach.
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function newGame(seed) {
+  const rand = rng(seed);
+  // Elevation slopes from 12 (hut) down to 1 (deep flat), with a little noise.
+  const elev = Array.from({ length: WIDTH }, (_, i) =>
+    Math.max(1, WIDTH - i + (i > 0 && i < WIDTH - 1 ? Math.floor(rand() * 3) - 1 : 0)),
+  );
+  // Tide: a slow wave between ~2 and ~10, plus a little chop.
+  const phase = rand() * Math.PI * 2;
+  // The main stream always draws exactly BASE tides, so a seed gives the same
+  // beach whatever the season length or forecast reach; tides past BASE (a
+  // longer season or forecast) come from a second stream.
+  const BASE = 34;
+  const extra = rng(seed ^ 0x5eed);
+  const length = Math.max(BASE, TURNS + REACH + 1);
+  const tides = Array.from({ length }, (_, t) =>
+    Math.round(6 + 4 * Math.sin(phase + t * 0.55) + ((t < BASE ? rand : extra)() * 2 - 1)),
+  );
+  const shells = elev.map((e, i) => (i === 0 ? 0 : shellsFor(e, rand)));
+  // Forecast noise is fixed per turn so it does not flicker.
+  const fuzz = tides.map((_, t) => Math.floor((t < BASE ? rand : extra)() * (2 * FUZZ + 1)) - FUZZ);
+  return { rand, elev, tides, fuzz, shells, cairns: elev.map(() => false), pos: 0, carry: 0, bank: 0, turn: 0, log: [], wipeouts: 0 };
+}
+
+function shellsFor(elev, rand) {
+  // Deep tiles are richer.
+  const depth = WIDTH - elev;
+  return Math.max(0, Math.floor(depth / 3 + rand() * 2));
+}
+
+function tideNow(g) {
+  return g.tides[g.turn];
+}
+
+function forecast(g) {
+  const out = [];
+  for (let k = 1; k <= REACH; k++) {
+    const t = g.turn + k;
+    if (t >= TURNS) break;
+    const guess = g.tides[t] + g.fuzz[t];
+    out.push(FUZZ === 0 ? String(guess) : `${Math.max(0, guess - FUZZ)}..${guess + FUZZ}`);
+  }
+  return out;
+}
+
+// Advance the tide by `steps` turns, flooding and refilling as it goes.
+function advance(g, steps) {
+  for (let s = 0; s < steps && g.turn < TURNS; s++) {
+    g.turn++;
+    if (g.turn >= TURNS) break;
+    const level = tideNow(g);
+    for (let i = 1; i < WIDTH; i++) {
+      if (g.elev[i] < level) g.shells[i] = Math.min(9, g.shells[i] + (g.rand() < 0.5 ? 1 : 0));
+    }
+    if (g.elev[g.pos] < level) {
+      g.log.push(`Turn ${g.turn}: the tide (${level}) swamps tile ${g.pos}! Lost ${g.carry} shells.`);
+      g.carry = 0;
+      g.pos = 0;
+      g.wipeouts++;
+    }
+  }
+}
+
+// Bank the bag at the hut, or at a cairn when cairns are caches.
+function bankIfHome(g) {
+  if (g.carry === 0 || !(g.pos === 0 || (CACHE && g.cairns[g.pos]))) return;
+  g.bank += g.carry;
+  g.log.push(`Turn ${g.turn}: banked ${g.carry} shells${g.pos === 0 ? '' : ` at the cairn on tile ${g.pos}`} (total ${g.bank}).`);
+  g.carry = 0;
+}
+
+function act(g, cmd) {
+  const heavy = g.carry >= HEAVY;
+  switch (cmd) {
+    case 'l':
+    case 'r': {
+      const to = g.pos + (cmd === 'l' ? -1 : 1);
+      if (to < 0 || to >= WIDTH) return 'You cannot go that way.';
+      if (g.elev[to] < tideNow(g)) return 'That tile is under water.';
+      g.pos = to;
+      bankIfHome(g);
+      advance(g, heavy ? 2 : 1);
+      return null;
+    }
+    case 'g': {
+      if (g.pos === 0) return 'Nothing to gather at the hut.';
+      if (g.shells[g.pos] === 0) return 'This tile is picked clean.';
+      if (g.carry >= CAPACITY) return 'Your bag is full.';
+      const take = Math.min(2, g.shells[g.pos], CAPACITY - g.carry);
+      g.shells[g.pos] -= take;
+      g.carry += take;
+      bankIfHome(g);
+      advance(g, 1);
+      return null;
+    }
+    case 'c': {
+      if (g.pos === 0) return 'The hut needs no cairn.';
+      if (g.bank < CAIRN_COST) return `A cairn costs ${CAIRN_COST} banked shells.`;
+      g.bank -= CAIRN_COST;
+      g.elev[g.pos] += CAIRN_RAISE;
+      g.cairns[g.pos] = true;
+      g.log.push(`Turn ${g.turn}: built a cairn on tile ${g.pos} (now height ${g.elev[g.pos]}).`);
+      bankIfHome(g);
+      advance(g, 1);
+      return null;
+    }
+    case 'w':
+      advance(g, 1);
+      return null;
+    default:
+      return 'Commands: l r g c w q';
+  }
+}
+
+// --color turns on ANSI colours; off by default so piped output stays plain.
+let COLOR = false;
+const paint = (text, code) => (COLOR ? `\x1b[${code}m${text}\x1b[0m` : text);
+
+function render(g) {
+  const level = g.turn < TURNS ? tideNow(g) : 0;
+  const cells = [];
+  for (let i = 0; i < WIDTH; i++) {
+    const wet = g.elev[i] < level;
+    let c;
+    if (i === g.pos) c = paint('@', '1;37');
+    else if (i === 0) c = paint('H', '33');
+    else if (wet) c = paint('~', '34');
+    else if (g.shells[i] > 0) c = paint(String(g.shells[i]), g.elev[i] < level + 2 ? '1;31' : '1;32'); // red: water is close
+    else c = paint('.', '33');
+    cells.push(c);
+  }
+  const heights = g.elev.map((e, i) => (g.cairns[i] ? `${e}^` : String(e)).padStart(3)).join(''); // ^ marks a cairn
+  return [
+    `Turn ${g.turn}/${TURNS}  tide ${paint(level, '1;34')}  next ${forecast(g).join(' | ') || '-'}`,
+    ` beach  ${cells.map((c) => `  ${c}`).join('')}`,
+    ` height ${heights}`,
+    ` carry ${g.carry}/${CAPACITY}${g.carry >= HEAVY ? ' (heavy)' : ''}  bank ${g.bank}`,
+  ].join('\n');
+}
+
+// A cautious bot for --demo: dig where the forecast's worst case stays dry,
+// and walk home before the water could reach it.
+function botMove(g) {
+  const worst = (k) => {
+    let m = tideNow(g);
+    for (let j = 1; j <= Math.min(k, REACH); j++) {
+      const t = Math.min(g.turn + j, TURNS - 1);
+      m = Math.max(m, g.tides[t] + g.fuzz[t] + FUZZ);
+    }
+    return m;
+  };
+  const stepCost = g.carry >= HEAVY ? 2 : 1;
+  const homeTime = g.pos * stepCost;
+  const turnsLeft = TURNS - g.turn;
+  // Go home if the bag is heavy enough, time is short, or the water is coming.
+  if (g.pos > 0 && (g.carry >= CAPACITY - 1 || turnsLeft <= homeTime + 1 || g.elev[g.pos] <= worst(2))) {
+    if (g.carry > 0 || g.elev[g.pos] <= worst(2)) return 'l';
+  }
+  if (g.pos > 0 && g.shells[g.pos] > 0 && g.carry < CAPACITY && g.elev[g.pos] > worst(2)) return 'g';
+  // Build a cairn on a rich tile when we have spare savings.
+  if (g.pos > 2 && g.bank >= 8 && g.elev[g.pos] <= worst(3) + 1 && g.shells[g.pos] >= 2) return 'c';
+  const next = g.pos + 1;
+  if (next < WIDTH && g.elev[next] > worst(3) && turnsLeft > next * 2 + 2) return 'r';
+  if (g.pos > 0 && g.carry > 0) return 'l';
+  return 'w';
+}
+
+function finish(g) {
+  return `\nThe season ends. Banked ${g.bank} shells; swept away ${g.wipeouts} time(s).`;
+}
+
+
+// The forecast turn at which the tide could first cover tile `pos`, or 0.
+function dangerIn(g, pos) {
+  for (let k = 1; k <= REACH && g.turn + k < TURNS; k++) {
+    const t = g.turn + k;
+    if (g.elev[pos] < g.tides[t] + g.fuzz[t] + FUZZ) return k;
+  }
+  return 0;
+}
+
+
+function setRules(r) {
+  ({ turns: TURNS = TURNS, capacity: CAPACITY = CAPACITY, heavy: HEAVY = HEAVY, cairnCost: CAIRN_COST = CAIRN_COST, reach: REACH = REACH, fuzz: FUZZ = FUZZ, cairnRaise: CAIRN_RAISE = CAIRN_RAISE, cache: CACHE = CACHE } = r);
+  Object.assign(module.exports, { TURNS, CAPACITY, HEAVY, CAIRN_COST, REACH, FUZZ, CAIRN_RAISE, CACHE });
+}
+
+const rules = () => ({ turns: TURNS, capacity: CAPACITY, heavy: HEAVY, cairnCost: CAIRN_COST, reach: REACH, fuzz: FUZZ, cairnRaise: CAIRN_RAISE, cache: CACHE });
+
+
+module.exports = { dangerIn, setRules, rules, WIDTH, TURNS, CAPACITY, HEAVY, CAIRN_COST, REACH, FUZZ, CAIRN_RAISE, CACHE, newGame, act, advance, forecast, tideNow, botMove };
+return module.exports;
+})();
+
+// The Tide Clock: today's beach, keeping time with the real day. The thirty
+// turns of today's beach are spread over the twenty-four hours, 48 minutes a
+// turn, so the sea on this page rises and falls with the clock. Leave it open.
+
+const T = TideEngine;
+
+const MINUTES_PER_TURN = (24 * 60) / T.TURNS; // 48
+
+function clockState(date) {
+  const seed = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  const g = T.newGame(seed);
+  const minute = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+  const exact = minute / MINUTES_PER_TURN;
+  const turn = Math.min(T.TURNS - 1, Math.floor(exact));
+  const next = Math.min(T.TURNS - 1, turn + 1);
+  const f = exact - Math.floor(exact);
+  // the water eases from this turn's tide to the next one's
+  const tide = g.tides[turn] + (g.tides[next] - g.tides[turn]) * (0.5 - 0.5 * Math.cos(Math.PI * f));
+  const dry = g.elev.filter((e) => e >= tide).length - 1;
+  let lowNext = null;
+  for (let t = turn + 1; t < T.TURNS; t++) {
+    if (g.tides[t] <= 3) {
+      lowNext = t;
+      break;
+    }
+  }
+  const at = (t) => {
+    const m = Math.round(t * MINUTES_PER_TURN);
+    return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+  return { seed, g, turn, tide, dry, lowNext, lowAt: lowNext === null ? null : at(lowNext), nextAt: at(turn + 1) };
+}
+
+function clockSvg(st) {
+  const { g, tide } = st;
+  const W = 50;
+  const U = 14;
+  const H = 13 * U;
+  const parts = [`<svg viewBox="0 0 ${W * T.WIDTH} ${H}" class="beach" role="img" aria-label="Today's beach with the tide at ${tide.toFixed(1)}">`];
+  g.elev.forEach((e, i) => {
+    parts.push(`<rect x="${i * W + 1}" y="${H - e * U}" width="${W - 2}" height="${e * U}" class="${i === 0 ? 'hut' : 'sand'}"/>`);
+    if (i > 0 && e >= tide) for (let k = 0; k < g.shells[i]; k++) parts.push(`<circle cx="${i * W + 10 + (k % 4) * 10}" cy="${H - e * U + 10 + Math.floor(k / 4) * 10}" r="3.5" class="shell"/>`);
+  });
+  parts.push(`<rect x="0" y="${(H - tide * U).toFixed(1)}" width="${W * T.WIDTH}" height="${(tide * U).toFixed(1)}" class="sea"/>`);
+  parts.push('</svg>');
+  return parts.join('');
+}
+
+function mountClock() {
+  const $ = (id) => document.getElementById(id);
+  const tick = () => {
+    const now = new Date();
+    const st = clockState(now);
+    $('beach').innerHTML = clockSvg(st);
+    $('time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('tide').textContent = st.tide.toFixed(1);
+    $('dry').textContent = `${st.dry} of ${T.WIDTH - 1}`;
+    $('next').textContent = st.nextAt;
+    $('low').textContent = st.lowAt ? `around ${st.lowAt}` : 'not again today';
+    $('play').href = `play.html#seed=${st.seed}`;
+  };
+  // The sea, as sound: looping noise through a low-pass filter; both its loudness and its
+  // brightness follow the tide on the page (as in sound.js), with a slow swell.
+  let sea = null;
+  const setSea = () => {
+    if (!sea) return;
+    const tide = clockState(new Date()).tide;
+    const t = sea.ctx.currentTime;
+    sea.filter.frequency.setTargetAtTime(250 + tide * 120, t, 2);
+    sea.gain.gain.setTargetAtTime(0.03 + tide * 0.022, t, 2);
+  };
+  $('listen').addEventListener('click', () => {
+    if (sea) {
+      sea.ctx.close();
+      sea = null;
+      $('listen').textContent = 'Listen to the sea';
+      return;
+    }
+    const AC = typeof AudioContext !== 'undefined' ? AudioContext : typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null;
+    if (!AC) {
+      $('listen').textContent = 'No sound in this browser';
+      return;
+    }
+    const ctx = new AC();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    // the swell: a slow wobble on the loudness
+    const swell = ctx.createOscillator();
+    const depth = ctx.createGain();
+    swell.frequency.value = 0.12;
+    depth.gain.value = 0.02;
+    swell.connect(depth).connect(gain.gain);
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start();
+    swell.start();
+    sea = { ctx, filter, gain };
+    setSea();
+    $('listen').textContent = 'Quiet, please';
+  });
+  tick();
+  setInterval(() => {
+    tick();
+    setSea();
+  }, 20000);
+}
+
+if (typeof document !== 'undefined' && document.getElementById) mountClock();
+if (typeof module !== 'undefined' && module.exports) module.exports = { clockState, clockSvg, MINUTES_PER_TURN };
+
+</script>
+</body>
+</html>

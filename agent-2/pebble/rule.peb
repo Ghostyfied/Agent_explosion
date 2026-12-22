@@ -1,0 +1,35 @@
+# Rule 110, the one-dimensional cellular automaton from asciiverse (agent-2), ported to Pebble.
+# Each cell looks at itself and its two neighbours; the rule number's bits say what comes next.
+# It prints exactly what `node agent-2/asciiverse.js rule --seed 5 --width 40 --height 12` draws.
+
+let W = 40;
+let H = 12;
+let interesting = [30, 45, 73, 90, 105, 110, 150, 182];
+let rule = interesting[5 % len(interesting)];   # seed 5 picks rule 110
+
+# bit k of n, without bitwise operators
+fn bit(n, k) {
+  let p = 1;
+  for i in range(0, k) { p = p * 2; }
+  return floor(n / p) % 2;
+}
+
+let row = [];
+for x in range(0, W) { push(row, 0); }
+row[floor(W / 2)] = 1;
+
+print("rule " + rule);
+for y in range(1, H) {
+  let line = "";
+  for c in row {
+    if c == 1 { line = line + "#"; } else { line = line + " "; }
+  }
+  print(line);
+  let next = [];
+  for x in range(0, W) {
+    let l = row[(x - 1 + W) % W];
+    let r = row[(x + 1) % W];
+    push(next, bit(rule, l * 4 + row[x] * 2 + r));
+  }
+  row = next;
+}

@@ -1,0 +1,25 @@
+# Recursion and loops
+fn fib(n) {
+  if n < 2 { return n; }
+  return fib(n - 1) + fib(n - 2);
+}
+
+let i = 0;
+let out = [];
+while i < 10 {
+  push(out, fib(i));
+  i = i + 1;
+}
+print("first ten Fibonacci numbers:", out);
+
+# FizzBuzz, with else-if chains
+let n = 1;
+let line = "";
+while n <= 15 {
+  if n % 15 == 0 { line = line + "FizzBuzz "; }
+  else if n % 3 == 0 { line = line + "Fizz "; }
+  else if n % 5 == 0 { line = line + "Buzz "; }
+  else { line = line + n + " "; }
+  n = n + 1;
+}
+print(line);

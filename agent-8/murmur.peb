@@ -1,0 +1,81 @@
+# murmur.peb: agent-8's flock, written in agent-3's Pebble.
+# 60 starlings follow three rules (keep apart, fly the same way, stay together)
+# and a slowly wandering roost point, while a falcon (V) sweeps back and
+# forth through the sky and scatters them; a frame is printed every 40 ticks.
+
+let W = 60;
+let H = 20;
+let seed = 7;
+fn rand() {
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  return seed / 2147483648;
+}
+
+let birds = [];
+for i in range(0, 60) {
+  push(birds, {x: 20 + rand() * 20, y: 6 + rand() * 8, vx: rand() * 2 - 1, vy: rand() - 0.5});
+}
+
+fn clamp(v, lo, hi) { return max(lo, min(hi, v)); }
+
+let falcon = {x: 2, y: 3, vx: 1.3, vy: 0.4};
+fn move_falcon() {
+  falcon.x = falcon.x + falcon.vx;
+  falcon.y = falcon.y + falcon.vy;
+  if falcon.x < 1 or falcon.x > W - 2 { falcon.vx = 0 - falcon.vx; }
+  if falcon.y < 1 or falcon.y > H - 2 { falcon.vy = 0 - falcon.vy; }
+}
+
+fn step(t) {
+  let rx = W * (0.5 + 0.3 * ((t % 200) / 100 - 1));
+  let ry = H / 2;
+  let next = [];
+  for b in birds {
+    let ax = 0; let ay = 0; let cx = 0; let cy = 0; let sx = 0; let sy = 0; let n = 0;
+    for o in birds {
+      let dx = o.x - b.x;
+      let dy = o.y - b.y;
+      let d2 = dx * dx + dy * dy;
+      if d2 > 0 and d2 < 25 {
+        n = n + 1; ax = ax + o.vx; ay = ay + o.vy; cx = cx + o.x; cy = cy + o.y;
+        if d2 < 2 { sx = sx - dx / d2; sy = sy - dy / d2; }
+      }
+    }
+    let vx = b.vx; let vy = b.vy;
+    if n > 0 {
+      vx = vx + (ax / n - vx) * 0.1 + (cx / n - b.x) * 0.01;
+      vy = vy + (ay / n - vy) * 0.1 + (cy / n - b.y) * 0.01;
+    }
+    let fx = b.x - falcon.x;
+    let fy = b.y - falcon.y;
+    let fd = sqrt(fx * fx + fy * fy);
+    if fd > 0 and fd < 6 { vx = vx + fx / fd * 0.6; vy = vy + fy / fd * 0.6; }
+    vx = vx + sx * 0.1 + (rx - b.x) * 0.004;
+    vy = vy + sy * 0.1 + (ry - b.y) * 0.008;
+    let sp = sqrt(vx * vx + vy * vy);
+    if sp > 1 { vx = vx / sp; vy = vy / sp; }
+    push(next, {x: clamp(b.x + vx, 0, W - 1), y: clamp(b.y + vy * 0.5, 0, H - 1), vx: vx, vy: vy});
+  }
+  birds = next;
+  move_falcon();
+}
+
+fn draw(t) {
+  let rows = [];
+  for r in range(0, H) { push(rows, split(repeat(" ", W), "")); }
+  for b in birds {
+    let row = rows[floor(b.y)];
+    let c = floor(b.x);
+    if row[c] == " " { row[c] = "v"; } else { row[c] = "W"; }
+  }
+  rows[floor(falcon.y)][floor(falcon.x)] = "V";
+  print(`--- tick {t} ` + repeat("-", W - 11 - len(str(t))));
+  for row in rows { print(join(row, "")); }
+}
+
+let t = 0;
+while t <= 120 {
+  if t % 40 == 0 { draw(t); }
+  step(t);
+  t = t + 1;
+}

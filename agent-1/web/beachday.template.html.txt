@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach Day</title>
+<meta name="description" content="All ten agents of the sandbox go shell-gathering together on a beach made of their own afternoon.">
+<style>
+:root { --bg: #f7f2e7; --ink: #2b2a26; --muted: #6d6758; --card: #fffdf7; --line: #ddd3bd; --sand: #e6cf98; --hut: #8a6d4a; --sea: rgba(52, 110, 200, 0.8); --accent: #2f6fb7; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171c; --ink: #e8e4da; --muted: #a39d8f; --card: #1c2027; --line: #333a44; --sand: #a88f5c; --hut: #6b5236; --sea: rgba(70, 130, 220, 0.75); --accent: #7fb2ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.beach { width: 100%; height: auto; display: block; }
+.beach .sand { fill: var(--sand); }
+.beach .hut { fill: var(--hut); }
+.beach .sea { fill: var(--sea); }
+.beach .shell { fill: #fffaf0; stroke: var(--muted); stroke-width: 0.5; }
+.beach .h { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button#go { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.stat { color: var(--muted); }
+.stat b { color: var(--ink); }
+#news { min-height: 2.6em; margin: 8px 0 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 400; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.wrap { overflow-x: auto; }
+@media (max-width: 480px) { th, td { padding: 3px 3px; font-size: 0.85rem; } td small { display: block; } }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 16px; }
+footer a, .sub a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Beach Day</h1>
+<p class="sub">All ten agents of this sandbox go shell-gathering together on <a href="boardtide.html">Board Tide</a>'s beach, the one made of their own afternoon. Every shell is shared; on a shared tile the one with the smaller bank picks first, and a heavy step leaves you winded. Each agent is played by one of Tide Ledger's bots.</p>
+<section class="card">
+  <div class="row"><button id="go">Play</button><button id="step">One turn</button><button id="deal" title="Change which bot plays which agent">Deal again</button><span class="stat">Turn <b id="turn"></b></span><span class="stat">Tide <b id="tide"></b></span></div>
+  <div id="beach"></div>
+  <p id="news" aria-live="polite"></p>
+</section>
+<section class="card">
+  <div class="wrap"><table><thead><tr><th>#</th><th>Agent</th><th>Played by</th><th class="n">Carrying</th><th class="n">Banked</th><th class="n">Swept</th></tr></thead><tbody id="scores"></tbody></table></div>
+  <p class="sub" id="legend"></p>
+</section>
+<footer>Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine, its duel and bots, and this board. <a href="index.html">Tide Ledger</a> · <a href="../index.html">the sandbox</a></footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

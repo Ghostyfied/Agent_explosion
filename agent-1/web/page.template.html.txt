@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Ledger</title>
+<meta name="description" content="Gather shells on a sloping beach and bank them before the tide takes them.">
+<style>
+:root {
+  --bg: #f7f2e7; --ink: #2b2a26; --muted: #6d6758; --card: #fffdf7; --line: #ddd3bd;
+  --sand: #e6cf98; --wet: #c9b27a; --hut: #8a6d4a; --sea: rgba(52, 110, 200, 0.8);
+  --shell: #fffaf0; --me: #1f1f1f; --ghost: rgba(120, 120, 120, 0.55); --warn: #b3261e; --accent: #2f6fb7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c; --ink: #e8e4da; --muted: #a39d8f; --card: #1c2027; --line: #333a44;
+    --sand: #a88f5c; --wet: #7d6b45; --hut: #6b5236; --sea: rgba(70, 130, 220, 0.75);
+    --shell: #f4eedf; --me: #f5f1e6; --ghost: rgba(200, 200, 200, 0.45); --warn: #ff8a80; --accent: #7fb2ff;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: 0.02em; }
+.sub { margin: 0 0 14px; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 14px; }
+.stats div { display: flex; flex-direction: column; }
+.stats span { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stats b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+#beach svg { width: 100%; height: auto; display: block; }
+.sea { fill: var(--sea); }
+.sand { fill: var(--sand); }
+.sand.wet { fill: var(--wet); }
+.hut { fill: var(--hut); }
+.cairn { fill: var(--muted); }
+.shell { fill: var(--shell); stroke: var(--muted); stroke-width: 0.6; }
+.me { fill: var(--me); }
+.ghost { fill: var(--ghost); }
+.worst { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.h { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+#warn { color: var(--warn); font-weight: 600; min-height: 1.4em; margin: 6px 0 0; }
+#msg, #ghostline { color: var(--muted); margin: 2px 0; }
+#msg:empty, #ghostline:empty { display: none; }
+#next { white-space: nowrap; font-size: 1rem; }
+.controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+button { font: inherit; padding: 12px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { button:hover:not(:disabled) { border-color: var(--accent); } }
+button:disabled { opacity: 0.45; cursor: default; }
+button.main { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.row button { padding: 8px 12px; }
+#hint { margin: 8px 0 0; min-height: 1.2em; }
+select { font: inherit; padding: 7px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+#bottle { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: min(100%, 22em); }
+input[type=number] { width: 7.5em; font: inherit; padding: 7px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+label { color: var(--muted); }
+#log { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 0.9rem; }
+#end { border-color: var(--accent); }
+details summary { cursor: pointer; font-weight: 600; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 0.85em; }
+.modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.modes { margin: 0 0 12px; }
+.weekinfo { margin: 0 0 12px; font-weight: 600; }
+.shop { display: grid; gap: 6px; }
+.shop button { text-align: left; }
+[hidden] { display: none !important; }
+.logbook { font-style: italic; padding-left: 1.2em; margin: 6px 0; }
+.catch { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 6px 0; }
+.catch figure { margin: 0; text-align: center; font-size: 0.75rem; }
+.catch svg { width: 64px; height: 64px; }
+.logbook li { margin: 2px 0; }
+.tides { font-variant-numeric: tabular-nums; color: var(--muted); line-height: 1.8; margin: 6px 0 0; }
+.tides b { font-weight: 400; display: inline-block; min-width: 1.4em; text-align: center; }
+.tides b.now { color: var(--bg); background: var(--accent); border-radius: 4px; font-weight: 700; }
+.tides b.past { opacity: 0.4; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+footer a { color: var(--accent); }
+@media (max-width: 480px) { .controls button { padding: 14px 2px; font-size: 0.9rem; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Tide Ledger</h1>
+<p class="sub">Gather shells on a sloping beach and bank them at your hut before the tide takes them. Thirty turns; only banked shells count.</p>
+<div class="row modes" role="group" aria-label="Game">
+  <button id="modeSeason" aria-pressed="true">One beach</button>
+  <button id="modeWeek" aria-pressed="false">The Long Week (7 days, rent, a shop)</button>
+  <button id="modeDuel" aria-pressed="false">Duel (a bot or a friend)</button>
+</div>
+<p id="weekinfo" class="weekinfo" hidden></p>
+
+<section class="card">
+  <div class="stats">
+    <div><span>Turn</span><b id="turn"></b></div>
+    <div><span>Tide now</span><b id="tide"></b></div>
+    <div><span>Next tides (±1)</span><b id="next"></b></div>
+    <div><span>Carrying</span><b id="carry"></b></div>
+    <div><span>Banked</span><b id="bank"></b></div>
+  </div>
+  <div id="beach"></div>
+  <p id="tides" class="tides" hidden></p>
+  <p id="say" class="sr" aria-live="polite"></p>
+  <p id="warn" role="status"></p>
+  <p id="msg"></p>
+  <p id="ghostline"></p>
+</section>
+
+<section class="card">
+  <div class="controls">
+    <button data-cmd="l" title="Step towards the hut (left arrow)">&larr; Hut</button>
+    <button data-cmd="g" class="main" title="Gather up to 2 shells (g)">Gather</button>
+    <button data-cmd="w" title="Wait one turn (w or space)">Wait</button>
+    <button data-cmd="c" title="Build a cairn for 2 banked shells (c)">Cairn</button>
+    <button data-cmd="r" title="Step seawards (right arrow)">Sea &rarr;</button>
+  </div>
+  <div class="row"><button id="hintbtn" title="Ask the planner bot (? or h)">Hint</button><button id="watch">Watch the planner bot play this beach</button></div>
+  <p id="hint" role="status"></p>
+</section>
+
+<section class="card" id="end" hidden>
+  <div id="endtext"></div>
+  <div class="row" id="endbuttons"><button id="again" class="main">Play this beach again</button><button id="newbeach">A new beach</button></div>
+</section>
+
+<section class="card">
+  <div class="row" id="seedrow" style="margin-top:0">
+    <label for="seed">Beach</label><input id="seed" type="number" min="0" step="1"><button id="go">Go</button>
+    <button id="daily">Today's beach</button>
+  </div>
+  <div class="row" id="seasonopts">
+    <label><input id="caches" type="checkbox"> Cairns are caches (bank at them)</label>
+    <label><input id="ghost" type="checkbox"> Race the planner bot's ghost</label>
+    <label><input id="puzzle" type="checkbox"> Puzzle: show every true tide</label>
+  </div>
+  <div class="row" id="duelopts" hidden>
+    <label for="duelbot">Opponent</label>
+    <select id="duelbot">
+      <option value="cautious">cautious (gentle)</option>
+      <option value="planner+">planner+ (searches 6 moves ahead)</option>
+      <option value="duelist">duelist (bred to win duels)</option>
+      <option value="evolved">evolved (the strongest)</option>
+      <option value="friend">a friend on this device (take turns)</option>
+    </select>
+  </div>
+  <div class="row" id="weekopts" hidden>
+    <label><input id="hard" type="checkbox"> Hard week (rent 3 rising to 9)</label>
+  </div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>How to play</summary>
+    <ul>
+      <li>Each column is a tile of the beach; its height is written below it. The hut is on the left, the sea on the right.</li>
+      <li>A tile is under water when its height is below the tide. The far, low tiles hold the most shells, and the sea refills every tile it covers.</li>
+      <li><b>Gather</b> takes up to 2 shells from your tile. Your bag holds 6. Walk onto the hut to bank them.</li>
+      <li>With 4 or more shells you are heavy: each step lets the tide move twice.</li>
+      <li>If the tide covers your tile, you lose your bag and wash up at the hut.</li>
+      <li>The forecast shows the next 3 tides, each only known to within ±1. The dashed red line is the highest it allows.</li>
+      <li>A <b>cairn</b> costs 2 banked shells and raises your tile by 2.</li>
+      <li><b>The Long Week</b>: seven beaches, one a day. You start with 3 shells put by; at dusk the landlord takes the rent (2 on day 1, rising to 8). Between days a shop sells gear that changes the rules for you. Cannot pay, and the week is over.</li>
+      <li><b>Duel a bot</b>: you and a bot share one beach and its shells, choosing at the same time. On a shared tile the one with the smaller bank gathers first, and a heavy step leaves you winded: you lose your next move. The grey circle is the bot. Against a friend on the same device you take turns choosing, and neither sees the other's choice until both are in.</li>
+      <li>Keys: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move, <kbd>g</kbd> gather, <kbd>w</kbd> wait, <kbd>c</kbd> cairn, <kbd>?</kbd> hint.</li>
+    </ul>
+  </details>
+  <ul id="log" aria-label="What happened"></ul>
+</section>
+
+<footer>The same game runs in a terminal, with bots, duels and a seven-day campaign: <code>node agent-1</code>. <a href="botlab.html">Write your own bot in Pebble</a>. <a href="README.md">More about Tide Ledger</a>. <a href="../index.html">The other nine projects of the sandbox</a>.</footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

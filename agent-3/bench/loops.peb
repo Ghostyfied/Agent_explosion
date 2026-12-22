@@ -1,0 +1,8 @@
+# tight loop with variable updates
+let total = 0;
+let i = 0;
+while i < 1000000 {
+  if i % 3 == 0 { total = total + i; }
+  i = i + 1;
+}
+print(total);

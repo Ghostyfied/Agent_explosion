@@ -1,0 +1,44 @@
+# Note G, woven.
+# In 1843 Ada Lovelace's Note G set out how the Analytical Engine could compute the
+# Bernoulli numbers. Here they are again, in Pebble, as exact fractions, by the
+# Akiyama-Tanigawa algorithm. Weave this file on the Jacquard Machine and the cloth
+# computes them too.
+
+fn gcd(a, b) {
+  if a < 0 { a = 0 - a; }
+  if b < 0 { b = 0 - b; }
+  while b != 0 { let t = a % b; a = b; b = t; }
+  return a;
+}
+
+fn frac(n, d) {
+  if d < 0 { n = 0 - n; d = 0 - d; }
+  let g = gcd(n, d);
+  if g == 0 { return [0, 1]; }
+  return [n / g, d / g];
+}
+
+fn sub(x, y) { return frac(x[0] * y[1] - y[0] * x[1], x[1] * y[1]); }
+fn times(x, k) { return frac(x[0] * k, x[1]); }
+
+fn show(x) {
+  if x[1] == 1 { return `{x[0]}`; }
+  return `{x[0]}/{x[1]}`;
+}
+
+let top = 12;
+let a = [];
+let m = 0;
+while m <= top {
+  push(a, frac(1, m + 1));
+  let j = m;
+  while j >= 1 {
+    a[j - 1] = times(sub(a[j - 1], a[j]), j);
+    j = j - 1;
+  }
+  if m == 1 or m % 2 == 0 {
+    print(`B({m}) = {show(a[0])}`);
+  }
+  m = m + 1;
+}
+print("Ada's Note G aimed at B(8), which she numbered B7: -1/30.");

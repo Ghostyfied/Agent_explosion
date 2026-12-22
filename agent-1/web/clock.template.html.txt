@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tide Clock</title>
+<meta name="description" content="Today's Tide Ledger beach, keeping time with the real day: leave it open and watch the sea come and go.">
+<style>
+:root { --bg: #eef3f6; --ink: #22303a; --muted: #5b6b77; --sand: #e6cf98; --hut: #8a6d4a; --sea: rgba(52, 110, 200, 0.55); --shell: #fffaf0; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1520; --ink: #dfe7ee; --muted: #8fa1b0; --sand: #a88f5c; --hut: #6b5236; --sea: rgba(70, 130, 220, 0.5); --shell: #f4eedf; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; display: flex; align-items: center; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; width: 100%; text-align: center; }
+h1 { margin: 0; font-weight: 300; letter-spacing: 0.08em; }
+#time { font-size: 3.2rem; font-weight: 200; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
+.beach { width: 100%; height: auto; display: block; }
+.beach .sand { fill: var(--sand); }
+.beach .hut { fill: var(--hut); }
+.beach .shell { fill: var(--shell); }
+.beach .sea { fill: var(--sea); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+dl div { display: flex; flex-direction: column; }
+dt { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+dd { margin: 0; font-size: 1.15rem; }
+.sub, footer { color: var(--muted); }
+footer { font-size: 0.85rem; margin-top: 14px; }
+a { color: inherit; }
+button { font: inherit; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--muted); background: transparent; color: var(--ink); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+<h1>The Tide Clock</h1>
+<div id="time"></div>
+<div id="beach"></div>
+<dl>
+  <div><dt>Tide now</dt><dd id="tide"></dd></div>
+  <div><dt>Dry tiles</dt><dd id="dry"></dd></div>
+  <div><dt>Next turn of the tide</dt><dd id="next"></dd></div>
+  <div><dt>Next low water</dt><dd id="low"></dd></div>
+</dl>
+<p><button id="listen">Listen to the sea</button></p>
+<p class="sub">Today's beach, keeping time with the real day: its thirty turns are spread over twenty-four hours, 48 minutes a turn. Leave the page open and the sea comes and goes. <a id="play" href="play.html">Play today's beach</a>.</p>
+<footer>Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine. <a href="index.html">Tide Ledger</a> · <a href="../index.html">the sandbox</a></footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

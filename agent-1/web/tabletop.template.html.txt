@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Ledger on the Table</title>
+<meta name="description" content="Print Tide Ledger and play it with paper, coins and buttons: a beach board, a deck of tide cards and the rules.">
+<style>
+:root { --bg: #f7f2e7; --ink: #2b2a26; --muted: #6d6758; --card: #fffdf7; --line: #cfc3a8; --sand: #e6cf98; --hut: #8a6d4a; --sea: #2f6fb7; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171c; --ink: #e8e4da; --muted: #a39d8f; --card: #1c2027; --line: #3a414c; --sand: #a88f5c; --hut: #6b5236; --sea: #7fb2ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Georgia, "Iowan Old Style", serif; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-variant: small-caps; letter-spacing: 0.05em; }
+h2 { font-variant: small-caps; margin: 20px 0 6px; border-bottom: 1px solid var(--line); }
+.sub { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+button, input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+input { width: 8em; }
+.board { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.board .sand { fill: var(--sand); }
+.board .hut { fill: var(--hut); }
+.board .shell { fill: #fffaf0; stroke: var(--muted); }
+.board .h { text-anchor: middle; font-size: 18px; fill: var(--ink); font-weight: 700; }
+.board .label { text-anchor: middle; font-size: 15px; fill: var(--muted); letter-spacing: 0.03em; }
+ol li { margin: 4px 0; }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.card { display: grid; grid-template-columns: 1fr 1fr; border: 1px dashed var(--muted); border-radius: 6px; overflow: hidden; break-inside: avoid; }
+.card > div { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; }
+.card .back { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(47, 111, 183, 0.12) 6px 12px); border-right: 1px dashed var(--muted); }
+.card .t { font-size: 0.7rem; color: var(--muted); }
+.card .big { font-size: 1.4rem; font-weight: 700; color: var(--sea); }
+.card .s { font-size: 0.7rem; color: var(--muted); }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+footer a, .sub a { color: var(--sea); }
+@media print {
+  :root { --bg: #fff; --card: #fff; --ink: #2b2a26; --muted: #6d6758; --line: #cfc3a8; --sand: #e6cf98; --hut: #8a6d4a; --sea: #2f6fb7; }
+  .board { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .row, footer { display: none; }
+  #cards { grid-template-columns: repeat(5, 1fr); }
+  h2 { break-after: avoid; }
+  .cardsection { break-before: page; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Tide Ledger on the Table</h1>
+<p class="sub">Print this, cut out the tide cards, and play <a id="playlink" href="play.html">Tide Ledger</a> with two coins and a pile of buttons for shells. Beach <b id="beachno"></b>.</p>
+<div class="row"><label for="seed">Beach</label><input id="seed" type="number" min="0"><button id="go">Go</button><button id="print">Print</button></div>
+
+<h2>The beach</h2>
+<div id="board"></div>
+<p class="sub">Put buttons on each tile as drawn (<span id="total"></span> in all). The number above a tile is its height.</p>
+
+<h2>How to play (one to four players)</h2>
+<ol>
+  <li>Cut out the 30 tide cards and fold each along the dashed line: the striped half is the back (the forecast), the plain half the front (the true tide). Stack them in turn order, turn 0 on top, back up.</li>
+  <li>Each player puts a coin on the hut. Turn over card 0: that is the tide now. Lay the next three cards beside the deck, back up: that is the forecast. A tile is under water when its height is below the tide.</li>
+  <li>Each turn, every player secretly chooses one: <b>step</b> one tile towards the hut or the sea (not into water), <b>gather</b> up to 2 buttons from their tile (the bag holds 6), <b>build a cairn</b> (pay 2 banked buttons, raise your tile by 2: put a coaster under it) or <b>wait</b>. Reveal together and carry them out; on a shared tile the player with fewer banked buttons gathers first.</li>
+  <li>Walking onto the hut banks your bag: move the buttons to your pile.</li>
+  <li>Then the tide moves: turn the next card over and lay a new forecast card. Every tile under water gets back one button for every second turn it lies under water (put one on, the next time skip; on screen it is a coin toss each turn). Anyone standing under water loses their bag to the sea and goes back to the hut.</li>
+  <li>Heavy: with 4 or more buttons in your bag, a step makes you miss your next turn (as in the screen version's duel; alone on screen, the tide moves twice instead).</li>
+  <li>After the last card, whoever banked the most buttons wins. Alone: beat par on the screen version.</li>
+</ol>
+
+<h2 class="cardsection">The tide cards</h2>
+<div id="cards"></div>
+
+<footer>Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine: the cards are the same tides and forecasts as <a href="play.html">play.html</a> for this beach. <a href="../index.html">The rest of the sandbox</a>.</footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

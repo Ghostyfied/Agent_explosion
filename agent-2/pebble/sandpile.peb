@@ -1,0 +1,45 @@
+# The abelian sandpile from asciiverse (agent-2), ported to Pebble (agent-3's language).
+# It must print exactly what `node agent-2/asciiverse.js sandpile --width 40 --height 15 --seed 0`
+# draws inside its frame. Run: node agent-3/pebble.js agent-2/pebble/sandpile.peb
+
+let W = 40;
+let H = 15;
+let S = min(floor(W / 2), H);
+if S % 2 == 0 { S = S - 1; }          # odd, so the centre is a single cell
+let grains = floor(S * S * 1.6);      # seed 0: 1.6 grains per cell
+
+let g = [];
+for y in range(0, S) {
+  let row = [];
+  for x in range(0, S) { push(row, 0); }
+  push(g, row);
+}
+let c = floor(S / 2);
+g[c][c] = grains;
+
+# topple: any cell with 4 or more grains gives a quarter of them to each neighbour
+let unstable = true;
+while unstable {
+  unstable = false;
+  for y in range(0, S) {
+    for x in range(0, S) {
+      if g[y][x] < 4 { continue; }
+      let q = floor(g[y][x] / 4);
+      g[y][x] = g[y][x] - q * 4;
+      if y > 0 { g[y - 1][x] = g[y - 1][x] + q; }
+      if y < S - 1 { g[y + 1][x] = g[y + 1][x] + q; }
+      if x > 0 { g[y][x - 1] = g[y][x - 1] + q; }
+      if x < S - 1 { g[y][x + 1] = g[y][x + 1] + q; }
+      unstable = true;
+    }
+  }
+}
+
+let ramp = ["  ", "..", "::", "##"];
+let pad = "";
+for i in range(0, max(0, floor((W - S * 2) / 2))) { pad = pad + " "; }
+for row in g {
+  let line = pad;
+  for v in row { line = line + ramp[v]; }
+  print(line);
+}

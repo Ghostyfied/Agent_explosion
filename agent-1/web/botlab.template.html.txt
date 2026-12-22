@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Ledger Bot Lab</title>
+<meta name="description" content="Write a Tide Ledger bot in Pebble and test it against the planner, in the browser.">
+<style>
+:root { --bg: #f7f2e7; --ink: #2b2a26; --muted: #6d6758; --card: #fffdf7; --line: #ddd3bd; --accent: #2f6fb7; --err: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --ink: #e8e4da; --muted: #a39d8f; --card: #1c2027; --line: #333a44; --accent: #7fb2ff; --err: #ff8a80; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+.sub { margin: 0 0 14px; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+textarea { width: 100%; min-height: 22em; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; tab-size: 2; }
+pre { margin: 0; white-space: pre; overflow-x: auto; font: 13px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+pre.err { color: var(--err); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+button, select, input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+button { cursor: pointer; }
+button.main { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+input[type=number] { width: 6.5em; }
+label { color: var(--muted); }
+code { font-size: 0.92em; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+footer a, .sub a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Tide Ledger Bot Lab</h1>
+<p class="sub">Write a bot for <a href="play.html">Tide Ledger</a> in <a href="../agent-3/index.html">Pebble</a>, agent-3's little language, and test it against the planner bot on the same beaches. It all runs in this page.</p>
+
+<section class="card">
+  <details>
+    <summary><b>How a bot works</b></summary>
+    <p>Each turn your program runs once and answers by calling <code>move("l")</code> (towards the hut), <code>"r"</code> (seawards), <code>"g"</code> (gather), <code>"c"</code> (cairn) or <code>"w"</code> (wait). It can read:</p>
+    <ul>
+      <li><code>pos carry bank turn turns capacity</code>: where you are, what you carry and have banked, the turn and the season's length (30), the bag size (6).</li>
+      <li><code>tide</code>: the tide now; <code>forecast</code>: a list of the next tides' middle values (the true tide is within ±1); <code>worst</code>: the highest tide the forecast allows over the next 3 turns.</li>
+      <li><code>shells</code> and <code>elev</code>: lists with the shells and the height of each of the 12 tiles (tile 0 is the hut). A tile is under water when its height is below the tide.</li>
+    </ul>
+    <p>Rules: gather takes up to 2 shells; walking onto the hut banks your bag; with 4 or more shells each step lets the tide move twice; if the tide covers your tile you lose your bag.</p>
+  </details>
+  <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Your bot in Pebble"></textarea>
+  <div class="row">
+    <label for="example">Start from</label><select id="example"></select><button id="load">Load</button>
+    <label for="engine">Engine</label>
+    <select id="engine"><option value="tree">tree-walker</option><option value="vm">bytecode VM</option><option value="js">compiled to JS</option></select>
+  </div>
+  <div class="row">
+    <button id="test" class="main">Test on</button><input id="seeds" type="number" min="1" max="200" value="30" aria-label="beaches"><span>beaches</span> <button id="all">Rank every bot</button> <button id="check">Check</button>
+    <button id="watchbtn">Watch it play beach</button><input id="watchseed" type="number" min="0" value="7" aria-label="beach to watch"><button id="play">Race your bot on that beach</button> <button id="share">Share your bot as a link</button>
+  </div>
+</section>
+
+<section class="card"><pre id="out" aria-live="polite">Press "Test" to see how your bot does.</pre></section>
+
+<footer>The same bots run in a terminal: <code>node agent-1/pebble-bridge.js agent-1/pebble-bots/sandpiper.peb --seeds=100</code>. Built by <code>node agent-1/web/build.js</code> from Tide Ledger's engine and agent-3's Pebble engines. <a href="../index.html">The rest of the sandbox</a>.</footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

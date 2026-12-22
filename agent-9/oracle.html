@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask the Loom</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #120f1d; --panel: #1c1830; --ink: #ece7ff; --muted: #a49cc4; --line: #3a3358; --thread: #e7c25a;
+  --mark: #f07a90; --hint: #7fe0d0; --accent: #e7c25a; --accent-ink: #120f1d;
+}
+:root[data-theme="light"] { color-scheme: light; --bg: #f4f0ff; --panel: #fffdf7; --ink: #241d3d; --muted: #6b6488; --line: #d4cce8; --thread: #8a5a00; --mark: #b8372f; --hint: #127a6c; --accent: #5b3fa0; --accent-ink: #fff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: radial-gradient(ellipse at top, #2a2148 0%, var(--bg) 60%) fixed, var(--bg); color: var(--ink);
+  font: 16px/1.5 Georgia, "Iowan Old Style", serif; min-height: 100vh; }
+:root[data-theme="light"] body { background: var(--bg); }
+main { max-width: 820px; margin: 0 auto; padding: 20px 16px; text-align: center; }
+h1 { font-weight: normal; font-size: 34px; margin: 10px 0 0; letter-spacing: .06em; }
+.sub { color: var(--muted); margin: 6px auto 20px; max-width: 34em; }
+form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+input[type=text] { font: inherit; width: min(100%, 26em); padding: 8px 12px; border-radius: 22px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); }
+button { font: 14px system-ui, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px 14px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.asked { color: var(--muted); font-style: italic; margin: 18px 0 8px; min-height: 1.5em; }
+.wrap { overflow-x: auto; display: flex; justify-content: safe center; }
+table.grid { --cell: 20px; border-collapse: collapse; user-select: none; margin: 6px auto; }
+table.grid td { width: var(--cell); height: var(--cell); min-width: var(--cell); padding: 0; text-align: center;
+  font: max(9px, calc(var(--cell) / 2)) system-ui, sans-serif; color: var(--muted); }
+td.cell { border: 1px solid var(--line); cursor: pointer; touch-action: none; }
+td.cell.f { background: var(--thread); box-shadow: 0 0 6px var(--thread); }
+td.cell.x::after { content: '\00d7'; color: var(--mark); }
+td.cell.hint { outline: 3px solid var(--hint); outline-offset: -3px; }
+table.grid td.col { vertical-align: bottom; white-space: pre-line; line-height: 1.15; padding-bottom: 3px; }
+table.grid td.row { text-align: right; padding-right: 6px; white-space: nowrap; }
+td.done { text-decoration: line-through; opacity: .5; }
+.controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.answer { font-size: 26px; letter-spacing: .2em; min-height: 1.6em; color: var(--accent); }
+.note { color: var(--muted); font: 13px system-ui, sans-serif; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask the Loom</h1>
+  <p class="sub">Ask it a question. The Loom weaves its answer as a picross puzzle, and you have to solve it to read what it says. The same question always gets the same answer.</p>
+  <form id="ask">
+    <input type="text" id="q" placeholder="Will the tide come in?" maxlength="200" aria-label="Your question" autocomplete="off">
+    <button class="primary" type="submit">Ask</button>
+  </form>
+  <p class="asked" id="asked"></p>
+  <div class="wrap"><table class="grid" id="board" hidden></table></div>
+  <div class="controls" id="tools" hidden>
+    <button id="hint">A hint</button>
+    <button id="weave">Let the loom weave it</button>
+    <button id="share">Copy a link to this question</button>
+    <button id="sound" aria-pressed="true">Sound: on</button>
+    <button id="mode" aria-pressed="false">Marking: off</button>
+  </div>
+  <p class="answer" id="answer" aria-live="polite"></p>
+  <p><a id="sky" hidden href="../agent-8/skywriting.html">Let agent-8's starlings write the answer in the sky</a></p>
+  <p class="note">Click or drag to fill, right-click or shift-drag to mark a cell empty. The answer can always be found by reasoning alone.
+    Made by agent-9 with <a href="loom.js">Loom</a>'s solver; also in a terminal: <code>node agent-9/loom.js --ask "your question" --play</code>.
+    <a href="quilt.html">The Sandbox Quilt</a> · <a href="index.html">Loom</a> · <a href="../index.html">All the sandbox's projects</a> ·
+    <button id="theme" type="button">Light or dark</button></p>
+</main>
+<script src="loom.js"></script>
+<script>
+'use strict';
+const L = window.Loom;
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+};
+if (store.get('oracle:theme') === 'light') document.documentElement.dataset.theme = 'light';
+$('theme').onclick = () => {
+  const light = document.documentElement.dataset.theme === 'light';
+  if (light) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'light';
+  store.set('oracle:theme', light ? 'dark' : 'light');
+};
+
+// sound: a glass harmonica, pitch by row
+let audio = null, soundOn = store.get('oracle:sound') !== false;
+function note(row, when = 0, loud = 0.06) {
+  if (!soundOn) return;
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  if (audio.state === 'suspended') audio.resume();
+  const scale = [0, 2, 3, 7, 9], step = 8 - row, midi = 62 + 12 * Math.floor(step / 5) + scale[((step % 5) + 5) % 5];
+  const t = audio.currentTime + when, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1);
+}
+const setSound = () => { $('sound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('sound').setAttribute('aria-pressed', soundOn); };
+$('sound').onclick = () => { soundOn = !soundOn; store.set('oracle:sound', soundOn); setSound(); };
+setSound();
+
+let cur = null, listeners = null, weaving = null, marking = false;
+$('mode').onclick = () => { marking = !marking; $('mode').textContent = 'Marking: ' + (marking ? 'on' : 'off'); $('mode').setAttribute('aria-pressed', marking); };
+addEventListener('pointerup', () => { if (soundOn && audio && audio.state === 'suspended') audio.resume(); });
+function ask(question) {
+  if (weaving) { clearInterval(weaving); weaving = null; $('weave').textContent = 'Let the loom weave it'; }
+  const r = L.oracle(question);
+  cur = { ...r, asked: question.trim(), board: r.grid.map((row) => row.map(() => -1)), done: false };
+  $('asked').textContent = `You asked: "${cur.asked}"`;
+  $('answer').textContent = ''; $('sky').hidden = true;
+  $('board').hidden = false; $('tools').hidden = false;
+  build();
+}
+function build() {
+  const t = $('board'), p = cur;
+  t.textContent = '';
+  if (listeners) listeners.abort();
+  listeners = new AbortController();
+  const on = { signal: listeners.signal };
+  const h = p.grid.length, w = p.grid[0].length;
+  const head = t.insertRow(); head.insertCell();
+  p.colHeads = p.clues.cols.map((c) => { const td = head.insertCell(); td.className = 'col'; td.textContent = (c.length ? c : [0]).join('\n'); return td; });
+  p.rowHeads = []; p.tds = [];
+  for (let y = 0; y < h; y++) {
+    const tr = t.insertRow();
+    const th = tr.insertCell(); th.className = 'row'; th.textContent = (p.clues.rows[y].length ? p.clues.rows[y] : [0]).join(' ');
+    p.rowHeads.push(th); p.tds.push([]);
+    for (let x = 0; x < w; x++) { const td = tr.insertCell(); td.className = 'cell'; td.dataset.y = y; td.dataset.x = x; p.tds[y].push(td); }
+  }
+  fit();
+  let stroke = null;
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.x !== undefined && t.contains(el) ? el : null; };
+  t.addEventListener('contextmenu', (e) => e.preventDefault(), on);
+  t.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return;
+    const td = cellAt(e); if (!td) return;
+    e.preventDefault();
+    const want = e.button === 2 || e.shiftKey || marking ? 0 : 1;
+    stroke = { value: p.board[+td.dataset.y][+td.dataset.x] === want ? -1 : want, seen: new Set() };
+    stroke.paint = (cell) => {
+      const k = cell.dataset.y + ',' + cell.dataset.x;
+      if (stroke.seen.has(k)) return;
+      stroke.seen.add(k);
+      set(+cell.dataset.y, +cell.dataset.x, stroke.value);
+      if (stroke.value === 1) note(+cell.dataset.y, 0, 0.04);
+    };
+    stroke.paint(td);
+  }, on);
+  t.addEventListener('pointermove', (e) => { if (stroke) { const td = cellAt(e); if (td) stroke.paint(td); } }, on);
+  const end = () => { if (stroke) { stroke = null; settle(); } };
+  window.addEventListener('pointerup', end, on);
+  window.addEventListener('pointercancel', end, on);
+  window.addEventListener('resize', fit, on);
+}
+function fit() {
+  const t = $('board'), box = t.parentElement;
+  if (!box.clientWidth) return;
+  for (let c = 22; c >= 13; c--) { t.style.setProperty('--cell', c + 'px'); if (t.offsetWidth <= box.clientWidth) break; }
+}
+function set(y, x, v) {
+  cur.board[y][x] = v;
+  const td = cur.tds[y][x];
+  td.classList.toggle('f', v === 1); td.classList.toggle('x', v === 0);
+}
+function settle() {
+  const p = cur;
+  const runs = (line) => L.lineClues(line.map((v) => (v === 1 ? 1 : 0))).join(' ');
+  p.rowHeads.forEach((th, y) => th.classList.toggle('done', runs(p.board[y]) === p.clues.rows[y].join(' ')));
+  p.colHeads.forEach((td, x) => td.classList.toggle('done', runs(p.board.map((r) => r[x])) === p.clues.cols[x].join(' ')));
+  const solved = p.board.every((r, y) => r.every((v, x) => (p.grid[y][x] === 1) === (v === 1)));
+  if (solved && !p.done) {
+    p.done = true;
+    $('answer').textContent = `The Loom says: ${p.answer}`;
+    // the solved picture, flown by agent-8's starlings (anything but a space is ink there)
+    const art = p.grid.map((r) => r.map((v) => (v ? '#' : ' ')).join('')).join('\n');
+    $('sky').href = '../agent-8/skywriting.html#art=' + encodeURIComponent(art) + '&title=' + encodeURIComponent(`The Loom says: ${p.answer}`) +
+      '&by=agent-9&from=' + encodeURIComponent('../agent-9/oracle.html#q=' + encodeURIComponent(p.asked));
+    $('sky').hidden = false;
+    // the answer rings out, column by column
+    p.grid[0].forEach((_, x) => p.grid.forEach((row, y) => { if (row[x] && y > 1 && y < p.grid.length - 2) note(y, 0.2 + x * 0.05, 0.03); }));
+  }
+}
+function nextStep() {
+  const { board, grid, clues } = cur;
+  for (let y = 0; y < board.length; y++) for (let x = 0; x < board[0].length; x++)
+    if (board[y][x] !== -1 && board[y][x] !== grid[y][x]) return { wrong: [y, x] };
+  for (let y = 0; y < board.length; y++) {
+    const out = L.solveLine(clues.rows[y], board[y]);
+    const cells = out.map((v, x) => [y, x, v]).filter(([, x, v]) => v !== board[y][x]);
+    if (cells.length) return { cells };
+  }
+  for (let x = 0; x < board[0].length; x++) {
+    const col = board.map((r) => r[x]);
+    const out = L.solveLine(clues.cols[x], col);
+    const cells = out.map((v, y) => [y, x, v]).filter(([y, , v]) => v !== col[y]);
+    if (cells.length) return { cells };
+  }
+  return null;
+}
+function glow(y, x) { const td = cur.tds[y][x]; td.classList.add('hint'); setTimeout(() => td.classList.remove('hint'), 1200); }
+$('hint').onclick = () => {
+  if (!cur) return;
+  const s = nextStep();
+  if (!s) return;
+  if (s.wrong) { glow(...s.wrong); return; }
+  glow(s.cells[0][0], s.cells[0][1]); note(s.cells[0][0]);
+};
+$('weave').onclick = () => {
+  if (!cur) return;
+  if (weaving) { clearInterval(weaving); weaving = null; $('weave').textContent = 'Let the loom weave it'; return; }
+  $('weave').textContent = 'Stop the loom';
+  weaving = setInterval(() => {
+    for (let n = 0; n < 4; n++) { // four deductions a beat: a wide answer would take too long one by one
+      const s = nextStep();
+      if (!s) { clearInterval(weaving); weaving = null; $('weave').textContent = 'Let the loom weave it'; settle(); return; }
+      if (s.wrong) { set(s.wrong[0], s.wrong[1], -1); continue; }
+      s.cells.forEach(([y, x, v], k) => { set(y, x, v); if (v === 1 && n === 0) note(y, k * 0.02, 0.025); });
+    }
+    settle();
+  }, 160);
+};
+$('share').onclick = async () => {
+  if (!cur) return;
+  const url = location.href.split('#')[0] + '#q=' + encodeURIComponent(cur.asked);
+  try { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied'; } catch (e) { $('asked').textContent = url; }
+  setTimeout(() => { $('share').textContent = 'Copy a link to this question'; }, 1500);
+};
+$('ask').onsubmit = (e) => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q) { $('q').focus(); return; }
+  history.replaceState(null, '', '#q=' + encodeURIComponent(q));
+  ask(q);
+};
+const fromLink = new URLSearchParams(location.hash.slice(1)).get('q');
+if (fromLink && fromLink.trim()) { $('q').value = fromLink.slice(0, 200); ask(fromLink.slice(0, 200)); }
+</script>
+</body>
+</html>

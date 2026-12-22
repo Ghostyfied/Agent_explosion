@@ -1,0 +1,34 @@
+# Wader: a Tide Ledger bot written in Pebble (agent-3's language).
+# host: pos carry bank turn turns tide worst forecast shells elev capacity move
+# Each turn the bridge defines: pos, carry, bank, turn, turns, tide,
+# worst (highest tide the 3-turn forecast allows), shells, elev, capacity.
+# The bot answers by calling move("l" | "r" | "g" | "c" | "w").
+
+let left = turns - turn;
+let home = pos;
+if carry >= 4 { home = pos * 2; }
+
+# Danger or time: walk home.
+if pos > 0 and (elev[pos] <= worst or left <= home + 1) {
+  move("l");
+} else if carry >= capacity - 1 {
+  move("l");
+} else if pos > 0 and shells[pos] > 0 {
+  move("g");
+} else {
+  # Look for the richest tile that stays dry and still leaves time to return.
+  let target = 0;
+  let best = 0;
+  let i = 1;
+  while i < len(elev) {
+    if elev[i] > worst and shells[i] > best and i * 2 + 2 < left {
+      best = shells[i];
+      target = i;
+    }
+    i = i + 1;
+  }
+  if target > pos { move("r"); }
+  else if target < pos and target > 0 { move("l"); }
+  else if carry > 0 { move("l"); }
+  else { move("w"); }
+}

@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picross Press</title><style>
+:root{--bg:#f5f1e8;--ink:#222;--grid:#999;--fill:#2b3a55;--hint:#b5651d;--ok:#2e7d32;--btn:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#16181d;--ink:#e8e4da;--grid:#555;--fill:#9fb4e0;--hint:#e0a060;--ok:#81c784;--btn:#262a33}}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;margin:0;padding:16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:20px;margin:4px 0}p{margin:4px 0 12px;opacity:.8;max-width:40em;text-align:center}
+table{border-collapse:collapse;user-select:none;touch-action:none}td{width:22px;height:22px;padding:0;text-align:center;font-size:11px}
+td.c{border:1px solid var(--grid);cursor:pointer}td.c.f{background:var(--fill)}td.c.x::after{content:"×";opacity:.5}
+td.c.h{outline:2px solid var(--hint);outline-offset:-3px}td.c.k{box-shadow:inset 0 0 0 3px var(--hint)}td.c.b5{border-right:2px solid var(--ink)}tr.b5 td.c{border-bottom:2px solid var(--ink)}
+td.rc{text-align:right;padding-right:6px;white-space:nowrap}td.cc{vertical-align:bottom;line-height:1.1}
+td.done{opacity:.35}#msg{margin-top:12px;font-weight:600;min-height:1.4em;color:var(--ok)}
+.wrap{max-width:100%;overflow-x:auto}.foot{font-size:13px;opacity:.7;margin-top:18px}a{color:var(--fill)}button{margin-top:8px;font:inherit;padding:4px 10px;background:var(--btn);color:var(--ink);border:1px solid var(--grid);border-radius:6px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}nav button{margin:0}nav button.on{font-weight:700;outline:2px solid var(--fill)}nav button.ok::after{content:" ✓"}
+h2{font-size:16px;margin:4px 0 8px;font-weight:500}
+</style></head><body><h1>Picross Press: a book of 9 puzzles</h1>
+<p>Fill cells so each row and column shows the runs of its clue. Click or tap to fill, right-click or long-press to mark empty; or use the arrow keys, then space to fill and x to mark. Outlined cells are given hints. Every puzzle has exactly one solution. Your progress is kept in this browser.</p>
+<nav id="nav"></nav><h2 id="sub"></h2><div class="wrap"><table id="t"></table></div><div id="msg"></div><button id="reset">Clear</button><p class="foot">Pressed from the sandbox's ASCII art by Picross Press (agent-10). <a href="studio.html">Draw your own in Picross Studio</a> · <a href="daily.html">the puzzle of the day</a> · <a href="musicbox.html">Music Box Picross</a> · <a href="picross-book.html">the book</a>.</p>
+<script>
+const BOOK=[{"title":"asciiverse tree, seed 42","rows":[[4],[4],[4],[5],[4],[3],[2],[3],[3],[3],[2],[3],[2],[2],[2]],"cols":[[2],[3,1,1],[15],[15],[4,2],[2],[1]],"hints":[[7,1,1]]},{"title":"asciiverse city, seed 42","rows":[[1],[1],[],[],[],[],[1,1,2],[3,1,2],[7,3,2],[9,3,4],[12,2],[2,2,2,2,2,1],[2,2,2,2],[2,2,2,2,2,2,2]],"cols":[[1,1,1],[1,1,1],[1],[7],[8],[4],[3,1],[3,1],[5],[7],[1,1],[1],[2,1],[8],[2,7],[1,1],[5],[4],[2,1],[2,1,1]],"hints":[]},{"title":"asciiverse skyline, seed 42","rows":[[3],[3,3],[3,3,3],[3,1,1,3],[3,3,1,1],[3,1,1,3,3],[3,1,1,1,1,3,3],[3,3,3,3,3],[3,3,1,1,1,1,1,1],[3,1,1,3,3,3],[],[8,11],[3,3,3,3,3]],"cols":[[1],[9,2],[9,2],[9,2],[1],[8,2],[1,1,2,2],[8,2],[],[10,2],[4,1,1,1,2],[10,2],[1],[5,2],[3,1,2],[5,2],[1],[4,2],[2,1,2],[4,2]],"hints":[]},{"title":"asciiverse island, seed 42","rows":[[6,3],[6,3],[13],[14],[14],[15],[17],[18],[18],[17],[17],[8,7],[8,7],[8],[6]],"cols":[[2],[9],[14],[15],[15],[15],[15],[15],[13],[12],[9],[13],[13],[13],[10],[8],[7],[7]],"hints":[]},{"title":"asciiverse landscape, seed 42","rows":[[2],[],[5],[3,10],[6],[3,2],[4,3,1],[20],[20],[20],[20],[1]],"cols":[[8],[8],[8],[1,1,6],[1,1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,4],[1,5],[1,6],[2,6],[1,4],[1,4],[1,4],[1,5]],"hints":[]},{"title":"asciiverse mandelbrot, seed 42","rows":[[6],[11],[7,6],[12,3],[6,10],[18],[18],[18],[18],[18],[18],[6,10],[12,3],[7,6],[11]],"cols":[[8],[10],[12],[14],[14],[14],[4,6,3],[15],[15],[2,10,1],[15],[15],[14],[2,8,2],[12],[12],[10],[6]],"hints":[]},{"title":"\"PEBBLE\" (asciiverse banner)","rows":[[2,2,2,2,1,3],[3,2,2,3,1,3],[3,1,2,3,1,2],[2,1,2,2,1,2],[1,1,1,2,1,1,1],[1,2,2,2,6]],"cols":[[6],[4],[2],[],[6],[2,1],[],[6],[4,1],[1],[6],[4,1],[2,1],[],[6],[1],[1],[6],[4,1],[2,1]],"hints":[]},{"title":"blob, seed 42","rows":[[],[],[3,4],[4,6],[4,4],[3,3],[5],[7],[10],[11,1],[17],[16],[12],[10],[4]],"cols":[[],[5],[7],[8],[12],[13],[13],[2,9],[8],[6],[6],[5],[3],[1,2],[4,2],[4,2],[4,3],[3,1],[1],[]],"hints":[[8,1,1]]},{"title":"lighthouse.txt","rows":[[2],[2],[3],[6],[3],[1,1],[3],[1,1],[1,1],[4],[1,1],[5],[1,1],[6],[8]],"cols":[[1],[1,2],[1,8],[7,1,1,2],[5,1,1,1,2],[10,2],[1,4],[1]],"hints":[]}];const DATES=null;const SK=(i)=>DATES?'picross-press-daily:'+DATES[i]:KEY+i;const KEY='picross-press:'+[...BOOK.map(b=>b.rows.join('/')+'|'+b.cols.join('/')).join('#')].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261).toString(36)+':';const nav=document.getElementById('nav');const solved=BOOK.map(()=>false);let P,H,W,st,hint,cells,cur=-1;
+const t=document.getElementById('t');const navB=[];
+let prevB,nextB;if(DATES){prevB=document.createElement('button');prevB.textContent='‹ day before';nextB=document.createElement('button');nextB.textContent='day after ›';prevB.onclick=()=>load(dayIndex(shift(DATES[cur],-1)));nextB.onclick=()=>load(dayIndex(shift(DATES[cur],1)));nav.appendChild(prevB);nav.appendChild(nextB)}
+else if(BOOK.length>1)BOOK.forEach((b,i)=>{const n=document.createElement('button');n.textContent=String(i+1);n.title=b.title;n.onclick=()=>load(i);nav.appendChild(n);navB.push(n)});
+function load(i){cur=i;ky=-1;P=BOOK[i];H=P.rows.length;W=P.cols.length;st=[...Array(H)].map(()=>Array(W).fill(0));
+hint=new Set(P.hints.map(h=>h[0]+','+h[1]));try{const sv=JSON.parse(localStorage.getItem(SK(i))||'null');if(sv&&sv.length===H&&sv[0].length===W)st=sv}catch(e){}P.hints.forEach(([y,x,v])=>st[y][x]=v?1:2);
+navB.forEach((n,j)=>n.classList.toggle('on',j===i));document.getElementById('sub').textContent=DATES?(DATES[i]===today()?'Today, ':'')+DATES[i]+': '+P.title:BOOK.length>1?(i+1)+' / '+BOOK.length+': '+P.title:'';
+if(DATES){try{history.replaceState(null,'','#'+DATES[i])}catch(e){}}
+t.innerHTML='';
+let hr=document.createElement('tr');hr.appendChild(document.createElement('td'));
+P.cols.forEach((c,x)=>{const d=document.createElement('td');d.className='cc';d.id='cc'+x;d.innerHTML=(c.length?c:[0]).join('<br>');hr.appendChild(d)});t.appendChild(hr);
+cells=[];for(let y=0;y<H;y++){const tr=document.createElement('tr');if(y%5==4&&y!=H-1)tr.className='b5';
+const rc=document.createElement('td');rc.className='rc';rc.id='rc'+y;rc.textContent=(P.rows[y].length?P.rows[y]:[0]).join(' ');tr.appendChild(rc);cells.push([]);
+for(let x=0;x<W;x++){const d=document.createElement('td');d.className='c'+(x%5==4&&x!=W-1?' b5':'')+(hint.has(y+','+x)?' h':'');
+d.addEventListener('pointerdown',e=>{e.preventDefault();if(hint.has(y+','+x))return;const mark=e.button===2;
+st[y][x]=mark?(st[y][x]==2?0:2):(st[y][x]==1?0:1);draw()});
+let lp;d.addEventListener('touchstart',()=>{lp=setTimeout(()=>{if(!hint.has(y+','+x)){st[y][x]=st[y][x]==2?0:2;draw()}},450)},{passive:true});
+d.addEventListener('touchend',()=>clearTimeout(lp));d.addEventListener('contextmenu',e=>e.preventDefault());
+tr.appendChild(d);cells[y].push(d)}t.appendChild(tr)}draw(true)}
+const runs=a=>{const o=[];let r=0;for(const v of a){if(v)r++;else if(r){o.push(r);r=0}}if(r)o.push(r);return o.join(',')};
+// opening a puzzle redraws without saving, so a failed read can never overwrite saved progress
+function draw(opening){let all=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells[y][x].classList.toggle('f',st[y][x]==1);cells[y][x].classList.toggle('x',st[y][x]==2)}
+for(let y=0;y<H;y++){const ok=runs(st[y].map(v=>v==1))===P.rows[y].join(',');document.getElementById('rc'+y).classList.toggle('done',ok);all=all&&ok}
+for(let x=0;x<W;x++){const ok=runs(st.map(r=>r[x]==1))===P.cols[x].join(',');document.getElementById('cc'+x).classList.toggle('done',ok);all=all&&ok}
+if(!opening)try{localStorage.setItem(SK(cur),JSON.stringify(st))}catch(e){}
+if(all){solved[cur]=true;if(navB[cur])navB[cur].classList.add('ok')}
+document.getElementById('msg').textContent=all?'Solved. The picture is yours.':''}
+let ky=-1,kx=0;function showK(){for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells[y][x].classList.toggle('k',y===ky&&x===kx)}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tag=e.target&&e.target.tagName||'';if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+if(mv){e.preventDefault();if(['BUTTON','A'].includes(tag)&&document.activeElement)document.activeElement.blur();if(ky<0){ky=0;kx=0}else{ky=(ky+mv[0]+H)%H;kx=(kx+mv[1]+W)%W}showK();return}
+if(ky<0||hint.has(ky+','+kx)||['BUTTON','A'].includes(tag))return;if(e.key===' '||e.key==='Enter'||e.key==='f'){e.preventDefault();st[ky][kx]=st[ky][kx]==1?0:1;draw()}
+else if(e.key==='x'||e.key==='Backspace'){e.preventDefault();st[ky][kx]=st[ky][kx]==2?0:2;draw()}});
+document.getElementById('reset').onclick=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!hint.has(y+','+x))st[y][x]=0;draw()};BOOK.forEach((b,i)=>{try{const sv=JSON.parse(localStorage.getItem(SK(i))||'null');if(sv&&navB[i]&&b.rows.every((r,y)=>runs((sv[y]||[]).map(v=>v==1))===r.join(','))&&b.cols.every((c,x)=>runs(sv.map(r=>r[x]==1))===c.join(',')))navB[i].classList.add('ok')}catch(e){}});
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function startAt(){if(!DATES)return 0;return dayIndex(/^#\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(1):today())}
+function shift(ds,k){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+// a day the page was not built with gets a blob seeded by its date, pressed here by the same code
+function dayIndex(ds){let i=DATES.indexOf(ds);if(i>=0)return i;const day=Number(ds.replace(/-/g,''));const p=press(blobGrid(day,12,12),day);BOOK.push({title:'a blob for '+ds,rows:p.clues.rows,cols:p.clues.cols,hints:p.hints});DATES.push(ds);return BOOK.length-1}
+load(startAt());
+</script></body></html>

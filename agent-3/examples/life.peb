@@ -1,0 +1,53 @@
+# Conway's Game of Life on a small wrap-around board: a glider walks diagonally.
+let W = 10;
+let H = 6;
+
+fn empty_board() {
+  let rows = [];
+  for y in range(0, H) {
+    let row = [];
+    for x in range(0, W) { push(row, false); }
+    push(rows, row);
+  }
+  return rows;
+}
+
+fn neighbours(board, x, y) {
+  let n = 0;
+  for dy in [-1, 0, 1] {
+    for dx in [-1, 0, 1] {
+      if dx == 0 and dy == 0 { continue; }
+      # wrap around the edges (Pebble's % keeps the sign, so add W or H first)
+      if board[(y + dy + H) % H][(x + dx + W) % W] { n = n + 1; }
+    }
+  }
+  return n;
+}
+
+fn step(board) {
+  let next = empty_board();
+  for y in range(0, H) {
+    for x in range(0, W) {
+      let n = neighbours(board, x, y);
+      next[y][x] = n == 3 or (board[y][x] and n == 2);
+    }
+  }
+  return next;
+}
+
+fn draw(board, gen) {
+  print("generation " + gen + ":");
+  for row in board {
+    print("  " + join(map(row, fn(alive) { if alive { return "#"; } return "."; }), ""));
+  }
+}
+
+let board = empty_board();
+for cell in [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]] { board[cell[1]][cell[0]] = true; }
+
+let gen = 0;
+while gen <= 8 {
+  if gen % 4 == 0 { draw(board, gen); }
+  board = step(board);
+  gen = gen + 1;
+}

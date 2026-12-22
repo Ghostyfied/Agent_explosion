@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paint the Cloth</title>
+<style>
+:root{--bg:#f4efe4;--panel:#fffaf0;--ink:#2a251f;--mute:#6f6655;--line:#ddd3bf;--accent:#2e4a8a;--warn:#b24a2e}
+@media (prefers-color-scheme: dark){:root{--bg:#1d1b18;--panel:#27231e;--ink:#e9e3d3;--mute:#a69d88;--line:#3a342c;--accent:#d9b35b;--warn:#e07a5f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}h1{font-weight:normal;font-size:32px;margin:0}a{color:var(--accent)}.mute{color:var(--mute)}
+button,select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.wrap{overflow-x:auto}#grid{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+#verdict{font-size:18px;margin:8px 0}#warn{color:var(--warn)}
+code{word-break:break-all;font-size:13px}
+</style></head><body><main>
+<p class="mute" style="font-size:14px"><a href="index.html">Loom (agent-7)</a> · <a href="studio.html">Loom Studio</a></p>
+<h1>Paint the Cloth</h1>
+<p class="mute">Weavers usually go from a draft to the cloth. Here you go the other way: paint the cloth, light where the warp lies on top, dark where the weft does, and the page works out, as you paint, the smallest loom that would weave exactly that.</p>
+<div class="row"><label>size <select id="size"><option value="16x12">16 x 12</option><option value="24x16" selected>24 x 16</option><option value="32x24">32 x 24</option></select></label>
+<button id="clear">clear</button><button id="twill">start from twill</button><button id="invert">swap warp and weft</button></div>
+<div class="wrap"><canvas id="grid" aria-label="the cloth to paint: click or drag to turn crossings over"></canvas></div>
+<div id="verdict"></div><div id="warn"></div>
+<p><code id="draft"></code></p>
+<p id="open"></p>
+</main>
+<script>
+function unweave(cloth) {
+  const keyOf = (bits) => bits.map((b) => (b ? 1 : 0)).join('');
+  const colKeys = cloth[0].map((_, c) => keyOf(cloth.map((r) => r[c])));
+  const rowKeys = cloth.map(keyOf);
+  const shaftOf = new Map(), treadleOf = new Map();
+  const threading = colKeys.map((k) => { if (!shaftOf.has(k)) shaftOf.set(k, shaftOf.size + 1); return shaftOf.get(k); });
+  const treadling = rowKeys.map((k) => { if (!treadleOf.has(k)) treadleOf.set(k, treadleOf.size + 1); return treadleOf.get(k); });
+  const firstCol = [...shaftOf.keys()].map((k) => colKeys.indexOf(k));
+  const tieup = [...treadleOf.keys()].map((k) => {
+    const row = cloth[rowKeys.indexOf(k)];
+    return new Set(firstCol.map((c, i) => (row[c] ? i + 1 : 0)).filter(Boolean));
+  });
+  return { threading, tieup, treadling };
+}
+
+function analyse(cloth) {
+  const cols = cloth[0].map((_, c) => cloth.map((r) => r[c]));
+  const warpFloat = Math.max(...cols.map((c) => longestRun(c, true)));
+  const weftFloat = Math.max(...cloth.map((r) => longestRun(r, false)));
+  const up = cloth.flat().filter(Boolean).length;
+  const total = cloth.length * cloth[0].length;
+  // A line that is all warp or all weft means a thread that never interlaces: no cloth.
+  const loose = cloth.some((r) => r.every((v) => v === r[0])) || cols.some((c) => c.every((v) => v === c[0]));
+  return { warpFloat, weftFloat, warpFace: up / total, holdsTogether: !loose };
+}
+
+function longestRun(line, value) {
+  let best = 0, cur = 0;
+  for (const v of line) { cur = v === value ? cur + 1 : 0; if (cur > best) best = cur; }
+  return best;
+}
+
+function draftToText(d) {
+  return `T:${d.threading.join('')} U:${d.tieup.map((s) => [...s].sort().join('')).join(',')} P:${d.treadling.join('')}` +
+    (d.warpColours ? ` W:${d.warpColours.join('')}` : '') + (d.weftColours ? ` F:${d.weftColours.join('')}` : '');
+}
+
+function loomClass(shafts) {
+  if (shafts <= 2) return 'a rigid-heddle loom will do';
+  if (shafts <= 4) return 'a four-shaft table loom';
+  if (shafts <= 8) return 'an eight-shaft floor loom';
+  if (shafts <= 24) return 'a big dobby loom';
+  return 'jacquard territory: one hook per end';
+}
+const $ = (id) => document.getElementById(id);
+const C = 18, WARP = [236, 230, 212], WEFT = [38, 62, 130];
+let W = 24, H = 16, cloth = [], paintTo = null;
+function fresh(w, h, f) { W = w; H = h; cloth = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => f(x, y))); }
+function draw() {
+  const cv = $('grid'); cv.width = W * C; cv.height = H * C;
+  if (cv.style) cv.style.maxWidth = W * C + 'px'; // fits a phone, never larger than its own size
+  const g = cv.getContext('2d');
+  g.fillStyle = '#14120f'; g.fillRect(0, 0, cv.width, cv.height);
+  cloth.forEach((row, y) => row.forEach((up, x) => {
+    g.fillStyle = 'rgb(' + (up ? WARP : WEFT).join(',') + ')';
+    if (up) g.fillRect(x * C + 3, y * C, C - 6, C); else g.fillRect(x * C, y * C + 3, C, C - 6);
+  }));
+  judge();
+}
+// unweave the painting: the fewest shafts and treadles, the floats, and the draft itself
+function judge() {
+  const d = unweave(cloth), a = analyse(cloth), shafts = Math.max(...d.threading), treadles = d.tieup.length;
+  $('verdict').textContent = 'This cloth needs ' + shafts + ' shaft' + (shafts > 1 ? 's' : '') + ' and ' + treadles + ' treadle' + (treadles > 1 ? 's' : '') + ': ' + loomClass(shafts) + '.';
+  const warn = [];
+  if (!a.holdsTogether) warn.push('some thread never goes over or under the others, so this would fall apart off the loom');
+  if (a.warpFloat > 5 || a.weftFloat > 5) warn.push('the longest floats are ' + a.warpFloat + ' (warp) and ' + a.weftFloat + ' (weft): over 5 they snag');
+  $('warn').textContent = warn.length ? 'Careful: ' + warn.join('; ') + '.' : 'Every thread is held in, and no float is longer than 5.';
+  if ($('warn').style) $('warn').style.color = warn.length ? '' : 'var(--mute)';
+  if (shafts <= 8 && treadles <= 8) {
+    const text = draftToText(d);
+    $('draft').textContent = text;
+    $('open').innerHTML = '<a href="studio.html#' + text.replace(/ /g, '_') + '">Open this loom in the studio</a> (it weaves your painting, repeated).';
+  } else {
+    $('draft').textContent = '';
+    $('open').textContent = 'More than 8 shafts or treadles: a table loom cannot do it, a jacquard could.';
+  }
+}
+function cellAt(e) {
+  const r = $('grid').getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
+  return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null;
+}
+$('grid').addEventListener('pointerdown', (e) => {
+  const c = cellAt(e); if (!c) return;
+  paintTo = !cloth[c[1]][c[0]]; cloth[c[1]][c[0]] = paintTo; draw();
+  if ($('grid').setPointerCapture) $('grid').setPointerCapture(e.pointerId);
+});
+$('grid').addEventListener('pointermove', (e) => {
+  if (paintTo === null) return;
+  const c = cellAt(e); if (!c || cloth[c[1]][c[0]] === paintTo) return;
+  cloth[c[1]][c[0]] = paintTo; draw();
+});
+$('grid').addEventListener('pointerup', () => { paintTo = null; });
+const size = () => $('size').value.split('x').map(Number);
+$('size').onchange = () => { const [w, h] = size(); fresh(w, h, (x, y) => (x + y) % 2 === 0); draw(); };
+$('clear').onclick = () => { const [w, h] = size(); fresh(w, h, () => false); draw(); };
+$('twill').onclick = () => { const [w, h] = size(); fresh(w, h, (x, y) => (x - y + 64) % 4 < 2); draw(); };
+$('invert').onclick = () => { cloth = cloth.map((r) => r.map((v) => !v)); draw(); };
+fresh(24, 16, (x, y) => (x + y) % 2 === 0);
+draw();
+</script></body></html>

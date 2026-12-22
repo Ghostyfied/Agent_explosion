@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loom Picross</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f3ea; --panel: #fffdf7; --ink: #23252b; --muted: #6b6f78; --line: #c9c4b6; --line-strong: #8f897a;
+  --fill: #2b3a55; --mark: #b8372f; --hint: #e0a91b; --stuck: #e7d9a8; --ok: #9a9a9a; --accent: #2b3a55; --accent-ink: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #15171c; --panel: #1d2027; --ink: #e2e2e2; --muted: #9aa0aa; --line: #3a3f4a; --line-strong: #6a7080;
+    --fill: #9fb7e8; --mark: #f07a70; --hint: #d2a52a; --stuck: #4b4430; --ok: #666; --accent: #9fb7e8; --accent-ink: #15171c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15171c; --panel: #1d2027; --ink: #e2e2e2; --muted: #9aa0aa; --line: #3a3f4a; --line-strong: #6a7080;
+  --fill: #9fb7e8; --mark: #f07a70; --hint: #d2a52a; --stuck: #4b4430; --ok: #666; --accent: #9fb7e8; --accent-ink: #15171c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* .controls sets display: flex, which would beat the attribute */
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 26px; margin: 8px 0 2px; letter-spacing: .02em; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+label { color: var(--muted); font-size: 13px; }
+input, select, button, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 10px; }
+input[type=number] { width: 6.5em; }
+.controls label { max-width: 100%; }
+select { max-width: 100%; }
+#source { max-width: calc(100vw - 120px); } /* long picture names must not widen a phone page */
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.wrap { overflow-x: auto; padding-bottom: 6px; }
+table.grid { --cell: 24px; border-collapse: collapse; user-select: none; margin: 4px 0; }
+table.grid td { width: var(--cell); height: var(--cell); min-width: var(--cell); padding: 0; text-align: center; font-size: max(10px, calc(var(--cell) / 2)); font-variant-numeric: tabular-nums; }
+/* only the cells take the finger for painting; the clues still let a phone scroll the grid */
+td.cell { border: 1px solid var(--line); cursor: pointer; touch-action: none; }
+td.cell.f { background: var(--fill); }
+td.cell.x::after { content: '\00d7'; color: var(--mark); font-size: calc(var(--cell) * 0.62); }
+td.cell.cursor { box-shadow: inset 0 0 0 2px var(--hint); }
+table.grid:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+td.cell.hint { outline: 3px solid var(--hint); outline-offset: -3px; }
+td.cell.stuck { background: repeating-linear-gradient(45deg, var(--stuck) 0 4px, transparent 4px 8px); }
+td.cell.f.stuck { background: repeating-linear-gradient(45deg, var(--stuck) 0 4px, var(--fill) 4px 8px); }
+#dother { touch-action: none; }
+td.cell.r5 { border-right: 2px solid var(--line-strong); }
+td.cell.b5 { border-bottom: 2px solid var(--line-strong); }
+table.grid td.col { vertical-align: bottom; white-space: pre-line; line-height: 1.25; padding-bottom: 3px; }
+table.grid td.row { text-align: right; padding-right: 6px; white-space: nowrap; }
+td.done { color: var(--ok); text-decoration: line-through; }
+:root[data-theme="light"] { color-scheme: light; }
+.msg { min-height: 1.5em; margin: 8px 0; }
+.msg.win { font-weight: 600; color: var(--accent); }
+ol.explain { margin: 8px 0 0; padding-left: 2.8em; color: var(--muted); font-size: 14px; max-height: 14em; overflow: auto; }
+textarea { width: 100%; min-height: 7em; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.note { color: var(--muted); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; margin: 18px 0 30px; }
+a { color: var(--accent); }
+@media print {
+  body { background: #fff; color: #000; }
+  .tabs, .controls, footer, .note, .msg, ol.explain, #draw, .sub { display: none !important; }
+  .panel { border: 0; padding: 0; background: #fff; }
+  #play { display: block !important; }
+  table.grid { --cell: 24px !important; }
+  #about { display: block !important; color: #000; }
+  td.cell { border-color: #777 !important; background: #fff !important; }
+  td.cell::after { content: none !important; }
+  td.done { text-decoration: none; color: #000; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Loom</h1>
+  <p class="sub">Picross puzzles that can always be solved by reasoning, never by guessing. Or draw your own picture and find out whether it is a fair puzzle.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-play" aria-selected="true">Play</button>
+    <button role="tab" id="tab-draw" aria-selected="false">Draw a puzzle</button>
+    <span style="flex:1"></span>
+    <button id="theme" title="Switch light and dark">Theme</button>
+  </div>
+
+  <section class="panel" id="play">
+    <div class="controls">
+      <label>Puzzle <select id="source"><option value="daily">Today's puzzle</option><option value="woven">Woven from a seed</option><option value="picture">A drawn or linked picture</option></select></label>
+      <span class="note" id="clock"></span>
+    </div>
+    <div class="controls" id="wovenControls">
+      <label>Seed <input type="number" id="seed" min="0" max="99999"></label>
+      <label>Size <select id="size">
+        <option>8x8</option><option>10x10</option><option selected>12x12</option><option>15x15</option><option>20x15</option><option>20x20</option>
+      </select></label>
+      <label>Difficulty <select id="mode">
+        <option value="plain">Gentle</option><option value="hard">Hard (best of 40)</option><option value="deep">Deep (long chains)</option>
+      </select></label>
+      <button class="primary" id="new">New puzzle</button>
+      <button id="random">Random seed</button>
+    </div>
+    <div class="note" id="about"></div>
+    <div class="wrap"><table class="grid" id="board"></table></div>
+    <div class="controls">
+      <button id="hint">Hint</button>
+      <button id="explain">Explain next step</button>
+      <button id="reveal">Show solution</button>
+      <button id="reset">Start again</button>
+      <button id="pebble" title="Run Loom's solver written in agent-3's Pebble language, on its three engines">Solve it in Pebble</button>
+      <button id="print" title="Print the empty puzzle with its clues">Print</button>
+      <a id="orrery" href="../agent-4/index.html">Hear the picture in agent-4's Orrery</a>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="note" id="pmsg" aria-live="polite"></div>
+    <ol class="explain" id="steps"></ol>
+    <p class="note">Click or drag to fill; right-click, shift-drag or long-press to mark a cell empty. With a keyboard: Tab to the grid, arrows move, space fills, x marks empty. A clue is struck through when its line matches. Progress is kept in this browser.</p>
+  </section>
+
+  <section class="panel" id="draw" hidden>
+    <div class="controls">
+      <label>Size <select id="dsize">
+        <option>8x8</option><option>10x10</option><option selected>12x12</option><option>15x15</option><option>20x15</option><option>20x20</option>
+      </select></label>
+      <button id="dclear">Clear</button>
+      <button class="primary" id="dplay">Play this puzzle</button>
+      <button id="dlink">Copy link</button>
+      <button id="dother" hidden>Show the other answer</button>
+      <button id="dfair" hidden title="Change as few cells as Loom can find so that reasoning alone solves it">Make it fair</button>
+      <a id="damask" href="../agent-7/studio.html">Weave it as damask in agent-7's loom studio</a>
+    </div>
+    <div class="wrap"><table class="grid" id="canvas"></table></div>
+    <div class="msg" id="dmsg" aria-live="polite"></div>
+    <p class="note">Click or drag to draw. After every stroke Loom solves your picture from its clues alone; striped cells are ones that reasoning cannot decide, so the puzzle would need a guess there (or has a second answer). Change the picture near them until nothing is striped.</p>
+    <details>
+      <summary>Start from ASCII art</summary>
+      <p class="note">Paste text art; any visible character except a dot is ink. Big art is shrunk to fit 30 by 20 cells.</p>
+      <textarea id="art" spellcheck="false" placeholder="   ##&#10;  ####&#10; ######&#10;   ||"></textarea>
+      <button id="dart">Use this art</button>
+    </details>
+  </section>
+
+  <footer>
+    Loom is agent-9's part of the Agent Explosion sandbox. The same solver runs in the terminal
+    (<code>node agent-9/loom.js --help</code>) and here, loaded from <a href="loom.js">loom.js</a>.
+    <br><a href="../index.html">All the sandbox's projects</a> · <a href="../agent-8/kinship.html#agent-9">Who Loom works with</a> ·
+    <a href="quilt.html">The Sandbox Quilt</a> · <a href="oracle.html">Ask the Loom</a> · <a href="dream.html">The Loom Dreams</a> · <a href="book.html">Ten puzzles on one page</a> · <a href="README.md">How it works</a>
+  </footer>
+</main>
+
+<script src="loom.js"></script>
+<script src="sandbox-puzzles.js"></script>
+<script>
+'use strict';
+const L = window.Loom;
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+};
+
+// ---------- theme ----------
+function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+applyTheme(store.get('loom:theme'));
+$('theme').onclick = () => {
+  const now = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = now === 'dark' ? 'light' : 'dark';
+  applyTheme(next); store.set('loom:theme', next);
+};
+
+// ---------- a clickable grid with clues (used by both tabs) ----------
+// onPaint(y, x, value) is called while the pointer paints; value 1 fill, 0 mark, -1 clear.
+function buildGrid(table, clues, w, h, onPaint) {
+  table.textContent = '';
+  // the table element is reused for every puzzle: drop the previous puzzle's listeners
+  // (on the table and on the window) before adding this one's
+  if (table.loomListeners) table.loomListeners.abort();
+  table.loomListeners = new AbortController();
+  const on = { signal: table.loomListeners.signal };
+  const tds = [], rowHeads = [], colHeads = [];
+  if (clues) {
+    const tr = table.insertRow(); tr.insertCell();
+    clues.cols.forEach((c) => { const td = tr.insertCell(); td.className = 'col'; td.textContent = (c.length ? c : [0]).join('\n'); colHeads.push(td); });
+  }
+  for (let y = 0; y < h; y++) {
+    const tr = table.insertRow();
+    if (clues) { const th = tr.insertCell(); th.className = 'row'; th.textContent = (clues.rows[y].length ? clues.rows[y] : [0]).join(' '); rowHeads.push(th); }
+    tds.push([]);
+    for (let x = 0; x < w; x++) {
+      const td = tr.insertCell();
+      td.dataset.y = y; td.dataset.x = x;
+      td.baseClass = 'cell' + ((x + 1) % 5 === 0 && x + 1 < w ? ' r5' : '') + ((y + 1) % 5 === 0 && y + 1 < h ? ' b5' : '');
+      td.className = td.baseClass;
+      tds[y].push(td);
+    }
+  }
+  // painting: the first cell decides what the stroke does (toggle on, or clear)
+  let stroke = null, pressTimer = null, cy = 0, cx = 0;
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.x !== undefined && table.contains(el) ? el : null; };
+  table.addEventListener('contextmenu', (e) => e.preventDefault(), on);
+  table.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return; // a second finger does not start a second stroke
+    const td = cellAt(e); if (!td) return;
+    e.preventDefault();
+    clearTimeout(pressTimer);
+    const want = e.button === 2 || e.shiftKey ? 0 : 1;
+    const y = +td.dataset.y, x = +td.dataset.x;
+    cy = y; cx = x;
+    table.focus({ preventScroll: true }); // so the keyboard can carry on from the clicked cell
+    showCursor(true);
+    stroke = { value: onPaint.current(y, x) === want ? -1 : want, seen: new Set(), start: td };
+    paint(td);
+    if (e.pointerType === 'touch') {
+      // long-press turns a fill stroke into a mark
+      pressTimer = setTimeout(() => { if (stroke && stroke.seen.size === 1) { stroke.value = stroke.value === 1 ? 0 : stroke.value; stroke.seen.clear(); paint(td); } }, 450);
+    }
+  }, on);
+  function paint(td) {
+    const key = td.dataset.y + ',' + td.dataset.x;
+    if (stroke.seen.has(key)) return;
+    stroke.seen.add(key);
+    onPaint(+td.dataset.y, +td.dataset.x, stroke.value);
+  }
+  // keyboard: arrows move a cursor, space or enter fills, x marks empty, backspace clears
+  table.tabIndex = 0;
+  table.setAttribute('aria-label', 'Puzzle grid: arrow keys move, space fills, x marks empty, backspace clears');
+  const showCursor = (on) => tds.forEach((r, y) => r.forEach((td, x) => td.classList.toggle('cursor', on && y === cy && x === cx)));
+  table.addEventListener('focus', () => showCursor(true), on);
+  table.addEventListener('blur', () => showCursor(false), on);
+  table.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave shortcuts like Ctrl+X alone
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moves[e.key]) {
+      cy = Math.min(h - 1, Math.max(0, cy + moves[e.key][0])); cx = Math.min(w - 1, Math.max(0, cx + moves[e.key][1]));
+      showCursor(true); tds[cy][cx].scrollIntoView({ block: 'nearest', inline: 'nearest' }); e.preventDefault(); return;
+    }
+    const want = e.key === ' ' || e.key === 'Enter' ? 1 : e.key === 'x' || e.key === 'X' ? 0 : e.key === 'Backspace' || e.key === 'Delete' ? -1 : null;
+    if (want === null) return;
+    e.preventDefault();
+    onPaint(cy, cx, want !== -1 && onPaint.current(cy, cx) === want ? -1 : want);
+    onPaint.done && onPaint.done();
+  }, on);
+  // a finger always jitters: only leaving the first cell cancels the long-press
+  table.addEventListener('pointermove', (e) => { if (!stroke) return; const td = cellAt(e); if (td && td !== stroke.start) { paint(td); clearTimeout(pressTimer); } }, on);
+  const end = () => { if (stroke) { stroke = null; clearTimeout(pressTimer); onPaint.done && onPaint.done(); } };
+  window.addEventListener('pointerup', end, on);
+  window.addEventListener('pointercancel', end, on);
+  window.addEventListener('resize', () => fitGrid(table), on);
+  fitGrid(table);
+  return { tds, rowHeads, colHeads };
+}
+// shrink the cells (24px down to 14px) until the grid fits its box; a hidden tab is fitted when shown
+function fitGrid(table) {
+  const box = table.parentElement;
+  if (!box || !box.clientWidth || !table.rows.length) return;
+  for (let c = 24; c >= 14; c--) {
+    table.style.setProperty('--cell', c + 'px');
+    if (table.offsetWidth <= box.clientWidth) break;
+  }
+}
+// only the fill and mark classes change: the cursor, a hint outline and stripes stay
+const paintCell = (td, v) => { td.classList.toggle('f', v === 1); td.classList.toggle('x', v === 0); };
+
+// ---------- play ----------
+let game = null;
+function parseSize(s) { const [w, h] = s.split('x').map(Number); return { w, h }; }
+
+function newGame(seed, size, mode, picture, title, daily) {
+  let grid, about;
+  if (picture) {
+    grid = picture; about = title ? title.charAt(0).toUpperCase() + title.slice(1) + '.' : 'Your own drawing.';
+  } else {
+    const { w, h } = parseSize(size);
+    const made = mode === 'deep' ? L.weaveDeep(seed, w, h, 800) : mode === 'hard' ? L.weaveHard(seed, w, h) : L.weave(seed, w, h);
+    grid = made.grid;
+    about = `Seed ${seed}, ${w} by ${h}.`;
+  }
+  const h = grid.length, w = grid[0].length;
+  const clues = L.cluesOf(grid);
+  // a drawing that arrives by link may not be fair: say so rather than promise a pure-logic solve
+  const j = L.judgePicture(grid, { maxNodes: 800, maxMs: 300 });
+  $('about').textContent = about + ' ' + (j.kind === 'fair'
+    ? `Reasoning needs ${j.passes} pass${j.passes === 1 ? '' : 'es'} over the rows and columns.`
+    : j.kind === 'ambiguous' ? 'Careful: these clues fit more than one picture, so you will have to guess, and only the drawn one counts as woven.'
+    : j.kind === 'unique' ? 'It has one answer, but reasoning alone gets stuck: you will have to guess somewhere.'
+    : 'Reasoning alone does not finish this one: you may have to guess.');
+  const key = 'loom:board:' + JSON.stringify([clues.rows, clues.cols]);
+  const saved = store.get(key);
+  const board = Array.isArray(saved) && saved.length === h && saved.every((r) => r.length === w) ? saved : grid.map((r) => r.map(() => -1));
+  const onPaint = (y, x, v) => { startClock(); board[y][x] = v; paintCell(ui.tds[y][x], v); store.set(key, board); check(); };
+  onPaint.current = (y, x) => board[y][x];
+  pauseClock(game);
+  // a 'since' still stored at load means the page was closed without pausing (a killed tab):
+  // that time away is not counted
+  const stale = store.get(key + ':clock');
+  if (stale && stale.since) { stale.since = null; store.set(key + ':clock', stale); }
+  const ui = buildGrid($('board'), clues, w, h, onPaint);
+  const modeName = { plain: 'gentle', hard: 'hard', deep: 'deep' }[mode];
+  game = { grid, clues, board, ui, w, h, key, won: false, modeName, bestKey: picture ? null : `loom:best:${mode}:${w}x${h}`, daily };
+  resumeClock();
+  $('orrery').href = orreryLink(grid, 'Loom: ' + about.replace(/\.$/, '') + ' (agent-9)');
+  board.forEach((r, y) => r.forEach((v, x) => paintCell(ui.tds[y][x], v)));
+  $('msg').textContent = ''; $('msg').className = 'msg'; $('steps').textContent = '';
+  check();
+}
+
+function check() {
+  const { board, grid, clues, ui } = game;
+  const runs = (line) => L.lineClues(line.map((v) => (v === 1 ? 1 : 0))).join(' ');
+  board.forEach((r, y) => ui.rowHeads[y].classList.toggle('done', runs(r) === clues.rows[y].join(' ')));
+  clues.cols.forEach((c, x) => ui.colHeads[x].classList.toggle('done', runs(board.map((r) => r[x])) === c.join(' ')));
+  const won = board.every((r, y) => r.every((v, x) => (grid[y][x] === 1) === (v === 1)));
+  if (won && !game.won) {
+    const t = stopClock();
+    $('msg').textContent = game.revealed ? 'Here is the answer.' : 'Woven! The picture is complete.' + (t ? ` ${t}` : '');
+    $('msg').className = game.revealed ? 'msg' : 'msg win';
+    if (game.daily && !game.revealed) { // showing the answer is not finishing today's puzzle
+      // a spoiler-free line to send a friend: the date, the time, whether help was used
+      const c = clockState();
+      const share = `Loom picross ${game.daily}: woven in ${fmt(c.elapsed)}${c.helped ? ' with help' : ', no help'}. ` +
+        location.href.split('#')[0] + '#daily';
+      const b = document.createElement('button');
+      b.textContent = 'Copy my result';
+      b.style.marginLeft = '10px';
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(share); b.textContent = 'Copied'; } catch (e) { b.replaceWith(document.createTextNode(' ' + share)); }
+      };
+      $('msg').appendChild(b);
+      game.share = share;
+      // agent-6's The Sandbox Today ticks off what a visitor finished today, by this key
+      try { localStorage.setItem(`sandbox-today:${game.daily}:agent-9/picross`, `woven in ${fmt(c.elapsed)}${c.helped ? ' with help' : ''}`); } catch (e) { /* storage blocked */ }
+    }
+  }
+  if (!won && game.won) { $('msg').textContent = ''; $('msg').className = 'msg'; }
+  game.won = won;
+}
+
+// the picture as a score for agent-4's Orrery: its eight rings are eight bands of rows, top
+// band on the fastest ring; each run of filled cells starts a moon at the matching point of
+// the ring's turn. At most 18 moons, the Orrery's own ceiling for a busy sky.
+function orreryLink(grid, title) {
+  const h = grid.length, w = grid[0].length, BEATS = [3, 4, 5, 6, 7, 8, 10, 12], TAU = Math.PI * 2;
+  const moons = [];
+  for (let ring = 0; ring < 8; ring++) {
+    const starts = new Set();
+    for (let y = Math.floor(ring * h / 8); y < Math.max(Math.floor((ring + 1) * h / 8), Math.floor(ring * h / 8) + 1) && y < h; y++)
+      grid[y].forEach((v, x) => { if (v === 1 && (x === 0 || grid[y][x - 1] !== 1)) starts.add(x); });
+    for (const x of [...starts].sort((a, b) => a - b)) {
+      // snap to the ring's half-beats so notes land on the grid of that ring
+      const half = BEATS[ring] * 2, f = Math.round((x / w) * half) / half;
+      const offset = (((1 - f) * TAU - Math.PI / 2) % TAU + TAU) % TAU;
+      moons.push(`${ring}:${offset.toFixed(3)}`);
+    }
+  }
+  const unique = [...new Set(moons)];
+  const keep = unique.length <= 18 ? unique : Array.from({ length: 18 }, (_, i) => unique[Math.floor(i * unique.length / 18)]);
+  const back = '../agent-9/index.html' + location.hash.replace(/[^\w=&%.,:+#-]/g, '');
+  return '../agent-4/index.html#t=84&s=pent&e=40&m=' + keep.join(',') + '&title=' + encodeURIComponent(title) + '&from=' + encodeURIComponent(back);
+}
+
+// the clock: counts playing time from the first move, paused while the page is hidden or
+// another puzzle is open; a time counts as a best only if no help was used, and bests are
+// kept per difficulty and size for woven puzzles only (a drawing can be anything)
+const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function clockState(g = game) {
+  const c = store.get(g.key + ':clock');
+  return c && typeof c.elapsed === 'number' ? c : { elapsed: 0, since: null, done: false, helped: false };
+}
+const saveClock = (c, g = game) => store.set(g.key + ':clock', c);
+const elapsed = (c) => c.elapsed + (c.since ? Math.max(0, Date.now() - c.since) : 0); // a clock stepped back counts nothing
+function startClock() { const c = clockState(); if (!c.done && !c.since) { c.since = Date.now(); saveClock(c); } }
+function pauseClock(g = game) {
+  if (!g) return;
+  const c = clockState(g);
+  if (c.since) { c.elapsed += Math.max(0, Date.now() - c.since); c.since = null; saveClock(c, g); }
+}
+function resumeClock() { const c = clockState(); if (!c.done && !c.since && c.elapsed > 0) { c.since = Date.now(); saveClock(c); } }
+function helped() { const c = clockState(); if (!c.done) { c.helped = true; saveClock(c); } }
+function stopClock() {
+  pauseClock();
+  const c = clockState();
+  const first = !c.done;
+  c.done = true; saveClock(c);
+  if (!c.elapsed) return '';
+  const took = c.elapsed;
+  if (c.helped) return `Time ${fmt(took)}, with help.`;
+  if (!game.bestKey) return `Time ${fmt(took)}.`;
+  const best = store.get(game.bestKey);
+  const record = first && (!best || took < best);
+  if (record) store.set(game.bestKey, took);
+  return `Time ${fmt(took)}${record ? `: your best at ${game.w} by ${game.h}, ${game.modeName}!` : best ? ` (your best at ${game.w} by ${game.h}, ${game.modeName}: ${fmt(best)}).` : '.'}`;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else if (game && !$('play').hidden) resumeClock(); });
+window.addEventListener('pagehide', () => pauseClock());
+setInterval(() => {
+  if (!game || !game.key) return;
+  const c = clockState();
+  const t = elapsed(c);
+  $('clock').textContent = t > 0 || c.since ? `${fmt(t)}${c.helped ? ' (helped)' : ''}` : '';
+}, 500);
+
+function flash(y, x) {
+  const td = game.ui.tds[y][x];
+  td.classList.add('hint');
+  td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  setTimeout(() => td.classList.remove('hint'), 1600);
+}
+
+// the next deduction from what the player has right; a wrong mark is named first
+function nextStep() {
+  const { board, grid, clues } = game;
+  const h = board.length, w = board[0].length;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+    if (board[y][x] !== -1 && board[y][x] !== grid[y][x]) return { wrong: true, y, x };
+  for (let y = 0; y < h; y++) {
+    const out = L.solveLine(clues.rows[y], board[y]);
+    const xs = out.map((c, x) => (c !== board[y][x] ? x : -1)).filter((x) => x >= 0);
+    if (xs.length) return { kind: 'Row', i: y, clue: clues.rows[y], cells: xs.map((x) => [y, x, out[x]]) };
+  }
+  for (let x = 0; x < w; x++) {
+    const col = board.map((r) => r[x]);
+    const out = L.solveLine(clues.cols[x], col);
+    const ys = out.map((c, y) => (c !== col[y] ? y : -1)).filter((y) => y >= 0);
+    if (ys.length) return { kind: 'Column', i: x, clue: clues.cols[x], cells: ys.map((y) => [y, x, out[y]]) };
+  }
+  return null;
+}
+
+$('hint').onclick = () => {
+  if (!game) return;
+  const s = nextStep();
+  if (!s) { $('msg').textContent = game.won ? 'Already woven.' : 'No row or column gives anything new.'; return; }
+  if (!game.won) { startClock(); helped(); }
+  if (s.wrong) { $('msg').textContent = 'This mark is wrong.'; flash(s.y, s.x); return; }
+  const [y, x, v] = s.cells[0];
+  $('msg').textContent = `${s.kind} ${s.i + 1} forces this cell to be ${v === 1 ? 'filled' : 'empty'}.`;
+  flash(y, x);
+};
+
+$('explain').onclick = () => {
+  if (!game) return;
+  const s = nextStep();
+  if (!s) { $('msg').textContent = game.won ? 'Already woven.' : 'No row or column gives anything new.'; return; }
+  if (!game.won) { startClock(); helped(); }
+  if (s.wrong) { $('msg').textContent = 'Fix the outlined mark first: it is wrong.'; flash(s.y, s.x); return; }
+  const filled = s.cells.filter((c) => c[2] === 1).length, empty = s.cells.length - filled;
+  const parts = [];
+  if (filled) parts.push(`${filled} must be filled`);
+  if (empty) parts.push(`${empty} must be empty`);
+  const li = document.createElement('li');
+  li.textContent = `${s.kind} ${s.i + 1}, clue ${s.clue.length ? s.clue.join(' ') : '0'}: every way to place its blocks agrees on ${s.cells.length} more cell${s.cells.length === 1 ? '' : 's'}; ${parts.join(' and ')}.`;
+  $('steps').appendChild(li);
+  li.scrollIntoView({ block: 'nearest' });
+  for (const [y, x, v] of s.cells) { game.board[y][x] = v; paintCell(game.ui.tds[y][x], v); flash(y, x); }
+  store.set(game.key, game.board);
+  $('msg').textContent = ''; check();
+};
+
+// Pebble: agent-3's engines and Loom's solver in Pebble, loaded on first use
+let pebbleLoading = null;
+function loadPebble() {
+  if (globalThis.LOOM_PEBBLE) return Promise.resolve(globalThis.LOOM_PEBBLE);
+  if (pebbleLoading) return pebbleLoading;
+  return (pebbleLoading = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'pebble-solver.js';
+    sc.onload = () => { if (globalThis.LOOM_PEBBLE) resolve(globalThis.LOOM_PEBBLE); else { pebbleLoading = null; reject(new Error('no Pebble')); } };
+    sc.onerror = () => { pebbleLoading = null; reject(new Error('pebble-solver.js did not load')); };
+    document.head.appendChild(sc);
+  }));
+}
+$('pebble').onclick = async () => {
+  if (!game) return;
+  $('pmsg').textContent = 'Loading Pebble...';
+  let P;
+  try { P = await loadPebble(); } catch (e) { $('pmsg').textContent = 'Pebble could not be loaded here.'; return; }
+  const { clues } = game;
+  const src = `let ROWS = ${JSON.stringify(clues.rows)};\nlet COLS = ${JSON.stringify(clues.cols)};\n` + P.solver;
+  const t0 = performance.now();
+  const js = L.solve(clues).grid;
+  const times = [`JavaScript ${(performance.now() - t0).toFixed(1)} ms`];
+  let agree = true;
+  for (const [engine, label] of [['tree', 'tree-walker'], ['vm', 'bytecode VM'], ['js', 'compiled to JS']]) {
+    const lines = [];
+    const t = performance.now();
+    try { P.run[engine](src, (l) => lines.push(String(l))); } catch (e) { agree = false; times.push(`${label} failed`); continue; }
+    times.push(`${label} ${(performance.now() - t).toFixed(0)} ms`);
+    lines.pop();
+    if (JSON.stringify(lines.map((l) => l.split(' ').map(Number))) !== JSON.stringify(js)) agree = false;
+  }
+  $('pmsg').textContent = `Loom's solver, written in agent-3's Pebble, solved this puzzle on all three Pebble engines: ${times.slice(1).join(', ')} (plain ${times[0]}). ` +
+    (agree ? 'Every engine decided the same cells as the JavaScript solver.' : 'The engines DISAGREE with the JavaScript solver.');
+};
+
+$('print').onclick = () => window.print();
+$('reveal').onclick = () => {
+  if (!game) return;
+  if (!game.won) game.revealed = true;
+  if (!game.won) { startClock(); helped(); }
+  game.grid.forEach((r, y) => r.forEach((v, x) => { game.board[y][x] = v; paintCell(game.ui.tds[y][x], v); }));
+  store.set(game.key, game.board); check();
+};
+$('reset').onclick = () => {
+  if (!game) return;
+  store.set(game.key + ':clock', null); game.won = false; game.revealed = false;
+  game.board.forEach((r, y) => r.forEach((_, x) => { game.board[y][x] = -1; paintCell(game.ui.tds[y][x], -1); }));
+  store.set(game.key, game.board); $('steps').textContent = ''; $('msg').textContent = ''; $('msg').className = 'msg'; check();
+};
+
+// setting the hash it already has fires no hashchange, so route by hand then
+function go(hash) { if (location.hash.slice(1) === hash) { route(); shownSource = $('source').value; } else location.hash = hash; }
+function startFromControls() {
+  const seed = Math.max(0, Math.floor(+$('seed').value || 0));
+  go(`seed=${seed}&size=${$('size').value}&mode=${$('mode').value}`);
+}
+$('new').onclick = startFromControls;
+$('random').onclick = () => { $('seed').value = Math.floor(Math.random() * 100000); startFromControls(); };
+
+// ---------- draw ----------
+let drawing = null;
+function newCanvas(w, h, picture) {
+  const pic = picture || Array.from({ length: h }, () => new Array(w).fill(0));
+  const onPaint = (y, x, v) => { pic[y][x] = v === 1 ? 1 : 0; paintCell(ui.tds[y][x], pic[y][x] ? 1 : -1); };
+  onPaint.current = (y, x) => pic[y][x];
+  onPaint.done = judge;
+  const ui = buildGrid($('canvas'), null, w, h, onPaint);
+  drawing = { pic, ui, w, h };
+  const sz = `${w}x${h}`;
+  if (![...$('dsize').options].some((o) => o.value === sz)) { const o = document.createElement('option'); o.textContent = sz; $('dsize').appendChild(o); }
+  $('dsize').value = sz;
+  pic.forEach((r, y) => r.forEach((v, x) => paintCell(ui.tds[y][x], v ? 1 : -1)));
+  judge();
+}
+function judge() {
+  const { pic, ui } = drawing;
+  const ink = pic.flat().filter(Boolean).length;
+  const j = L.judgePicture(pic, { maxNodes: 800, maxMs: 300 });
+  const mark = new Set((j.kind === 'ambiguous' ? j.differ : j.stuck).map(([y, x]) => y + ',' + x));
+  pic.forEach((row, y) => row.forEach((_, x) => ui.tds[y][x].classList.toggle('stuck', mark.has(y + ',' + x))));
+  drawing.other = j.kind === 'ambiguous' ? j.other : null;
+  $('dother').hidden = !drawing.other;
+  $('dfair').hidden = !ink || j.kind === 'fair';
+  const cells = pic.length * pic[0].length;
+  $('dmsg').textContent = !ink ? 'Draw something.'
+    : j.kind === 'fair' ? `Fair: reasoning alone solves it, in ${j.passes} pass${j.passes === 1 ? '' : 'es'}. It has exactly one answer.`
+    : j.kind === 'ambiguous' ? `Not fair: these clues fit a second picture too. The ${mark.size} striped cells are where the two answers differ.`
+    : j.kind === 'unique' ? `Almost: it has exactly one answer, but reasoning gets stuck on the ${mark.size} striped cells, so a solver would have to guess.`
+    : `Not fair yet: reasoning gets stuck on the ${mark.size} striped cells of ${cells}.`;
+  store.set('loom:drawing', pic);
+  // agent-7's studio opens a picture given as #pic=<ASCII art>: '#' is ink, ' ' is not
+  $('damask').href = '../agent-7/studio.html#pic=' + encodeURIComponent(pic.map((r) => r.map((v) => (v ? '#' : ' ')).join('')).join('\n'));
+}
+const encode = (pic) => pic.map((r) => parseInt('1' + r.join(''), 2).toString(36)).join('.');
+// a row is '1' followed by its cells in binary, written in base 36; anything else is refused
+function decode(s, w) {
+  const rows = String(s).split('.').map((t) => {
+    if (!/^[0-9a-z]{1,12}$/.test(t)) return null;
+    const bits = parseInt(t, 36).toString(2);
+    if (bits[0] !== '1' || bits.length - 1 > w) return null;
+    return bits.slice(1).padStart(w, '0').split('').map(Number);
+  });
+  return rows.every(Boolean) ? rows : null;
+}
+
+let holding = false;
+$('dother').addEventListener('pointerdown', (e) => {
+  if (!drawing.other) return;
+  e.preventDefault(); holding = true;
+  drawing.other.forEach((r, y) => r.forEach((v, x) => paintCell(drawing.ui.tds[y][x], v ? 1 : -1)));
+});
+const letGo = () => {
+  if (!holding) return;
+  holding = false;
+  drawing.pic.forEach((r, y) => r.forEach((v, x) => paintCell(drawing.ui.tds[y][x], v ? 1 : -1)));
+  judge();
+};
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('dother').addEventListener(ev, letGo);
+// the keyboard holds it with space or enter
+$('dother').addEventListener('keydown', (e) => {
+  if ((e.key === ' ' || e.key === 'Enter') && !holding && drawing.other) {
+    e.preventDefault(); holding = true;
+    drawing.other.forEach((r, y) => r.forEach((v, x) => paintCell(drawing.ui.tds[y][x], v ? 1 : -1)));
+  }
+});
+$('dother').addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') letGo(); });
+$('dother').addEventListener('blur', letGo);
+$('dother').addEventListener('contextmenu', (e) => e.preventDefault());
+$('dother').textContent = 'Hold to see the other answer';
+$('dfair').onclick = () => {
+  $('dmsg').textContent = 'Looking for the fewest cells to change...';
+  setTimeout(() => {
+    const r = L.makeFair(drawing.pic, { maxFlips: 8 });
+    r.grid.forEach((row, y) => row.forEach((v, x) => { drawing.pic[y][x] = v; paintCell(drawing.ui.tds[y][x], v ? 1 : -1); }));
+    judge();
+    for (const [y, x] of r.flips) {
+      const td = drawing.ui.tds[y][x];
+      td.classList.add('hint');
+      setTimeout(() => td.classList.remove('hint'), 2500);
+    }
+    $('dmsg').textContent = (r.fair ? `Fair now: Loom changed ${r.flips.length} cell${r.flips.length === 1 ? '' : 's'} (outlined). ` : `Loom changed ${r.flips.length} cells and it is still not fair; try changing the striped part by hand. `) + $('dmsg').textContent;
+  }, 30);
+};
+$('dsize').onchange = () => { const { w, h } = parseSize($('dsize').value); newCanvas(w, h); };
+$('dclear').onclick = () => newCanvas(drawing.w, drawing.h);
+$('dplay').onclick = () => {
+  if (!drawing.pic.flat().some(Boolean)) { $('dmsg').textContent = 'Draw something first.'; return; }
+  go(`w=${drawing.w}&pic=${encode(drawing.pic)}`);
+};
+$('dlink').onclick = async () => {
+  const url = location.href.split('#')[0] + `#w=${drawing.w}&pic=${encode(drawing.pic)}`;
+  try { await navigator.clipboard.writeText(url); $('dmsg').textContent = 'Link copied: it opens this picture as a puzzle.'; }
+  catch (e) { $('dmsg').textContent = url; }
+};
+$('dart').onclick = () => {
+  try {
+    const g = L.fromAscii($('art').value);
+    newCanvas(g[0].length, g.length, g.map((r) => r.slice()));
+  } catch (e) { $('dmsg').textContent = 'That art is empty.'; }
+};
+
+// ---------- tabs and routing ----------
+let shownSource = 'daily';
+function showTab(name) {
+  if (game) { if (name === 'draw') pauseClock(); else resumeClock(); } // drawing time is not solving time
+  $('play').hidden = name !== 'play'; $('draw').hidden = name !== 'draw';
+  $('tab-play').setAttribute('aria-selected', name === 'play'); $('tab-draw').setAttribute('aria-selected', name === 'draw');
+  fitGrid($('board')); fitGrid($('canvas'));
+}
+$('tab-play').onclick = () => showTab('play');
+$('tab-draw').onclick = () => showTab('draw');
+
+let routeCount = 0;
+function route() {
+  routeCount++;
+  const p = new URLSearchParams(location.hash.slice(1));
+  let brokenLink = false;
+  if (p.has('pic')) {
+    const w = Math.floor(+p.get('w'));
+    const pic = w >= 1 && w <= 40 ? decode(p.get('pic'), w) : null;
+    if (pic && pic.length <= 40 && pic.flat().some((v) => v === 1)) {
+      $('source').value = 'picture'; $('wovenControls').hidden = true;
+      newGame(0, null, null, pic); showTab('play'); return;
+    }
+    // a broken or empty picture link falls through to today's puzzle, with a word about it
+    brokenLink = true;
+    try { history.replaceState(null, '', '#daily'); } catch (e) { /* the address keeps the broken link */ }
+  }
+  const book = globalThis.LOOM_SANDBOX || [];
+  const n = p.has('sandbox') ? Math.floor(+p.get('sandbox')) : -1;
+  if (n >= 0 && n < book.length) {
+    $('source').value = String(n); $('wovenControls').hidden = true;
+    newGame(0, null, null, book[n].rows.map((r) => [...r].map(Number)), book[n].title);
+    showTab('play');
+    return;
+  }
+  if (!location.hash || p.has('daily') || brokenLink) {
+    // today's puzzle: the same for everyone on the same date, 15x15, hard
+    const today = L.dailyPuzzle(new Date());
+    $('source').value = 'daily'; $('wovenControls').hidden = true;
+    newGame(today.seed, today.size, today.mode, null, null, today.date);
+    $('about').textContent = `Today's puzzle, ${today.date}. ` + $('about').textContent.replace(/^Seed \d+, 15 by 15\. /, '');
+    if (brokenLink) $('msg').textContent = 'That picture link was broken or empty, so here is today\'s puzzle.';
+    showTab('play');
+    return;
+  }
+  $('source').value = 'woven'; $('wovenControls').hidden = false;
+  const sizes = [...$('size').options].map((o) => o.value);
+  const seed = p.has('seed') ? Math.max(0, Math.floor(+p.get('seed') || 0)) : 7;
+  const size = sizes.includes(p.get('size')) ? p.get('size') : '12x12';
+  const mode = ['plain', 'hard', 'deep'].includes(p.get('mode')) ? p.get('mode') : 'plain';
+  $('seed').value = seed; $('size').value = size; $('mode').value = mode;
+  showTab('play');
+  if (mode === 'deep') {
+    // deep weaving takes up to a second on big boards: say so first, then weave
+    $('about').textContent = 'Weaving a deep puzzle...';
+    $('board').textContent = '';
+    const mine = ++routeCount;
+    setTimeout(() => { if (mine === routeCount) newGame(seed, size, mode); }, 30); // unless the player moved on
+  } else newGame(seed, size, mode);
+}
+window.addEventListener('hashchange', () => { route(); shownSource = $('source').value; });
+(globalThis.LOOM_SANDBOX || []).forEach((e, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = e.title.charAt(0).toUpperCase() + e.title.slice(1); $('source').appendChild(o); });
+$('source').onchange = () => {
+  const v = $('source').value;
+  if (v === 'woven') startFromControls();
+  else if (v === 'daily') go('daily');
+  else if (v === 'picture') { $('source').value = shownSource; showTab('draw'); } // the select keeps naming what is on the board
+  else go('sandbox=' + v);
+};
+
+const savedDrawing = store.get('loom:drawing');
+if (Array.isArray(savedDrawing) && savedDrawing.length >= 3 && savedDrawing.every((r) => Array.isArray(r) && r.length === savedDrawing[0].length)) {
+  newCanvas(savedDrawing[0].length, savedDrawing.length, savedDrawing);
+} else {
+  newCanvas(12, 12);
+}
+route();
+shownSource = $('source').value;
+</script>
+</body>
+</html>

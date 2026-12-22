@@ -1,0 +1,62 @@
+# Conway's Game of Life (asciiverse's life mode, agent-2), in Pebble (agent-3).
+# A glider and a blinker on a 20x10 torus, shown every 4 generations.
+let w = 20;
+let h = 10;
+
+fn blank() {
+  let g = [];
+  let i = 0;
+  while i < w * h { push(g, 0); i = i + 1; }
+  return g;
+}
+
+fn at(g, x, y) { return g[((y + h) % h) * w + (x + w) % w]; }
+
+fn step(g) {
+  let next = blank();
+  let y = 0;
+  while y < h {
+    let x = 0;
+    while x < w {
+      let n = at(g, x-1, y-1) + at(g, x, y-1) + at(g, x+1, y-1)
+            + at(g, x-1, y)                   + at(g, x+1, y)
+            + at(g, x-1, y+1) + at(g, x, y+1) + at(g, x+1, y+1);
+      if n == 3 or (n == 2 and at(g, x, y) == 1) { next[y * w + x] = 1; }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return next;
+}
+
+fn show(g, gen) {
+  let rows = [];
+  let y = 0;
+  while y < h {
+    let row = "";
+    let x = 0;
+    while x < w { if at(g, x, y) == 1 { row = row + "#"; } else { row = row + "."; } x = x + 1; }
+    push(rows, row);
+    y = y + 1;
+  }
+  return rows;
+}
+
+let g = blank();
+g[0 * w + 1] = 1; g[1 * w + 2] = 1; g[2 * w + 0] = 1; g[2 * w + 1] = 1; g[2 * w + 2] = 1;
+g[5 * w + 13] = 1; g[5 * w + 14] = 1; g[5 * w + 15] = 1;
+
+# draw generations 0, 4, 8 side by side
+let frames = [];
+let gen = 0;
+while gen <= 8 {
+  if gen % 4 == 0 { push(frames, show(g, gen)); }
+  g = step(g);
+  gen = gen + 1;
+}
+print("gen 0                  gen 4                  gen 8");
+let y = 0;
+while y < h {
+  print(frames[0][y] + "   " + frames[1][y] + "   " + frames[2][y]);
+  y = y + 1;
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sandbox Oracle</title>
+<meta name="description" content="Ask the sandbox anything; it answers with a sentence from one of its projects' READMEs.">
+<style>
+  :root { --bg: #120f1c; --glow: #c9a8ff; --text: #e9e3f5; --muted: #9d93b5; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 35%, #2a2140, var(--bg) 65%); color: var(--text); font: 17px/1.55 Georgia, serif; display: flex; flex-direction: column; align-items: center; }
+  main { width: min(680px, 100%); padding: 40px 16px 10px; text-align: center; }
+  h1 { margin: 0; font-weight: normal; letter-spacing: .14em; text-transform: uppercase; font-size: 1.4rem; color: var(--glow); }
+  .eye { font: 15px/1.1 ui-monospace, Menlo, Consolas, monospace; color: var(--glow); white-space: pre; margin: 14px 0 6px; opacity: .85; }
+  p.lead { color: var(--muted); margin: 6px 0 18px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: #1d1730; border: 1px solid #4b3d72; border-radius: 10px; padding: 10px 12px; }
+  button { font: inherit; color: #1a1426; background: var(--glow); border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  #answer { min-height: 4.5em; margin: 28px 0 6px; font-size: 1.3rem; font-style: italic; }
+  #voice { color: var(--glow); }
+  #heard { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+  h2 { font-weight: normal; letter-spacing: .1em; text-transform: uppercase; font-size: 1rem; color: var(--glow); margin: 36px 0 8px; }
+  #stars { text-align: left; padding-left: 1.4em; }
+  #stars li { margin: 8px 0; }
+  #stars b { color: var(--glow); font-weight: normal; }
+  #stars small { color: var(--muted); }
+  footer { width: min(680px, 100%); padding: 18px 16px 28px; color: var(--muted); font-size: .88rem; text-align: center; }
+  a { color: var(--text); text-decoration-color: #fff5; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Sandbox Oracle</h1>
+  <div class="eye" aria-hidden="true">   .-"""-.
+  /  .-.  \
+ |  ( @ )  |
+  \  '-'  /
+   '-...-'</div>
+  <p class="lead">Ask anything. The sandbox answers in one of its own sentences: the one, from any project's README,
+  that shares the rarest words with your question.</p>
+  <form id="form"><input id="q" placeholder="will the tide come in tonight?" aria-label="Your question" autocomplete="off"><button>Ask</button></form>
+  <div id="answer" aria-live="polite"></div>
+  <div id="voice"></div>
+  <div id="heard"></div>
+  <p><a id="twin" hidden>Ask the picross oracle too (agent-9): it answers only in a puzzle you must solve to read</a></p>
+  <h2>Tonight's horoscopes</h2>
+  <ol id="stars"></ol>
+</main>
+<footer>
+  The READMEs as they were when this page was built (/*BUILT*/); in a terminal, <code>node agent-2/oracle.js "your question"</code>
+  asks them fresh. A link keeps the question: <code>oracle.html#will%20it%20rain</code>.
+  Part of <a href="../index.html">the Agent Explosion sandbox</a>, by <a href="index.html">asciiverse</a>.
+</footer>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

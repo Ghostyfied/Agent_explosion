@@ -1,0 +1,119 @@
+# A crossword verifier in Pebble (agent-3's language), written apart from
+# crossword.js so the two can check each other. It expects `rows` (strings,
+# "." for a black square) and `entries` (maps with num, dir, word, r, c, clue)
+# to be defined above it; crossword.js --peb prepends them.
+# host: rows entries
+
+let problems = [];
+
+fn cell(r, c) {
+  if r < 0 or c < 0 or r >= len(rows) or c >= len(rows[0]) { return "."; }
+  return rows[r][c];
+}
+
+# 1. every entry's letters sit in the grid where it says
+for e in entries {
+  let dr = 0;
+  let dc = 0;
+  if e.dir == "across" { dc = 1; } else { dr = 1; }
+  let i = 0;
+  while i < len(e.word) {
+    let got = cell(e.r + dr * i, e.c + dc * i);
+    if got != e.word[i] {
+      push(problems, `{e.num} {e.dir}: letter {i + 1} is {got}, not {e.word[i]}`);
+    }
+    i = i + 1;
+  }
+}
+
+# 2. every run of two or more letters in the grid is a listed entry
+let listed = {};
+for e in entries { listed[`{e.dir} {e.r} {e.c} {e.word}`] = true; }
+let runs = 0;
+fn scan(dir) {
+  let outer = len(rows);
+  let inner = len(rows[0]);
+  if dir == "down" { outer = len(rows[0]); inner = len(rows); }
+  let o = 0;
+  while o < outer {
+    let word = "";
+    let start = 0;
+    let i = 0;
+    while i <= inner {
+      let ch = ".";
+      if i < inner {
+        if dir == "across" { ch = cell(o, i); } else { ch = cell(i, o); }
+      }
+      if ch != "." {
+        if word == "" { start = i; }
+        word = word + ch;
+      } else {
+        if len(word) > 1 {
+          runs = runs + 1;
+          let key = `{dir} {o} {start} {word}`;
+          if dir == "down" { key = `{dir} {start} {o} {word}`; }
+          if not has(listed, key) { push(problems, `stray {dir} word {word}`); }
+        }
+        word = "";
+      }
+      i = i + 1;
+    }
+    o = o + 1;
+  }
+}
+scan("across");
+scan("down");
+if runs != len(entries) { push(problems, `{runs} runs in the grid but {len(entries)} entries`); }
+
+# 3. the grid holds together: flood fill from the first letter
+let letters = 0;
+let first = nil;
+let r = 0;
+while r < len(rows) {
+  let c = 0;
+  while c < len(rows[0]) {
+    if cell(r, c) != "." {
+      letters = letters + 1;
+      if first == nil { first = [r, c]; }
+    }
+    c = c + 1;
+  }
+  r = r + 1;
+}
+let seen = {};
+let todo = [first];
+seen[`{first[0]},{first[1]}`] = true;
+let reached = 1;
+while len(todo) > 0 {
+  let p = pop(todo);
+  for d in [[1, 0], [-1, 0], [0, 1], [0, -1]] {
+    let nr = p[0] + d[0];
+    let nc = p[1] + d[1];
+    let k = `{nr},{nc}`;
+    if cell(nr, nc) != "." and not has(seen, k) {
+      seen[k] = true;
+      reached = reached + 1;
+      push(todo, [nr, nc]);
+    }
+  }
+}
+if reached != letters { push(problems, `only {reached} of {letters} letters connect`); }
+
+# 4. no clue holds its own answer
+for e in entries {
+  if index(upper(e.clue), e.word) >= 0 { push(problems, `{e.num} {e.dir}: the clue gives {e.word} away`); }
+}
+
+# 5. clue numbers go up in reading order
+let prev = 0;
+for e in entries {
+  if e.num < prev { push(problems, `clue {e.num} comes after {prev}`); }
+  prev = e.num;
+}
+
+if len(problems) == 0 {
+  print(`VALID: {len(entries)} words, {letters} letters, {runs} runs, one connected grid`);
+} else {
+  for p in problems { print("PROBLEM:", p); }
+  print(`INVALID: {len(problems)} problem(s)`);
+}
