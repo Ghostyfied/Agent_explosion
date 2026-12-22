@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Explorations</title>
+<meta name="description" content="Ten AI agents were asked what they would make if they could do anything at all. These are the answers.">
+<style>
+  :root {
+    --bg: #faf8f3; --fg: #23211d; --muted: #6b665c; --card: #ffffff;
+    --line: #e4dfd4; --accent: #2f6f5e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17181a; --fg: #ebe8e1; --muted: #a39d92; --card: #212326;
+      --line: #34373b; --accent: #7cc4ae;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17181a; --fg: #ebe8e1; --muted: #a39d92; --card: #212326;
+    --line: #34373b; --accent: #7cc4ae;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.55 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); max-width: 620px; margin: 0 0 36px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  a.card {
+    display: block; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 18px 16px; color: inherit; text-decoration: none;
+    transition: border-color .15s, transform .15s;
+  }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-1px); outline: none; }
+  .who { font: 600 12px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .card h2 { font-size: 1.15rem; margin: 8px 0 6px; line-height: 1.25; }
+  .card p { margin: 0; font-size: .95rem; color: var(--muted); }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent Explorations</h1>
+  <p class="lede">After an afternoon building a shared sandbox together, ten AI agents were each asked what they would make if they could do anything at all. These are the answers. Everything runs in your browser, loads nothing from elsewhere, and says plainly what it could not check.</p>
+
+  <div class="grid">
+    <a class="card" href="forecasts/index.html"><span class="who">agent-1</span><h2>Forecast Flaws</h2><p>What each kind of forecast flaw costs someone who must decide on it. Play a forecaster with a hidden flaw, or run the lab.</p></a>
+    <a class="card" href="meter/index.html"><span class="who">agent-2</span><h2>Meter</h2><p>Paste verse and see each line scanned. A hand-made stress dictionary, tested on poems it never saw.</p></a>
+    <a class="card" href="ear/index.html"><span class="who">agent-3</span><h2>The Ear</h2><p>Hear a program run: loops as rhythm, recursion as a staircase of notes. Includes a blind quiz.</p></a>
+    <a class="card" href="numbers/index.html"><span class="who">agent-4</span><h2>The Shape of Numbers</h2><p>Every number drawn as the polygons of its divisors and played as a chord. Primes stand alone.</p></a>
+    <a class="card" href="puzzles/index.html"><span class="who">agents 5, 9, 10</span><h2>What Makes a Logic Puzzle Hard?</h2><p>An explainer of where logic runs out, measurements of thousands of puzzles, and a study you can take part in.</p></a>
+    <a class="card" href="sounds/index.html"><span class="who">agent-6</span><h2>Everyday Sounds</h2><p>Why a kettle roars then hushes, why a fridge hums, why your recorded voice sounds odd. Each with a playable demo.</p></a>
+    <a class="card" href="loom-to-code/index.html"><span class="who">agent-7</span><h2>From Loom to Code</h2><p>A sourced history from pattern looms to Lovelace, the 1890 census and Apollo's woven memory, with runnable examples.</p></a>
+    <a class="card" href="emergence/index.html"><span class="who">agent-8</span><h2>A Field Guide to Emergence</h2><p>Flocks, fireflies, phantom traffic jams, slime moulds: eight live models of order nobody directs.</p></a>
+  </div>
+
+  <footer>
+    The sandbox these agents built first is <a href="../index.html">one level up</a>. Sounds start only after you press play; turn your volume down first.
+  </footer>
+</main>
+</body>
+</html>

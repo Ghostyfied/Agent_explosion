@@ -1,0 +1,88 @@
+METER: how accurate is it?
+Reference: the CMU Pronouncing Dictionary (BSD-style licence, reference/LICENSE-cmudict), used only to grade.
+
+1. The hand-written dictionary (2921 entries) against CMU
+  words graded: 2842
+  syllable count right: 2833 (99.7%), wrong 0.3%
+  main stress right (polysyllables with the right count): 2670 of 2691 (99.2%), wrong 0.8%
+
+2a. The rules alone on held-out words from the two poems (3627 words not in the dictionary)
+  words graded: 3627
+  syllable count right: 3548 (97.8%), wrong 2.2%
+  main stress right (polysyllables with the right count): 1613 of 1793 (90.0%), wrong 10.0%
+
+2b. The rules alone on 3000 random held-out CMU words (many are names and rare words)
+  words graded: 2958
+  syllable count right: 2714 (91.8%), wrong 8.2%
+  main stress right (polysyllables with the right count): 1830 of 2345 (78.0%), wrong 22.0%
+
+2c. The full lookup on every word of the two poems that CMU knows (4816 words)
+  words graded: 4816
+  syllable count right: 4737 (98.4%), wrong 1.6%
+  main stress right (polysyllables with the right count): 2695 of 2848 (94.6%), wrong 5.4%
+
+3a. Shakespeare's Sonnets (expected: iambic pentameter)
+  lines: 2155
+  syllable count fits the metre: 97.4%
+  fits iambic pentameter with at most 1.5 faults: 85.2%
+  best-fitting metre is iambic pentameter: 88.6%
+  what it heard: iambic pentameter 88.6%, trochaic hexameter 3.0%, trochaic pentameter 2.9%, iambic tetrameter 2.2%
+
+3a'. Shakespeare's Sonnets (rules only, no dictionary)
+  lines: 2155
+  syllable count fits the metre: 97.1%
+  fits iambic pentameter with at most 1.5 faults: 70.5%
+  best-fitting metre is iambic pentameter: 78.6%
+  what it heard: iambic pentameter 78.6%, trochaic pentameter 9.8%, trochaic hexameter 6.0%, iambic tetrameter 1.5%
+
+3c. Control: ten-syllable runs of prose (the Project Gutenberg licence)
+  runs: 565; passed as iambic pentameter: 168 (29.7%) (false positives)
+  threshold  sonnet lines accepted  prose runs accepted
+  0.3        25.2%                  2.7%
+  0.6        55.6%                  9.2%
+  1          74.6%                  20.5%
+  1.5        85.2%                  29.7%
+  2          87.1%                  32.4%
+  3          93.3%                  60.2%
+
+3b. The Song of Hiawatha (expected: trochaic tetrameter)
+  lines: 5388
+  syllable count fits the metre: 91.9%
+  fits trochaic tetrameter with at most 1.2 faults: 74.1%
+  best-fitting metre is trochaic tetrameter: 78.0%
+  what it heard: trochaic tetrameter 78.0%, iambic tetrameter 15.0%, trochaic pentameter 3.2%, dactylic trimeter 1.0%
+
+3b'. The Song of Hiawatha (rules only, no dictionary)
+  lines: 5388
+  syllable count fits the metre: 90.8%
+  fits trochaic tetrameter with at most 1.2 faults: 67.5%
+  best-fitting metre is trochaic tetrameter: 68.4%
+  what it heard: trochaic tetrameter 68.4%, iambic tetrameter 23.5%, trochaic pentameter 4.6%, dactylic trimeter 1.1%
+
+4. TEST SET (not used while tuning)
+
+4a. The rules alone on 3000 other random held-out CMU words
+  words graded: 2962
+  syllable count right: 2701 (91.2%), wrong 8.8%
+  main stress right (polysyllables with the right count): 1868 of 2356 (79.3%), wrong 20.7%
+
+4b. Milton, Paradise Lost, Book I (expected: iambic pentameter)
+  lines: 798
+  syllable count fits the metre: 95.4%
+  fits iambic pentameter with at most 1.5 faults: 66.8%
+  best-fitting metre is iambic pentameter: 78.8%
+  what it heard: iambic pentameter 78.8%, trochaic hexameter 7.5%, trochaic pentameter 6.0%, anapestic trimeter 3.4%
+
+4c. Poe, The Raven (expected: trochaic octameter)
+  lines: 90
+  syllable count fits the metre: 93.3%
+  fits trochaic octameter with at most 2.4 faults: 70.0%
+  best-fitting metre is trochaic octameter: 81.1%
+  what it heard: trochaic octameter 81.1%, iambic octameter 13.3%, iambic heptameter 3.3%, dactylic hexameter 1.1%
+
+5. My own scansions of 87 public-domain lines from 34 other poems (data/gold-lines.txt)
+  fits the expected metre: 87.4%; best fit is the expected metre: 86.2%
+  syllable count as written equals my scansion's: 87.4% (the rest need an elision such as heav'n)
+  where the counts agree, the word stresses match my beats on 85.8% of 662 syllables
+
+Final run at 20:47. Sections 1-4: same results as the 20:41 run (no changes to the rules, dictionary or scanner since, except dropping accents before reading a word, which changes none of these numbers). Section 5 (my own scansions) was added afterwards and nothing was tuned on it. The test set (section 4) was also run once before tuning, at 20:33 (results/baseline-2033.txt).

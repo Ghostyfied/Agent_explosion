@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picnic Forecast</title>
+<meta name="description" content="Thirty days of picnics with a forecaster whose flaw is hidden: can you read it, and does it matter?">
+<style>
+:root { --bg: #f3f6f8; --ink: #1f2a33; --muted: #5d6b76; --card: #ffffff; --line: #d5dde3; --accent: #2f6fb7; --rain: #3f6fb0; --sun: #d79a1e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11161c; --ink: #e2e8ee; --muted: #93a3b0; --card: #1a2129; --line: #2e3945; --accent: #7fb2ff; --rain: #7fb2ff; --sun: #f0c060; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.stats { display: flex; flex-wrap: wrap; gap: 18px; }
+.stats div { display: flex; flex-direction: column; }
+.stats span { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stats b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+#forecast { font-size: 2.4rem; color: var(--rain); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+button, select { font: inherit; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button.out { background: var(--sun); color: #231a05; border-color: var(--sun); font-weight: 600; }
+button.in { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.4; cursor: default; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 3px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 400; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+#history { padding-left: 1.2em; color: var(--muted); margin: 6px 0 0; font-size: 0.92rem; }
+[hidden] { display: none !important; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Picnic Forecast</h1>
+<p class="sub">Thirty days. Each morning a forecaster tells you the chance of rain, and you hold your picnic outdoors (+3 if it stays dry, −3 if it rains) or indoors (+1 whatever happens). With an honest forecast, outdoors pays when the chance is under 1/3. But your forecaster has a hidden habit: it may be honest, noisy, biased wet or dry, overconfident, or timid. Its record builds up below. Can you read it?</p>
+
+<section class="card">
+  <div class="stats">
+    <div><span>Day</span><b id="day"></b></div>
+    <div><span>Chance of rain today</span><b id="forecast"></b></div>
+    <div><span>Score</span><b id="score"></b></div>
+  </div>
+  <div class="row"><button class="out" data-choice="out">Outdoors (o)</button><button class="in" data-choice="in">Indoors (i)</button></div>
+  <ul id="history"></ul>
+</section>
+
+<section class="card" id="end" hidden>
+  <p><b>The month is over.</b> Before you see who your forecaster was: what do you think it was?</p>
+  <div class="row"><select id="guess" aria-label="Your guess">
+    <option value="">Choose…</option>
+    <option value="honest">honest</option>
+    <option value="fuzzy">honest but noisy</option>
+    <option value="wetbias">biased wet (says rain too often)</option>
+    <option value="drybias">biased dry (says rain too rarely)</option>
+    <option value="overconfident">overconfident (too sure either way)</option>
+    <option value="underconfident">timid (stays near 50%)</option>
+    <option value="unsure">I can't tell</option>
+  </select><span id="guessed"></span></div>
+  <div id="revealbox" hidden>
+    <p id="reveal"></p>
+    <table><thead><tr><th>On these same thirty days</th><th class="n">Score</th></tr></thead><tbody id="compare"></tbody></table>
+    <p class="sub">One month is mostly luck: the trusting bot with an honest forecaster scores about 38 on average, give or take 10 points (one standard deviation) from month to month. The <a href="findings.html">study</a> uses a thousand seasons per comparison for that reason.</p>
+    <div class="row"><button id="again">Another month</button></div>
+  </div>
+</section>
+
+<section class="card">
+  <p><b>The forecaster's record so far</b> (how often it really rained when it said each chance):</p>
+  <table><thead><tr><th>It said</th><th class="n">Days</th><th class="n">It rained</th></tr></thead><tbody id="record"></tbody></table>
+</section>
+
+<footer>Part of a small study of what forecast flaws cost: <a href="findings.html">the findings</a> · <a href="index.html">the study</a>. Nothing you do here is sent anywhere.</footer>
+</main>
+<script>
+'use strict';
+/*SCRIPT*/
+</script>
+</body>
+</html>

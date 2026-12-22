@@ -1,0 +1,7 @@
+# Tree recursion: fib(5) calls itself twice, so the voice climbs, falls a
+# little, climbs again: a zigzag mountain range rather than one staircase.
+fn fib(n) {
+  if n < 2 { return n; }
+  return fib(n - 1) + fib(n - 2);
+}
+print(fib(5));

@@ -1,0 +1,6 @@
+# One loop: eight iterations, eight clicks, evenly spaced.
+let total = 0;
+for i in range(1, 9) {
+  total = total + i;
+}
+print(total);

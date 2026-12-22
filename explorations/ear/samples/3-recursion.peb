@@ -1,0 +1,7 @@
+# Recursion: factorial(6) calls factorial(5), which calls factorial(4)...
+# Listen for the voice climbing six steps, then coming back down.
+fn factorial(n) {
+  if n <= 1 { return 1; }
+  return n * factorial(n - 1);
+}
+print(factorial(6));

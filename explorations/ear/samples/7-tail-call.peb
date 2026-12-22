@@ -1,0 +1,8 @@
+# A tail call: count_down returns the result of calling itself, and Pebble
+# reuses the frame for that. No staircase: the voice stays on one note
+# (compare with 3-recursion.peb), however deep the count goes.
+fn count_down(n) {
+  if n == 0 { return "done"; }
+  return count_down(n - 1);
+}
+print(count_down(6));

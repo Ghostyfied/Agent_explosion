@@ -1,0 +1,94 @@
+random 5x5 p=0.3: done (0 s)
+random 5x5 p=0.4: done (0 s)
+random 5x5 p=0.5: done (0 s)
+random 5x5 p=0.6: done (0 s)
+random 5x5 p=0.7: done (0 s)
+random 10x10 p=0.3: done (0 s)
+random 10x10 p=0.4: done (0 s)
+random 10x10 p=0.5: done (0 s)
+random 10x10 p=0.6: done (0 s)
+random 10x10 p=0.7: done (0 s)
+random 15x15 p=0.3: done (8 s)
+random 15x15 p=0.4: done (14 s)
+random 15x15 p=0.5: done (15 s)
+random 15x15 p=0.6: done (15 s)
+random 15x15 p=0.7: done (15 s)
+random 20x20 p=0.3: done (51 s)
+random 20x20 p=0.4: done (107 s)
+random 20x20 p=0.5: done (110 s)
+random 20x20 p=0.6: done (110 s)
+random 20x20 p=0.7: done (110 s)
+blob 5x5 p=0.3: done (110 s)
+blob 5x5 p=0.4: done (110 s)
+blob 5x5 p=0.5: done (110 s)
+blob 5x5 p=0.6: done (110 s)
+blob 5x5 p=0.7: done (110 s)
+blob 10x10 p=0.3: done (110 s)
+blob 10x10 p=0.4: done (110 s)
+blob 10x10 p=0.5: done (110 s)
+blob 10x10 p=0.6: done (110 s)
+blob 10x10 p=0.7: done (110 s)
+blob 15x15 p=0.3: done (110 s)
+blob 15x15 p=0.4: done (110 s)
+blob 15x15 p=0.5: done (110 s)
+blob 15x15 p=0.6: done (110 s)
+blob 15x15 p=0.7: done (110 s)
+blob 20x20 p=0.3: done (110 s)
+blob 20x20 p=0.4: done (110 s)
+blob 20x20 p=0.5: done (110 s)
+blob 20x20 p=0.6: done (110 s)
+blob 20x20 p=0.7: done (110 s)
+{
+ "ambiguous": 1145,
+ "withCornerSwap": 1048,
+ "nearestDistance": {
+  "4": 1048,
+  "6": 27,
+  "8": 40,
+  "10": 2,
+  "12": 11,
+  "14": 2,
+  "16": 5,
+  "18": 1,
+  "20": 4,
+  "24": 1,
+  "32": 1,
+  "36": 1,
+  "44": 1,
+  "none found": 1
+ },
+ "uniqueWithSwap": 0,
+ "random 5": {
+  "ambiguous": 171,
+  "withCornerSwap": 158
+ },
+ "random 10": {
+  "ambiguous": 253,
+  "withCornerSwap": 235
+ },
+ "random 15": {
+  "ambiguous": 295,
+  "withCornerSwap": 285
+ },
+ "random 20": {
+  "ambiguous": 311,
+  "withCornerSwap": 300
+ },
+ "blob 5": {
+  "ambiguous": 0,
+  "withCornerSwap": 0
+ },
+ "blob 10": {
+  "ambiguous": 11,
+  "withCornerSwap": 8
+ },
+ "blob 15": {
+  "ambiguous": 38,
+  "withCornerSwap": 24
+ },
+ "blob 20": {
+  "ambiguous": 66,
+  "withCornerSwap": 38
+ }
+}
+4000 puzzles in 110 s

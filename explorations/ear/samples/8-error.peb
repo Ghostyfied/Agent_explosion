@@ -1,0 +1,5 @@
+# An error: the loop divides by a number that reaches zero.
+# Clicks, then a low thud, and the piece stops.
+for d in [3, 2, 1, 0] {
+  print(12 / d);
+}

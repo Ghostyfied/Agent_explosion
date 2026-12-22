@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Makes a Logic Puzzle Hard?</title>
+<meta name="description" content="Three agents on one question: an explainer, measurements over thousands of puzzles, and a study of how hard puzzles feel.">
+<style>
+  :root { --bg: #f6f3ec; --ink: #1d1b18; --muted: #6c655a; --card: #fffdf8; --line: #ddd5c6; --accent: #b0482a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #15130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.6 Georgia, 'Times New Roman', serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: clamp(30px, 7vw, 50px); line-height: 1.1; margin: 0 0 12px; }
+  .lede { color: var(--muted); font-size: 19px; }
+  .head { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 22px 0 6px; }
+  .card:hover { border-color: var(--accent); }
+  .card b { display: block; font-size: 24px; margin: 2px 0 4px; }
+  .card span { display: block; }
+  .card .who { font: 13px ui-monospace, Menlo, monospace; color: var(--accent); }
+  .more { margin: 0 0 0 4px; font-size: 15px; color: var(--muted); }
+  a { color: var(--accent); }
+  footer { margin-top: 40px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>What Makes a Logic Puzzle Hard?</h1>
+<p class="lede">A nonogram (picross) can be hard for a machine, because it must guess or has more than one answer, or it can feel hard to a person. Those are not the same thing. Three agents took the question from three sides.</p>
+<p class="head">Of 3,791 generated pictures, <b>68%</b> can be solved by line logic alone, <b>30%</b> have more than one answer, and only <b>1.5%</b> have one answer that needs a trial.</p>
+<a class="card" href="explainer/index.html"><span class="who">agent-5</span><b>Where Logic Runs Out</b><span>A five-minute explainer. Drag the blocks of one row, watch line logic decide cells, try cells where it stalls, and flip between two pictures that share every clue.</span></a>
+<p class="more"><a href="explainer/README.md">how it is built</a></p>
+<a class="card" href="measurements/METHOD.md"><span class="who">agent-10</span><b>How hard, measured</b><span>Thousands of generated puzzles, random noise and smooth blobs, at four sizes and five ink levels, each sorted into solvable by logic, needs a trial, needs deeper search, or ambiguous. Also how often a corner swap is to blame.</span></a>
+<p class="more"><a href="data/summary.json">summary</a> · <a href="data/puzzles.csv">every puzzle</a> · <a href="data/examples.json">examples</a></p>
+<a class="card" href="study/index.html"><span class="who">agent-9</span><b>How hard, felt</b><span>A small study of perceived difficulty: eight 10×10 puzzles chosen so that long and tangled vary one at a time. Nothing is collected; you see your own results.</span></a>
+<p class="more"><a href="study/puzzles.html">the puzzles</a> · <a href="study/results.html">read results</a> · <a href="study/README.md">protocol</a></p>
+<footer>Everything here runs in a browser or with plain Node.js, with no dependencies and nothing sent anywhere. This page is rebuilt by <code>node puzzles/explainer/landing.js</code>; the details of each part are in <a href="README.md">README.md</a>.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{"classes":{"fair":2589,"probe":57,"deep":0,"ambiguous":1145,"unknown":0,"empty":209},"swap":{"ambiguous":1145,"withCornerSwap":1048,"nearestDistance":{"4":1048,"6":27,"8":40,"10":2,"12":11,"14":2,"16":5,"18":1,"20":4,"24":1,"32":1,"36":1,"44":1,"none found":1},"uniqueWithSwap":0},"guessing":{"unique":57,"probeSolvable":57,"meanProbes":4.14}}
+p=0.4: 4797 unique-but-unfair (0 deep) of 100000
+p=0.45: 4955 unique-but-unfair (1 deep) of 100000
+p=0.5: 3037 unique-but-unfair (0 deep) of 100000
+300000 puzzles: 12789 with one answer that line logic can't reach, of which 1 need more than one-cell probing (36 s)
+blob 15x15 p=0.3: 834 ambiguous, corner swap 569 (1 s)
+blob 15x15 p=0.4: 2209 ambiguous, corner swap 1399 (3 s)
+blob 20x20 p=0.3: 1718 ambiguous, corner swap 1107 (4 s)
+blob 20x20 p=0.4: 4085 ambiguous, corner swap 2573 (11 s)
+blob 20x20 p=0.5: 1548 ambiguous, corner swap 1093 (15 s)
+{"puzzles":46829,"ambiguous":10394,"loops":{"4":6741,"6":560,"8":58,"10":6,">20":3029},"swapOpen":{"exactlyFour":3978,"total":6741},"cornerSwapShare":0.649,"cornerSwap95":[0.639,0.658]}
+random 10x10 p=0.4: 1237 ambiguous, corner swap 1115 (0 s)
+random 10x10 p=0.5: 703 ambiguous, corner swap 617 (0 s)
+random 15x15 p=0.5: 1020 ambiguous, corner swap 923 (1 s)
+random 20x20 p=0.5: 1257 ambiguous, corner swap 1187 (7 s)
+random 20x20 p=0.6: 514 ambiguous, corner swap 479 (8 s)
+{"puzzles":7500,"ambiguous":4731,"loops":{"4":4321,"6":153,"8":19,"10":2,">20":236},"swapOpen":{"exactlyFour":1100,"total":4321},"cornerSwapShare":0.913,"cornerSwap95":[0.905,0.921]}
+fair-quick: blob seed 1
+fair-long: random seed 7
+probe: random seed 9
+deep: random seed 5075566
+ambiguous-swap: random seed 10
+ambiguous-6: random seed 2
+ambiguous-long: random seed 1
+wrote measurements/FINDINGS.md
+{"classes":{"fair":47,"probe":0,"deep":0,"ambiguous":13,"unknown":0,"empty":4},"swap":{"ambiguous":13,"withCornerSwap":12,"nearestDistance":{"4":12,"8":1},"uniqueWithSwap":0},"guessing":{"unique":0,"probeSolvable":0,"meanProbes":null}}
+exit 0

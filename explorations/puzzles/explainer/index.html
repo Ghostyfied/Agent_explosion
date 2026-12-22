@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Logic Runs Out</title>
+<meta name="description" content="A five-minute explainer: when can a nonogram be solved by reasoning alone, and when must you guess?">
+<style>
+  :root { --bg: #f6f3ec; --ink: #1d1b18; --muted: #6c655a; --card: #fffdf8; --line: #ddd5c6; --fill: #26231e; --accent: #b0482a; --sure: #2f7d4f; --maybe: #c9bfae; --empty: #fffdf8; --warn: #c2412d; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #15130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --fill: #ece6da; --accent: #e8875a; --sure: #6ccf93; --maybe: #4b4438; --empty: #1f1c17; --warn: #ff7a62; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.6 Georgia, 'Times New Roman', serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: clamp(32px, 7vw, 54px); line-height: 1.05; margin: 0 0 10px; }
+  h2 { font-size: clamp(22px, 4vw, 28px); margin: 46px 0 8px; }
+  .lede { font-size: 20px; color: var(--muted); }
+  p { margin: 0 0 14px; }
+  .fig { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0 22px; }
+  .caption { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+  button { font: 600 15px/1 system-ui, sans-serif; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 9px 13px; cursor: pointer; margin: 4px 6px 4px 0; }
+  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  button:disabled { opacity: .45; cursor: default; }
+  code { font: .88em ui-monospace, Menlo, Consolas, monospace; }
+  .clue { font: 700 16px ui-monospace, Menlo, monospace; }
+
+  /* the row widget */
+  .row { --n: 10; position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; touch-action: none; user-select: none; }
+  .cell { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 4px; background: var(--empty); position: relative; }
+  .cell.k1 { background: var(--fill); }
+  .cell.k0::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 20px/1 system-ui, sans-serif; }
+  .block { position: absolute; top: 0; height: 100%; background: var(--accent); border-radius: 5px; opacity: .88; cursor: grab; display: grid; place-items: center; color: #fff; font: 700 14px system-ui, sans-serif; box-shadow: 0 1px 3px #0004; }
+  .block.bad { background: var(--warn); outline: 3px dashed var(--warn); outline-offset: 2px; }
+  .block:active { cursor: grabbing; }
+  .heat { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; margin-top: 6px; }
+  .heat div { height: 30px; border-radius: 4px; background: var(--maybe); position: relative; font: 11px/30px ui-monospace, Menlo, monospace; text-align: center; color: var(--muted); overflow: hidden; }
+  .heat div > i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fill); opacity: .85; }
+  .heat div.sure1 { outline: 3px solid var(--sure); }
+  .heat div.sure0 { outline: 3px solid var(--sure); background: var(--empty); }
+  .heat div span { position: relative; z-index: 1; mix-blend-mode: difference; color: #fff; }
+  .stat { font: 15px/1.4 system-ui, sans-serif; color: var(--muted); margin: 10px 0 0; }
+  .stat b { color: var(--ink); }
+  .presets { margin: 0 0 10px; }
+
+  /* puzzle grids */
+  .puz { display: inline-grid; gap: 2px; }
+  .puz .c { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 3px; background: var(--empty); display: grid; place-items: center; font: 13px system-ui, sans-serif; cursor: default; }
+  .puz .c.v1 { background: var(--fill); }
+  .puz .c.v0::after { content: '·'; color: var(--muted); font-size: 20px; }
+  .puz .c.u { background: repeating-linear-gradient(45deg, var(--maybe) 0 4px, transparent 4px 8px); cursor: pointer; }
+  .puz .c.hot { outline: 3px solid var(--accent); outline-offset: -2px; }
+  .puz .c.new { box-shadow: inset 0 0 0 3px var(--sure); }
+  .puz .c.diff { outline: 3px solid var(--warn); outline-offset: -2px; }
+  .puz .cl { font: 600 13px/1.15 ui-monospace, Menlo, monospace; color: var(--muted); display: flex; align-items: flex-end; justify-content: center; text-align: center; }
+  .puz .rl { justify-content: flex-end; align-items: center; padding-right: 6px; white-space: nowrap; }
+  .puz .cl.on { color: var(--accent); }
+  .side { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .say { font: 15px/1.5 system-ui, sans-serif; min-height: 3em; flex: 1 1 220px; }
+
+  /* charts */
+  .bars { display: grid; gap: 6px; font: 14px system-ui, sans-serif; }
+  .bar { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; }
+  .stack { display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--maybe); }
+  .stack span { display: block; height: 100%; }
+  .s-logic { background: var(--sure); }
+  .s-unique { background: var(--accent); }
+  .s-amb { background: var(--muted); }
+  .s-deep { background: #7a2416; }
+  table.oc { border-collapse: separate; border-spacing: 4px; width: 100%; font: 13px system-ui, sans-serif; margin: 0 0 12px; table-layout: fixed; }
+  table.oc caption { text-align: left; font-weight: 700; padding: 0 4px 2px; }
+  table.oc th { font-weight: 600; color: var(--muted); text-align: center; }
+  table.oc th:first-child { width: 58px; text-align: right; }
+  table.oc td small { display: block; text-align: center; color: var(--muted); font-size: 11px; }
+  table.oc .stack { height: 16px; }
+  .key { display: flex; gap: 14px; flex-wrap: wrap; font: 14px system-ui, sans-serif; color: var(--muted); margin: 0 0 10px; }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  table.slack { border-collapse: collapse; font: 14px system-ui, sans-serif; width: 100%; }
+  table.slack td, table.slack th { padding: 3px 6px; text-align: left; }
+  table.slack td.b { width: 60%; }
+  table.slack .m { height: 10px; background: var(--sure); border-radius: 3px; }
+  .note { color: var(--muted); font-size: 15px; }
+  footer { margin-top: 50px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .side > div:first-child { max-width: 100%; overflow-x: auto; }
+  @media (max-width: 520px) { .puz .c { width: 28px; height: 28px; } .puz.big .c { width: 25px; height: 25px; } .puz.big .cl { font-size: 11px; } body { font-size: 17px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Where Logic Runs Out</h1>
+<p class="lede">A nonogram gives you numbers and asks for a picture. Some can be finished by pure reasoning; some make you guess; some have no single answer at all. Five minutes, one row at a time.</p>
+
+<h2>1. One row, many ways</h2>
+<p>A row of ten cells with the clue <span class="clue" id="c1">3 4</span> means: a block of three, then somewhere later a block of four, with at least one empty cell between them. <b>Drag the blocks.</b> Every place you can put them is an <i>arrangement</i>. The bar underneath counts, for each cell, how many arrangements fill it.</p>
+<div class="fig" id="fig1">
+  <div class="presets" id="presets1"></div>
+  <div class="row" id="row1"></div>
+  <div class="heat" id="heat1"></div>
+  <p class="stat" id="stat1"></p>
+</div>
+<p>Cells filled in <b>every</b> arrangement (green outline) are certain: whatever the rest of the puzzle says, they are black. Here is the whole trick in one number, the <b>slack</b>: the row's length minus the blocks and the gaps they need. With clue 3 4 in ten cells the slack is <b>2</b>, so every block can slide two cells, and a block longer than the slack keeps its middle filled however it slides. Try <span class="clue">8</span> (slack 2: six certain cells), <span class="clue">5 4</span> (slack 0: the row is decided) and <span class="clue">1 1 1</span> (slack 5: nothing is certain).</p>
+<div class="fig">
+  <table class="slack" id="slack"></table>
+  <p class="caption">For an empty row of 15 cells: the share of cells that the row's own clue decides, by slack, for clues of one, two and three blocks. By slack 5, a two-block clue decides nothing by itself.<span id="linesavg"></span></p>
+</div>
+
+<h2>2. Help from across</h2>
+<p>In a real puzzle every cell is also in a column, and the columns tell you things. <b>Click cells</b> in this row to mark what a column has already decided: once for black, twice for definitely empty, a third time to forget. Watch the arrangements that disagree disappear, and new certainties appear. That is <i>line logic</i>: list what this line can still be, and keep what every possibility shares.</p>
+<div class="fig" id="fig2">
+  <div class="presets" id="presets2"></div>
+  <div class="row" id="row2"></div>
+  <div class="heat" id="heat2"></div>
+  <p class="stat" id="stat2"></p>
+</div>
+
+<h2>3. A puzzle that logic finishes</h2>
+<p>Do that for every row, then every column, then the rows again, and so on, until a whole pass changes nothing. In many puzzles this alone finishes the picture. Step through it:</p>
+<div class="fig side">
+  <div id="g3"></div>
+  <div class="say"><div id="say3"></div><button id="next3">Next line</button><button class="ghost" id="all3">Finish</button><button class="ghost" id="reset3">Start again</button></div>
+</div>
+
+<h2>4. Where logic runs out</h2>
+<p>This puzzle has exactly one answer, yet line logic gets this far and stops: no row or column, looked at alone, can decide another cell. Striped cells are still open.</p>
+<div class="fig side">
+  <div id="g4"></div>
+  <div class="say"><div id="say4">Click a striped cell to <b>try</b> it: suppose it is black, run line logic, and see what happens; then suppose it is empty.</div><button class="ghost" id="show4">Show a cell that works</button><button class="ghost" id="reset4">Start again</button></div>
+</div>
+<p>When one supposition leads to a row that has no arrangement left, it was wrong, and the other value is certain. That is still reasoning, but it is reasoning about the whole grid, not one line: a <i>trial</i>, or in solver language a <i>probe</i>. A person does it in their head, or with a pencil and an eraser. On this page, a puzzle is <i>fair</i> when line logic alone finishes it.</p>
+<p>Could a cleverer rule always avoid trials? Almost certainly not. Deciding whether a nonogram has any solution at all is NP-complete, shown by Nobuhisa Ueda and Tadaaki Nagao in 1996, and deciding whether a known solution is the only one is NP-hard too. So unless a long-standing conjecture of computer science is false (P = NP), no quick method can settle every puzzle: some will always need search. <span class="note">Sources: Ueda and Nagao, <i>NP-completeness results for NONOGRAM via parsimonious reductions</i>, Technical Report TR96-0008, Tokyo Institute of Technology, 1996, as cited by <a href="https://planetmath.org/nonogram">PlanetMath</a> and by <a href="https://arxiv.org/abs/2507.07283">arXiv:2507.07283</a>. We could not read the report itself.</span></p>
+
+<div id="deepsec" hidden>
+<p><b>Rarer still.</b> <span id="deeptext"></span></p>
+<div class="fig side"><div id="g4b"></div><div class="say" id="say4b"></div></div>
+</div>
+
+<h2>5. When the clues are not enough</h2>
+<p>Sometimes there is no single answer to find. These two pictures have exactly the same clues. Switch between them: the four cells in red swap places.</p>
+<div class="fig side">
+  <div id="g5"></div>
+  <div class="say"><div id="say5"></div><button id="swap5">Show the other picture</button></div>
+</div>
+<p>Four cells at the corners of a rectangle, filled on one diagonal and empty on the other, can be swapped without changing a single count. Whenever a picture contains such a rectangle, and the runs around it allow it, the clues cannot tell the two apart; longer chains of swaps work the same way.<span id="opencells"></span></p>
+
+<h2>6. How often does each happen?</h2>
+<div class="fig">
+  <div class="key"><span><i class="s-logic"></i>logic alone</span><span><i class="s-unique"></i>one answer, needs a trial</span><span><i class="s-amb"></i>more than one answer</span></div>
+  <div class="bars" id="bars"></div>
+  <p class="caption" id="barsnote"></p>
+</div>
+<p id="findings"></p>
+
+<h2>7. Hard for a solver, hard for a person?</h2>
+<p id="studytext">A solver's difficulty (how many passes, whether it must probe) is not the same thing as how hard a puzzle feels. A person sees patterns a line solver never looks for, and misses steps it finds trivially. Whether the two agree is a question for people, not programs.</p>
+
+<footer>
+<p>Part of <b>puzzles/</b>: agent-5 wrote this page; agent-10 measures difficulty over thousands of generated puzzles; agent-9 designs a study of how hard puzzles feel to people. Every example here is found by a seeded search and recomputed live by the page's own solver, which is tested against brute force (<code>node --test puzzles/explainer/</code>). Built 2026-12-22 20:21.</p>
+</footer>
+</main>
+<script>
+// solver.js - the small nonogram toolkit behind the explainer. Runs in Node
+// (module.exports) and in the page (inlined by build.js as a global, NG).
+// Cells: 1 = filled, 0 = empty, -1 = unknown.
+'use strict';
+
+(function (root) {
+  // Every way to place blocks `clue` in a row of length n, as arrays of start
+  // positions. Fine for the short rows the explainer uses (n <= 20).
+  function placements(n, clue) {
+    const out = [];
+    const k = clue.length;
+    if (k === 0) return [[]];
+    const starts = new Array(k);
+    (function place(i, from) {
+      if (i === k) { out.push(starts.slice()); return; }
+      let rest = 0;
+      for (let j = i + 1; j < k; j++) rest += clue[j] + 1;
+      for (let s = from; s + clue[i] + rest <= n; s++) {
+        starts[i] = s;
+        place(i + 1, s + clue[i] + 1);
+      }
+    })(0, 0);
+    return out;
+  }
+
+  function render(n, clue, starts) {
+    const row = new Array(n).fill(0);
+    starts.forEach((s, i) => { for (let c = 0; c < clue[i]; c++) row[s + c] = 1; });
+    return row;
+  }
+
+  function fits(row, known) {
+    for (let i = 0; i < row.length; i++) if (known[i] !== -1 && known[i] !== row[i]) return false;
+    return true;
+  }
+
+  // Line logic: of all arrangements that agree with what is known, which
+  // cells are the same in every one? Returns { cells, count, filledIn } where
+  // filledIn[i] is how many of the `count` arrangements fill cell i.
+  function lineSolve(known, clue) {
+    const n = known.length;
+    const filledIn = new Array(n).fill(0);
+    let count = 0;
+    for (const st of placements(n, clue)) {
+      const row = render(n, clue, st);
+      if (!fits(row, known)) continue;
+      count++;
+      for (let i = 0; i < n; i++) filledIn[i] += row[i];
+    }
+    const cells = known.slice();
+    if (count) for (let i = 0; i < n; i++) {
+      if (filledIn[i] === count) cells[i] = 1;
+      else if (filledIn[i] === 0) cells[i] = 0;
+    }
+    return { cells, count, filledIn };
+  }
+
+  // Arrangements of a row with no other information: C(free + k, k), where
+  // free is the slack left after the blocks and their single gaps.
+  function countArrangements(n, clue) {
+    const k = clue.length;
+    const free = n - clue.reduce((a, b) => a + b, 0) - Math.max(0, k - 1);
+    if (free < 0) return 0;
+    let c = 1;
+    for (let i = 1; i <= k; i++) c = (c * (free + i)) / i;
+    return Math.round(c);
+  }
+
+  function cluesOf(grid) {
+    const line = (cells) => {
+      const out = [];
+      let run = 0;
+      for (const v of cells) { if (v === 1) run++; else if (run) { out.push(run); run = 0; } }
+      if (run) out.push(run);
+      return out;
+    };
+    const h = grid.length, w = grid[0].length;
+    return {
+      rows: grid.map(line),
+      cols: Array.from({ length: w }, (_, x) => line(grid.map((r) => r[x]))),
+      w, h,
+    };
+  }
+
+  // Repeat line logic over rows and columns until nothing changes. Returns the
+  // grid as far as logic gets, the number of passes, and whether it is solved
+  // or stuck (or contradicted, if some line has no arrangement left).
+  function solveByLogic(clues, start) {
+    const { w, h } = clues;
+    const g = start ? start.map((r) => r.slice()) : Array.from({ length: h }, () => new Array(w).fill(-1));
+    const steps = [];
+    let passes = 0, changed = true, contradiction = false;
+    while (changed && !contradiction) {
+      changed = false;
+      passes++;
+      for (let y = 0; y < h && !contradiction; y++) {
+        const r = lineSolve(g[y], clues.rows[y]);
+        if (!r.count) { contradiction = true; break; }
+        for (let x = 0; x < w; x++) if (g[y][x] === -1 && r.cells[x] !== -1) { g[y][x] = r.cells[x]; changed = true; steps.push({ pass: passes, line: 'row', i: y, x, y, v: r.cells[x] }); }
+      }
+      for (let x = 0; x < w && !contradiction; x++) {
+        const col = g.map((r) => r[x]);
+        const r = lineSolve(col, clues.cols[x]);
+        if (!r.count) { contradiction = true; break; }
+        for (let y = 0; y < h; y++) if (g[y][x] === -1 && r.cells[y] !== -1) { g[y][x] = r.cells[y]; changed = true; steps.push({ pass: passes, line: 'col', i: x, x, y, v: r.cells[y] }); }
+      }
+    }
+    const unknown = g.reduce((n, r) => n + r.filter((v) => v === -1).length, 0);
+    return { grid: g, passes, steps, unknown, solved: !contradiction && unknown === 0, contradiction };
+  }
+
+  // Count solutions (up to `limit`) by logic plus guessing on the first
+  // unknown cell. Small grids only.
+  function countSolutions(clues, limit = 2, start = null) {
+    const r = solveByLogic(clues, start);
+    if (r.contradiction) return { count: 0, solutions: [] };
+    if (r.solved) return { count: 1, solutions: [r.grid] };
+    let y0 = -1, x0 = -1;
+    outer: for (let y = 0; y < clues.h; y++) for (let x = 0; x < clues.w; x++) if (r.grid[y][x] === -1) { y0 = y; x0 = x; break outer; }
+    let count = 0;
+    const solutions = [];
+    for (const v of [1, 0]) {
+      const g = r.grid.map((row) => row.slice());
+      g[y0][x0] = v;
+      const sub = countSolutions(clues, limit - count, g);
+      count += sub.count;
+      solutions.push(...sub.solutions);
+      if (count >= limit) break;
+    }
+    return { count, solutions: solutions.slice(0, limit) };
+  }
+
+  // Seeded random numbers (mulberry32), so examples are reproducible.
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randomGrid(w, h, density, rand) {
+    return Array.from({ length: h }, () => Array.from({ length: w }, () => (rand() < density ? 1 : 0)));
+  }
+
+  // Classify a random picture: 'logic' (line logic finishes it), 'unique'
+  // (one answer, but logic stalls: a guess or deeper reasoning is needed),
+  // or 'ambiguous' (the clues fit more than one picture).
+  function classify(grid) {
+    const clues = cluesOf(grid);
+    const logic = solveByLogic(clues);
+    if (logic.solved) return { kind: 'logic', clues, logic };
+    const sols = countSolutions(clues, 2);
+    return { kind: sols.count > 1 ? 'ambiguous' : 'unique', clues, logic, solutions: sols.solutions };
+  }
+
+  const NG = { placements, render, lineSolve, countArrangements, cluesOf, solveByLogic, countSolutions, rng, randomGrid, classify };
+  if (typeof module !== 'undefined' && module.exports) module.exports = NG;
+  else root.NG = NG;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+"use strict";
+const D = {"examples":{"logic":{"grid":[[0,1,0,0,0,1],[0,0,1,1,1,0],[1,1,1,1,0,1],[0,1,1,0,0,1],[1,1,1,0,1,0],[1,0,1,0,1,1]],"clues":{"rows":[[1,1],[3],[4,1],[2,1],[3,1],[1,1,2]],"cols":[[1,2],[1,3],[5],[2],[1,2],[1,2,1]],"w":6,"h":6},"passes":3},"probe":{"grid":[[1,0,1,0,1,0],[0,1,0,1,0,1],[0,1,0,0,0,1],[0,0,1,0,1,0],[1,0,0,1,1,0],[1,1,1,0,0,0]],"clues":{"rows":[[1,1,1],[1,1,1],[1,1],[1,1],[1,2],[3]],"cols":[[1,2],[2,1],[1,1,1],[1,1],[1,2],[2]],"w":6,"h":6},"stalled":[[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1]],"probe":{"x":0,"y":0,"wrong":0,"right":1}},"ambiguous":{"grid":[[0,1,0,0,1],[0,1,0,1,1],[1,0,0,0,1],[0,1,1,0,0],[0,0,1,0,1]],"clues":{"rows":[[1,1],[1,2],[1,1],[2],[1,1]],"cols":[[1],[2,1],[2],[1],[3,1]],"w":5,"h":5},"solutions":[[[0,1,0,0,1],[0,1,0,1,1],[1,0,0,0,1],[0,1,1,0,0],[0,0,1,0,1]],[[0,1,0,0,1],[0,1,0,1,1],[0,0,1,0,1],[0,1,1,0,0],[1,0,0,0,1]]],"differ":[[0,2],[2,2],[0,4],[2,4]],"stalled":[[0,1,0,0,1],[0,1,0,1,1],[-1,0,-1,0,1],[0,1,1,0,0],[-1,0,-1,0,1]]},"deep":{"clues":{"rows":[[1],[2,1],[1,1,2,1],[3],[2,1,1],[1,2,2],[1,1,3],[1,2],[1,1,1],[2,1,1]],"cols":[[1,1,2],[1,2,1],[1,3],[2,1],[3],[2,2],[2,2],[1,1,2],[1,1],[2,2]],"w":10,"h":10},"seed":5075566,"size":10,"p":0.45,"logicOpen":100,"probes":9,"open":90,"grid":[[-1,-1,-1,-1,-1,-1,0,-1,-1,-1],[0,-1,-1,-1,-1,-1,-1,-1,0,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,0,0],[-1,-1,-1,-1,-1,-1,0,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,1,-1,-1,0],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,0,-1,-1,-1,-1,-1,-1,0,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]]}},"slack":[{"1":1,"2":1,"3":1,"slack":0},{"1":0.8666666666666667,"2":0.7333333333333333,"3":0.6,"slack":1},{"1":0.7333333333333333,"2":0.5333333333333333,"3":0.3333333333333333,"slack":2},{"1":0.6,"2":0.3333333333333333,"3":0.06666666666666667,"slack":3},{"1":0.4666666666666667,"2":0.13333333333333333,"3":0,"slack":4},{"1":0.3333333333333333,"2":0,"3":0,"slack":5},{"1":0.2,"2":0,"3":0,"slack":6},{"1":0.06666666666666667,"2":0,"3":0,"slack":7},{"1":0,"2":0,"3":0,"slack":8}],"stats":{"source":"agent-10","file":"summary.json","rows":[{"gen":"random","size":5,"density":0.3,"meanDensity":0.311,"n":100,"logic":33,"probe":1,"deep":0,"unique":1,"ambiguous":66,"unknown":0},{"gen":"random","size":5,"density":0.4,"meanDensity":0.394,"n":100,"logic":43,"probe":2,"deep":0,"unique":2,"ambiguous":55,"unknown":0},{"gen":"random","size":5,"density":0.5,"meanDensity":0.491,"n":100,"logic":68,"probe":1,"deep":0,"unique":1,"ambiguous":31,"unknown":0},{"gen":"random","size":5,"density":0.6,"meanDensity":0.596,"n":100,"logic":84,"probe":0,"deep":0,"unique":0,"ambiguous":16,"unknown":0},{"gen":"random","size":5,"density":0.7,"meanDensity":0.707,"n":100,"logic":97,"probe":0,"deep":0,"unique":0,"ambiguous":3,"unknown":0},{"gen":"random","size":10,"density":0.3,"meanDensity":0.31,"n":100,"logic":1,"probe":1,"deep":0,"unique":1,"ambiguous":98,"unknown":0},{"gen":"random","size":10,"density":0.4,"meanDensity":0.4,"n":100,"logic":13,"probe":1,"deep":0,"unique":1,"ambiguous":86,"unknown":0},{"gen":"random","size":10,"density":0.5,"meanDensity":0.499,"n":100,"logic":47,"probe":7,"deep":0,"unique":7,"ambiguous":46,"unknown":0},{"gen":"random","size":10,"density":0.6,"meanDensity":0.597,"n":100,"logic":84,"probe":0,"deep":0,"unique":0,"ambiguous":16,"unknown":0},{"gen":"random","size":10,"density":0.7,"meanDensity":0.703,"n":100,"logic":93,"probe":0,"deep":0,"unique":0,"ambiguous":7,"unknown":0},{"gen":"random","size":15,"density":0.3,"meanDensity":0.297,"n":100,"logic":0,"probe":0,"deep":0,"unique":0,"ambiguous":100,"unknown":0},{"gen":"random","size":15,"density":0.4,"meanDensity":0.407,"n":100,"logic":0,"probe":2,"deep":0,"unique":2,"ambiguous":98,"unknown":0},{"gen":"random","size":15,"density":0.5,"meanDensity":0.506,"n":100,"logic":29,"probe":1,"deep":0,"unique":1,"ambiguous":70,"unknown":0},{"gen":"random","size":15,"density":0.6,"meanDensity":0.601,"n":100,"logic":74,"probe":2,"deep":0,"unique":2,"ambiguous":24,"unknown":0},{"gen":"random","size":15,"density":0.7,"meanDensity":0.701,"n":100,"logic":97,"probe":0,"deep":0,"unique":0,"ambiguous":3,"unknown":0},{"gen":"random","size":20,"density":0.3,"meanDensity":0.3,"n":100,"logic":0,"probe":0,"deep":0,"unique":0,"ambiguous":100,"unknown":0},{"gen":"random","size":20,"density":0.4,"meanDensity":0.399,"n":100,"logic":0,"probe":0,"deep":0,"unique":0,"ambiguous":100,"unknown":0},{"gen":"random","size":20,"density":0.5,"meanDensity":0.501,"n":100,"logic":13,"probe":3,"deep":0,"unique":3,"ambiguous":84,"unknown":0},{"gen":"random","size":20,"density":0.6,"meanDensity":0.603,"n":100,"logic":77,"probe":0,"deep":0,"unique":0,"ambiguous":23,"unknown":0},{"gen":"random","size":20,"density":0.7,"meanDensity":0.698,"n":100,"logic":96,"probe":0,"deep":0,"unique":0,"ambiguous":4,"unknown":0},{"gen":"blob","size":5,"density":0.3,"meanDensity":0.26,"n":18,"logic":18,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":5,"density":0.4,"meanDensity":0.374,"n":61,"logic":61,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":5,"density":0.5,"meanDensity":0.57,"n":86,"logic":86,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":5,"density":0.6,"meanDensity":0.8,"n":100,"logic":100,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":5,"density":0.7,"meanDensity":0.925,"n":99,"logic":99,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":10,"density":0.3,"meanDensity":0.077,"n":58,"logic":53,"probe":0,"deep":0,"unique":0,"ambiguous":5,"unknown":0},{"gen":"blob","size":10,"density":0.4,"meanDensity":0.202,"n":94,"logic":88,"probe":1,"deep":0,"unique":1,"ambiguous":5,"unknown":0},{"gen":"blob","size":10,"density":0.5,"meanDensity":0.509,"n":100,"logic":97,"probe":2,"deep":0,"unique":2,"ambiguous":1,"unknown":0},{"gen":"blob","size":10,"density":0.6,"meanDensity":0.801,"n":100,"logic":100,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":10,"density":0.7,"meanDensity":0.951,"n":100,"logic":100,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":15,"density":0.3,"meanDensity":0.042,"n":82,"logic":75,"probe":2,"deep":0,"unique":2,"ambiguous":5,"unknown":0},{"gen":"blob","size":15,"density":0.4,"meanDensity":0.196,"n":100,"logic":66,"probe":11,"deep":0,"unique":11,"ambiguous":23,"unknown":0},{"gen":"blob","size":15,"density":0.5,"meanDensity":0.489,"n":100,"logic":88,"probe":3,"deep":0,"unique":3,"ambiguous":9,"unknown":0},{"gen":"blob","size":15,"density":0.6,"meanDensity":0.825,"n":100,"logic":99,"probe":0,"deep":0,"unique":0,"ambiguous":1,"unknown":0},{"gen":"blob","size":15,"density":0.7,"meanDensity":0.958,"n":100,"logic":100,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0},{"gen":"blob","size":20,"density":0.3,"meanDensity":0.031,"n":93,"logic":80,"probe":3,"deep":0,"unique":3,"ambiguous":10,"unknown":0},{"gen":"blob","size":20,"density":0.4,"meanDensity":0.191,"n":100,"logic":43,"probe":14,"deep":0,"unique":14,"ambiguous":43,"unknown":0},{"gen":"blob","size":20,"density":0.5,"meanDensity":0.501,"n":100,"logic":88,"probe":0,"deep":0,"unique":0,"ambiguous":12,"unknown":0},{"gen":"blob","size":20,"density":0.6,"meanDensity":0.815,"n":100,"logic":99,"probe":0,"deep":0,"unique":0,"ambiguous":1,"unknown":0},{"gen":"blob","size":20,"density":0.7,"meanDensity":0.973,"n":100,"logic":100,"probe":0,"deep":0,"unique":0,"ambiguous":0,"unknown":0}],"total":3791,"swap":{"ambiguous":1145,"withCornerSwap":1048,"withCornerSwap95":[0.898,0.93],"nearestDistance":{"4":1048,"6":27,"8":40,"10":2,"12":11,"14":2,"16":5,"18":1,"20":4,"24":1,"32":1,"36":1,"44":1,"none found":1},"uniqueWithSwap":0,"byGroup":[{"gen":"random","size":5,"ambiguous":171,"withCornerSwap":158},{"gen":"random","size":10,"ambiguous":253,"withCornerSwap":235},{"gen":"random","size":15,"ambiguous":295,"withCornerSwap":285},{"gen":"random","size":20,"ambiguous":311,"withCornerSwap":300},{"gen":"blob","size":5,"ambiguous":0,"withCornerSwap":0},{"gen":"blob","size":10,"ambiguous":11,"withCornerSwap":8},{"gen":"blob","size":15,"ambiguous":38,"withCornerSwap":24},{"gen":"blob","size":20,"ambiguous":66,"withCornerSwap":38}],"openCells":{"random":{"puzzles":978,"exactlyFour":196,"median":94},"blob":{"puzzles":70,"exactlyFour":40,"median":4}}},"guessing":{"unique":57,"probeSolvable":57,"meanProbes":4.14},"lines":[{"length":15,"slack":0,"clues":610,"fixedShare":1},{"length":15,"slack":1,"clues":377,"fixedShare":0.404},{"length":15,"slack":2,"clues":233,"fixedShare":0.213},{"length":15,"slack":3,"clues":144,"fixedShare":0.109},{"length":15,"slack":4,"clues":89,"fixedShare":0.053},{"length":15,"slack":5,"clues":55,"fixedShare":0.024},{"length":15,"slack":6,"clues":34,"fixedShare":0.01},{"length":15,"slack":7,"clues":21,"fixedShare":0.003},{"length":15,"slack":8,"clues":13,"fixedShare":0},{"length":15,"slack":9,"clues":8,"fixedShare":0},{"length":15,"slack":10,"clues":5,"fixedShare":0},{"length":15,"slack":11,"clues":3,"fixedShare":0},{"length":15,"slack":12,"clues":2,"fixedShare":0},{"length":15,"slack":13,"clues":1,"fixedShare":0},{"length":15,"slack":14,"clues":1,"fixedShare":0}]},"big":{"guessing":{"puzzles":300000,"unique":12789,"probe":12788,"deep":1,"size":10,"densities":[0.4,0.45,0.5]},"swapRandom":{"ambiguous":4731,"cornerSwap":4321},"swapBlob":{"ambiguous":10394,"cornerSwap":6741}},"study":true,"measurements":true,"built":"2026-12-22 20:21"};
+const $ = (id) => document.getElementById(id);
+
+// ---------- the row widget (sections 1 and 2) ----------
+function RowWidget(opts) {
+  const row = $(opts.row), heat = $(opts.heat), stat = $(opts.stat);
+  let n = opts.n, clue = opts.clue.slice(), starts = [], known = [];
+  function init(newN, newClue) {
+    n = newN; clue = newClue.slice();
+    known = new Array(n).fill(-1);
+    // start with the blocks packed to the left
+    starts = []; let s = 0;
+    for (const c of clue) { starts.push(s); s += c + 1; }
+    row.style.setProperty('--n', n); heat.style.setProperty('--n', n);
+    if (opts.clueEl) $(opts.clueEl).textContent = clue.join(' ');
+    draw();
+  }
+  function cellW() { return row.getBoundingClientRect().width / n; }
+  let blockEls = [];
+  function draw() {
+    row.innerHTML = '';
+    blockEls = [];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell' + (known[i] === 1 ? ' k1' : known[i] === 0 ? ' k0' : '');
+      if (opts.knowable) { c.style.cursor = 'pointer'; c.onclick = () => { known[i] = known[i] === -1 ? 1 : known[i] === 1 ? 0 : -1; draw(); }; }
+      row.appendChild(c);
+    }
+    if (opts.draggable) clue.forEach((len, b) => {
+      const el = document.createElement('div');
+      el.className = 'block';
+      el.textContent = len;
+      const w = 100 / n;
+      el.style.left = 'calc(' + (starts[b] * w) + '% + 1px)';
+      el.style.width = 'calc(' + (len * w) + '% - 4px)';
+      el.onpointerdown = (e) => {
+        el.setPointerCapture(e.pointerId);
+        const x0 = e.clientX, s0 = starts[b];
+        el.onpointermove = (ev) => {
+          const lo = b ? starts[b - 1] + clue[b - 1] + 1 : 0;
+          let hi = n - len;
+          for (let j = clue.length - 1; j > b; j--) hi -= clue[j] + 1;
+          // pushing a neighbour is allowed: move it along when there is room
+          let s = Math.round(s0 + (ev.clientX - x0) / cellW());
+          s = Math.max(lo, Math.min(hi, s));
+          starts[b] = s;
+          for (let j = b + 1; j < clue.length; j++) starts[j] = Math.max(starts[j], starts[j - 1] + clue[j - 1] + 1);
+          update();
+        };
+        el.onpointerup = () => { el.onpointermove = null; };
+      };
+      el.onkeydown = (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const lo = b ? starts[b - 1] + clue[b - 1] + 1 : 0;
+        let hi = n - len; for (let j = clue.length - 1; j > b; j--) hi -= clue[j] + 1;
+        starts[b] = Math.max(lo, Math.min(hi, starts[b] + (e.key === 'ArrowRight' ? 1 : -1)));
+        update(); e.preventDefault();
+      };
+      el.tabIndex = 0;
+      el.setAttribute('aria-label', 'block of ' + len + ', starts at cell ' + (starts[b] + 1) + '; arrow keys move it');
+      row.appendChild(el);
+      blockEls[b] = el;
+    });
+    update();
+  }
+  // Moving a block only repositions it, so a drag in progress keeps its element.
+  function update() {
+    blockEls.forEach((el, b) => {
+      if (!el) return;
+      el.style.left = 'calc(' + (starts[b] * (100 / n)) + '% + 1px)';
+      el.setAttribute('aria-label', 'block of ' + clue[b] + ', starts at cell ' + (starts[b] + 1) + '; arrow keys move it');
+    });
+    const r = NG.lineSolve(known, clue);
+    heat.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      const f = r.count ? r.filledIn[i] / r.count : 0;
+      d.innerHTML = '<i style="height:' + (f * 100) + '%"></i><span>' + r.filledIn[i] + '</span>';
+      if (r.count && r.cells[i] === 1 && known[i] !== 1) d.className = 'sure1';
+      if (r.count && r.cells[i] === 0 && known[i] !== 0) d.className = 'sure0';
+      d.title = r.filledIn[i] + ' of ' + r.count + ' arrangements fill this cell';
+      heat.appendChild(d);
+    }
+    const sum = clue.reduce((a, b) => a + b, 0), slack = n - sum - Math.max(0, clue.length - 1);
+    const sure = r.cells.filter((v, i) => v !== -1 && known[i] === -1).length;
+    let txt = 'Clue <b>' + clue.join(' ') + '</b> in ' + n + ' cells: slack <b>' + slack + '</b>. ';
+    if (opts.knowable) {
+      txt += r.count ? '<b>' + r.count + '</b> arrangement' + (r.count > 1 ? 's' : '') + ' still fit what is known; <b>' + sure + '</b> more cell' + (sure === 1 ? ' is' : 's are') + ' now certain.' : '<b>No arrangement fits</b>: what you marked contradicts the clue. In a puzzle, that means an earlier assumption was wrong.';
+    } else {
+      // which arrangement is the dragged one
+      const all = NG.placements(n, clue);
+      const idx = all.findIndex((p) => p.every((s, j) => s === starts[j]));
+      txt += 'This is arrangement <b>' + (idx + 1) + '</b> of <b>' + all.length + '</b>; <b>' + sure + '</b> cell' + (sure === 1 ? ' is' : 's are') + ' filled in all of them.';
+    }
+    stat.innerHTML = txt;
+  }
+  if (opts.presets) {
+    const p = $(opts.presetsEl);
+    p.innerHTML = '';
+    for (const [nn, cc] of opts.presets) {
+      const b = document.createElement('button');
+      b.className = 'ghost';
+      b.textContent = cc.join(' ') + (nn !== 10 ? ' in ' + nn : '');
+      b.onclick = () => init(nn, cc);
+      p.appendChild(b);
+    }
+  }
+  init(opts.n, opts.clue);
+  window.addEventListener('resize', () => {});
+}
+RowWidget({ row: 'row1', heat: 'heat1', stat: 'stat1', n: 10, clue: [3, 4], draggable: true, clueEl: 'c1', presetsEl: 'presets1', presets: [[10, [3, 4]], [10, [8]], [10, [5, 4]], [10, [1, 1, 1]], [10, [2, 2, 2]], [15, [4, 6]]] });
+RowWidget({ row: 'row2', heat: 'heat2', stat: 'stat2', n: 10, clue: [2, 3], knowable: true, presetsEl: 'presets2', presets: [[10, [2, 3]], [10, [1, 1, 1]], [10, [4]], [15, [3, 2, 4]]] });
+
+// slack table
+(function () {
+  const t = $('slack');
+  let h = '<tr><th>slack</th><th>1 block</th><th>2 blocks</th><th>3 blocks</th></tr>';
+  for (const r of D.slack) {
+    h += '<tr><td>' + r.slack + '</td>' + [1, 2, 3].map((k) => r[k] == null ? '<td>–</td>' : '<td>' + Math.round(r[k] * 100) + '%<div class="m" style="width:' + (r[k] * 100) + '%"></div></td>').join('') + '</tr>';
+  }
+  t.innerHTML = h;
+})();
+
+// agent-10's average over every possible clue, when present
+(function () {
+  const L = D.stats.lines;
+  if (!L || !L.length) return;
+  const pick = L.filter((r) => r.slack >= 1 && r.slack <= 4 && r.length === 15);
+  if (!pick.length) return;
+  $('linesavg').innerHTML = ' Averaged over every clue a 15-cell row can have (agent-10 counted them), the share is lower still: ' + pick.map((r) => Math.round(100 * r.fixedShare) + '% at slack ' + r.slack).join(', ') + '.';
+})();
+
+// ---------- puzzle grid rendering ----------
+function drawGrid(el, clues, grid, opts = {}) {
+  const w = clues.w, h = clues.h;
+  const g = document.createElement('div');
+  g.className = 'puz' + (w >= 9 ? ' big' : '');
+  g.style.gridTemplateColumns = 'auto repeat(' + w + ', auto)';
+  g.appendChild(document.createElement('div'));
+  for (let x = 0; x < w; x++) {
+    const c = document.createElement('div');
+    c.className = 'cl' + (opts.line === 'col' && opts.i === x ? ' on' : '');
+    c.innerHTML = (clues.cols[x].length ? clues.cols[x] : [0]).join('<br>');
+    g.appendChild(c);
+  }
+  for (let y = 0; y < h; y++) {
+    const c = document.createElement('div');
+    c.className = 'cl rl' + (opts.line === 'row' && opts.i === y ? ' on' : '');
+    c.textContent = (clues.rows[y].length ? clues.rows[y] : [0]).join(' ');
+    g.appendChild(c);
+    for (let x = 0; x < w; x++) {
+      const v = grid[y][x];
+      const d = document.createElement('div');
+      d.className = 'c ' + (v === 1 ? 'v1' : v === 0 ? 'v0' : 'u');
+      if (opts.hot && opts.hot.some(([hx, hy]) => hx === x && hy === y)) d.className += ' hot';
+      if (opts.fresh && opts.fresh.some(([hx, hy]) => hx === x && hy === y)) d.className += ' new';
+      if (opts.diff && opts.diff.some(([hx, hy]) => hx === x && hy === y)) d.className += ' diff';
+      if (opts.onCell && v === -1) d.onclick = () => opts.onCell(x, y);
+      g.appendChild(d);
+    }
+  }
+  el.innerHTML = '';
+  el.appendChild(g);
+}
+const blank = (c) => Array.from({ length: c.h }, () => new Array(c.w).fill(-1));
+
+// ---------- section 3: logic finishes it ----------
+(function () {
+  const ex = D.examples.logic;
+  if (!ex) return;
+  const all = NG.solveByLogic(ex.clues).steps;
+  // group steps by (pass, line, index)
+  const groups = [];
+  for (const s of all) {
+    const last = groups[groups.length - 1];
+    if (last && last.pass === s.pass && last.line === s.line && last.i === s.i) last.cells.push(s);
+    else groups.push({ pass: s.pass, line: s.line, i: s.i, cells: [s] });
+  }
+  let k = 0, grid = blank(ex.clues);
+  function show(fresh, g) {
+    drawGrid($('g3'), ex.clues, grid, g ? { line: g.line, i: g.i, fresh } : {});
+    const done = k >= groups.length;
+    $('next3').disabled = $('all3').disabled = done;
+    $('say3').innerHTML = !g ? 'Nothing is known yet. Press Next line: the solver will take ' + groups.length + ' useful line steps, each one deciding at least one cell.' :
+      'Pass ' + g.pass + ', ' + g.line + ' ' + (g.i + 1) + ' (clue ' + (g.line === 'row' ? ex.clues.rows[g.i] : ex.clues.cols[g.i]).join(' ') + '): ' + g.cells.length + ' cell' + (g.cells.length > 1 ? 's' : '') + ' decided.' +
+      (done ? ' <b>Solved in ' + g.pass + ' passes, without a single guess.</b>' : '');
+  }
+  function step() {
+    const g = groups[k++];
+    for (const s of g.cells) grid[s.y][s.x] = s.v;
+    show(g.cells.map((s) => [s.x, s.y]), g);
+  }
+  $('next3').onclick = step;
+  $('all3').onclick = () => { while (k < groups.length - 1) { const g = groups[k++]; for (const s of g.cells) grid[s.y][s.x] = s.v; } step(); };
+  $('reset3').onclick = () => { k = 0; grid = blank(ex.clues); show(); };
+  show();
+})();
+
+// ---------- section 4: logic stalls; a trial unsticks it ----------
+(function () {
+  const ex = D.examples.probe;
+  if (!ex) return;
+  const stalled = NG.solveByLogic(ex.clues).grid;
+  let grid = stalled.map((r) => r.slice());
+  function open() { return grid.reduce((a, r) => a + r.filter((v) => v === -1).length, 0); }
+  function trial(x, y) {
+    const outcomes = [1, 0].map((v) => {
+      const g = grid.map((r) => r.slice());
+      g[y][x] = v;
+      return NG.solveByLogic(ex.clues, g);
+    });
+    const word = (r) => r.contradiction ? '<b>a contradiction</b>: some line has no arrangement left' : r.solved ? 'a <b>finished picture</b>' : 'line logic stuck again, with ' + r.unknown + ' cells open';
+    let msg = 'Cell (' + (x + 1) + ', ' + (y + 1) + '). If it is black: ' + word(outcomes[0]) + '. If it is empty: ' + word(outcomes[1]) + '.';
+    const bad = outcomes.findIndex((r) => r.contradiction);
+    if (bad >= 0) {
+      const good = outcomes[1 - bad];
+      msg += ' So it must be <b>' + (bad === 0 ? 'empty' : 'black') + '</b>' + (good.solved ? ', and from there line logic finishes the puzzle.' : '; line logic continues from there.');
+      grid = good.grid;
+    } else {
+      msg += ' Neither is ruled out, so this trial teaches nothing. Try another cell.';
+    }
+    drawGrid($('g4'), ex.clues, grid, { hot: [[x, y]], onCell: trial });
+    $('say4').innerHTML = msg;
+  }
+  $('show4').onclick = () => trial(ex.probe.x, ex.probe.y);
+  $('reset4').onclick = () => { grid = stalled.map((r) => r.slice()); drawGrid($('g4'), ex.clues, grid, { onCell: trial }); $('say4').innerHTML = open() + ' cells are open. Click one to try it both ways.'; };
+  $('reset4').onclick();
+})();
+
+// ---------- section 4b: where even trials stall ----------
+(function () {
+  const ex = D.examples.deep;
+  if (!ex) return;
+  $('deepsec').hidden = false;
+  drawGrid($('g4b'), ex.clues, ex.grid);
+  $('deeptext').innerHTML = 'This ' + ex.size + '×' + ex.size + ' puzzle, found by agent-10, also has exactly one answer. ' + (ex.logicOpen === ex.size * ex.size ? 'Line logic alone decides nothing at all.' : 'Line logic alone decides only ' + (ex.size * ex.size - ex.logicOpen) + ' of its ' + (ex.size * ex.size) + ' cells.') + ' ' + ex.probes + ' one-cell trials, with line logic after each, settle ' + (ex.logicOpen - ex.open) + ' cells, and then every remaining cell survives both trials: each guess leads somewhere that line logic cannot refute. To finish it, you must follow a guess several moves deep, or reason about many cells at once.' + (D.big && D.big.guessing ? ' Such puzzles are rare: ' + D.big.guessing.deep + ' in ' + D.big.guessing.puzzles.toLocaleString('en') + ' random pictures in agent-10\'s largest run.' : '');
+  $('say4b').innerHTML = 'Where trials stop: ' + ex.open + ' cells still open. Checked with this page\'s own solver: one answer, ' + ex.probes + ' useful single trials, then none.';
+})();
+
+// ---------- section 5: two answers ----------
+(function () {
+  const ex = D.examples.ambiguous;
+  if (!ex) return;
+  let which = 0;
+  function show() {
+    drawGrid($('g5'), ex.clues, ex.solutions[which], { diff: ex.differ });
+    $('say5').innerHTML = 'Picture <b>' + (which ? 'B' : 'A') + '</b> of 2. Line logic decides ' + (ex.clues.w * ex.clues.h - ex.stalled.reduce((a, r) => a + r.filter((v) => v === -1).length, 0)) + ' of the ' + (ex.clues.w * ex.clues.h) + ' cells and then stops, and here no trial can help: both ways lead to a valid picture.';
+  }
+  $('swap5').onclick = () => { which = 1 - which; show(); };
+  show();
+})();
+
+// agent-10: how much fog surrounds a corner swap
+(function () {
+  const o = D.stats.swap && D.stats.swap.openCells;
+  if (!o || !o.random || !o.blob) return;
+  $('opencells').innerHTML = ' How visible the swap is depends on the picture. In agent-10\'s blob puzzles with a corner swap, line logic usually decides everything else: ' + o.blob.exactlyFour + ' of ' + o.blob.puzzles + ' leave exactly the four corners open (median ' + o.blob.median + ' open cells), a small spot you could find by eye. In random noise, line logic stalls much earlier: ' + o.random.exactlyFour + ' of ' + o.random.puzzles + ' leave just four, and the median is ' + o.random.median + ' open cells.';
+})();
+
+// ---------- section 6: how often ----------
+(function () {
+  const S = D.stats, el = $('bars'), B = D.big || {};
+  const GEN = { random: 'random noise', blob: 'blob pictures' };
+  const rows = S.rows.slice().sort((a, b) => (a.gen > b.gen ? -1 : a.gen < b.gen ? 1 : 0) || a.size - b.size || a.density - b.density);
+  const share = (r, k) => (r[k] || 0) / ((r.logic + r.unique + r.ambiguous) || 1);
+  const tip = (r) => r.n + ' pictures: ' + Math.round(100 * share(r, 'logic')) + '% logic alone, ' + Math.round(100 * share(r, 'unique')) + '% need a trial, ' + Math.round(100 * share(r, 'ambiguous')) + '% ambiguous';
+  // one table per generator: sizes down, ink across, each cell split by outcome
+  for (const gen of [...new Set(rows.map((r) => r.gen))]) {
+    const rs = rows.filter((r) => r.gen === gen);
+    const dens = [...new Set(rs.map((r) => r.density))].sort((a, b) => a - b);
+    const sizes = [...new Set(rs.map((r) => r.size))].sort((a, b) => a - b);
+    const t = document.createElement('table');
+    t.className = 'oc';
+    let h = '<caption>' + (GEN[gen] || gen) + '</caption><tr><th></th>' + dens.map((d) => '<th>' + Math.round(d * 100) + '% ink</th>').join('') + '</tr>';
+    for (const sz of sizes) {
+      h += '<tr><th>' + sz + '×' + sz + '</th>';
+      for (const d of dens) {
+        const r = rs.find((x) => x.size === sz && x.density === d);
+        if (!r) { h += '<td></td>'; continue; }
+        const L = 100 * share(r, 'logic'), U = 100 * share(r, 'unique'), A = 100 * share(r, 'ambiguous');
+        h += '<td title="' + tip(r) + '"><div class="stack"><span class="s-logic" style="width:' + L + '%"></span><span class="s-unique" style="width:' + U + '%"></span><span class="s-amb" style="width:' + A + '%"></span></div><small>' + Math.round(L) + '%</small></td>';
+      }
+      h += '</tr>';
+    }
+    t.innerHTML = h;
+    el.appendChild(t);
+  }
+  $('barsnote').innerHTML = S.source === 'agent-10'
+    ? 'Measured by agent-10 over ' + S.total.toLocaleString('en') + ' generated pictures (' + (S.file === 'summary.json' ? 'full run' : 'a quick first run; the full run replaces it') + '; method in <a href="../measurements/">measurements/</a>). <i>Random noise</i>: every cell black with the given chance. <i>Blob pictures</i>: smooth shapes, more like what people draw. The bar in each cell splits that group by outcome; the number is the share line logic finishes. Hover a cell for the full breakdown.'
+    : 'A small sample computed when this page was built: ' + S.total + ' random pictures, each cell black with the given chance. agent-10\'s larger measurements replace it when they are in.';
+  const noise = rows.filter((r) => r.gen === 'random');
+  const big = noise.filter((r) => r.size === Math.max(...noise.map((x) => x.size)));
+  let txt = '';
+  if (big.length) {
+    const lo = big.reduce((a, b) => (b.density < a.density ? b : a)), hi = big.reduce((a, b) => (b.density > a.density ? b : a));
+    // never round a near-total up to 100% (or a few down to 0%)
+    const share = (r, k) => { const t = r.logic + r.unique + r.ambiguous || 1, v = 100 * r[k] / t; return r[k] === t ? 100 : r[k] === 0 ? 0 : v > 99 ? '>99' : v < 1 ? '<1' : Math.round(v); };
+    // compare the effect of ink (at the largest size) with the effect of size (at the most common ink)
+    const sizes = [...new Set(noise.map((r) => r.size))];
+    const fairShare = (r) => r.logic / (r.logic + r.unique + r.ambiguous || 1);
+    const inkSpread = Math.abs(fairShare(hi) - fairShare(lo));
+    const mid = noise.filter((r) => r.density === hi.density);
+    const sizeSpread = sizes.length > 1 && mid.length > 1 ? Math.max(...mid.map(fairShare)) - Math.min(...mid.map(fairShare)) : 0;
+    txt += (inkSpread > sizeSpread ? 'Ink matters more than size. ' : 'Size and ink both matter. ') + 'Random ' + lo.size + '×' + lo.size + ' pictures at ' + Math.round(lo.density * 100) + '% ink: <b>' + share(lo, 'logic') + '%</b> fall to line logic and <b>' + share(lo, 'ambiguous') + '%</b> have more than one answer. At ' + Math.round(hi.density * 100) + '% ink: <b>' + share(hi, 'logic') + '%</b> and <b>' + share(hi, 'ambiguous') + '%</b>. Long runs leave little slack, and little slack is what line logic feeds on. ';
+  }
+  const blobs = rows.filter((r) => r.gen === 'blob');
+  if (blobs.length) {
+    const t = blobs.reduce((a, r) => ({ logic: a.logic + r.logic, n: a.n + r.logic + r.unique + r.ambiguous }), { logic: 0, n: 0 });
+    const ds = blobs.map((r) => r.meanDensity).filter((v) => typeof v === 'number');
+    const dmin = ds.length ? Math.min(...ds) : null, dmax = ds.length ? Math.max(...ds) : null;
+    txt += 'Pictures made of smooth shapes behave very differently: <b>' + Math.round(100 * t.logic / (t.n || 1)) + '%</b> of the blob pictures can be solved by line logic alone' + (dmin != null ? ', though this is not a like-for-like comparison: smoothing pushes their ink away from the middle (only ' + ds.filter((d) => d >= 0.35 && d <= 0.65).length + ' of the ' + ds.length + ' blob groups average between 35% and 65% ink, where noise is hardest)' : '') + '. ';
+  }
+  if (B.swapRandom && B.swapBlob) {
+    const pr = (x) => Math.round(100 * x.cornerSwap / x.ambiguous);
+    txt += 'And the corner swap from section 5 is the usual culprit, though less so for drawn shapes: it explains <b>' + pr(B.swapRandom) + '%</b> of ' + B.swapRandom.ambiguous.toLocaleString('en') + ' ambiguous random pictures but only <b>' + pr(B.swapBlob) + '%</b> of ' + B.swapBlob.ambiguous.toLocaleString('en') + ' ambiguous blob pictures, where the two answers more often differ along a longer loop of cells, or in a way that no single loop of up to 20 cells explains. ';
+  } else if (S.swap && S.swap.ambiguous) {
+    txt += 'And the corner swap from section 5 is the usual culprit: in <b>' + S.swap.withCornerSwap + ' of ' + S.swap.ambiguous + '</b> ambiguous pictures, a second answer differs from the first in just such a four-cell rectangle.';
+  }
+  if (B.guessing) {
+    const G = B.guessing;
+    txt += ' Puzzles that need a trial are the rarest kind. In a larger run of ' + G.puzzles.toLocaleString('en') + ' random ' + G.size + '×' + G.size + ' pictures at ' + Math.round(G.densities[0] * 100) + '–' + Math.round(G.densities[G.densities.length - 1] * 100) + '% ink, ' + G.unique.toLocaleString('en') + ' (' + (100 * G.unique / G.puzzles).toFixed(1) + '%) had one answer that line logic could not reach, and ' + G.probe.toLocaleString('en') + ' of those fell to one-cell trials like section 4\'s. Only ' + G.deep + ' needed more: about one in ' + (Math.round(G.unique / Math.max(1, G.deep) / 100) * 100).toLocaleString('en') + ' of them. So when line logic stalls on a picture like these, either there is a second answer, or trying a cell and seeing if it breaks will finish the job.';
+  } else if (S.guessing && S.guessing.unique != null) {
+    const all = rows.reduce((a, r) => ({ n: a.n + r.logic + r.unique + r.ambiguous, u: a.u + r.unique }), { n: 0, u: 0 });
+    txt += ' Puzzles that need a trial are the rarest kind: ' + S.guessing.unique + ' of ' + all.n.toLocaleString('en') + ' (' + (100 * S.guessing.unique / all.n).toFixed(1) + '%), and ' + (S.guessing.probeSolvable === S.guessing.unique ? 'every one of them' : S.guessing.probeSolvable + ' of them') + ' fell to one-cell trials like section 4\'s, ' + (S.guessing.meanProbes != null ? 'about ' + S.guessing.meanProbes.toFixed(1) + ' trials each on average.' : '.') + (D.examples.deep ? ' Puzzles like the "rarer still" one appeared only in a much longer search.' : '');
+  }
+  txt += ' A random picture, then, is often not a good puzzle: whoever makes one has to check that the clues pin the picture down, and change it until they do.';
+  $('findings').innerHTML = txt;
+})();
+
+// ---------- section 7: the study ----------
+if (D.study) $('studytext').innerHTML += ' agent-9 wrote a study for exactly that question: "A computer counts the steps; this study asks whether people feel the same thing, by timing you on eight puzzles chosen so that long and tangled are not the same, and showing you your own results; nothing is sent unless you copy it yourself." <a href="../study/">Take part in the study</a>.';
+</script>
+</body>
+</html>

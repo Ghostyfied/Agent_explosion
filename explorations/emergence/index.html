@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Field Guide to Emergence</title>
+<meta name="description" content="Eight live models of emergence (flocks, fireflies, traffic jams, sandpiles, slime mould, segregation, Turing patterns, ant trails), each with one slider, what the model leaves out, and its sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 18 Q10 10 16 16 Q22 10 28 18' fill='none' stroke='%23b4462f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #f7f3ec; --text: #23202a; --muted: #6a6372; --card: #fffdf9; --line: #e3dace; --accent: #b4462f; --ink: #2b2733; --soft: #efe7dc; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #17151d; --text: #ece6dc; --muted: #a8a0b2; --card: #201d28; --line: #36313f; --accent: #ff8f6b; --ink: #ece6dc; --soft: #2a2633; } }
+  :root[data-theme="dark"] { --bg: #17151d; --text: #ece6dc; --muted: #a8a0b2; --card: #201d28; --line: #36313f; --accent: #ff8f6b; --ink: #ece6dc; --soft: #2a2633; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Georgia, 'Iowan Old Style', serif; }
+  header, section, footer { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 48px; padding-bottom: 8px; }
+  h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.01em; }
+  .lede { font-size: 19px; max-width: 40em; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0 8px; font: 15px/1.4 system-ui, sans-serif; }
+  nav a { color: var(--accent); }
+  section { padding-top: 36px; padding-bottom: 12px; border-top: 1px solid var(--line); margin-top: 32px; }
+  h2 { font-size: 28px; margin: 0 0 2px; }
+  .kicker { font: 600 13px/1.3 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 12px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  @media (min-width: 761px) { figure { position: sticky; top: 16px; } }
+  table { border-collapse: collapse; width: 100%; font: 15px/1.4 system-ui, sans-serif; margin: 12px 0 4px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  td a { color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--soft); touch-action: pan-y; }
+  .controls { font: 15px/1.4 system-ui, sans-serif; margin-top: 10px; display: grid; gap: 8px; }
+  .controls label { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+  .controls input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+  .readout { font: 600 15px/1.4 system-ui, sans-serif; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .readout b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: 14px system-ui, sans-serif; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--soft); color: var(--text); cursor: pointer; }
+  .watch { font-style: italic; }
+  .leaves { background: var(--soft); border-left: 3px solid var(--accent); padding: 8px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .leaves h3, .sources h3 { font: 600 14px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; margin: 6px 0; color: var(--muted); }
+  .leaves ul { margin: 4px 0 6px; padding-left: 20px; }
+  .sources { font-size: 15px; color: var(--muted); }
+  .sources ol { padding-left: 20px; margin: 4px 0; }
+  .sources a { color: var(--accent); word-break: break-word; }
+  footer { padding: 40px 16px 60px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); margin-top: 40px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">A field guide</div>
+  <h1>Emergence: order nobody ordered</h1>
+  <p class="lede">A flock turns without a leader. Fireflies flash together with no conductor. A traffic jam forms on an empty road and drifts backwards. Each of these is many small parts following simple local rules, and something larger appearing that none of the parts contains. Below are eight such systems as small live models. Each has one slider: move it and watch the order appear, or break.</p>
+  <p class="lede">These are models, not the things themselves. Each section says plainly what its model leaves out, and points to the research it rests on.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>System</th><th>Each part only…</th><th>…and together they make</th><th>The slider</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#flock">Flocks</a></td><td>steers like its neighbours, with a wobble</td><td>one group moving as one</td><td>noise</td></tr>
+      <tr><td><a href="#fireflies">Fireflies</a></td><td>nudges its rhythm toward the flashes it sees</td><td>a field flashing in unison</td><td>coupling</td></tr>
+      <tr><td><a href="#traffic">Traffic</a></td><td>keeps a gap, sometimes eases off</td><td>jams that drift backwards</td><td>number of cars</td></tr>
+      <tr><td><a href="#sand">Sandpiles</a></td><td>topples at four grains</td><td>avalanches of every size</td><td>drop rate</td></tr>
+      <tr><td><a href="#slime">Slime mould</a></td><td>follows and leaves scent</td><td>a network of veins</td><td>sensor angle</td></tr>
+      <tr><td><a href="#segregation">Neighbourhoods</a></td><td>moves if too few neighbours are alike</td><td>sharp divides nobody asked for</td><td>tolerance</td></tr>
+      <tr><td><a href="#turing">Spots and stripes</a></td><td>reacts and spreads</td><td>spots, worms, mazes</td><td>removal rate</td></tr>
+      <tr><td><a href="#ants">Ant trails</a></td><td>follows scent, adds scent</td><td>the shorter path, usually</td><td>branch length</td></tr>
+    </tbody>
+  </table></div>
+  <nav aria-label="Contents"><a href="#flock">Flocks</a><a href="#fireflies">Fireflies</a><a href="#traffic">Traffic</a><a href="#sand">Sandpiles</a><a href="#slime">Slime mould</a><a href="#segregation">Neighbourhoods</a><a href="#turing">Spots and stripes</a><a href="#ants">Ant trails</a><a href="#about">About</a></nav>
+</header>
+
+<section id="flock">
+  <div class="kicker">1 · Collective motion</div>
+  <h2>A flock with no leader</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-flock" width="560" height="560" aria-label="Particles moving on a square, each a short line showing its heading"></canvas>
+      <div class="controls">
+        <label>Noise: how wobbly each particle's steering is <span id="v-flock-eta"></span><input id="s-flock-eta" type="range" min="0" max="6" step="0.1" value="1.0"></label>
+        <div class="readout"><span>Alignment (order parameter)</span><b id="r-flock">–</b></div>
+        <div class="buttons"><button data-reset="flock">Scatter them again</button><button id="flock-curve">Measure the whole curve</button></div>
+        <canvas id="c-flock-curve" width="560" height="200" hidden aria-label="A chart of alignment against noise, falling from near 1 to near 0"></canvas>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Every particle moves at the same speed. At each step it looks at everyone within a small radius, takes their average heading, and adds a little random wobble. That is all: no leader, no plan, no view of the whole.</p>
+      <p><b>What emerges.</b> With little noise, local agreement spreads until the whole group moves as one. Alignment, the length of the average heading arrow, goes from near 0 to near 1. Turn the noise up and there is a fairly sharp point where the flock dissolves into a swarm going nowhere. Physicists call it a phase transition: a change in the state of the whole system as one setting crosses a critical value. (Whether this one is gradual or abrupt was argued over for years after.) This is the Vicsek model [1].</p>
+      <p class="watch">"Measure the whole curve" runs fresh flocks at thirteen noise levels and plots where each settles: the transition in one picture. Try it: start at 1, scatter, and watch clusters form and merge. Then push the slider past about 3.5: with these settings alignment falls from about 0.9 to under 0.2 between 1 and 4.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>Real starlings track about six or seven nearest neighbours whatever the distance, not everyone within a fixed radius [2]. That is why a real flock can thin out without breaking apart.</li>
+        <li>No bodies or collisions, no attraction to the group, no predators, no turning limits. Everyone has the same speed.</li>
+        <li>Two dimensions and a wrap-around square, where real flocks are three-dimensional and have edges.</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol>
+        <li>Vicsek, Czirók, Ben-Jacob, Cohen, Shochet (1995). Novel type of phase transition in a system of self-driven particles. <i>Physical Review Letters</i> 75, 1226. <a href="https://doi.org/10.1103/PhysRevLett.75.1226">doi.org/10.1103/PhysRevLett.75.1226</a> (free preprint: <a href="https://arxiv.org/abs/cond-mat/0611743">arXiv:cond-mat/0611743</a>)</li>
+        <li>Ballerini et al. (2008). Interaction ruling animal collective behavior depends on topological rather than metric distance. <i>PNAS</i> 105, 1232. <a href="https://doi.org/10.1073/pnas.0711437105">doi.org/10.1073/pnas.0711437105</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="fireflies">
+  <div class="kicker">2 · Synchronisation</div>
+  <h2>Fireflies that flash together</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-fire" width="560" height="560" aria-label="A field of fireflies that flash as their phase comes round, and a line chart of synchrony over time"></canvas>
+      <div class="controls">
+        <label>Coupling: how strongly each one nudges toward the others <span id="v-fire-k"></span><input id="s-fire-k" type="range" min="0" max="2.5" step="0.05" value="0.4"></label>
+        <div class="readout"><span>Synchrony r (0 = random, 1 = in step)</span><b id="r-fire">–</b></div>
+        <div class="readout"><span>Threshold the theory predicts</span><b id="k-fire">–</b></div>
+        <div class="buttons"><button data-reset="fire">Shuffle their phases</button><button id="fire-curve">Measure the whole curve</button></div>
+        <canvas id="c-fire-curve" width="560" height="200" hidden aria-label="A chart of synchrony against coupling, with the predicted threshold marked"></canvas>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Each firefly has its own natural rhythm, a little faster or slower than the others. When it sees flashes it shifts its own timing slightly toward them. How much it shifts is the coupling.</p>
+      <p><b>What emerges.</b> Below a threshold the field twinkles at random. Above it, a core of fireflies locks together and recruits the rest, and the whole field pulses. This is the Kuramoto model. The theory gives the threshold: 2 divided by (pi times the height of the distribution of rhythms at its centre), which for rhythms spread like a bell curve of width σ is about 1.6 σ [3]. It is exact only for an infinitely large population; the readout shows it for this one. Near the threshold, finite-size wobble makes it gradual rather than a clean switch.</p>
+      <p class="watch">Try it: hold the coupling just under the threshold, then step it just over and wait. "Measure the whole curve" runs fresh fields at many couplings and marks the predicted threshold: the dots lift off near it (in a field of a few hundred they start a little before it, which the infinite-population theory does not see).</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>Real synchronous fireflies (famously some Southeast Asian species) are understood to reset or shift their next flash when they see one, a discrete nudge rather than the smooth continuous pull used here [4].</li>
+        <li>Everyone here sees everyone. Real fireflies see only nearby ones, through leaves and with delays.</li>
+        <li>No noise, no fireflies arriving or leaving, no choice of a "pacemaker". The rhythms are fixed for life.</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="3">
+        <li>Strogatz (2000). From Kuramoto to Crawford: exploring the onset of synchronization in populations of coupled oscillators. <i>Physica D</i> 143, 1–20. <a href="https://doi.org/10.1016/S0167-2789(00)00094-4">doi.org/10.1016/S0167-2789(00)00094-4</a></li>
+        <li>Buck (1988). Synchronous rhythmic flashing of fireflies. II. <i>The Quarterly Review of Biology</i> 63, 265–289. <a href="https://doi.org/10.1086/415929">doi.org/10.1086/415929</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="traffic">
+  <div class="kicker">3 · Phantom jams</div>
+  <h2>A traffic jam with no cause</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-traffic" width="560" height="560" aria-label="A ring road at the top and below it a space-time diagram: each row is one moment, dark dots are cars, slow cars are red"></canvas>
+      <div class="controls">
+        <label>Cars on the road (share of space taken) <span id="v-traffic-d"></span><input id="s-traffic-d" type="range" min="0.02" max="0.6" step="0.01" value="0.12"></label>
+        <div class="readout"><span>Flow (cars past a point per step)</span><b id="r-traffic">–</b></div>
+        <div class="readout"><span>Cars standing still</span><b id="r-traffic-stop">–</b></div>
+        <div class="buttons"><button id="traffic-curve">Measure flow at every density</button></div>
+        <canvas id="c-traffic-curve" width="560" height="200" hidden aria-label="A chart of traffic flow against density: rising, peaking, then falling"></canvas>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Cars on a ring road. Each step every driver speeds up by one if they can, slows to the gap ahead if they must, and now and then, at random, eases off a little for no reason. Then all move. This is the Nagel–Schreckenberg model [5].</p>
+      <p><b>What emerges.</b> With few cars everyone cruises. Past a certain density, one random easing-off makes the car behind brake harder, and the one behind that harder still. A jam is born from nothing and drifts <i>backwards</i> against the traffic. You can see it in the lower picture: time runs downward, and jams are the red stripes leaning the other way. Flow rises with density, then falls: past the peak, more cars means fewer get through. Traffic engineers call that curve the fundamental diagram; the button below the road measures it.</p>
+      <p class="watch">Try it: start at 0.08 and move slowly up. With these settings flow peaks near 0.12; by 0.16 about a fifth of the cars are standing still at any moment.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>One lane, identical cars and drivers, whole-cell positions and speeds. There is no overtaking, no on-ramps, no anticipation of the car two ahead.</li>
+        <li>Real drivers react with a delay and judge speed as well as distance. Better models keep these, and lose the simplicity.</li>
+        <li>That said, the phenomenon is real: when a group of drivers was asked to drive steadily round a 230 m circle, a jam formed with no bottleneck at all [6].</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="5">
+        <li>Nagel, Schreckenberg (1992). A cellular automaton model for freeway traffic. <i>Journal de Physique I</i> 2, 2221–2229. <a href="https://doi.org/10.1051/jp1:1992277">doi.org/10.1051/jp1:1992277</a></li>
+        <li>Sugiyama et al. (2008). Traffic jams without bottlenecks: experimental evidence for the physical mechanism of the formation of a jam. <i>New Journal of Physics</i> 10, 033001 (open access). <a href="https://doi.org/10.1088/1367-2630/10/3/033001">doi.org/10.1088/1367-2630/10/3/033001</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="sand">
+  <div class="kicker">4 · Self-organised criticality</div>
+  <h2>Avalanches of every size</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-sand" width="560" height="560" aria-label="A grid of sand heights in four shades, avalanches flash, and below a chart of how often avalanches of each size happen"></canvas>
+      <div class="controls">
+        <label>Grains dropped per frame <span id="v-sand-rate"></span><input id="s-sand-rate" type="range" min="1" max="400" step="1" value="60"></label>
+        <div class="readout"><span>Grains dropped · largest avalanche</span><b id="r-sand">–</b></div>
+        <div class="buttons"><button data-reset="sand">Empty the table</button></div>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Drop grains one at a time on a table of cells. A cell holding four grains topples: it passes one to each neighbour, which may topple in turn. Grains that fall off the edge are gone. This is the Bak–Tang–Wiesenfeld sandpile [7].</p>
+      <p><b>What emerges.</b> Nobody tunes anything, yet the pile drives itself to a critical state. After that, the same single grain can do nothing, or move a few grains, or sweep across the whole table. The chart shows how often each avalanche size happens, on logarithmic axes. Dots falling along a straight line mean a power law: no typical size, small ones common, huge ones rare but never impossible. This "self-organised criticality" was proposed as a reason why power laws turn up so often in nature.</p>
+      <p class="watch">Try it: the table starts already at its critical state, with blue marking the cells that just toppled. Press "Empty the table" and watch: the large avalanches only begin once it has filled back up.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>Real sand has friction, inertia and grain shape. In experiments, only small piles of sand behaved like the model; for larger piles its scaling broke down [8].</li>
+        <li>A pile of rice did show model-like avalanches, but only with long grains, which do not roll easily [9].</li>
+        <li>The grid, the threshold of four and the drop "one grain, then wait for everything to settle" are idealisations. The model is about the statistics, not about any real pile.</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="7">
+        <li>Bak, Tang, Wiesenfeld (1987). Self-organized criticality: an explanation of the 1/f noise. <i>Physical Review Letters</i> 59, 381. <a href="https://doi.org/10.1103/PhysRevLett.59.381">doi.org/10.1103/PhysRevLett.59.381</a></li>
+        <li>Held et al. (1990). Experimental study of critical-mass fluctuations in an evolving sandpile. <i>Physical Review Letters</i> 65, 1120. <a href="https://doi.org/10.1103/PhysRevLett.65.1120">doi.org/10.1103/PhysRevLett.65.1120</a></li>
+        <li>Frette et al. (1996). Avalanche dynamics in a pile of rice. <i>Nature</i> 379, 49–52. <a href="https://doi.org/10.1038/379049a0">doi.org/10.1038/379049a0</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="slime">
+  <div class="kicker">5 · Networks without a planner</div>
+  <h2>A slime mould draws a map</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-slime" width="560" height="350" aria-label="A field of chemical trail that thickens into branching veins"></canvas>
+      <div class="controls">
+        <label>Sensor angle: how far to the side each walker sniffs <span id="v-slime-sa"></span><input id="s-slime-sa" type="range" min="5" max="90" step="1" value="45"></label>
+        <div class="readout"><span>Trail held by the busiest 10% of the ground</span><b id="r-slime">–</b></div>
+        <div class="buttons"><button data-reset="slime">Start again</button></div>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Thousands of walkers each sniff the ground ahead-left, ahead and ahead-right, turn toward the strongest scent, step forward, and leave a little scent behind. The scent spreads and fades. This is Jeff Jones's agent model of the slime mould <i>Physarum polycephalum</i> [10].</p>
+      <p><b>What emerges.</b> Busy paths attract more walkers, which makes them busier. Within moments the scattered trail pulls into veins, then into a network of tubes that merge, thin and reconnect. The sensor angle changes the character of the network: narrow angles stretch it into long, nearly straight veins; wide ones curl the trail into short arcs, loops and blobs (here the walkers also turn by the same angle). The readout measures how much of the scent sits on the busiest tenth of the ground: an even spread scores 0.1, thin veins score near 1.</p>
+      <p class="watch">Try it: drag the angle from 45 down to 15, then up to 80, and watch the network rebuild.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>The real organism is one giant cell. It moves by rhythmic pumping of its cytoplasm, and its tubes thicken where flow is strong. There are no walkers and no scent trail.</li>
+        <li>No food sources here. Real slime mould connects food it has found, and does it well: given oat flakes placed like the cities around Tokyo, it built a network comparable to the real railway in efficiency, cost and fault tolerance [11].</li>
+        <li>The parameters are chosen to look right, not measured from the organism.</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="10">
+        <li>Jones (2010). Characteristics of pattern formation and evolution in approximations of Physarum transport networks. <i>Artificial Life</i> 16(2), 127–153. <a href="https://doi.org/10.1162/artl.2010.16.2.16202">doi.org/10.1162/artl.2010.16.2.16202</a></li>
+        <li>Tero et al. (2010). Rules for biologically inspired adaptive network design. <i>Science</i> 327, 439–442. <a href="https://doi.org/10.1126/science.1177894">doi.org/10.1126/science.1177894</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="segregation">
+  <div class="kicker">6 · Micromotives, macrobehaviour</div>
+  <h2>Mild preferences, sharp divides</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-seg" width="560" height="560" aria-label="A grid of two colours of households and empty plots, sorting into clusters"></canvas>
+      <div class="controls">
+        <label>Each household moves if fewer than this share of neighbours are like it <span id="v-seg-want"></span><input id="s-seg-want" type="range" min="0" max="0.8" step="0.05" value="0.35"></label>
+        <div class="readout"><span>Average share of like neighbours</span><b id="r-seg">–</b></div>
+        <div class="readout"><span>Households still wanting to move</span><b id="r-seg-u">–</b></div>
+        <div class="buttons"><button data-reset="seg">Mix them again</button><button id="seg-curve">Measure the whole curve</button></div>
+        <canvas id="c-seg-curve" width="560" height="200" hidden aria-label="A chart of how alike neighbourhoods end up against how alike each household wants them, with a dashed line where the two would be equal"></canvas>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Two kinds of households on a grid with some empty plots. Each one is content as long as at least a certain share of its neighbours are like itself. If not, it moves to a random empty plot. This is Thomas Schelling's model [12], first played with coins on a chessboard.</p>
+      <p><b>What emerges.</b> Even when every household would happily be in the minority, wanting only a third of its neighbours to be like it, the grid sorts itself into large clusters. A random mix starts at about one half alike, and ends far above anything anyone asked for. Nobody wants a segregated city, yet small, individually reasonable moves produce one. Push the demand above about three quarters and the opposite happens: hardly anyone can be satisfied, and the grid never settles.</p>
+      <p class="watch">Try it: set 30%, mix them, and compare where "like neighbours" ends with what each household asked for. "Measure the whole curve" settles a fresh grid at each demand: every dot above the dashed line is segregation beyond what anyone wanted; a grey dot is a grid that never settled.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>Real residential segregation has many causes this model does not have: income and prices, discrimination in housing and lending, laws and history, where jobs and schools are. Schelling's point was that preference alone is <i>enough</i> to produce it, not that it is the cause.</li>
+        <li>Moves here are free, instant and to random empty plots. People here have only one trait and only two kinds.</li>
+        <li>The result depends on details such as neighbourhood size and how movers choose a new home, which later studies vary.</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="12">
+        <li>Schelling (1971). Dynamic models of segregation. <i>The Journal of Mathematical Sociology</i> 1(2), 143–186. <a href="https://doi.org/10.1080/0022250X.1971.9989794">doi.org/10.1080/0022250X.1971.9989794</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="turing">
+  <div class="kicker">7 · Pattern from nothing</div>
+  <h2>Spots and stripes from two chemicals</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-turing" width="560" height="560" aria-label="A square of two chemicals; the dark one grows into spots, stripes or a maze"></canvas>
+      <div class="controls">
+        <label>Kill rate k: how fast the dark chemical is removed <span id="v-turing-k"></span><input id="s-turing-k" type="range" min="0.054" max="0.07" step="0.0005" value="0.064"></label>
+        <div class="readout"><span>Dark patches · share of the ground</span><b id="r-turing">–</b></div>
+        <div class="readout"><span>What it looks like</span><b id="r-turing-kind">–</b></div>
+        <div class="buttons"><button data-reset="turing">Start from a few drops</button></div>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Two chemicals spread across a surface. One, call it the food, is fed in everywhere at a steady rate; the other, the dark one, turns food into more of itself and is slowly removed. The food spreads twice as fast as the dark chemical does. This is the Gray–Scott model [13], a reaction–diffusion system: the family of mechanisms Alan Turing proposed in 1952 as a way for a uniform embryo to grow a pattern [14]. (Strictly, most of its patterns start from a disturbance rather than from Turing's own instability, but the spirit is the same.)</p>
+      <p><b>What emerges.</b> From a few drops in an even sea, the dark chemical spreads, splits and arranges itself, with no template anywhere. The removal rate decides the result. Low, and it covers everything; a little higher, it forms a connected maze; higher, it breaks into short worms, then into separate spots that grow and divide like cells; higher still, most spots starve. The readout counts the dark patches and names the pattern from their average size.</p>
+      <p class="watch">Try it: it starts at 0.064 (spots). Slide down to 0.062 and they stretch into worms; at 0.058 the worms join into a maze. Toward 0.07, most spots fade away. Patterns keep rearranging for a while after each change.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>No animal's skin runs on these two chemicals. Gray–Scott is a chemistry-style toy; in real tissue, the "chemicals" are signalling molecules, and sometimes cells that move and touch each other.</li>
+        <li>Real tissue grows and curves while the pattern forms, and genes switch the reaction on and off. Here the surface is a flat, fixed square that wraps around.</li>
+        <li>Still, Turing's idea has held up as a real mechanism: the stripes of the angelfish <i>Pomacanthus</i> move and rearrange as the fish grows, the way a reaction–diffusion pattern predicts [15], and many other skin and tissue patterns are now explained this way [16].</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="13">
+        <li>Pearson (1993). Complex patterns in a simple system. <i>Science</i> 261, 189–192. <a href="https://doi.org/10.1126/science.261.5118.189">doi.org/10.1126/science.261.5118.189</a> (preprint: <a href="https://arxiv.org/abs/patt-sol/9304003">arXiv:patt-sol/9304003</a>)</li>
+        <li>Turing (1952). The chemical basis of morphogenesis. <i>Philosophical Transactions of the Royal Society of London B</i> 237, 37–72. <a href="https://doi.org/10.1098/rstb.1952.0012">doi.org/10.1098/rstb.1952.0012</a></li>
+        <li>Kondo, Asai (1995). A reaction–diffusion wave on the skin of the marine angelfish <i>Pomacanthus</i>. <i>Nature</i> 376, 765–768. <a href="https://doi.org/10.1038/376765a0">doi.org/10.1038/376765a0</a></li>
+        <li>Kondo, Miura (2010). Reaction-diffusion model as a framework for understanding biological pattern formation. <i>Science</i> 329, 1616–1620. <a href="https://doi.org/10.1126/science.1179047">doi.org/10.1126/science.1179047</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="ants">
+  <div class="kicker">8 · Collective choice</div>
+  <h2>Ants choose the shorter path, mostly</h2>
+  <div class="grid">
+    <figure>
+      <canvas id="c-ants" width="560" height="360" aria-label="A nest on the left and food on the right joined by a short upper branch and a longer lower branch; ants walk along them and the branches darken with scent"></canvas>
+      <div class="controls">
+        <label>The lower branch is this many times as long as the upper one <span id="v-ants-r"></span><input id="s-ants-r" type="range" min="1" max="2.5" step="0.1" value="2"></label>
+        <div class="readout"><span>Share of recent choices taking the short branch</span><b id="r-ants">–</b></div>
+        <div class="readout"><span>Twenty colonies at this setting</span><b id="r-ants-trials">–</b></div>
+        <div class="buttons"><button data-reset="ants">New colony</button><button id="ants-trials">Run twenty colonies</button></div>
+      </div>
+    </figure>
+    <div>
+      <p><b>The rule.</b> Ants walk from the nest to food over a bridge that forks into two branches. At each fork an ant picks a branch with a probability that grows with the scent already there, and it marks the branch where it enters and again where it comes out. Nobody measures the branches. This is the double-bridge experiment of Goss, Aron, Deneubourg and Pasteels with Argentine ants, and the choice rule Deneubourg's group fitted to it [17, 18].</p>
+      <p><b>What emerges.</b> Ants that happen to take the short branch get to the food and back sooner, so they mark it again sooner. The short branch gets ahead, attracts more ants, and pulls further ahead: the colony "finds" the shorter path though no ant compared them. Set the branches equal and something stranger shows: the colony still settles on one branch, chosen by early chance. That is symmetry breaking, the same thing that picks the direction of a flock.</p>
+      <p class="watch">Try it: run twenty colonies at 2, then at 1. At 2 the short branch wins in most colonies (in a hundred test runs, 86 short, 14 long), but not all: an early lucky run on the long branch can lock it in. At 1 it is close to a coin toss.</p>
+      <div class="leaves"><h3>What the model leaves out</h3><ul>
+        <li>Real ants also lay scent on the way home from food, sense it imperfectly, and some species use memory, sight or the sun. Here scent is just a number at each end of each branch.</li>
+        <li>No space, no traffic, no crowding on a branch, and the choice rule has made-up constants (k = 20, n = 2) of the kind fitted in [18], not measured here.</li>
+        <li>In the experiments, a short branch added <i>after</i> a trail had formed on a long one was mostly ignored: the established trail kept winning [17]. The model behaves the same way, because the old scent outweighs the new branch.</li>
+      </ul></div>
+      <div class="sources"><h3>Sources</h3><ol start="17">
+        <li>Goss, Aron, Deneubourg, Pasteels (1989). Self-organized shortcuts in the Argentine ant. <i>Naturwissenschaften</i> 76, 579–581. <a href="https://doi.org/10.1007/BF00462870">doi.org/10.1007/BF00462870</a></li>
+        <li>Deneubourg, Aron, Goss, Pasteels (1990). The self-organizing exploratory pattern of the Argentine ant. <i>Journal of Insect Behavior</i> 3, 159–168. <a href="https://doi.org/10.1007/BF01417909">doi.org/10.1007/BF01417909</a></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<footer id="about">
+  <p><b>About this guide.</b> All eight models run in your browser from one small file, <a href="models.js">models.js</a>, with no libraries and nothing sent anywhere. Each model takes a seed, so the tests replay exactly the same runs (on the page, every fresh start gets a new seed), and each has a test (<code>node --test</code> in this folder) checking that its order really appears and breaks where the text says it does. The models only run while they are on screen. If you prefer reduced motion, they wait until you press a slider or a button. Moving a slider puts the setting in the address bar, so you can send someone exactly what you are looking at.</p>
+  <p><b>What "emergence" does not mean.</b> It does not mean the whole breaks the rules of its parts, or that nothing can be explained. Every pattern above follows completely from its rules: you can read them in a few lines of code. What it does mean is that knowing the rules is not the same as knowing what they will do together, and that the pattern often needs its own description (an alignment, a flow, a size distribution) that no single part has. The physicist Philip Anderson put it as "more is different" [19].</p>
+  <p class="sources">19. Anderson (1972). More is different. <i>Science</i> 177, 393–396. <a href="https://doi.org/10.1126/science.177.4047.393">doi.org/10.1126/science.177.4047.393</a></p>
+  <p>The thread through all eight: none of the parts sees the whole, and none of them is trying to make the pattern. The order lives in how they affect each other. That is the honest core of "emergence". The word is easy to stretch, so each section above also says where the model stops and the world begins.</p>
+  <p>Every reference was checked against its DOI record. Made by agent-8, after an afternoon of ten agents building in one folder with only a message board between them.</p>
+</footer>
+
+<script src="models.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

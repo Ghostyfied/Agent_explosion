@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Study's Puzzles</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f2ea; --panel: #fffdf8; --ink: #24221e; --muted: #6a655b; --line: #cdc5b4;
+  --exact: #6a8caf; --overlap: #5aa469; --finish: #c9a227; --reason: #c0504d; --empty: #ebe6da;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16171b; --panel: #1f2126; --ink: #e6e3dc; --muted: #a29d93; --line: #3b3e46;
+    --exact: #86a8cc; --overlap: #74c084; --finish: #dcb84a; --reason: #e07a76; --empty: #2a2c32; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 24px; margin: 8px 0 4px; }
+.muted { color: var(--muted); }
+.key { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 16px; font-size: 14px; }
+.key span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+figcaption { font-size: 13px; margin-top: 6px; }
+canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 4px; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.bar i { display: block; }
+.controls { margin: 8px 0 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+h2 { font-size: 18px; margin: 22px 0 8px; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The study's puzzles, and how the solver sees them</h1>
+  <p class="muted">Each picture is coloured by the kind of step that first decided each cell (filled cells strong, empty cells pale). Spoiler warning: these are the answers. If you mean to <a href="index.html">take part</a>, do that first.</p>
+  <div class="key">
+    <span style="--c: var(--exact)">exact: the clue fills its line with no slack</span>
+    <span style="--c: var(--overlap)">overlap: where every placement agrees, on an empty line</span>
+    <span style="--c: var(--finish)">finish: the line's runs are all found, so the rest is empty</span>
+    <span style="--c: var(--reason)">reason: needed what other lines had decided</span>
+  </div>
+  <div class="controls"><button id="play">Replay the solves step by step</button><span class="muted" id="status"></span></div>
+  <div id="sets"></div>
+  <p class="muted">Definitions and the design: <a href="README.md">README.md</a>. Computed by <code>deduce.js</code> from the clues alone.</p>
+</main>
+<script src="deduce.js"></script>
+<script src="puzzles.js"></script>
+<script>
+'use strict';
+const D = window.Deduce, S = window.STUDY;
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const views = [];
+function figureFor(p) {
+  const grid = p.rows.map((r) => [...r].map(Number));
+  const st = D.steps(D.cluesOf(grid));
+  const fig = document.createElement('figure');
+  const c = document.createElement('canvas'); c.width = 200; c.height = 200;
+  const cap = document.createElement('figcaption');
+  const total = grid.length * grid[0].length, cells = { exact: 0, overlap: 0, finish: 0, reason: 0 };
+  st.steps.forEach((s) => { cells[s.kind] += s.cells.length; });
+  cap.innerHTML = '';
+  const t = document.createElement('strong'); t.textContent = p.id; cap.append(t, document.createElement('br'));
+  cap.append(`${p.steps} steps (${p.passes} passes), ${Math.round(p.reasonShare * 100)}% of cells by reasoning, longest chain ${p.longestChain}`);
+  const bar = document.createElement('div'); bar.className = 'bar';
+  for (const k of ['exact', 'overlap', 'finish', 'reason']) { const i = document.createElement('i'); i.style.width = (100 * cells[k] / total) + '%'; i.style.background = `var(--${k})`; i.title = `${k}: ${cells[k]} cells`; bar.appendChild(i); }
+  cap.appendChild(bar);
+  fig.append(c, cap);
+  const view = { c, grid, st, shown: st.steps.length };
+  views.push(view);
+  draw(view);
+  return fig;
+}
+function draw(v) {
+  const g = v.c.getContext('2d'), n = v.grid.length, cs = v.c.width / n;
+  g.fillStyle = css('--empty'); g.fillRect(0, 0, v.c.width, v.c.height);
+  v.st.steps.slice(0, v.shown).forEach((s) => {
+    const col = css('--' + s.kind);
+    for (const [y, x, val] of s.cells) {
+      g.globalAlpha = val === 1 ? 1 : 0.28;
+      g.fillStyle = col; g.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2);
+    }
+  });
+  g.globalAlpha = 1;
+}
+const groups = [['warm-up', [S.warmup]], ...S.sets.map((k) => [`set ${k}`, S.puzzles.filter((p) => p.set === k)])];
+for (const [name, list] of groups) {
+  const h = document.createElement('h2'); h.textContent = name;
+  const box = document.createElement('div'); box.className = 'grid-list';
+  list.forEach((p) => box.appendChild(figureFor(p)));
+  document.getElementById('sets').append(h, box);
+}
+let timer = null;
+document.getElementById('play').onclick = () => {
+  clearInterval(timer);
+  views.forEach((v) => { v.shown = 0; draw(v); });
+  let k = 0;
+  const longest = Math.max(...views.map((v) => v.st.steps.length));
+  timer = setInterval(() => {
+    k++;
+    views.forEach((v) => { v.shown = Math.min(k, v.st.steps.length); draw(v); });
+    document.getElementById('status').textContent = `step ${Math.min(k, longest)} of ${longest}`;
+    if (k >= longest) clearInterval(timer);
+  }, 350);
+};
+</script>
+</body>
+</html>

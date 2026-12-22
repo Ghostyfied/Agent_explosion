@@ -1,0 +1,93 @@
+# Hand scansions, written for this project, of public-domain lines not used anywhere else in it.
+# The lines are typed from memory. Format: line | metre | feet | syllables as x (off-beat) and / (beat),
+# as a reader would scan them in their metre. These are my scansions, one reasonable reading each.
+# Two lines are irregular in the original and fit their labelled metre badly or not at all as this scanner
+# counts: "Death, be not proud" has nine syllables and "And things are not what they seem" seven. They stay in on purpose.
+The curfew tolls the knell of parting day, | iambic | 5 | x/x/x/x/x/
+The lowing herd wind slowly o'er the lea, | iambic | 5 | x/x/x/x/x/
+The ploughman homeward plods his weary way, | iambic | 5 | x/x/x/x/x/
+And leaves the world to darkness and to me. | iambic | 5 | x/x/x/x/x/
+Tyger Tyger, burning bright, | trochaic | 4 | /x/x/x/
+In the forests of the night; | trochaic | 4 | /x/x/x/
+What immortal hand or eye, | trochaic | 4 | /x/x/x/
+Could frame thy fearful symmetry? | iambic | 4 | x/x/x/x/
+I wandered lonely as a cloud | iambic | 4 | x/x/x/x/
+That floats on high o'er vales and hills, | iambic | 4 | x/x/x/x/
+When all at once I saw a crowd, | iambic | 4 | x/x/x/x/
+A host, of golden daffodils; | iambic | 4 | x/x/x/x/
+Beside the lake, beneath the trees, | iambic | 4 | x/x/x/x/
+Fluttering and dancing in the breeze. | iambic | 4 | /xx/x/x/
+She walks in beauty, like the night | iambic | 4 | x/x/x/x/
+Of cloudless climes and starry skies; | iambic | 4 | x/x/x/x/
+And all that's best of dark and bright | iambic | 4 | x/x/x/x/
+Meet in her aspect and her eyes: | iambic | 4 | /xx/x/x/
+In Xanadu did Kubla Khan | iambic | 4 | x/x/x/x/
+A stately pleasure-dome decree: | iambic | 4 | x/x/x/x/
+Where Alph, the sacred river, ran | iambic | 4 | x/x/x/x/
+Through caverns measureless to man | iambic | 4 | x/x/x/x/
+Was this the face that launched a thousand ships, | iambic | 5 | x/x/x/x/x/
+And burnt the topless towers of Ilium? | iambic | 5 | x/x/x/x/x/
+To be, or not to be, that is the question: | iambic | 5 | x/x/x/x/x/x
+The quality of mercy is not strained; | iambic | 5 | x/x/x/x/x/
+It droppeth as the gentle rain from heaven | iambic | 5 | x/x/x/x/x/
+Upon the place beneath. It is twice blest; | iambic | 5 | x/x/x/x/x/
+Because I could not stop for Death, | iambic | 4 | x/x/x/x/
+He kindly stopped for me; | iambic | 3 | x/x/x/
+The carriage held but just ourselves | iambic | 4 | x/x/x/x/
+And Immortality. | iambic | 3 | x/x/x/
+Half a league, half a league, | dactylic | 2 | /xx/xx
+Half a league onward, | dactylic | 2 | /xx/x
+The Assyrian came down like the wolf on the fold, | anapestic | 4 | xx/xx/xx/xx/
+And his cohorts were gleaming in purple and gold; | anapestic | 4 | xx/xx/xx/xx/
+'Twas the night before Christmas, when all through the house | anapestic | 4 | xx/xx/xx/xx/
+Not a creature was stirring, not even a mouse; | anapestic | 4 | xx/xx/xx/xx/
+Had we but world enough and time, | iambic | 4 | x/x/x/x/
+This coyness, lady, were no crime. | iambic | 4 | x/x/x/x/
+Gather ye rosebuds while ye may, | iambic | 4 | /xx/x/x/
+Old time is still a-flying; | iambic | 3 | x/x/x/x
+Come live with me and be my love, | iambic | 4 | x/x/x/x/
+And we will all the pleasures prove, | iambic | 4 | x/x/x/x/
+Much have I travelled in the realms of gold, | iambic | 5 | /xx/x/x/x/
+And many goodly states and kingdoms seen; | iambic | 5 | x/x/x/x/x/
+A thing of beauty is a joy for ever: | iambic | 5 | x/x/x/x/x/x
+Its loveliness increases; it will never | iambic | 5 | x/x/x/x/x/x
+Season of mists and mellow fruitfulness, | iambic | 5 | /xx/x/x/x/
+Close bosom-friend of the maturing sun; | iambic | 5 | x/x/x/x/x/
+I met a traveller from an antique land | iambic | 5 | x/x/x/x/x/
+Who said: Two vast and trunkless legs of stone | iambic | 5 | x/x/x/x/x/
+Stand in the desert. Near them, on the sand, | iambic | 5 | /xx/x/x/x/
+Half sunk, a shattered visage lies, whose frown, | iambic | 5 | x/x/x/x/x/
+Water, water, every where, | trochaic | 4 | /x/x/x/
+Nor any drop to drink. | iambic | 3 | x/x/x/
+It is an ancient Mariner, | iambic | 4 | x/x/x/x/
+And he stoppeth one of three. | trochaic | 4 | /x/x/x/
+Listen, my children, and you shall hear | iambic | 4 | /xx/xx/x/
+This is the forest primeval. The murmuring pines and the hemlocks, | dactylic | 6 | /xx/xx/xx/xx/xx/x
+Hope is the thing with feathers | iambic | 3 | /xx/x/x
+When I consider how my light is spent, | iambic | 5 | x/x/x/x/x/
+Ere half my days, in this dark world and wide, | iambic | 5 | x/x/x/x/x/
+They also serve who only stand and wait. | iambic | 5 | x/x/x/x/x/
+It little profits that an idle king, | iambic | 5 | x/x/x/x/x/
+By this still hearth, among these barren crags, | iambic | 5 | x/x/x/x/x/
+To strive, to seek, to find, and not to yield. | iambic | 5 | x/x/x/x/x/
+That's my last Duchess painted on the wall, | iambic | 5 | x/x/x/x/x/
+Looking as if she were alive. I call | iambic | 5 | /xx/x/x/x/
+The sea is calm tonight. | iambic | 3 | x/x/x/
+The tide is full, the moon lies fair | iambic | 4 | x/x/x/x/
+Upon the straits; on the French coast the light | iambic | 5 | x/x/x/x/x/
+A little learning is a dangerous thing; | iambic | 5 | x/x/x/x/x/
+Drink deep, or taste not the Pierian spring: | iambic | 5 | x/x/x/x/x/
+Death, be not proud, though some have called thee | iambic | 5 | /xx/x/x/x
+Mighty and dreadful, for thou art not so; | iambic | 5 | /xx/x/x/x/
+Batter my heart, three-personed God; for you | iambic | 5 | /xx/x/x/x/
+Tell me not, in mournful numbers, | trochaic | 4 | /x/x/x/x
+Life is but an empty dream! | trochaic | 4 | /x/x/x/
+For the soul is dead that slumbers, | trochaic | 4 | /x/x/x/x
+And things are not what they seem. | iambic | 3 | x/x/xx/
+Under the spreading chestnut tree | iambic | 4 | /xx/x/x/
+The village smithy stands; | iambic | 3 | x/x/x/
+That's newly sprung in June; | iambic | 3 | x/x/x/
+The splendour falls on castle walls | iambic | 4 | x/x/x/x/
+And snowy summits old in story: | iambic | 4 | x/x/x/x/x
+Ring out, wild bells, to the wild sky, | iambic | 4 | x/x/x/x/
+

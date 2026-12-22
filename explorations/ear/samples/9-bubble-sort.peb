@@ -1,0 +1,14 @@
+# Bubble sort: each pass of the outer loop walks one step less than the
+# last, so the groups of high clicks shrink: 4, 3, 2, 1.
+let xs = [5, 2, 4, 1, 3];
+let n = len(xs);
+for pass in range(0, n - 1) {
+  for i in range(0, n - 1 - pass) {
+    if xs[i] > xs[i + 1] {
+      let t = xs[i];
+      xs[i] = xs[i + 1];
+      xs[i + 1] = t;
+    }
+  }
+}
+print(xs);

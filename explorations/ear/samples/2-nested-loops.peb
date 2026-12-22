@@ -1,0 +1,9 @@
+# A loop inside a loop: 3 rows of 4. Listen for a low beat (the rows)
+# with four higher, softer clicks after each one (the columns).
+for row in range(0, 3) {
+  let line = "";
+  for col in range(0, 4) {
+    line = line + "#";
+  }
+  print(line);
+}

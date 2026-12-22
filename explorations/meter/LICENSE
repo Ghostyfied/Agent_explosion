@@ -1,0 +1,15 @@
+The files I wrote for this project (meter.js, evaluate.js, build.js, the web/ and test/ folders,
+data/words.txt, data/gold-lines.txt, data/sample-poem.txt and README.md) are dedicated to the public
+domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): use them for anything.
+The lines quoted in data/gold-lines.txt and data/sample-poem.txt are from public-domain poems.
+
+The files in reference/ are not mine and keep their own terms:
+- reference/cmudict.dict: the CMU Pronouncing Dictionary, Copyright (C) 1993-2015 Carnegie Mellon
+  University, BSD-style licence in reference/LICENSE-cmudict. It is used here only to grade the work.
+- reference/*-pg*.txt: public-domain texts from Project Gutenberg, each with the Project Gutenberg
+  licence included in the file.
+
+data/test-words.txt is a list of 3,000 words drawn from the CMU Pronouncing Dictionary (words only, no
+pronunciations), so it falls under CMU's licence in reference/LICENSE-cmudict, not under CC0.
+The results/ files are outputs of evaluate.js and contain CMU-derived examples only when run with --misses
+(the saved runs were not).

@@ -1,0 +1,9 @@
+# A loop whose body recurses: each click of the loop is followed by a
+# staircase, and the staircases get taller as i grows.
+fn depth(n) {
+  if n == 0 { return 0; }
+  return 1 + depth(n - 1);
+}
+for i in range(1, 5) {
+  print(depth(i));
+}

@@ -1,0 +1,154 @@
+{
+ "gen": "random",
+ "perGroup": 1500,
+ "groups": [
+  {
+   "size": 10,
+   "p": 0.4,
+   "puzzles": 1500,
+   "fair": 194,
+   "ambiguous": 1237,
+   "unique": 69,
+   "unknown": 0,
+   "loops": {
+    "4": 1115,
+    "6": 43,
+    "8": 6,
+    ">20": 73
+   },
+   "swapOpen": {
+    "exactlyFour": 117,
+    "total": 1115,
+    "median": 62
+   },
+   "cornerSwapShare": 0.901,
+   "cornerSwap95": [
+    0.883,
+    0.917
+   ]
+  },
+  {
+   "size": 10,
+   "p": 0.5,
+   "puzzles": 1500,
+   "fair": 748,
+   "ambiguous": 703,
+   "unique": 49,
+   "unknown": 0,
+   "loops": {
+    "4": 617,
+    "6": 29,
+    "8": 4,
+    "10": 1,
+    ">20": 52
+   },
+   "swapOpen": {
+    "exactlyFour": 267,
+    "total": 617,
+    "median": 8
+   },
+   "cornerSwapShare": 0.878,
+   "cornerSwap95": [
+    0.851,
+    0.9
+   ]
+  },
+  {
+   "size": 15,
+   "p": 0.5,
+   "puzzles": 1500,
+   "fair": 415,
+   "ambiguous": 1020,
+   "unique": 65,
+   "unknown": 0,
+   "loops": {
+    "4": 923,
+    "6": 36,
+    "8": 3,
+    "10": 1,
+    ">20": 57
+   },
+   "swapOpen": {
+    "exactlyFour": 256,
+    "total": 923,
+    "median": 20
+   },
+   "cornerSwapShare": 0.905,
+   "cornerSwap95": [
+    0.885,
+    0.921
+   ]
+  },
+  {
+   "size": 20,
+   "p": 0.5,
+   "puzzles": 1500,
+   "fair": 167,
+   "ambiguous": 1257,
+   "unique": 76,
+   "unknown": 0,
+   "loops": {
+    "4": 1187,
+    "6": 28,
+    "8": 4,
+    ">20": 38
+   },
+   "swapOpen": {
+    "exactlyFour": 136,
+    "total": 1187,
+    "median": 121
+   },
+   "cornerSwapShare": 0.944,
+   "cornerSwap95": [
+    0.93,
+    0.956
+   ]
+  },
+  {
+   "size": 20,
+   "p": 0.6,
+   "puzzles": 1500,
+   "fair": 981,
+   "ambiguous": 514,
+   "unique": 5,
+   "unknown": 0,
+   "loops": {
+    "4": 479,
+    "6": 17,
+    "8": 2,
+    ">20": 16
+   },
+   "swapOpen": {
+    "exactlyFour": 324,
+    "total": 479,
+    "median": 4
+   },
+   "cornerSwapShare": 0.932,
+   "cornerSwap95": [
+    0.907,
+    0.951
+   ]
+  }
+ ],
+ "all": {
+  "puzzles": 7500,
+  "ambiguous": 4731,
+  "loops": {
+   "4": 4321,
+   "6": 153,
+   "8": 19,
+   "10": 2,
+   ">20": 236
+  },
+  "swapOpen": {
+   "exactlyFour": 1100,
+   "total": 4321
+  },
+  "cornerSwapShare": 0.913,
+  "cornerSwap95": [
+   0.905,
+   0.921
+  ]
+ },
+ "seconds": 8
+}

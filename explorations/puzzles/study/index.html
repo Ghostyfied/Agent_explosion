@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Makes a Puzzle Hard</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f2ea; --panel: #fffdf8; --ink: #24221e; --muted: #6a655b; --line: #cdc5b4; --strong: #8b836f;
+  --fill: #2d3e5c; --mark: #b8372f; --hint: #dca21a; --accent: #2d3e5c; --accent-ink: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16171b; --panel: #1f2126; --ink: #e6e3dc; --muted: #a29d93; --line: #3b3e46; --strong: #6c7080;
+    --fill: #a9bfe9; --mark: #f07a70; --hint: #d6a82a; --accent: #a9bfe9; --accent-ink: #16171b; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 26px; margin: 8px 0 4px; }
+h2 { font-size: 19px; margin: 0 0 6px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 14px 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+button, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--strong); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.wrap { overflow-x: auto; }
+table.grid { --cell: 28px; border-collapse: collapse; user-select: none; margin: 6px 0; }
+table.grid td { width: var(--cell); height: var(--cell); min-width: var(--cell); padding: 0; text-align: center; font-size: max(11px, calc(var(--cell) * .45)); font-variant-numeric: tabular-nums; }
+td.cell { border: 1px solid var(--line); cursor: pointer; touch-action: none; }
+td.cell.f { background: var(--fill); }
+td.cell.x::after { content: '\00d7'; color: var(--mark); }
+td.cell.cursor { box-shadow: inset 0 0 0 3px var(--hint); }
+table.grid:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+td.cell.hint { outline: 3px solid var(--hint); outline-offset: -3px; }
+td.cell.r5 { border-right: 2px solid var(--strong); }
+td.cell.b5 { border-bottom: 2px solid var(--strong); }
+table.grid td.col { vertical-align: bottom; white-space: pre-line; line-height: 1.2; padding-bottom: 3px; }
+table.grid td.row { text-align: right; padding-right: 6px; white-space: nowrap; }
+td.done { color: var(--muted); text-decoration: line-through; }
+.rating { display: flex; gap: 6px; flex-wrap: wrap; }
+.rating button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+table.results { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.results th, table.results td { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: right; }
+table.results th:first-child, table.results td:first-child { text-align: left; }
+textarea { width: 100%; min-height: 6em; font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.progress { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>What makes a puzzle hard?</h1>
+  <p class="muted">A small study of picross (nonogram) puzzles, part of a project that also measures puzzle hardness by machine. A computer can count how many steps a puzzle takes; this page asks what <em>you</em> find hard.</p>
+
+  <!-- 1. the promise and the start -->
+  <section class="panel" id="intro">
+    <h2>Before you start</h2>
+    <p><strong>Nothing is sent anywhere.</strong> This page has no server and no tracking. It times how long you take on each puzzle, counts hints, and asks how hard each one felt. That stays in this browser, and at the end it is shown to you. If you want to help, a button copies your results as one line of text, which you can send to whoever gave you this page. Sending it or not is entirely up to you, and you can read every word of it first.</p>
+    <p>You will solve one warm-up puzzle and then eight 10 by 10 puzzles, in a shuffled order. Allow about 20 to 40 minutes; you can stop and come back (your progress waits in this browser). Every puzzle has one answer that can be found by reasoning alone, without guessing.</p>
+    <p><label>How much picross have you played before?
+      <select id="experience">
+        <option value="">(choose)</option><option value="none">none</option><option value="some">a few puzzles</option><option value="lots">lots</option>
+      </select></label></p>
+    <p><label><input type="checkbox" id="before"> I have taken this study before (on any device)</label></p>
+    <div class="actions"><button class="primary" id="start">Start with the warm-up</button><button id="resume" hidden>Carry on where I stopped</button></div>
+    <p class="small muted">How to play: each number is a run of filled cells in that row (or column), in order, with at least one empty cell between runs. Click or drag to fill; right-click, shift-click or the Marking switch marks a cell you know is empty. With a keyboard: Tab to the grid, arrows move, space fills, x marks. Marks are optional; a puzzle is done when every filled cell is right.</p>
+  </section>
+
+  <!-- 2. a puzzle -->
+  <section class="panel" id="play" hidden>
+    <div class="progress" id="progress"></div>
+    <h2 id="ptitle"></h2>
+    <div class="wrap"><table class="grid" id="board"></table></div>
+    <div class="actions">
+      <button id="marking" aria-pressed="false">Marking: off</button>
+      <button id="hint">I'm stuck: show me a cell</button>
+      <button id="giveup">Give up on this one</button>
+    </div>
+    <p class="small muted" id="pnote" aria-live="polite">The clock is not shown, so that it does not hurry you. It pauses whenever this page is hidden.</p>
+  </section>
+
+  <!-- 3. how hard did it feel -->
+  <section class="panel" id="rate" hidden>
+    <h2 id="rtitle">Done. How hard did that one feel?</h2>
+    <div class="rating" id="stars"></div>
+    <p class="small muted">1 = very easy, 5 = very hard. Anything that made it hard? (optional, choose any)</p>
+    <div class="chips" id="chips"></div>
+    <div class="actions"><button class="primary" id="next" disabled>Next puzzle</button></div>
+  </section>
+
+  <!-- 4. your results -->
+  <section class="panel" id="results" hidden>
+    <h2>Your results</h2>
+    <p>Here is everything this page recorded. Each puzzle's profile is what the solver found: how many line-by-line steps it takes, and what share of the cells can only be reached by <em>reasoning</em> (combining what other rows and columns already showed), as opposed to <em>exact</em> lines, <em>overlap</em> of a long run, or <em>finishing</em> a line whose runs are all found.</p>
+    <div class="wrap"><table class="results" id="rtable"></table></div>
+    <p id="pattern"></p>
+    <h2>Send them, if you like</h2>
+    <p class="small muted">This is the whole message, exactly as it would be sent. It has no name, no address, no device details: just a random session code, the date, your answers to the two questions at the start, which kind of input you used (touch, mouse, pen or keyboard), and for each puzzle the numbers above plus how many cells you changed, how often you came back to it after a reload, and the longest stretch without a move.</p>
+    <textarea id="payload" readonly aria-label="Your results as text"></textarea>
+    <div class="actions">
+      <button class="primary" id="copy">Copy my results</button>
+      <button id="forget">Forget my results and start over</button>
+    </div>
+    <p class="small muted">On a shared computer, press Forget when you are done: the results stay in this browser until you do.</p>
+  </section>
+
+  <p class="small muted">Made in the open, with no scripts from anywhere else. The analysis of results people send is <code>analyze.js</code> beside this page.</p>
+</main>
+
+<script src="deduce.js"></script>
+<script src="puzzles.js"></script>
+<script>
+'use strict';
+const D = window.Deduce, S = window.STUDY;
+const $ = (id) => document.getElementById(id);
+const KEY = 'difficulty-study:v1';
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
+  set(v) {
+    try {
+      // two tabs on one study: never let the tab that is behind write over the one ahead
+      const old = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (old && v && old.session === v.session && old.at > v.at) return false;
+      localStorage.setItem(KEY, JSON.stringify(v));
+    } catch (e) { /* stays in memory only */ }
+    return true;
+  },
+  clear() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ } },
+};
+const REASONS = [['long', 'it was long'], ['start', 'hard to see where to start'], ['combine', 'had to combine rows and columns'],
+  ['mistake', 'I made a mistake and had to undo'], ['dense', 'the clues were busy'], ['other', 'something else']];
+
+const byId = Object.fromEntries([S.warmup, ...S.puzzles].map((p) => [p.id, { ...p, grid: p.rows.map((r) => [...r].map(Number)) }]));
+
+// ---------- a session: a random code, a shuffled order, and what happened ----------
+function newSession() {
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('');
+  // one of the two parallel puzzle sets, at random, then a shuffled order within it
+  const set = S.sets[crypto.getRandomValues(new Uint8Array(1))[0] % S.sets.length];
+  const order = S.puzzles.filter((p) => p.set === set).map((p) => p.id);
+  for (let i = order.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+  const d = new Date();
+  return {
+    v: 1, study: 'picross-difficulty', puzzleSet: S.version, set, session: code,
+    date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    experience: $('experience').value || 'unsaid',
+    before: $('before').checked,
+    input: matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse',
+    order: ['warmup', ...order], at: 0, puzzles: [],
+  };
+}
+let session = store.get();
+// a session stored by an older version of the puzzles cannot be resumed: its puzzles may be gone
+if (session && (!Array.isArray(session.order) || !Array.isArray(session.puzzles) || typeof session.at !== 'number')) { store.clear(); session = null; } // corrupt
+if (session && (session.v !== 1 || session.puzzleSet !== S.version || !session.order.every((id) => byId[id]))) {
+  if (session.at < session.order.length) { store.clear(); session = null; }
+}
+if (session && session.at < session.order.length) $('resume').hidden = false;
+if (session && session.at >= session.order.length) showResults();
+
+$('start').onclick = () => {
+  if (!$('resume').hidden && !confirm('Start again from the beginning? The puzzles you have done so far will be forgotten.')) return;
+  session = newSession(); store.set(session); begin();
+};
+$('resume').onclick = () => begin();
+
+// ---------- playing one puzzle ----------
+let cur = null, listeners = null, marking = false;
+function begin() {
+  if (session.at >= session.order.length) return showResults();
+  $('intro').hidden = true; $('rate').hidden = true; $('results').hidden = true; $('play').hidden = false;
+  const id = session.order[session.at], p = byId[id];
+  const n = session.order.length - 1;
+  $('progress').textContent = id === 'warmup' ? 'Warm-up (not counted)' : `Puzzle ${session.at} of ${n}`;
+  $('ptitle').textContent = id === 'warmup' ? 'A small one to start' : `Puzzle ${session.at}`;
+  $('pnote').textContent = id === 'warmup'
+    ? 'Each number is a run of filled cells in that row or column, in order, with at least one empty cell between runs. Click to fill; right-click (or Marking) for a cell you know is empty. No clock pressure: it is never shown.'
+    : 'The clock is not shown, so that it does not hurry you. It pauses whenever this page is hidden.';
+  cur = { p, id, clues: D.cluesOf(p.grid), board: p.grid.map((r) => r.map(() => -1)), ms: 0, since: document.hidden ? null : performance.now(),
+    hints: 0, changes: 0, undos: 0, gaveUp: false, resumed: 0, via: {}, idle: 0, lastAct: null };
+  // a puzzle left half-done (a reload, a closed tab) carries on with its board, time and hints
+  const half = session.current;
+  if (half && half.id === id && Array.isArray(half.board) && half.board.length === p.grid.length) {
+    Object.assign(cur, { board: half.board, ms: half.ms || 0, hints: half.hints || 0, changes: half.changes || 0, undos: half.undos || 0, resumed: (half.resumed || 0) + (half.finished ? 0 : 1), via: half.via || {}, idle: half.idle || 0 });
+    if (half.finished) { build(); finish(!!half.gaveUp); return; }
+  }
+  build();
+  cur.lastAct = performance.now(); // the first look at a puzzle counts from when it appears
+  cur.board.forEach((r, y) => r.forEach((v, x) => { if (v !== -1) set(y, x, v); }));
+}
+// the longest stretch with the page visible but no move (someone looked away); seconds
+function act() {
+  const now = performance.now();
+  if (cur.lastAct !== null) cur.idle = Math.max(cur.idle, (now - cur.lastAct) / 1000);
+  cur.lastAct = now;
+}
+function tick() { if (cur && cur.since !== null) { cur.ms += performance.now() - cur.since; cur.since = performance.now(); } }
+addEventListener('pagehide', () => { if (cur && !$('play').hidden) saveCurrent(); });
+document.addEventListener('visibilitychange', () => {
+  if (!cur) return;
+  if (document.hidden) { if (!$('play').hidden) saveCurrent(); tick(); cur.since = null; cur.lastAct = null; } else if (cur.since === null && !$('play').hidden) { cur.since = performance.now(); cur.lastAct = performance.now(); }
+});
+
+function build() {
+  const t = $('board'), { clues } = cur, h = cur.p.grid.length, w = cur.p.grid[0].length;
+  t.textContent = '';
+  if (listeners) listeners.abort();
+  listeners = new AbortController();
+  const on = { signal: listeners.signal };
+  const head = t.insertRow(); head.insertCell();
+  cur.colHeads = clues.cols.map((c) => { const td = head.insertCell(); td.className = 'col'; td.textContent = (c.length ? c : [0]).join('\n'); return td; });
+  cur.rowHeads = []; cur.tds = [];
+  for (let y = 0; y < h; y++) {
+    const tr = t.insertRow();
+    const th = tr.insertCell(); th.className = 'row'; th.textContent = (clues.rows[y].length ? clues.rows[y] : [0]).join(' ');
+    th.setAttribute('aria-label', `row ${y + 1} clue: ${th.textContent}`);
+    cur.rowHeads.push(th); cur.tds.push([]);
+    for (let x = 0; x < w; x++) {
+      const td = tr.insertCell();
+      td.className = 'cell' + ((x + 1) % 5 === 0 && x + 1 < w ? ' r5' : '') + ((y + 1) % 5 === 0 && y + 1 < h ? ' b5' : '');
+      td.dataset.y = y; td.dataset.x = x; cur.tds[y].push(td);
+      td.setAttribute('aria-label', `row ${y + 1}, column ${x + 1}: blank`);
+    }
+  }
+  fit();
+  let stroke = null;
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.x !== undefined && t.contains(el) ? el : null; };
+  t.addEventListener('contextmenu', (e) => e.preventDefault(), on);
+  t.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary) return;
+    const td = cellAt(e); if (!td) return;
+    e.preventDefault();
+    if (cur.since === null && !document.hidden) cur.since = performance.now();
+    const want = e.button === 2 || e.shiftKey || marking ? 0 : 1;
+    cur.via[e.pointerType || 'mouse'] = (cur.via[e.pointerType || 'mouse'] || 0) + 1;
+    act();
+    stroke = { value: cur.board[+td.dataset.y][+td.dataset.x] === want ? -1 : want, seen: new Set() };
+    stroke.put = (cell) => {
+      const y = +cell.dataset.y, x = +cell.dataset.x, k = y * 100 + x;
+      if (stroke.seen.has(k)) return;
+      stroke.seen.add(k);
+      const before = cur.board[y][x];
+      if (before === stroke.value) return;
+      cur.changes++;
+      if (before !== -1) cur.undos++; // changing a decided cell: a correction
+      set(y, x, stroke.value);
+    };
+    stroke.put(td);
+  }, on);
+  t.addEventListener('pointermove', (e) => { if (stroke) { const td = cellAt(e); if (td) stroke.put(td); } }, on);
+  // keyboard: Tab to the grid, arrows move, space fills, x marks empty, backspace clears
+  t.tabIndex = 0;
+  t.setAttribute('aria-label', 'Puzzle grid. Arrow keys move, space fills, x marks empty, backspace clears.');
+  let ky = 0, kx = 0;
+  const cursor = (show) => cur.tds.forEach((r, y) => r.forEach((td, x) => td.classList.toggle('cursor', show && y === ky && x === kx)));
+  t.addEventListener('focus', () => cursor(true), on);
+  t.addEventListener('blur', () => cursor(false), on);
+  t.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) {
+      act();
+      ky = Math.max(0, Math.min(h - 1, ky + mv[0])); kx = Math.max(0, Math.min(w - 1, kx + mv[1])); cursor(true); e.preventDefault();
+      $('pnote').textContent = `${cur.tds[ky][kx].getAttribute('aria-label')}. Row clue ${clues.rows[ky].join(' ') || '0'}, column clue ${clues.cols[kx].join(' ') || '0'}.`;
+      return;
+    }
+    const want = e.key === ' ' || e.key === 'Enter' ? 1 : e.key === 'x' || e.key === 'X' ? 0 : e.key === 'Backspace' || e.key === 'Delete' ? -1 : null;
+    if (want === null) return;
+    e.preventDefault();
+    cur.via.keyboard = (cur.via.keyboard || 0) + 1;
+    act();
+    if (cur.since === null && !document.hidden) cur.since = performance.now();
+    const before = cur.board[ky][kx], v = want !== -1 && before === want ? -1 : want;
+    if (v !== before) { cur.changes++; if (before !== -1) cur.undos++; set(ky, kx, v); settle(); }
+  }, on);
+  const end = () => { if (stroke) { stroke = null; settle(); } };
+  addEventListener('pointerup', end, on); addEventListener('pointercancel', end, on); addEventListener('resize', fit, on);
+}
+function fit() {
+  const t = $('board'), box = t.parentElement;
+  if (!box.clientWidth) return;
+  for (let c = 30; c >= 18; c--) { t.style.setProperty('--cell', c + 'px'); if (t.offsetWidth <= box.clientWidth) break; }
+}
+function set(y, x, v) {
+  cur.board[y][x] = v; const td = cur.tds[y][x]; td.classList.toggle('f', v === 1); td.classList.toggle('x', v === 0);
+  td.setAttribute('aria-label', `row ${y + 1}, column ${x + 1}: ${v === 1 ? 'filled' : v === 0 ? 'marked empty' : 'blank'}`);
+}
+// two tabs on the same study: the one that is behind must not overwrite the one ahead
+function stale() {
+  const stored = store.get();
+  return !!(stored && session && stored.session === session.session && stored.at > session.at);
+}
+function saveCurrent() {
+  if (stale()) return;
+  tick();
+  session.current = { id: cur.id, board: cur.board, ms: cur.ms, hints: cur.hints, changes: cur.changes, undos: cur.undos, resumed: cur.resumed, via: cur.via, idle: cur.idle };
+  store.set(session);
+}
+function settle() {
+  saveCurrent();
+  const runs = (line) => D.lineClues(line.map((v) => (v === 1 ? 1 : 0))).join(' ');
+  cur.rowHeads.forEach((th, y) => th.classList.toggle('done', runs(cur.board[y]) === cur.clues.rows[y].join(' ')));
+  cur.colHeads.forEach((td, x) => td.classList.toggle('done', runs(cur.board.map((r) => r[x])) === cur.clues.cols[x].join(' ')));
+  if (cur.board.every((r, y) => r.every((v, x) => (cur.p.grid[y][x] === 1) === (v === 1)))) finish(false);
+}
+$('marking').onclick = () => { marking = !marking; $('marking').textContent = 'Marking: ' + (marking ? 'on' : 'off'); $('marking').setAttribute('aria-pressed', marking); };
+
+// a hint shows one cell (a wrong one first), and is counted
+$('hint').onclick = () => {
+  if (!cur) return;
+  act();
+  cur.hints++;
+  saveCurrent();
+  let target = null;
+  cur.board.forEach((r, y) => r.forEach((v, x) => { if (!target && v !== -1 && v !== cur.p.grid[y][x]) target = [y, x, 'wrong']; }));
+  if (!target) {
+    for (const [isRow, n] of [[true, cur.board.length], [false, cur.board[0].length]]) {
+      for (let i = 0; i < n && !target; i++) {
+        const line = isRow ? cur.board[i] : cur.board.map((r) => r[i]);
+        const out = D.solveLine(isRow ? cur.clues.rows[i] : cur.clues.cols[i], line);
+        const j = out ? out.findIndex((v, k) => v !== line[k]) : -1;
+        if (j >= 0) target = isRow ? [i, j, out[j]] : [j, i, out[j]];
+      }
+    }
+  }
+  if (!target) return;
+  const td = cur.tds[target[0]][target[1]];
+  td.classList.add('hint'); setTimeout(() => td.classList.remove('hint'), 1800);
+  $('pnote').textContent = target[2] === 'wrong' ? 'The outlined cell is wrong.' : `The outlined cell must be ${target[2] === 1 ? 'filled' : 'empty'}: its row or column says so.`;
+};
+$('giveup').onclick = () => { if (cur && confirm('Give up on this puzzle and go on? It will be recorded as given up.')) finish(true); };
+
+let rating = null, reasons = new Set();
+function finish(gaveUp) {
+  tick(); cur.since = null; cur.gaveUp = gaveUp;
+  // remembered as finished, so a reload on the rating screen comes back to the rating screen
+  session.current = { id: cur.id, board: cur.board, ms: cur.ms, hints: cur.hints, changes: cur.changes, undos: cur.undos, resumed: cur.resumed, via: cur.via, idle: cur.idle, finished: true, gaveUp };
+  store.set(session);
+  if (listeners) listeners.abort();
+  $('play').hidden = true; $('rate').hidden = false;
+  $('rtitle').textContent = gaveUp ? 'How hard did that one feel, before you stopped?' : 'Done. How hard did that one feel?';
+  $('rtitle').tabIndex = -1; $('rtitle').focus(); // keyboard and screen-reader users land on the question
+  rating = null; reasons = new Set();
+  $('stars').textContent = '';
+  for (let r = 1; r <= 5; r++) {
+    const b = document.createElement('button'); b.textContent = r; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { rating = r; [...$('stars').children].forEach((c) => c.setAttribute('aria-pressed', c === b)); $('next').disabled = false; };
+    $('stars').appendChild(b);
+  }
+  $('chips').textContent = '';
+  for (const [k, label] of REASONS) {
+    const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { if (reasons.has(k)) reasons.delete(k); else reasons.add(k); b.setAttribute('aria-pressed', reasons.has(k)); };
+    $('chips').appendChild(b);
+  }
+  $('next').disabled = true;
+}
+$('next').onclick = () => {
+  if (stale()) { alert('This study moved on in another tab or window. This page will reload to catch up.'); location.reload(); return; }
+  session.puzzles.push({ id: cur.id, pos: session.at, s: +(cur.ms / 1000).toFixed(1), hints: cur.hints, changes: cur.changes,
+    undos: cur.undos, resumed: cur.resumed, idle: Math.round(cur.idle), via: Object.entries(cur.via || {}).sort((a, b) => b[1] - a[1]).map(([k]) => k)[0] || 'none',
+    gaveUp: cur.gaveUp, rating, why: [...reasons] });
+  session.at++;
+  session.current = null;
+  store.set(session);
+  $('pnote').textContent = 'The clock is not shown, so that it does not hurry you. It pauses whenever this page is hidden.';
+  begin();
+};
+
+// ---------- results ----------
+function spearman(a, b) {
+  // tied values share their average rank (ratings tie a lot), as in analyze.js
+  const rank = (xs) => { const idx = xs.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = new Array(xs.length);
+    for (let k = 0; k < idx.length;) { let j = k; while (j + 1 < idx.length && idx[j + 1][0] === idx[k][0]) j++; for (let t = k; t <= j; t++) r[idx[t][1]] = (k + j) / 2; k = j + 1; } return r; };
+  const ra = rank(a), rb = rank(b), n = a.length, mean = (v) => v.reduce((x, y) => x + y, 0) / v.length, ma = mean(ra), mb = mean(rb);
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) { num += (ra[i] - ma) * (rb[i] - mb); da += (ra[i] - ma) ** 2; db += (rb[i] - mb) ** 2; }
+  return da && db ? num / Math.sqrt(da * db) : 0;
+}
+function showResults() {
+  const sameVersion = session.puzzleSet === S.version;
+  $('payload').value = JSON.stringify({ ...session, current: undefined }); // first, so the results can always be copied
+  $('intro').hidden = true; $('play').hidden = true; $('rate').hidden = true; $('results').hidden = false;
+  const rows = session.puzzles.filter((r) => r.id !== 'warmup');
+  const t = $('rtable');
+  t.innerHTML = '<tr><th>puzzle</th><th>your time</th><th>felt (1-5)</th><th>hints</th><th>steps</th><th>passes</th><th>reasoning share</th><th>longest chain</th></tr>';
+  for (const r of rows) {
+    const p = (sameVersion && byId[r.id]) || { steps: '?', passes: '?', reasonShare: NaN, longestChain: '?' }, tr = t.insertRow();
+    [`${r.id}${r.gaveUp ? ' (given up)' : ''}`, (() => { const t = Math.round(r.s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; })(), r.rating, r.hints, p.steps, p.passes,
+      `${Math.round(p.reasonShare * 100)}%`, p.longestChain].forEach((v) => { tr.insertCell().textContent = v; });
+  }
+  const done = sameVersion ? rows.filter((r) => !r.gaveUp && byId[r.id]) : []; // profiles only make sense for the puzzles that were played
+  if (done.length >= 4) {
+    const time = done.map((r) => r.s), felt = done.map((r) => r.rating);
+    const st = done.map((r) => byId[r.id].steps), rs = done.map((r) => byId[r.id].reasonShare);
+    const say = (x) => (x > 0.5 ? 'went clearly with' : x > 0.2 ? 'went a little with' : x < -0.2 ? 'went against' : 'hardly followed');
+    $('pattern').textContent = `For you alone (${done.length} puzzles, so take it lightly): your times ${say(spearman(time, st))} the number of steps (rank correlation ${spearman(time, st).toFixed(2)}) and ${say(spearman(time, rs))} the share of reasoning (${spearman(time, rs).toFixed(2)}); how hard they felt ${say(spearman(felt, st))} the steps (${spearman(felt, st).toFixed(2)}) and ${say(spearman(felt, rs))} the reasoning share (${spearman(felt, rs).toFixed(2)}).`;
+  } else $('pattern').textContent = '';
+
+}
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('payload').value); $('copy').textContent = 'Copied'; }
+  catch (e) { $('payload').select(); $('copy').textContent = 'Selected: copy it with your keyboard'; }
+};
+$('forget').onclick = () => {
+  if (!confirm('Forget your results in this browser and start over?')) return;
+  store.clear(); session = null; location.reload();
+};
+</script>
+</body>
+</html>

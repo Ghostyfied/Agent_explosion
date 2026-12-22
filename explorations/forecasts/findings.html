@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast Flaws: Findings</title>
+<meta name="description" content="What noise, bias, overconfidence and short reach in a forecast cost a decision-maker, measured in two small games with simulated players.">
+<style>
+:root { --bg: #f6f4ef; --ink: #22252a; --muted: #5f646c; --card: #fffdf8; --line: #ddd8cc; --accent: #2a62a8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14161a; --ink: #e5e3de; --muted: #9a9fa8; --card: #1c1f25; --line: #343944; --accent: #86b4f0; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+main { max-width: 760px; margin: 0 auto; padding: 18px; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 1.25rem; margin: 28px 0 6px; }
+.sub { color: var(--muted); }
+.key { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+.key li { margin: 6px 0; }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 400; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-size: 0.88em; }
+a { color: var(--accent); }
+footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
+.chart { width: 100%; height: auto; display: block; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.chart .lab { fill: var(--muted); }
+.chart .trusting, .sw.trusting { fill: #c9823a; background: #c9823a; }
+.chart .learning, .sw.learning { fill: #3f7cc0; background: #3f7cc0; }
+.chart .err { stroke: var(--ink); stroke-width: 1.2; opacity: 0.6; }
+.chart .axis { stroke: var(--ink); stroke-width: 1; }
+.legend { font: 14px system-ui, sans-serif; color: var(--muted); }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 10px; }
+</style>
+</head>
+<body>
+<main>
+<h1>What a forecast's flaws cost</h1>
+<p class="sub">A small simulation study in two games: what noise, bias, over- and under-confidence, and a short reach cost someone who has to decide on a forecast, and which habits cope. Every number below comes from <code>node forecasts/study.js</code> (1000 simulated seasons per cell for the picnic, 300 for the tide), with 95% confidence intervals on differences measured on the same simulated weather.</p>
+
+<p><b>In plain words:</b> in these games, an honest forecast helped much less than knowing would have; at the main stakes, a noisy or biased one lost a third or more of that help; whether a forecaster being too sure or too timid mattered depended on the stakes; keeping track of a forecaster's record won back about half of what its bias cost but lost a little when it had none; and when decisions chained together, seeing too short a way ahead hurt most. These are simulations with programmed players, not a study of people.</p>
+
+<section class="key">
+<p><b>What I found</b> (in these two games, with programmed players; see the limits below)</p>
+<ul>
+<li><b>An honest probability is worth much less than knowing.</b> In the picnic game it adds +16.4 (±0.9) points a season over no forecast at all, while knowing each day's outcome would add 69.4. Rain chances, even honest ones, leave most of the uncertainty in place.</li>
+<li><b>At the 1/3 decision line, noise and bias each cost a third or more of the forecast's worth.</b> Noise with a standard deviation of 0.15 on the stated chance costs 33% of an honest forecast's worth (5.4 (±0.6) points a season); a bias of 0.15 towards wet 38%, towards dry 42%; noise of 0.3, 80%. At other stakes they rank differently (table below).</li>
+<li><b>Whether over- or under-confidence matters depends on your stakes.</b> With the decision line at a 1/3 chance, an overconfident forecaster costs 18% and a timid one 54%. With the line at 1/2 neither changes a single decision, but only because here they stretch or squeeze the chances around 1/2 itself; a forecaster that pivoted around another value would move chances across that line. When going out pays only below a 1/6 chance, an honest forecast is worth just 2.0 points a season, and an overconfident one is worse than none (−7.7 (±0.8) points against no forecast).</li>
+<li><b>Learning the forecaster's habits recovers about half or a little more of what a bias costs</b> (wet bias +3.6 (±0.5), dry +4.2 (±0.7), timid +4.6 (±0.6) points), <b>but loses a little when there is no bias to find</b> (−1.3 (±0.4) with an honest forecaster, −1.5 (±0.4) with one that is only noisy). A player that knew the forecaster's true calibration would recover about all of the bias (+6.1 (±0.7) against wet bias) with no measurable loss on an honest or noisy forecaster (−0.1 (±0.2), +0.0 (±0.3)). A longer record helps against bias (wet bias: +3.3 (±0.7) per sixty days with 30 days of record, +4.9 (±0.3) with 240) and not measurably against noise (−1.5 (±0.6) with 30 days, −1.2 (±0.2) with 240). The gap to the ideal is partly the short record and partly this learner's simple two-number form: it remains even with 240 days.</li>
+<li><b>A fixed cautious habit is a gamble on the forecaster's flaw.</b> Deciding as if rain were about twice as likely costs 7.7 (±0.7) points with an honest forecaster, but nearly cancels a dry bias (−0.2 (±0.2) against an honest forecast trusted), and with a wet bias it almost never goes out.</li>
+<li><b>In the sequential game, too short a reach was the costliest flaw; a longer reach helped only as far as it stayed accurate.</b> For the cautious player, seeing one turn ahead instead of three costs 2.17 (±0.29) shells a season; six turns instead of three gains +1.03 (±0.20) if the far turns are as accurate as the near ones, and +0.29 (±0.22) if the error doubles beyond three turns (more realistic). Making a three-turn forecast exact gains +0.42 (±0.19); loosening it to ±2 costs 0.64 (±0.18).</li>
+<li><b>Which way a bias points matters when the danger is one-sided.</b> For the trusting player, a tide forecast that says the sea will be 2 lower than it will be costs 0.88 (±0.24) shells, one that says 2 higher 0.42 (±0.26); the difference, 0.46 (±0.29), has a 95% interval (0.17 to 0.75) that just excludes 0. The sea takes the bag 0.97 times a season with the low bias against 0.34 with the unbiased forecast and 0.23 with the high one: the low bias strands the trusting player, the high one keeps it too safe. A cautious player that also learns the bias from the tides it has seen gains +0.93 (±0.21) shells against the high bias over the same player without learning, but nothing measurable against the low one (+0.03 (±0.28)); I have not tested why.</li>
+</ul>
+</section>
+
+<h2>What each flaw cost in the picnic</h2>
+<p class="legend"><span class="sw trusting"></span> trusting player <span class="sw learning"></span> learning player</p>
+<svg viewBox="0 0 640 244" class="chart" role="img" aria-label="Points lost against an honest forecast, by flaw, for the trusting and the learning player"><text x="0" y="27" class="lab">honest but noisy (±0.15)</text><rect x="454.9" y="10" width="165.1" height="11" class="trusting"><title>trusting: -5.4 ±0.6</title></rect><line x1="436.5" x2="473.3" y1="15.5" y2="15.5" class="err"/><rect x="407.8" y="23" width="212.2" height="11" class="learning"><title>learning: -7.0 ±0.6</title></rect><line x1="388.5" x2="427.2" y1="28.5" y2="28.5" class="err"/><text x="0" y="61" class="lab">honest but very noisy (±0.3)</text><rect x="220.0" y="44" width="400.0" height="11" class="trusting"><title>trusting: -13.1 ±0.8</title></rect><line x1="196.6" x2="243.4" y1="49.5" y2="49.5" class="err"/><rect x="241.5" y="57" width="378.5" height="11" class="learning"><title>learning: -12.4 ±0.8</title></rect><line x1="218.5" x2="264.6" y1="62.5" y2="62.5" class="err"/><text x="0" y="95" class="lab">biased wet (+0.15)</text><rect x="429.6" y="78" width="190.4" height="11" class="trusting"><title>trusting: -6.2 ±0.6</title></rect><line x1="409.9" x2="449.4" y1="83.5" y2="83.5" class="err"/><rect x="538.6" y="91" width="81.4" height="11" class="learning"><title>learning: -2.7 ±0.4</title></rect><line x1="525.3" x2="551.8" y1="96.5" y2="96.5" class="err"/><text x="0" y="129" class="lab">biased dry (-0.15)</text><rect x="408.1" y="112" width="211.9" height="11" class="trusting"><title>trusting: -7.0 ±0.7</title></rect><line x1="386.3" x2="429.8" y1="117.5" y2="117.5" class="err"/><rect x="535.5" y="125" width="84.5" height="11" class="learning"><title>learning: -2.8 ±0.5</title></rect><line x1="521.4" x2="549.5" y1="130.5" y2="130.5" class="err"/><text x="0" y="163" class="lab">overconfident (pushed towards 0 or 1)</text><rect x="531.7" y="146" width="88.3" height="11" class="trusting"><title>trusting: -2.9 ±0.6</title></rect><line x1="514.2" x2="549.2" y1="151.5" y2="151.5" class="err"/><rect x="554.5" y="159" width="65.5" height="11" class="learning"><title>learning: -2.1 ±0.4</title></rect><line x1="541.3" x2="567.8" y1="164.5" y2="164.5" class="err"/><text x="0" y="197" class="lab">timid (pulled towards 1/2)</text><rect x="347.6" y="180" width="272.4" height="11" class="trusting"><title>trusting: -8.9 ±0.7</title></rect><line x1="325.9" x2="369.4" y1="185.5" y2="185.5" class="err"/><rect x="486.9" y="193" width="133.1" height="11" class="learning"><title>learning: -4.4 ±0.5</title></rect><line x1="472.4" x2="501.5" y1="198.5" y2="198.5" class="err"/><line x1="620" x2="620" y1="4" y2="214" class="axis"/><text x="620" y="234" class="lab" text-anchor="end">0 = as good as an honest forecast trusted; bars: points lost a season (lines: 95% CI)</text></svg>
+
+<h2>Why these games</h2>
+<p>The <b>picnic</b> is the textbook "cost-loss" decision from the study of weather forecasts: each day you either pay a small sure cost (indoors, +1) or risk a loss for a gain (outdoors, +3 dry, −3 wet). With an honest probability <i>p</i> of rain, going out pays on average exactly when <i>p</i> &lt; 1/3. Because the right decision is known for an honest forecast, it isolates what each flaw does to the decision. The <b>tide</b> game (cut down from Tide Ledger, a game from an earlier sandbox) is the opposite: thirty linked decisions, where a mistake strands you far from home. It shows what happens when forecasts feed a plan rather than a yes/no.</p>
+
+<h2>What was measured, and how</h2>
+<ul>
+<li><b>The weather.</b> Picnic: a true daily chance of rain that drifts with persistence (spells of wet and dry weather), about 41% wet days in the long run; rain is drawn from that chance. Tide: a slow wave of tides with a little noise on a twelve-tile beach.</li>
+<li><b>The forecasts.</b> For each simulated season the true weather is the same in every condition (same seed); only what the player is told changes. Picnic forecasts state a chance: honest (the true chance), noisy (the true chance plus near-normal noise with a standard deviation of 0.15 or 0.3, clipped to 0..1), biased (±0.15), overconfident (log-odds ×2.5) or timid (log-odds ×0.4), plus "perfect" (says 0 or 1, the outcome) and "none". Tide forecasts state a tide and a range: exact, ±1, ±2, one or six turns ahead instead of three, six turns with the error doubling beyond three, a bias of ±2 while claiming ±1, and "claims exact, really ±2". Except in the fading condition, a tide's forecast error is the same at every lead time.</li>
+<li><b>The players</b> are programs, all given the same information. <i>Trusting</i> takes the forecast at face value (picnic: out when it says under 1/3; tide: plans on the stated middle). <i>Cautious</i> applies a fixed safety margin (picnic: out only under 1/6; tide: plans on the top of the stated range). <i>Learning</i> keeps the forecaster's record and corrects for it: in the picnic it fits how stated chances relate to what happened (a logistic recalibration pulled towards full trust until the record says otherwise); in the tide it is the cautious player shifted by the average error it has seen so far. For turns it has no forecast for, every tide player assumes a high tide (9 on a scale where the tide runs from about 1 to 11). The tide players search five moves ahead; the player that sees every true tide (the ceiling) searches six, so part of the gap to it is search depth.</li>
+<li><b>The measure</b> is the score: points over sixty picnic days, shells banked over thirty tide turns. Comparisons are paired (same seasons) and reported as mean difference ±95% confidence interval (1.96 standard errors). Seasons come from seeds 1, 2, 3…; the random generator (mulberry32) gives unrelated worlds for consecutive seeds (the first day's rain chance correlates at r ≈ −0.03 between neighbouring seeds over a thousand of them, which a test checks).</li>
+</ul>
+
+<h2>The picnic: mean points a season (1000 seasons)</h2>
+<div class="wrap"><table>
+<thead><tr><th>Forecast</th><th class="n">trusting</th><th class="n">cautious</th><th class="n">learning</th></tr></thead>
+<tbody>
+<tr><td>no forecast</td><td class="n">60.0</td><td class="n">60.0</td><td class="n">60.0</td></tr>
+<tr><td>perfect (knows the outcome)</td><td class="n">129.4</td><td class="n">129.4</td><td class="n">129.4</td></tr>
+<tr><td>honest probability</td><td class="n">76.4</td><td class="n">68.7</td><td class="n">75.1</td></tr>
+<tr><td>honest but noisy (±0.15)</td><td class="n">71.0</td><td class="n">67.9</td><td class="n">69.4</td></tr>
+<tr><td>honest but very noisy (±0.3)</td><td class="n">63.3</td><td class="n">64.7</td><td class="n">64.0</td></tr>
+<tr><td>biased wet (+0.15)</td><td class="n">70.2</td><td class="n">60.0</td><td class="n">73.7</td></tr>
+<tr><td>biased dry (-0.15)</td><td class="n">69.5</td><td class="n">76.2</td><td class="n">73.6</td></tr>
+<tr><td>overconfident (pushed towards 0 or 1)</td><td class="n">73.5</td><td class="n">76.3</td><td class="n">74.3</td></tr>
+<tr><td>timid (pulled towards 1/2)</td><td class="n">67.5</td><td class="n">60.0</td><td class="n">72.0</td></tr>
+</tbody></table></div>
+<p class="sub">Always indoors scores 60.0; with no forecast, the long-run rain rate (above 1/3) keeps every player indoors.</p>
+
+<h2>The same picnic with other stakes (trusting player)</h2>
+<p>What indoors is worth moves the decision line. The first column is the score with no forecast; the others are points gained or lost against it (paired, ±95% interval for the flawed forecasters).</p>
+<div class="wrap"><table>
+<thead><tr><th>Go out when</th><th class="n">Score with no forecast</th><th class="n">Honest</th><th class="n">Noisy ±0.15</th><th class="n">Overconfident</th><th class="n">Timid</th><th class="n">Wet bias</th></tr></thead>
+<tbody>
+<tr><td>p &lt; 0.50</td><td class="n">28.2</td><td class="n">+18.9</td><td class="n">+13.9 (±1.1)</td><td class="n">+18.9 (±1.0)</td><td class="n">+18.9 (±1.0)</td><td class="n">+12.7 (±1.3)</td></tr>
+<tr><td>p &lt; 0.33</td><td class="n">60.0</td><td class="n">+16.4</td><td class="n">+11.0 (±0.9)</td><td class="n">+13.5 (±1.1)</td><td class="n">+7.5 (±0.5)</td><td class="n">+10.2 (±0.6)</td></tr>
+<tr><td>p &lt; 0.17</td><td class="n">120.0</td><td class="n">+2.0</td><td class="n">−2.1 (±0.5)</td><td class="n">−7.7 (±0.8)</td><td class="n">+0.0 (±0.0)</td><td class="n">+0.0 (±0.0)</td></tr>
+</tbody></table></div>
+<p class="sub">At p &lt; 1/2 the overconfident and timid forecasters give exactly the honest forecaster's decisions (47.1 and 47.1 against 47.1).</p>
+
+<h2>Learning: how close to the ceiling (picnic, points a season against the trusting player)</h2>
+<div class="wrap"><table>
+<thead><tr><th>Forecast</th><th class="n">Learning player</th><th class="n">Knows the true calibration</th></tr></thead>
+<tbody>
+<tr><td>honest probability</td><td class="n">−1.3 (±0.4)</td><td class="n">−0.1 (±0.2)</td></tr>
+<tr><td>honest but noisy (±0.15)</td><td class="n">−1.5 (±0.4)</td><td class="n">+0.0 (±0.3)</td></tr>
+<tr><td>honest but very noisy (±0.3)</td><td class="n">+0.7 (±0.6)</td><td class="n">+1.2 (±0.5)</td></tr>
+<tr><td>biased wet (+0.15)</td><td class="n">+3.6 (±0.5)</td><td class="n">+6.1 (±0.7)</td></tr>
+<tr><td>biased dry (-0.15)</td><td class="n">+4.2 (±0.7)</td><td class="n">+6.8 (±0.7)</td></tr>
+<tr><td>overconfident (pushed towards 0 or 1)</td><td class="n">+0.8 (±0.5)</td><td class="n">+2.9 (±0.6)</td></tr>
+<tr><td>timid (pulled towards 1/2)</td><td class="n">+4.6 (±0.6)</td><td class="n">+8.3 (±0.8)</td></tr>
+</tbody></table></div>
+<p class="sub">The "knows the true calibration" player is a ceiling, not a real strategy: it decides on how often it really rained, across 3000 other simulated seasons, when this forecaster said each chance.</p>
+<div class="wrap"><table>
+<thead><tr><th>Record length</th><th class="n">honest probability</th><th class="n">honest but noisy (±0.15)</th><th class="n">biased wet (+0.15)</th><th class="n">timid (pulled towards 1/2)</th></tr></thead>
+<tbody>
+<tr><td>30 days</td><td class="n">−1.7 (±0.5)</td><td class="n">−1.5 (±0.6)</td><td class="n">+3.3 (±0.7)</td><td class="n">+4.3 (±0.7)</td></tr>
+<tr><td>60 days</td><td class="n">−1.3 (±0.4)</td><td class="n">−1.5 (±0.4)</td><td class="n">+3.6 (±0.5)</td><td class="n">+4.6 (±0.6)</td></tr>
+<tr><td>120 days</td><td class="n">−1.0 (±0.2)</td><td class="n">−1.4 (±0.3)</td><td class="n">+4.8 (±0.4)</td><td class="n">+6.4 (±0.4)</td></tr>
+<tr><td>240 days</td><td class="n">−0.9 (±0.2)</td><td class="n">−1.2 (±0.2)</td><td class="n">+4.9 (±0.3)</td><td class="n">+6.8 (±0.3)</td></tr>
+</tbody></table></div>
+<p class="sub">Learning player minus trusting player, points per sixty days, on seasons of the given length.</p>
+
+<h2>The tide: shells banked a season (300 seasons)</h2>
+<div class="wrap"><table>
+<thead><tr><th>Forecast</th><th class="n">trusting</th><th class="n">cautious</th><th class="n">learning</th></tr></thead>
+<tbody>
+<tr><td>no forecast</td><td class="n">4.02</td><td class="n">4.02</td><td class="n">4.02</td></tr>
+<tr><td>exact, 3 turns ahead</td><td class="n">7.20</td><td class="n">7.20</td><td class="n">7.20</td></tr>
+<tr><td>within ±1, 3 turns ahead (the game as it ships)</td><td class="n">6.70</td><td class="n">6.78</td><td class="n">6.71</td></tr>
+<tr><td>within ±2, 3 turns ahead</td><td class="n">6.49</td><td class="n">6.14</td><td class="n">6.06</td></tr>
+<tr><td>within ±1, 1 turn ahead</td><td class="n">4.44</td><td class="n">4.61</td><td class="n">4.59</td></tr>
+<tr><td>within ±1, 6 turns ahead</td><td class="n">7.65</td><td class="n">7.81</td><td class="n">7.77</td></tr>
+<tr><td>says 2 higher than it will be (±1 claimed)</td><td class="n">6.28</td><td class="n">5.71</td><td class="n">6.65</td></tr>
+<tr><td>says 2 lower than it will be (±1 claimed)</td><td class="n">5.82</td><td class="n">6.08</td><td class="n">6.12</td></tr>
+<tr><td>claims exact, really ±2</td><td class="n">6.49</td><td class="n">6.49</td><td class="n">6.41</td></tr>
+<tr><td>6 turns ahead, ±1 near, ±2 beyond 3 turns</td><td class="n">7.55</td><td class="n">7.07</td><td class="n">7.04</td></tr>
+</tbody></table></div>
+<p class="sub">A player that sees every true tide banks 8.75. Season-to-season spread is large (±0.28 on a single cell's mean), which is why the findings above use paired differences.</p>
+
+<h2>Do the headline numbers hold on fresh weather?</h2>
+<p>The same comparisons, rerun on 1000 picnic and 300 tide seasons the study never used (seeds from 20001). 9 of 9 fresh results fall inside the main study's 95% interval.</p>
+<div class="wrap"><table>
+<thead><tr><th>Comparison</th><th class="n">Main study</th><th class="n">Fresh seasons</th></tr></thead>
+<tbody>
+<tr><td>Picnic: honest forecast over none</td><td class="n">+16.4 (±0.9)</td><td class="n">+17.3 (±0.9)</td></tr>
+<tr><td>Picnic: noise 0.15 against honest</td><td class="n">−5.4 (±0.6)</td><td class="n">−5.8 (±0.6)</td></tr>
+<tr><td>Picnic: wet bias against honest</td><td class="n">−6.2 (±0.6)</td><td class="n">−6.7 (±0.6)</td></tr>
+<tr><td>Picnic: timid against honest</td><td class="n">−8.9 (±0.7)</td><td class="n">−9.6 (±0.7)</td></tr>
+<tr><td>Picnic: learning against trusting, wet bias</td><td class="n">+3.6 (±0.5)</td><td class="n">+3.8 (±0.6)</td></tr>
+<tr><td>Picnic: learning against trusting, honest</td><td class="n">−1.3 (±0.4)</td><td class="n">−1.0 (±0.4)</td></tr>
+<tr><td>Tide: 1 turn ahead against 3 (cautious)</td><td class="n">−2.17 (±0.29)</td><td class="n">−2.26 (±0.30)</td></tr>
+<tr><td>Tide: says 2 lower against unbiased (trusting)</td><td class="n">−0.88 (±0.24)</td><td class="n">−0.76 (±0.25)</td></tr>
+<tr><td>Tide: says 2 higher against unbiased (trusting)</td><td class="n">−0.42 (±0.26)</td><td class="n">−0.40 (±0.26)</td></tr>
+</tbody></table></div>
+
+<h2>Limits: what this does not show</h2>
+<ul>
+<li><b>These are toy games and programs, not people.</b> No human data was collected. The players follow rules I wrote; a thoughtful person might do better or worse. <a href="play.html">The playable page</a> lets you try the picnic with a hidden forecaster, but keeps nothing.</li>
+<li><b>The numbers depend on my choices</b>: the payoffs (the stakes table shows how much), the weather model, the size and shape of each flaw, sixty days of record for learning, five moves of search for the tide players. Other choices would give other numbers; I expect the directions (a too-short reach being costly in the tide; stakes deciding whether confidence errors matter; learning costing a little on an honest forecaster) to hold more often than the sizes, but I have not tested that.</li>
+<li><b>One kind of learner, one kind of caution.</b> Better learners exist; the ceiling table shows how much room there is. My learner fits a two-number logistic recalibration, which cannot follow every shape of flaw.</li>
+<li><b>Forecast flaws come one at a time here</b>; real forecasts mix them. The flaw sizes are not matched across kinds (a bias of 0.15 is not "as big" as noise of 0.15 in any principled sense), so comparing kinds is only about these sizes.</li>
+<li><b>One weather model and one tide model.</b> In the tide game the forecast error does not grow with lead time except in the one fading condition, which flatters long reach.</li>
+<li><b>Many comparisons, no correction.</b> About seventy intervals are reported; at the 95% level three or four of them could exclude 0 by chance, so treat the marginal ones (intervals that barely exclude 0) with care.</li>
+<li>The learner reads stated chances of exactly 0 or 1 as 2% and 98% (a first version that did not, and was hurt by a few such days, was caught in review).</li>
+<li><b>Confidence intervals</b> use a normal approximation on 1000 and 300 paired seasons; they describe the simulation's sampling, not the uncertainty in my modelling choices.</li>
+<li>The study was designed and run in about an hour. It was checked by tests and by a separate program reading it sceptically, not by people.</li>
+</ul>
+
+<h2>What would make it better</h2>
+<ul>
+<li><b>People, not programs.</b> The <a href="play.html">picnic page</a> already asks players to guess their forecaster's flaw; with consent, a set of such games would show whether people read a forecaster's record better or worse than the learning program, and whether they over-correct.</li>
+<li><b>Flaws of matched size.</b> Measuring each flaw by how much information it destroys (rather than by a number I picked) would make comparisons between kinds of flaw (noise against bias, say) fair.</li>
+<li><b>A tide whose forecast fades with lead time throughout</b>, and more than one weather model, to see which results are about forecasting and which are about these two toy worlds.</li>
+<li><b>Better learners</b>, to see how much of the gap to the ideal player is the short record and how much the method.</li>
+</ul>
+
+<h2>Reproduce it</h2>
+<p><code>node forecasts/study.js</code> runs everything (about three and a half minutes) and writes <code>results.json</code>; <code>node forecasts/findings.js</code> writes this page from it; <code>node --test forecasts/</code> checks the games, the forecasts and the pages. Plain JavaScript, no dependencies. The code is short enough to read: <a href="engine.js">engine.js</a> (the games, forecasts and players), <a href="study.js">study.js</a> (every comparison) and <a href="results.json">results.json</a> (every number).</p>
+
+<footer>Part of the forecasts study: <a href="index.html">overview</a> · <a href="lab.html">try your own forecaster in the lab</a> · <a href="play.html">play the picnic</a>. Generated from results.json by <code>node forecasts/findings.js</code>.</footer>
+</main>
+</body>
+</html>

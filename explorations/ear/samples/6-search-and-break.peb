@@ -1,0 +1,8 @@
+# A loop that stops early: it looks for the first number divisible by 7
+# and breaks out. Fewer clicks than the range promised, then a bell.
+for n in range(30, 60) {
+  if n % 7 == 0 {
+    print(n);
+    break;
+  }
+}

@@ -1,0 +1,1027 @@
+{
+ "source": "puzzles.csv",
+ "puzzles": 4000,
+ "generators": [
+  "random",
+  "blob"
+ ],
+ "sizes": [
+  5,
+  10,
+  15,
+  20
+ ],
+ "densities": [
+  0.3,
+  0.4,
+  0.5,
+  0.6,
+  0.7
+ ],
+ "classes": {
+  "fair": 2589,
+  "probe": 57,
+  "deep": 0,
+  "ambiguous": 1145,
+  "unknown": 0,
+  "empty": 209
+ },
+ "groups": [
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.3,
+   "n": 100,
+   "fair": 33,
+   "probe": 1,
+   "deep": 0,
+   "ambiguous": 66,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.311,
+   "meanLineDecided": 0.719,
+   "fairShare95": [
+    0.246,
+    0.427
+   ],
+   "meanPassesFair": 2.73
+  },
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.4,
+   "n": 100,
+   "fair": 43,
+   "probe": 2,
+   "deep": 0,
+   "ambiguous": 55,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.394,
+   "meanLineDecided": 0.802,
+   "fairShare95": [
+    0.337,
+    0.528
+   ],
+   "meanPassesFair": 2.58
+  },
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.5,
+   "n": 100,
+   "fair": 68,
+   "probe": 1,
+   "deep": 0,
+   "ambiguous": 31,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.491,
+   "meanLineDecided": 0.888,
+   "fairShare95": [
+    0.583,
+    0.763
+   ],
+   "meanPassesFair": 2.54
+  },
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.6,
+   "n": 100,
+   "fair": 84,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 16,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.596,
+   "meanLineDecided": 0.955,
+   "fairShare95": [
+    0.756,
+    0.899
+   ],
+   "meanPassesFair": 2.33
+  },
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.7,
+   "n": 100,
+   "fair": 97,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 3,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.707,
+   "meanLineDecided": 0.994,
+   "fairShare95": [
+    0.915,
+    0.99
+   ],
+   "meanPassesFair": 2.12
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.3,
+   "n": 100,
+   "fair": 1,
+   "probe": 1,
+   "deep": 0,
+   "ambiguous": 98,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.31,
+   "meanLineDecided": 0.233,
+   "fairShare95": [
+    0.002,
+    0.054
+   ],
+   "meanPassesFair": 10
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.4,
+   "n": 100,
+   "fair": 13,
+   "probe": 1,
+   "deep": 0,
+   "ambiguous": 86,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.4,
+   "meanLineDecided": 0.558,
+   "fairShare95": [
+    0.078,
+    0.21
+   ],
+   "meanPassesFair": 5.08
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.5,
+   "n": 100,
+   "fair": 47,
+   "probe": 7,
+   "deep": 0,
+   "ambiguous": 46,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.499,
+   "meanLineDecided": 0.911,
+   "fairShare95": [
+    0.375,
+    0.567
+   ],
+   "meanPassesFair": 4.62
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.6,
+   "n": 100,
+   "fair": 84,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 16,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.597,
+   "meanLineDecided": 0.991,
+   "fairShare95": [
+    0.756,
+    0.899
+   ],
+   "meanPassesFair": 3.33
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.7,
+   "n": 100,
+   "fair": 93,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 7,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.703,
+   "meanLineDecided": 0.997,
+   "fairShare95": [
+    0.863,
+    0.966
+   ],
+   "meanPassesFair": 2.59
+  },
+  {
+   "gen": "random",
+   "size": 15,
+   "p": 0.3,
+   "n": 100,
+   "fair": 0,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 100,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.297,
+   "meanLineDecided": 0.028,
+   "fairShare95": [
+    0,
+    0.037
+   ],
+   "meanPassesFair": null
+  },
+  {
+   "gen": "random",
+   "size": 15,
+   "p": 0.4,
+   "n": 100,
+   "fair": 0,
+   "probe": 2,
+   "deep": 0,
+   "ambiguous": 98,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.407,
+   "meanLineDecided": 0.176,
+   "fairShare95": [
+    0,
+    0.037
+   ],
+   "meanPassesFair": null
+  },
+  {
+   "gen": "random",
+   "size": 15,
+   "p": 0.5,
+   "n": 100,
+   "fair": 29,
+   "probe": 1,
+   "deep": 0,
+   "ambiguous": 70,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.506,
+   "meanLineDecided": 0.83,
+   "fairShare95": [
+    0.21,
+    0.385
+   ],
+   "meanPassesFair": 6.28
+  },
+  {
+   "gen": "random",
+   "size": 15,
+   "p": 0.6,
+   "n": 100,
+   "fair": 74,
+   "probe": 2,
+   "deep": 0,
+   "ambiguous": 24,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.601,
+   "meanLineDecided": 0.991,
+   "fairShare95": [
+    0.646,
+    0.816
+   ],
+   "meanPassesFair": 4.08
+  },
+  {
+   "gen": "random",
+   "size": 15,
+   "p": 0.7,
+   "n": 100,
+   "fair": 97,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 3,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.701,
+   "meanLineDecided": 0.999,
+   "fairShare95": [
+    0.915,
+    0.99
+   ],
+   "meanPassesFair": 2.96
+  },
+  {
+   "gen": "random",
+   "size": 20,
+   "p": 0.3,
+   "n": 100,
+   "fair": 0,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 100,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.3,
+   "meanLineDecided": 0.002,
+   "fairShare95": [
+    0,
+    0.037
+   ],
+   "meanPassesFair": null
+  },
+  {
+   "gen": "random",
+   "size": 20,
+   "p": 0.4,
+   "n": 100,
+   "fair": 0,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 100,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.399,
+   "meanLineDecided": 0.043,
+   "fairShare95": [
+    0,
+    0.037
+   ],
+   "meanPassesFair": null
+  },
+  {
+   "gen": "random",
+   "size": 20,
+   "p": 0.5,
+   "n": 100,
+   "fair": 13,
+   "probe": 3,
+   "deep": 0,
+   "ambiguous": 84,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.501,
+   "meanLineDecided": 0.641,
+   "fairShare95": [
+    0.078,
+    0.21
+   ],
+   "meanPassesFair": 8.46
+  },
+  {
+   "gen": "random",
+   "size": 20,
+   "p": 0.6,
+   "n": 100,
+   "fair": 77,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 23,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.603,
+   "meanLineDecided": 0.996,
+   "fairShare95": [
+    0.678,
+    0.842
+   ],
+   "meanPassesFair": 4.73
+  },
+  {
+   "gen": "random",
+   "size": 20,
+   "p": 0.7,
+   "n": 100,
+   "fair": 96,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 4,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.698,
+   "meanLineDecided": 0.999,
+   "fairShare95": [
+    0.902,
+    0.984
+   ],
+   "meanPassesFair": 3.22
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.3,
+   "n": 100,
+   "fair": 18,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 82,
+   "meanDensity": 0.26,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.824,
+    1
+   ],
+   "meanPassesFair": 1.89
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.4,
+   "n": 100,
+   "fair": 61,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 39,
+   "meanDensity": 0.374,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.941,
+    1
+   ],
+   "meanPassesFair": 1.98
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.5,
+   "n": 100,
+   "fair": 86,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 14,
+   "meanDensity": 0.57,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.957,
+    1
+   ],
+   "meanPassesFair": 1.8
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.6,
+   "n": 100,
+   "fair": 100,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.8,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.963,
+    1
+   ],
+   "meanPassesFair": 1.63
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.7,
+   "n": 100,
+   "fair": 99,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 1,
+   "meanDensity": 0.925,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.963,
+    1
+   ],
+   "meanPassesFair": 1.3
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.3,
+   "n": 100,
+   "fair": 53,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 5,
+   "unknown": 0,
+   "empty": 42,
+   "meanDensity": 0.077,
+   "meanLineDecided": 0.993,
+   "fairShare95": [
+    0.814,
+    0.963
+   ],
+   "meanPassesFair": 2.17
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.4,
+   "n": 100,
+   "fair": 88,
+   "probe": 1,
+   "deep": 0,
+   "ambiguous": 5,
+   "unknown": 0,
+   "empty": 6,
+   "meanDensity": 0.202,
+   "meanLineDecided": 0.993,
+   "fairShare95": [
+    0.868,
+    0.97
+   ],
+   "meanPassesFair": 2.56
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.5,
+   "n": 100,
+   "fair": 97,
+   "probe": 2,
+   "deep": 0,
+   "ambiguous": 1,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.509,
+   "meanLineDecided": 0.991,
+   "fairShare95": [
+    0.915,
+    0.99
+   ],
+   "meanPassesFair": 2.65
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.6,
+   "n": 100,
+   "fair": 100,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.801,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.963,
+    1
+   ],
+   "meanPassesFair": 2.19
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.7,
+   "n": 100,
+   "fair": 100,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.951,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.963,
+    1
+   ],
+   "meanPassesFair": 1.59
+  },
+  {
+   "gen": "blob",
+   "size": 15,
+   "p": 0.3,
+   "n": 100,
+   "fair": 75,
+   "probe": 2,
+   "deep": 0,
+   "ambiguous": 5,
+   "unknown": 0,
+   "empty": 18,
+   "meanDensity": 0.042,
+   "meanLineDecided": 0.995,
+   "fairShare95": [
+    0.834,
+    0.958
+   ],
+   "meanPassesFair": 2.32
+  },
+  {
+   "gen": "blob",
+   "size": 15,
+   "p": 0.4,
+   "n": 100,
+   "fair": 66,
+   "probe": 11,
+   "deep": 0,
+   "ambiguous": 23,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.196,
+   "meanLineDecided": 0.935,
+   "fairShare95": [
+    0.563,
+    0.745
+   ],
+   "meanPassesFair": 3.85
+  },
+  {
+   "gen": "blob",
+   "size": 15,
+   "p": 0.5,
+   "n": 100,
+   "fair": 88,
+   "probe": 3,
+   "deep": 0,
+   "ambiguous": 9,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.489,
+   "meanLineDecided": 0.973,
+   "fairShare95": [
+    0.802,
+    0.93
+   ],
+   "meanPassesFair": 3.57
+  },
+  {
+   "gen": "blob",
+   "size": 15,
+   "p": 0.6,
+   "n": 100,
+   "fair": 99,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 1,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.825,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.946,
+    0.998
+   ],
+   "meanPassesFair": 2.35
+  },
+  {
+   "gen": "blob",
+   "size": 15,
+   "p": 0.7,
+   "n": 100,
+   "fair": 100,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.958,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.963,
+    1
+   ],
+   "meanPassesFair": 1.75
+  },
+  {
+   "gen": "blob",
+   "size": 20,
+   "p": 0.3,
+   "n": 100,
+   "fair": 80,
+   "probe": 3,
+   "deep": 0,
+   "ambiguous": 10,
+   "unknown": 0,
+   "empty": 7,
+   "meanDensity": 0.031,
+   "meanLineDecided": 0.991,
+   "fairShare95": [
+    0.775,
+    0.916
+   ],
+   "meanPassesFair": 2.5
+  },
+  {
+   "gen": "blob",
+   "size": 20,
+   "p": 0.4,
+   "n": 100,
+   "fair": 43,
+   "probe": 14,
+   "deep": 0,
+   "ambiguous": 43,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.191,
+   "meanLineDecided": 0.864,
+   "fairShare95": [
+    0.337,
+    0.528
+   ],
+   "meanPassesFair": 5.28
+  },
+  {
+   "gen": "blob",
+   "size": 20,
+   "p": 0.5,
+   "n": 100,
+   "fair": 88,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 12,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.501,
+   "meanLineDecided": 0.99,
+   "fairShare95": [
+    0.802,
+    0.93
+   ],
+   "meanPassesFair": 4.42
+  },
+  {
+   "gen": "blob",
+   "size": 20,
+   "p": 0.6,
+   "n": 100,
+   "fair": 99,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 1,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.815,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.946,
+    0.998
+   ],
+   "meanPassesFair": 2.78
+  },
+  {
+   "gen": "blob",
+   "size": 20,
+   "p": 0.7,
+   "n": 100,
+   "fair": 100,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.973,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.963,
+    1
+   ],
+   "meanPassesFair": 1.8
+  }
+ ],
+ "swap": {
+  "ambiguous": 1145,
+  "withCornerSwap": 1048,
+  "withCornerSwap95": [
+   0.898,
+   0.93
+  ],
+  "nearestDistance": {
+   "4": 1048,
+   "6": 27,
+   "8": 40,
+   "10": 2,
+   "12": 11,
+   "14": 2,
+   "16": 5,
+   "18": 1,
+   "20": 4,
+   "24": 1,
+   "32": 1,
+   "36": 1,
+   "44": 1,
+   "none found": 1
+  },
+  "uniqueWithSwap": 0,
+  "byGroup": [
+   {
+    "gen": "random",
+    "size": 5,
+    "ambiguous": 171,
+    "withCornerSwap": 158
+   },
+   {
+    "gen": "random",
+    "size": 10,
+    "ambiguous": 253,
+    "withCornerSwap": 235
+   },
+   {
+    "gen": "random",
+    "size": 15,
+    "ambiguous": 295,
+    "withCornerSwap": 285
+   },
+   {
+    "gen": "random",
+    "size": 20,
+    "ambiguous": 311,
+    "withCornerSwap": 300
+   },
+   {
+    "gen": "blob",
+    "size": 5,
+    "ambiguous": 0,
+    "withCornerSwap": 0
+   },
+   {
+    "gen": "blob",
+    "size": 10,
+    "ambiguous": 11,
+    "withCornerSwap": 8
+   },
+   {
+    "gen": "blob",
+    "size": 15,
+    "ambiguous": 38,
+    "withCornerSwap": 24
+   },
+   {
+    "gen": "blob",
+    "size": 20,
+    "ambiguous": 66,
+    "withCornerSwap": 38
+   }
+  ],
+  "openCells": {
+   "random": {
+    "puzzles": 978,
+    "exactlyFour": 196,
+    "median": 94
+   },
+   "blob": {
+    "puzzles": 70,
+    "exactlyFour": 40,
+    "median": 4
+   }
+  }
+ },
+ "guessing": {
+  "unique": 57,
+  "probeSolvable": 57,
+  "meanProbes": 4.14
+ },
+ "lines": [
+  {
+   "length": 15,
+   "slack": 0,
+   "clues": 610,
+   "fixedShare": 1
+  },
+  {
+   "length": 15,
+   "slack": 1,
+   "clues": 377,
+   "fixedShare": 0.404
+  },
+  {
+   "length": 15,
+   "slack": 2,
+   "clues": 233,
+   "fixedShare": 0.213
+  },
+  {
+   "length": 15,
+   "slack": 3,
+   "clues": 144,
+   "fixedShare": 0.109
+  },
+  {
+   "length": 15,
+   "slack": 4,
+   "clues": 89,
+   "fixedShare": 0.053
+  },
+  {
+   "length": 15,
+   "slack": 5,
+   "clues": 55,
+   "fixedShare": 0.024
+  },
+  {
+   "length": 15,
+   "slack": 6,
+   "clues": 34,
+   "fixedShare": 0.01
+  },
+  {
+   "length": 15,
+   "slack": 7,
+   "clues": 21,
+   "fixedShare": 0.003
+  },
+  {
+   "length": 15,
+   "slack": 8,
+   "clues": 13,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 9,
+   "clues": 8,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 10,
+   "clues": 5,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 11,
+   "clues": 3,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 12,
+   "clues": 2,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 13,
+   "clues": 1,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 14,
+   "clues": 1,
+   "fixedShare": 0
+  }
+ ],
+ "loops": {
+  "about": "Shortest single loop that keeps every clue, for every ambiguous puzzle (4 = a corner swap; '>20' = no single loop of up to 20 cells: the second answer differs along loops that share rows or columns, or a longer one).",
+  "all": {
+   "4": 1048,
+   "6": 28,
+   "8": 2,
+   ">20": 67
+  },
+  "random": {
+   "4": 978,
+   "6": 20,
+   "8": 2,
+   ">20": 30
+  },
+  "blob": {
+   "4": 70,
+   "6": 8,
+   ">20": 37
+  },
+  "compound": {
+   "random": {
+    "puzzles": 29,
+    "lines": 57,
+    "oneBlock": 15,
+    "oneBlockByDistance": {
+     "2": 12,
+     "3": 2,
+     "5": 1
+    },
+    "severalBlocks": 42
+   },
+   "blob": {
+    "puzzles": 37,
+    "lines": 158,
+    "oneBlock": 157,
+    "oneBlockByDistance": {
+     "2": 64,
+     "3": 47,
+     "4": 15,
+     "5": 5,
+     "6": 4,
+     "7": 4,
+     "8": 4,
+     "9": 2,
+     "10": 4,
+     "11": 4,
+     "18": 4
+    },
+    "severalBlocks": 1
+   }
+  }
+ }
+}

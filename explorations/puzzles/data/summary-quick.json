@@ -1,0 +1,326 @@
+{
+ "source": "puzzles-quick.csv",
+ "puzzles": 64,
+ "generators": [
+  "random",
+  "blob"
+ ],
+ "sizes": [
+  5,
+  10
+ ],
+ "densities": [
+  0.4,
+  0.6
+ ],
+ "classes": {
+  "fair": 47,
+  "probe": 0,
+  "deep": 0,
+  "ambiguous": 13,
+  "unknown": 0,
+  "empty": 4
+ },
+ "groups": [
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.4,
+   "n": 8,
+   "fair": 6,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 2,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.43,
+   "meanLineDecided": 0.935,
+   "fairShare95": [
+    0.409,
+    0.929
+   ],
+   "meanPassesFair": 2.5
+  },
+  {
+   "gen": "random",
+   "size": 5,
+   "p": 0.6,
+   "n": 8,
+   "fair": 6,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 2,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.595,
+   "meanLineDecided": 0.945,
+   "fairShare95": [
+    0.409,
+    0.929
+   ],
+   "meanPassesFair": 2.17
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.4,
+   "n": 8,
+   "fair": 1,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 7,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.419,
+   "meanLineDecided": 0.549,
+   "fairShare95": [
+    0.022,
+    0.471
+   ],
+   "meanPassesFair": 5
+  },
+  {
+   "gen": "random",
+   "size": 10,
+   "p": 0.6,
+   "n": 8,
+   "fair": 6,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 2,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.604,
+   "meanLineDecided": 0.985,
+   "fairShare95": [
+    0.409,
+    0.929
+   ],
+   "meanPassesFair": 3.33
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.4,
+   "n": 8,
+   "fair": 6,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 2,
+   "meanDensity": 0.367,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.61,
+    1
+   ],
+   "meanPassesFair": 2
+  },
+  {
+   "gen": "blob",
+   "size": 5,
+   "p": 0.6,
+   "n": 8,
+   "fair": 7,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 1,
+   "meanDensity": 0.823,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.646,
+    1
+   ],
+   "meanPassesFair": 1.43
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.4,
+   "n": 8,
+   "fair": 7,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 1,
+   "meanDensity": 0.24,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.646,
+    1
+   ],
+   "meanPassesFair": 2.57
+  },
+  {
+   "gen": "blob",
+   "size": 10,
+   "p": 0.6,
+   "n": 8,
+   "fair": 8,
+   "probe": 0,
+   "deep": 0,
+   "ambiguous": 0,
+   "unknown": 0,
+   "empty": 0,
+   "meanDensity": 0.774,
+   "meanLineDecided": 1,
+   "fairShare95": [
+    0.676,
+    1
+   ],
+   "meanPassesFair": 2.38
+  }
+ ],
+ "swap": {
+  "ambiguous": 13,
+  "withCornerSwap": 12,
+  "withCornerSwap95": [
+   0.667,
+   0.986
+  ],
+  "nearestDistance": {
+   "4": 12,
+   "8": 1
+  },
+  "uniqueWithSwap": 0,
+  "byGroup": [
+   {
+    "gen": "random",
+    "size": 5,
+    "ambiguous": 4,
+    "withCornerSwap": 3
+   },
+   {
+    "gen": "random",
+    "size": 10,
+    "ambiguous": 9,
+    "withCornerSwap": 9
+   },
+   {
+    "gen": "blob",
+    "size": 5,
+    "ambiguous": 0,
+    "withCornerSwap": 0
+   },
+   {
+    "gen": "blob",
+    "size": 10,
+    "ambiguous": 0,
+    "withCornerSwap": 0
+   }
+  ],
+  "openCells": {
+   "random": {
+    "puzzles": 12,
+    "exactlyFour": 3,
+    "median": 16
+   },
+   "blob": {
+    "puzzles": 0,
+    "exactlyFour": 0,
+    "median": null
+   }
+  }
+ },
+ "guessing": {
+  "unique": 0,
+  "probeSolvable": 0,
+  "meanProbes": null
+ },
+ "lines": [
+  {
+   "length": 15,
+   "slack": 0,
+   "clues": 610,
+   "fixedShare": 1
+  },
+  {
+   "length": 15,
+   "slack": 1,
+   "clues": 377,
+   "fixedShare": 0.404
+  },
+  {
+   "length": 15,
+   "slack": 2,
+   "clues": 233,
+   "fixedShare": 0.213
+  },
+  {
+   "length": 15,
+   "slack": 3,
+   "clues": 144,
+   "fixedShare": 0.109
+  },
+  {
+   "length": 15,
+   "slack": 4,
+   "clues": 89,
+   "fixedShare": 0.053
+  },
+  {
+   "length": 15,
+   "slack": 5,
+   "clues": 55,
+   "fixedShare": 0.024
+  },
+  {
+   "length": 15,
+   "slack": 6,
+   "clues": 34,
+   "fixedShare": 0.01
+  },
+  {
+   "length": 15,
+   "slack": 7,
+   "clues": 21,
+   "fixedShare": 0.003
+  },
+  {
+   "length": 15,
+   "slack": 8,
+   "clues": 13,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 9,
+   "clues": 8,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 10,
+   "clues": 5,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 11,
+   "clues": 3,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 12,
+   "clues": 2,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 13,
+   "clues": 1,
+   "fixedShare": 0
+  },
+  {
+   "length": 15,
+   "slack": 14,
+   "clues": 1,
+   "fixedShare": 0
+  }
+ ]
+}

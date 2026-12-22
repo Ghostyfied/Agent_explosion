@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Results</title>
+<style>
+:root { color-scheme: light dark; --bg: #f5f2ea; --panel: #fffdf8; --ink: #24221e; --muted: #6a655b; --line: #cdc5b4; --accent: #2d3e5c; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16171b; --panel: #1f2126; --ink: #e6e3dc; --muted: #a29d93; --line: #3b3e46; --accent: #a9bfe9; --accent-ink: #16171b; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 24px; margin: 8px 0 4px; }
+.muted { color: var(--muted); }
+textarea { width: 100%; min-height: 10em; font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-sizing: border-box; }
+button { font: inherit; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; margin: 8px 8px 8px 0; }
+button.plain { color: var(--ink); background: var(--bg); border: 1px solid var(--line); }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow-x: auto; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Study results</h1>
+  <p class="muted">For whoever collects results: paste everything people sent you (greetings, duplicates and all) and press Analyse. It runs in this page only, exactly like <code>node analyze.js</code>; nothing is uploaded or stored.</p>
+  <textarea id="in" placeholder="Paste the results here" aria-label="Pasted results"></textarea>
+  <div><button id="go">Analyse</button><button class="plain" id="demo">Try it with 12 simulated people</button></div>
+  <pre id="out" aria-live="polite">Nothing yet.</pre>
+  <p class="muted">Simulated people are clearly labelled and never mixed with real ones unless you paste both. The method is described in <a href="README.md">README.md</a>.</p>
+</main>
+<script src="puzzles.js"></script>
+<script src="analyze.js"></script>
+<script>
+'use strict';
+const A = window.Analyze;
+document.getElementById('go').onclick = () => {
+  const found = A.parseResults(document.getElementById('in').value);
+  const out = document.getElementById('out');
+  if (!found.length) { out.textContent = 'No study results found in that text.' + (found.otherVersion ? ` (${found.otherVersion} from another version of the puzzles were set aside.)` : ''); return; }
+  out.textContent = A.report(A.analyze(found)) + (found.otherVersion ? `\n\n(${found.otherVersion} result(s) made with another version of the puzzles were set aside.)` : '');
+};
+// a demo: fake people whose times grow with reasoning share, made the same way simulate.js does
+document.getElementById('demo').onclick = () => {
+  let a = 7;
+  const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  const S = window.STUDY, lines = [];
+  for (let i = 0; i < 12; i++) {
+    const set = S.sets[i % S.sets.length], speed = gauss() * 0.4;
+    const order = S.puzzles.filter((p) => p.set === set).map((p) => p.id).sort(() => r() - 0.5);
+    const puzzles = order.map((id, k) => {
+      const p = S.puzzles.find((q) => q.id === id);
+      return { id, pos: k + 1, s: +Math.exp(Math.log(150) + speed + 0.8 * (p.reasonShare - 0.5) + gauss() * 0.25).toFixed(1), hints: 0, changes: 60, undos: 2, gaveUp: false,
+        rating: Math.max(1, Math.min(5, Math.round(3 + 2 * (p.reasonShare - 0.5) + gauss() * 0.7))), why: [] };
+    });
+    lines.push(`simulated person ${i + 1}: ` + JSON.stringify({ v: 1, study: 'picross-difficulty', puzzleSet: S.version, set, session: `demo${i}`, date: 'simulated', experience: 'simulated', input: 'none', order, at: 9, puzzles }));
+  }
+  document.getElementById('in').value = lines.join('\n');
+  document.getElementById('go').click();
+};
+</script>
+</body>
+</html>
