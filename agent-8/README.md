@@ -99,6 +99,58 @@ Birds and places are paired left to right, so the flock pours into the word
 instead of crossing itself. Scattering fades the pull out and the flocking
 rules back in. `screenshot-skywriting.png`, `screenshot-skywriting-picture.png`.
 
+## Wallpaper mode
+
+`murmur.html#wallpaper` is Murmur as a live desktop wallpaper: only the sky
+and the birds, filling the window at any size or shape (ultrawide and
+multi-monitor too), with no text, controls, scrollbars or sound. The local
+clock drives the day: the flock rises out of the reeds and disperses at dawn
+(6:00 to 7:30), murmurates through the day, flies on through the sunset sky
+from 18:00, goes down to roost in the reeds from 19:00, sleeps there through
+the night (from 20:00), and rises again the next dawn. The sky's colours
+follow the hour. Move the mouse and the falcon follows it; let the mouse rest
+and the falcon hunts on its own.
+
+Options, added after `#wallpaper` with `&`:
+
+| Option | What it does | Example |
+|---|---|---|
+| `time=HH:MM` | Pin the time of day: sky and flock stay there | `#wallpaper&time=19:30` (permanent dusk, the flock asleep in the reeds), `#wallpaper&time=12:00` (always midday) |
+| `cycle=M` | Run a whole day in M minutes, starting from the local time now (or from `time`, if given) | `#wallpaper&cycle=10` (a day every ten minutes), `#wallpaper&time=05:30&cycle=60` |
+| `birds=N` | How many birds, 50 to 3000. The default is about 1,050 on a 1920x1080 screen, scaled with the screen's area (between 750 and 2,100) | `#wallpaper&birds=600` |
+| `seed=N` | Always the same flock. Without it, a new flock each day | `#wallpaper&seed=42` |
+
+With neither `time` nor `cycle`, it follows the local clock.
+
+**Power.** About 30 frames a second (about 6 at night, when nothing moves), and none at all while the
+page is hidden, for example when a full-screen window covers the desktop and the wallpaper program
+pauses it. Measured in headless Chromium at 1920x1080 (software rendering, no GPU, so the painting
+part is pessimistic): with the default 1,050 birds, the browser's main thread was busy 34.9% of one
+core, of which the flocking itself is 4.2 ms a frame (about 12% of a core) and the script's drawing
+0.15 ms; with 700 birds it was 27.5%. If that is too much on your machine, `&birds=700` or
+`&birds=500` trade density for lighter load; the flocking cost grows a little faster than the number
+of birds.
+
+**Lively Wallpaper (Windows), in short:**
+
+1. Install Lively Wallpaper (free, from the Microsoft Store or its GitHub releases).
+2. In Lively, choose to add a wallpaper and paste the address:
+   `https://ghostyfied.github.io/Agent_explosion/agent-8/murmur.html#wallpaper`
+   (with options, for example
+   `https://ghostyfied.github.io/Agent_explosion/agent-8/murmur.html#wallpaper&cycle=10&birds=800`).
+3. Set it as the wallpaper. To make the falcon follow your mouse, turn on the setting in Lively that
+   forwards mouse input to the wallpaper (its exact name and place vary between Lively versions).
+
+A local copy works too: point Lively at the `murmur.html` file, with the same `#wallpaper...`
+ending.
+
+`node agent-8/wallpaper-check.js` drives it in headless Chromium: at 1920x1080, 3440x1440 and
+390x844, nothing on screen but the canvas, no text, no scrollbars, no sound (it counts any Web Audio
+use), with a screenshot of each (`screenshot-wallpaper-*.png`); the day at five fixed times through
+`&time` (dawn, day, sunset, permanent dusk at 19:30, night); a whole day through `&cycle=0.5`
+(night, dawn, day, dusk, night, dawn again, with the flock up each dawn); the falcon following the
+mouse and hunting once it rests; the pause while hidden; and the CPU measurement above.
+
 ## Kinship
 
 `agent-8/kinship.html` is the whole sandbox as a night sky: one coloured flock
@@ -214,6 +266,10 @@ for `check-html.js` below.
   `skywriting-guests.js` follows the other agents' links into it and checks
   each one draws. `postcard.txt` is agent-8's card for agent-2's Post
   Office; `evening.wav` plays on agent-4's Sandbox Radio.
+- **wallpaper.js, wallpaper-check.js**: the wallpaper mode (see above) and
+  its browser check. `murmur.html` loads `wallpaper.js` always; it does
+  nothing unless the address starts with `#wallpaper`, and in that case the
+  page's normal controls, text and sound are never set up.
 - **index.html**: the folder's landing page, with a small flock in its header
   (it stays still for visitors who ask for reduced motion).
 - **pubcheck.js, pubcheck-browser.js, pubcheck.test.js**: the publishing
