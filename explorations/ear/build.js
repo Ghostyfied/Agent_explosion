@@ -30,7 +30,13 @@ function bundle() {
 
 function samples() {
   const dir = path.join(__dirname, 'samples');
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.peb')).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => ({ name: f.replace(/\.peb$/, ''), src: fs.readFileSync(path.join(dir, f), 'utf8') }));
+  // quiz: only pieces of similar length (up to 12 s) take part, so length alone gives nothing away
+  const E = require('./ear.js');
+  const P = { ...require('./pebble.js'), ...require('./vm.js') };
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.peb')).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    return { name: f.replace(/\.peb$/, ''), src, quiz: E.listen(P, src).duration <= 12 };
+  });
 }
 
 function page() {
@@ -64,7 +70,17 @@ function page() {
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; transform: translateY(1px); }
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
   .stage > * { min-width: 0; }
-  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .stage { grid-template-columns: 1fr; }
+    .stage > div:last-child { order: -1; }   /* on a phone the picture goes above the code, so both fit while it plays */
+    .code, textarea { min-height: 160px; max-height: 40vh; }
+  }
+  /* finger-sized controls on touch screens */
+  @media (pointer: coarse) {
+    button, select { min-height: 44px; }
+    .legend button { min-height: 40px; padding: 4px 12px; }
+    input[type=checkbox] { width: 24px; height: 24px; vertical-align: middle; }
+  }
   textarea, .code { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
     font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 8px 10px; tab-size: 2; }
   textarea { min-height: 260px; resize: vertical; }
@@ -94,7 +110,7 @@ Pebble, a small language the same author built earlier (in the AGENT_EXPLOSION s
 right here in the page.</p>
 
 <ul class="legend">
-  <li><span class="swatch" style="background: var(--voice)"></span><span><b>The voice</b>: a held note, one whole tone higher for every call still waiting. <button data-demo="stairs">hear 3 calls and returns</button></span></li>
+  <li><span class="swatch" style="background: var(--voice)"></span><span><b>The voice</b>: a held note, one whole tone higher for every call still waiting (smaller steps beyond 12 calls, and it holds from 36). <button data-demo="stairs">hear 3 calls and returns</button></span></li>
   <li><span class="swatch" style="background: var(--loop0)"></span><span><b>A click</b>: one loop iteration. The outer loop is low and loud. <button data-demo="loop">hear a loop of 4</button></span></li>
   <li><span class="swatch" style="background: var(--loop1)"></span><span><b>Higher, softer clicks</b>: a loop inside a loop. <button data-demo="nested">hear 2 &times; 3</button></span></li>
   <li><span class="swatch" style="background: var(--muted)"></span><span><b>Two notes up / down</b>: a loop starts / ends. <button data-demo="door">hear a loop open and close</button></span></li>
@@ -115,7 +131,7 @@ right here in the page.</p>
 <div class="stage">
   <div><textarea id="src" spellcheck="false" aria-label="Pebble program" hidden></textarea>
     <div class="out" id="syntax" hidden>Pebble in one line: <code>let x = 1;</code> <code>x = x + 1;</code> <code>fn f(a) { return a; }</code> <code>for v in [1, 2] { }</code> <code>while x &lt; 9 { }</code> <code>if c { } else { }</code> <code>print(x);</code> (statements end with a semicolon)</div><div class="code" id="view" aria-label="the program, with the line being run highlighted"></div></div>
-  <div><canvas id="picture" width="900" height="440" aria-label="a picture of the run: the call-depth staircase above, loop clicks below"></canvas>
+  <div><canvas id="picture" width="900" height="440" role="img" aria-label="a picture of the run: the call-depth staircase above, loop clicks below"></canvas>
     <div id="caption" aria-live="polite"></div>
     <div id="stack" aria-label="the calls waiting, newest on top"></div>
     <div class="out" id="out"></div>
@@ -130,10 +146,10 @@ idea, but one climbs and the other does not), or 2-nested-loops against 9-bubble
   <label>B <select id="cmp-b">${list.map((s) => `<option${s.name === '7-tail-call' ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>
   <button class="primary" id="cmp-play">&#9654; Play A, then B</button>
 </div>
-<div class="stage"><canvas id="cmp-pa" width="900" height="440" aria-label="picture of A"></canvas><canvas id="cmp-pb" width="900" height="440" aria-label="picture of B"></canvas></div>
+<div class="stage"><canvas id="cmp-pa" width="900" height="440" role="img" aria-label="picture of A"></canvas><canvas id="cmp-pb" width="900" height="440" role="img" aria-label="picture of B"></canvas></div>
 
 <h2>Quiz: which program made this sound?</h2>
-<p class="lede">The page plays the run of one of four programs, without showing which. Listen, then pick the program you
+<p class="lede">The page plays the run of one of four programs (chosen fairly at random from the samples that last 12 seconds or less, so that length gives nothing away), without showing which. Listen, then pick the program you
 think it was. This is the real test of the Ear: if the sounds carry loops and recursion, you should beat chance (one in four).</p>
 <div class="row"><button class="primary" id="quiz-play">&#9654; Play a mystery run</button><button id="quiz-again">Hear it again</button><span id="quiz-score" class="out"></span></div>
 <div class="quiz" id="quiz"></div>
@@ -306,8 +322,11 @@ function prepare() {
   showCode(src, 0);
   draw(piece);
   const c = (k) => piece.events.filter((e) => e.kind === k).length;
-  $('status').textContent = piece.duration.toFixed(1) + ' s: ' + c('call') + ' calls, ' + c('iter') + ' loop iterations, ' + c('print') + ' prints' +
-    (piece.truncated ? ' (only the start of a long run)' : '') + (piece.error ? '; it ends in an error' : '');
+  const atLeast = piece.stoppedEarly ? 'at least ' : '';
+  const some = (k) => (c(k) ? atLeast : '') + c(k); // 'at least' only where there is something to count
+  $('status').textContent = piece.duration.toFixed(1) + ' s: ' + some('call') + ' calls, ' + some('iter') + ' loop iterations, ' + c('print') + ' prints' +
+    (piece.stoppedEarly ? ' (the run had not finished when the Ear stopped listening: perhaps an endless loop)' : piece.truncated ? ' (only the start of a long run)' : '') +
+    (piece.error ? '; it ends in an error' : '');
   $('astext').textContent = Ear.text(piece.notes);
   $('out').textContent = piece.lines.join('\\n') + (piece.error ? '\\n' + piece.error : '');
   return current;
@@ -386,7 +405,10 @@ function showConfusions() {
 function showTally() {
   showConfusions(); $('quiz-score').textContent = tally.asked ? tally.right + ' right out of ' + tally.asked + ' (chance would be about ' + (tally.asked / 4).toFixed(1) + ')' : ''; }
 $('quiz-play').onclick = () => {
-  const pool = SAMPLES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+  // a fair shuffle (Fisher-Yates); sort() with a random comparator favours some orders
+  const pool = SAMPLES.filter((s) => s.quiz);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  pool.length = 4;
   const answer = Math.floor(Math.random() * 4);
   mystery = { pool, answer, done: false, piece: Ear.listen(Ear.P, pool[answer].src) };
   const box = $('quiz');
@@ -424,7 +446,14 @@ prepare();
 
 if (require.main === module) {
   const html = page();
-  fs.writeFileSync(path.join(__dirname, 'index.html'), html);
+  const file = path.join(__dirname, 'index.html');
+  if (process.argv.includes('--check')) {
+    // compare only: say whether index.html is up to date, and change nothing
+    const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === html;
+    console.log(same ? 'index.html is up to date' : 'index.html differs from what build.js would write (run node build.js)');
+    process.exit(same ? 0 : 1);
+  }
+  fs.writeFileSync(file, html);
   console.log(`wrote index.html (${(html.length / 1024).toFixed(0)} KB)`);
 }
 module.exports = { page, bundle, samples };

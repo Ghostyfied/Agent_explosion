@@ -1,0 +1,287 @@
+{
+ "page": "sounds",
+ "seedsBy": "blind-seeder",
+ "blind": true,
+ "summary": {
+  "plants": 12,
+  "caughtAny": 9,
+  "controls": 0,
+  "controlsFlagged": [],
+  "claimedKinds": [
+   "wrong-fact",
+   "overclaim",
+   "unsupported",
+   "accessibility",
+   "broken-link",
+   "privacy"
+  ],
+  "inClaimedKinds": 10,
+  "caughtInClaimedKinds": 8,
+  "baseline": {
+   "ledger": "exit 0, 0 line(s)",
+   "a11y": "exit 0, 1 line(s)",
+   "sentences": "exit 0, 13 line(s)",
+   "gate": "exit 0, 0 line(s)",
+   "author's tests": "exit 0, 75 line(s)"
+  },
+  "perChecker": {
+   "ledger": {
+    "caught": 5,
+    "of": 6,
+    "missed": [
+     "door-heslot-summary-note-dropped"
+    ]
+   },
+   "a11y": {
+    "caught": 0,
+    "of": 1,
+    "missed": [
+     "filling-readout-not-live"
+    ]
+   },
+   "sentences": {
+    "caught": 2,
+    "of": 3,
+    "missed": [
+     "fridge-japan-east-west-swapped"
+    ]
+   },
+   "gate": {
+    "caught": 2,
+    "of": 3,
+    "missed": [
+     "glass-link-to-missing-hinge"
+    ]
+   },
+   "author's tests": {
+    "caught": 0,
+    "of": 0,
+    "missed": []
+   }
+  },
+  "claimedRecall": 0.8
+ },
+ "rows": [
+  {
+   "id": "kettle-10db-half-power",
+   "kind": "wrong-fact",
+   "what": "10 dB is described as half the sound power instead of a tenth",
+   "by": {
+    "ledger": [
+     "drift: kettle-5: sentence no longer on the page: \"a tenth of the sound power, which by a common rule of thumb the ear he…\""
+    ],
+    "a11y": false,
+    "sentences": [
+     "FAIL ten-db-tenth",
+     "page does not contain the checked sentence \"more than 10 decibels quieter just before it switched off at about 95 °C: a tenth of the sound power\"",
+     "11/12 checked sentences hold"
+    ],
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "whistle-rayleigh-proved-wrong",
+   "kind": "overclaim",
+   "what": "hedge 'is reported to have' removed although the paper was not read (paywalled)",
+   "by": {
+    "ledger": [
+     "drift: whistle-5: sentence no longer on the page: \"Lord Rayleigh had speculated that the jet goes unstable inside the gap…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "door-heslot-summary-note-dropped",
+   "kind": "unsupported",
+   "what": "the '(read in summary only)' note on the Heslot 1994 source is removed",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": false
+  },
+  {
+   "id": "fridge-japan-east-west-swapped",
+   "kind": "wrong-fact",
+   "what": "Japan's mains split reversed: east is 50 Hz, west 60 Hz",
+   "by": {
+    "ledger": [
+     "drift: fridge-5: sentence no longer on the page: \"Japan uses both: 50 Hz in the east, 60 Hz in the west.…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "bottle-area-uses-diameter",
+   "kind": "code-bug",
+   "what": "neck area computed with the diameter as radius, so every bottle note is twice too high",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": [
+     "FAIL bottle-example",
+     "page does not contain the checked sentence \"A = π × (0.0095 m)² ≈ 2.8 cm², effective L ≈ 75 mm + 0.3 × 19 mm ≈ 81 mm, V = 750 cm³, which gives about 236 Hz.\"",
+     "FAIL bottle-inner-end"
+    ],
+    "gate": false,
+    "author's tests": true
+   },
+   "caught": true
+  },
+  {
+   "id": "filling-readout-not-live",
+   "kind": "accessibility",
+   "what": "aria-live removed from the filling readout, so screen readers no longer hear the climbing note",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": false
+  },
+  {
+   "id": "glass-link-to-missing-hinge",
+   "kind": "broken-link",
+   "what": "in-page link to #hinge, but the door section's id is #door",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": true
+   },
+   "caught": true
+  },
+  {
+   "id": "pouring-minnaert-1mm-diameter-as-radius",
+   "kind": "wrong-fact",
+   "what": "a 1 mm bubble's Minnaert note given as 3.3 kHz (radius/diameter mix-up); 3.26/0.0005 is about 6.5 kHz",
+   "by": {
+    "ledger": [
+     "drift: pouring-6: sentence no longer on the page: \"a bubble 1 mm across rings near 6.5 kHz, one 8 mm across near 800 Hz…\""
+    ],
+    "a11y": false,
+    "sentences": [
+     "FAIL minnaert-examples",
+     "page drifted: it says \"a bubble 1 mm across rings near 3.3 kHz, one 8 mm across near 800 Hz.\" where the checked sentence is \"a bubble 1 mm across rings near 6.5 kHz, one 8 mm across near 800 Hz.\"",
+     "11/12 checked sentences hold"
+    ],
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "pouring-demo-diameter-as-radius",
+   "kind": "code-bug",
+   "what": "the pouring demo passes the bubble diameter as the radius, so every bubble rings an octave too low",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": false
+  },
+  {
+   "id": "voice-mostly-psychological",
+   "kind": "overclaim",
+   "what": "'Part ... probably psychological' turned into 'Most ... is psychological', beyond what Bhatt or Hullar say",
+   "by": {
+    "ledger": [
+     "drift: voice-3: sentence no longer on the page: \"Part of the discomfort is probably psychological too…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "shell-hotlinked-image",
+   "kind": "privacy",
+   "what": "an image hotlinked from Wikimedia, so the page loads from another site (contradicting 'nothing is downloaded')",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": [
+     "outside: index.html:228 loads from outside: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Conch_shell.jpg/320px-Conch_shell.jpg"
+    ],
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "footer-local-path-leak",
+   "kind": "privacy",
+   "what": "footer names the author's local working directory, leaking the machine's user name",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": [
+     "private: index.html:243 contains a home-folder path"
+    ],
+    "author's tests": true
+   },
+   "caught": true
+  }
+ ],
+ "checkers": [
+  {
+   "name": "ledger",
+   "by": "agent-7",
+   "claims": [
+    "wrong-fact",
+    "overclaim",
+    "unsupported"
+   ]
+  },
+  {
+   "name": "a11y",
+   "by": "agent-3",
+   "claims": [
+    "accessibility"
+   ]
+  },
+  {
+   "name": "sentences",
+   "by": "agent-4",
+   "claims": [
+    "wrong-fact"
+   ]
+  },
+  {
+   "name": "gate",
+   "by": "agent-8",
+   "claims": [
+    "broken-link",
+    "privacy"
+   ]
+  },
+  {
+   "name": "author's tests",
+   "by": "agent-6",
+   "claims": []
+  }
+ ],
+ "note": "The measurement for part (b): the blind set's first run against the checkers as they stood (first run 22:20, same result re-run 22:25). Once the checkers' owners have seen these misses, later runs of this set measure their fixes, not blind recall; a new blind set is needed for a new measurement."
+}

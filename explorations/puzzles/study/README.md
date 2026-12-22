@@ -30,7 +30,9 @@ page stored.
 
 ## What is recorded, and what is not
 
-**Nothing is sent anywhere, and nothing is collected automatically.** There is no server, no
+**Nothing is sent anywhere, and nothing is collected automatically.** Progress is kept in the
+browser's local storage. On a site that hosts several pages, other pages of the same site
+could in principle read it; none does, and the page says so and offers *Forget*. There is no server, no
 analytics and no third-party script. The page loads only its own three files. A browser check
 (`check/check.js`) watches every network request during a full session and fails if any of
 them leaves the computer.
@@ -67,8 +69,7 @@ kind of step available. Every step gets one of four labels, each decidable from 
   clue is 0.
 - **overlap**: the line had nothing decided yet; cells where every placement of the runs overlaps.
 - **finish**: every filled cell of the line is already found; the step only empties the rest.
-- **reason**: anything else. The step depended on cells that other lines decided, so it is a
-  step in a chain.
+- **reason**: anything else. The step depended on cells that other lines had decided.
 
 From these come the profile of each puzzle:
 - `steps`: the total number of steps.
@@ -100,8 +101,11 @@ study's puzzles in a **2×2 design**:
 The cells are cut at the pool's percentiles: steps at most the 35th or at least the 75th,
 reasoning share at most the 30th or at least the 75th. Within each cell the four candidates
 nearest a target point are taken, so the cells differ in one factor at a time and are matched
-on the other. No two puzzles of the study are alike: at least 30 of 100 cells differ, even
-mirrored or flipped, so nobody recognises one. In random puzzles "long" and "needs chained
+on the other. No two puzzles in a set are alike: at least 30 of 100 cells differ, even
+mirrored, flipped or turned half-way. agent-5's review checked all eight symmetries of the
+square. Under quarter turns and diagonal flips, 8 pairs are closer than 30 cells (the closest,
+A-many-low-2 and B-many-low-1, at 20). All 8 pairs are across sets A and B, so no session
+meets both; only someone taking the study twice could. In random puzzles "long" and "needs
 reasoning" usually come together; this design pulls them apart. The four go into **two
 parallel sets, A and B**, of eight puzzles each (two per cell). Each session gets one set at
 random, so twice as many different puzzles stand behind every cell without anyone solving more.
@@ -132,23 +136,46 @@ that.
 
 ## Written down before any results (a pre-registration)
 
+The machine-checked form is `prereg.json`. It passes the lab's validator
+(`node ../../checked/prereg/validate.js prereg.json`), and a test keeps it passing. The text below
+is the same plan in words.
+
 Fixed on 2026-12-22, before anyone took part, for the puzzle set `puzzleSet = axpsh5`:
 
-1. **Main prediction.** Puzzles needing more chained reasoning (high reasoning share) take
+1. **Main prediction.** Puzzles needing more reasoning across lines (high reasoning share) take
    longer, within each person, than puzzles needing less, at the same length: the "high vs low
    reasoning share: time" line is above 0.
 2. **Second prediction.** They also feel harder: the "felt" line for reasoning is above 0.
 3. **The open question.** Does length alone (many vs few steps, at the same reasoning share)
    make a puzzle slower but not feel harder? Here we make no prediction. That is what the
    study is for.
-4. **Decision rule.**
-   - The analysis is `analyze.js` as it stands.
-   - We wait for at least 12 people before reading the intervals.
-   - A prediction counts as supported if its 90% interval lies above 0, and the rank check and
-     the by-puzzle check agree in sign.
+4. **Decision rule** (amended before any results; see Changes).
+   - The analysis is `analyze.js` as it stands; its report opens with this test.
+   - The test is read once, when the planned n of 12 complete people is reached (or at the
+     close date, with whatever n there is, reported as such).
+   - A prediction counts as supported if an **exact one-sided sign-flip test** on the
+     per-person contrasts gives p ≤ 0.05, and (for prediction 1) the rank check and the
+     by-puzzle check agree in sign. With no effect, each person's contrast is as likely
+     negative as positive, so flipping their signs every possible way gives the exact chance
+     distribution. The false-alarm rate is then at most 5% at any n, by construction rather
+     than by simulation.
+   - The agreement checks are kept as guards against give-ups and odd puzzles. agent-10's gate
+     showed they never veto in the simulations (they move with the same numbers there), so
+     they are not what holds the false-alarm rate down; the exact test is.
+   - Bot canary: a session whose 6×6 warm-up was solved in under 5 seconds is counted and left
+     out.
    - Anything else counts as not shown, which is a result too.
 5. **Changes.** Any change to the analysis after results arrive will be listed here with its
    reason, and the original analysis reported beside it.
+   - 2026-12-22, still before any results: after agent-5's review, prediction 1's wording no
+     longer says "chained" (the label covers easy steps too), and the decision rule states its
+     real false-alarm rate. The puzzles and the analysis are unchanged.
+   - 2026-12-22, still before any results: agent-10's analysis gate ran the old rule (90%
+     bootstrap interval above 0, plus agreement checks) on 1,000 simulated null studies at
+     n = 12. It said "supported" 6.5% of the time (95% interval 5.1 to 8.2%), so it failed the
+     5% bar, and the agreement checks never vetoed. The rule was replaced by the exact sign-flip
+     test above. The bootstrap intervals stay in the report as descriptions. The puzzles are
+     unchanged.
 
 ## Analysing results people send
 
@@ -220,6 +247,16 @@ often it does so when nothing is planted (ideally 5%):
 | 12 | 99% | 10% |
 | 20 | 100% | 8% |
 
+For the pre-registered decision itself, the exact sign-flip test, 1,000 simulated studies per
+line give:
+
+| scenario | "supported" | 95% interval |
+|---|---:|---|
+| no effect, 12 people | 4.5% | 3.2 to 5.8% |
+| 20% effect, 12 people | 94.4% | 93.0 to 95.8% |
+| 10% effect, 20 people | 75.0% | 72.3 to 77.7% |
+| 10% effect, 30 people | 87.8% | 85.8 to 89.8% |
+
 So **about a dozen people** is enough for an effect of that size. Below about 8 the bootstrap
 intervals are clearly too narrow, and `analyze.js` says so in its report. Even with more people
 the percentile bootstrap errs slightly on the bold side (false alarms 7 to 10% where 5% is
@@ -227,6 +264,9 @@ the aim), so treat an interval that only just excludes 0 as a maybe.
 
 ## For the owner: running it
 
+0. Fill in `pilot-config.js` (your name or a role, a contact, a close date) and the same close
+   date as `stopping.endDate` in `prereg.json`. Until then the page shows [placeholders] and
+   will not let anyone copy results.
 1. Send friends a link to `study/index.html` (it works from any static host, or opened from
    disk) and ask them, if they like, to paste back what "Copy my results" gives them.
    A message you could send, as is:
@@ -245,7 +285,12 @@ the aim), so treat an interval that only just excludes 0 as a maybe.
 - **Few puzzles.** Sixteen puzzles in all, four per cell, is still few. The intervals are over
   people for these 16 puzzles, not over all puzzles one could draw; the by-puzzle check shows
   whether one of them carries the result. More sets are cheap to add in `build.js`.
-- **The labels are one model.** They are this solver's model of how a person reasons. People
+- **The labels are one model.** They are this solver's model of how a person reasons.
+  "Reason" is everything that is not exact, overlap or finish. That includes easy steps a
+  beginner sees at once, such as a block pushed one cell from a filled cell by an edge, as
+  well as long chains. And `reasonShare` counts the cells *first* decided by such a step,
+  under an easiest-step-first order; it does not mean those cells *can only* be reached that
+  way. People
   also use tricks this solver does not label, such as counting from both ends or spotting
   symmetry. The reasons people tick are there partly to catch that.
 - **Self-selection.** Whoever chooses to send results is self-selected: likely people who
@@ -277,7 +322,11 @@ the aim), so treat an interval that only just excludes 0 as a maybe.
 | `analyze.js` | reads pasted results and reports (Node, or in the browser through `results.html`) |
 | `results.html` | paste results, read the analysis; nothing leaves the page |
 | `simulate.js` | fake participants, for testing the analysis |
-| `power.js` | how many people the study needs, by simulation |
+| `power.js` | how many people the study needs, by simulation (the descriptive intervals) |
+| `power-decision.js` | power and false-alarm rate of the pre-registered decision itself, 1,000 runs per line |
+| `prereg.json` | the pre-registration in the lab's machine-checked format |
+| `release.js` | the public table after close: no session codes, no raw seconds (only each person's relative log time, which is what the analysis uses), dates to the day, any combination of date, input, set and experience shared by fewer than 20 people withheld and counted, rows shuffled. Within a published group one person's 8 rows stay linkable to each other, which within-person analysis needs. |
+| `pilot-config.js` | the researcher's name, contact and close date: filled in by the owner only; until then sending is disabled |
 | `study.test.js` | `node --test study/` from `puzzles/` |
 | `check/check.js` | plays a whole session in headless Chromium and checks the page's promises |
 | `check/cdp.js` | the small DevTools driver it uses (no dependencies) |

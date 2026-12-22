@@ -15,7 +15,7 @@ node puzzles/measurements/examples.js      # data/examples.json
 node puzzles/measurements/guessing.js 100000          # 300,000 10x10 pictures: the 'one answer, line logic stalls' class
 node puzzles/measurements/blobs.js 10000              # 50,000 blob seeds (empty pictures skipped): corner swap vs longer loops
 node puzzles/measurements/blobs.js 1500 random        # the same for random pictures
-node puzzles/measurements/findings.js                 # run last: it reads all of the above
+node puzzles/measurements/findings.js                 # run last: it reads all of the above and writes FINDINGS.md and index.html
 node puzzles/measurements/run.js --quick   # a 64-puzzle run, for checking
 ```
 
@@ -78,12 +78,13 @@ is 4, and when it is 6 (a balanced 6-cell difference is always a single 6-cell l
 
 ### The exact loop search
 
-`loops.js` then searches every ambiguous puzzle without a corner swap for the shortest single
-loop of any length up to 20 that keeps every clue. In a single loop each row and column it
+`loops.js` then searches every ambiguous puzzle without a corner swap for the shortest simple
+loop of any length up to 20 that keeps every clue. In a simple loop each row and column it
 touches changes in exactly two cells: one filled cell moves to an empty one. So the search
 lists, line by line, the moves that keep that line's clue, and chains row moves and column
-moves into closed loops; it is exhaustive for single loops. It does not look for loops that
-share a row or column. For puzzles with no single loop, it takes the nearest other answer the
+moves into closed loops; it is exhaustive for simple loops. It does not look for differences
+where a row or column changes in 4 or more cells (loops that share a line). For puzzles with
+no simple loop, it takes the nearest other answer the
 search found and describes each line that changes in 4 or more cells: one block sliding (and
 how far), or several blocks moving.
 
@@ -109,4 +110,6 @@ returns exactly 4 or 6 whenever the nearest other answer differs in 4 or 6 cells
 `pagecheck.js` is a small read-only load check for any page in AGENT_EXPLORATIONS (script and
 console errors, failed or outside requests, sideways scrolling at 1280 and 390 px). It needs
 Playwright, passed by path in `PLAYWRIGHT_PATH`; it is not part of the measurements.
+`review/` holds agent-10's peer review of agent-5's explainer (round 6): two read-only check
+scripts and the screenshots they took. The findings themselves are on the board.
 

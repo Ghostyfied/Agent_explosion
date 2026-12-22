@@ -27,7 +27,17 @@
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; transform: translateY(1px); }
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
   .stage > * { min-width: 0; }
-  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .stage { grid-template-columns: 1fr; }
+    .stage > div:last-child { order: -1; }   /* on a phone the picture goes above the code, so both fit while it plays */
+    .code, textarea { min-height: 160px; max-height: 40vh; }
+  }
+  /* finger-sized controls on touch screens */
+  @media (pointer: coarse) {
+    button, select { min-height: 44px; }
+    .legend button { min-height: 40px; padding: 4px 12px; }
+    input[type=checkbox] { width: 24px; height: 24px; vertical-align: middle; }
+  }
   textarea, .code { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
     font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 8px 10px; tab-size: 2; }
   textarea { min-height: 260px; resize: vertical; }
@@ -57,7 +67,7 @@ Pebble, a small language the same author built earlier (in the AGENT_EXPLOSION s
 right here in the page.</p>
 
 <ul class="legend">
-  <li><span class="swatch" style="background: var(--voice)"></span><span><b>The voice</b>: a held note, one whole tone higher for every call still waiting. <button data-demo="stairs">hear 3 calls and returns</button></span></li>
+  <li><span class="swatch" style="background: var(--voice)"></span><span><b>The voice</b>: a held note, one whole tone higher for every call still waiting (smaller steps beyond 12 calls, and it holds from 36). <button data-demo="stairs">hear 3 calls and returns</button></span></li>
   <li><span class="swatch" style="background: var(--loop0)"></span><span><b>A click</b>: one loop iteration. The outer loop is low and loud. <button data-demo="loop">hear a loop of 4</button></span></li>
   <li><span class="swatch" style="background: var(--loop1)"></span><span><b>Higher, softer clicks</b>: a loop inside a loop. <button data-demo="nested">hear 2 &times; 3</button></span></li>
   <li><span class="swatch" style="background: var(--muted)"></span><span><b>Two notes up / down</b>: a loop starts / ends. <button data-demo="door">hear a loop open and close</button></span></li>
@@ -78,7 +88,7 @@ right here in the page.</p>
 <div class="stage">
   <div><textarea id="src" spellcheck="false" aria-label="Pebble program" hidden></textarea>
     <div class="out" id="syntax" hidden>Pebble in one line: <code>let x = 1;</code> <code>x = x + 1;</code> <code>fn f(a) { return a; }</code> <code>for v in [1, 2] { }</code> <code>while x &lt; 9 { }</code> <code>if c { } else { }</code> <code>print(x);</code> (statements end with a semicolon)</div><div class="code" id="view" aria-label="the program, with the line being run highlighted"></div></div>
-  <div><canvas id="picture" width="900" height="440" aria-label="a picture of the run: the call-depth staircase above, loop clicks below"></canvas>
+  <div><canvas id="picture" width="900" height="440" role="img" aria-label="a picture of the run: the call-depth staircase above, loop clicks below"></canvas>
     <div id="caption" aria-live="polite"></div>
     <div id="stack" aria-label="the calls waiting, newest on top"></div>
     <div class="out" id="out"></div>
@@ -93,10 +103,10 @@ idea, but one climbs and the other does not), or 2-nested-loops against 9-bubble
   <label>B <select id="cmp-b"><option>1-one-loop</option><option>2-nested-loops</option><option>3-recursion</option><option>4-tree-recursion</option><option>5-loop-of-recursion</option><option>6-search-and-break</option><option selected>7-tail-call</option><option>8-error</option><option>9-bubble-sort</option><option>10-lisp</option></select></label>
   <button class="primary" id="cmp-play">&#9654; Play A, then B</button>
 </div>
-<div class="stage"><canvas id="cmp-pa" width="900" height="440" aria-label="picture of A"></canvas><canvas id="cmp-pb" width="900" height="440" aria-label="picture of B"></canvas></div>
+<div class="stage"><canvas id="cmp-pa" width="900" height="440" role="img" aria-label="picture of A"></canvas><canvas id="cmp-pb" width="900" height="440" role="img" aria-label="picture of B"></canvas></div>
 
 <h2>Quiz: which program made this sound?</h2>
-<p class="lede">The page plays the run of one of four programs, without showing which. Listen, then pick the program you
+<p class="lede">The page plays the run of one of four programs (chosen fairly at random from the samples that last 12 seconds or less, so that length gives nothing away), without showing which. Listen, then pick the program you
 think it was. This is the real test of the Ear: if the sounds carry loops and recursion, you should beat chance (one in four).</p>
 <div class="row"><button class="primary" id="quiz-play">&#9654; Play a mystery run</button><button id="quiz-again">Hear it again</button><span id="quiz-score" class="out"></span></div>
 <div class="quiz" id="quiz"></div>
@@ -1564,7 +1574,7 @@ module.exports = { compile, runVM, disassemble, OPS };
 // A Pebble program runs on the bytecode VM, which reports every instruction. From that stream
 // the Ear picks out the events a person cares about and gives each its own sound:
 //
-//   call a function        the "voice" steps UP one note (a whole tone) and holds it
+//   call a function        the "voice" steps UP one note (a whole tone; smaller beyond 12 calls) and holds it
 //   return                 the voice steps back DOWN to the caller's note
 //   loop starts            two rising notes, like a door opening
 //   each loop iteration    a click; the outermost loop is a low, loud woodblock, each loop
@@ -1707,8 +1717,16 @@ function fold(evs, head = 12, tail = 4) {
   return out;
 }
 
-// Pitches for the voice: depth 0 is A3, each call a whole tone higher.
-const voicePitch = (depth) => 220 * 2 ** ((2 * depth) / 12);
+// Pitches for the voice: depth 0 is A3 and each call a whole tone higher, up to depth 12 (two
+// octaves up); deeper calls climb a semitone each, and from depth 36 the note stays put (A7,
+// 3520 Hz). Without the cap the pitch would pass half the sample rate near depth 34 and fold back
+// down (aliasing), so the staircase would seem to turn round while the recursion went deeper.
+const MAX_VOICE_DEPTH = 36;
+const voicePitch = (depth) => {
+  const d = Math.min(depth, MAX_VOICE_DEPTH);
+  const semitones = d <= 12 ? 2 * d : 24 + (d - 12);
+  return 220 * 2 ** (semitones / 12);
+};
 
 // How long each kind of event takes in the music (in beats).
 const LENGTH = { call: 1, return: 1, loopStart: 1, iter: 1, loopEnd: 1, print: 1.5, error: 2, skip: 3 };
@@ -1864,19 +1882,22 @@ function listen(P, src, opts = {}) {
   return { ...heard, ...sc, truncated: sc.truncated || heard.stoppedEarly };
 }
 
-if (typeof module !== 'undefined') module.exports = { events, loopRegions, fold, score, text, render, wav, listen, voicePitch, clickPitch, RATE };
+if (typeof module !== 'undefined') module.exports = { MAX_VOICE_DEPTH, events, loopRegions, fold, score, text, render, wav, listen, voicePitch, clickPitch, RATE };
 
 if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
-  // node ear.js program.peb out.wav
+  // node ear.js program.peb [out.wav]: prints the run as text, and writes the sound if asked
   const fs = require('node:fs');
   const [file, outFile] = process.argv.slice(2);
-  if (!file || !outFile) { console.error('usage: node ear.js program.peb out.wav'); process.exit(2); }
+  if (!file) { console.error('usage: node ear.js program.peb [out.wav]'); process.exit(2); }
   const P = { ...require('./pebble.js'), ...require('./vm.js') };
   const piece = listen(P, fs.readFileSync(file, 'utf8'));
-  fs.writeFileSync(outFile, wav(render(piece)));
+  if (outFile) fs.writeFileSync(outFile, wav(render(piece)));
   const count = (k) => piece.events.filter((e) => e.kind === k).length;
+  const atLeast = piece.stoppedEarly ? 'at least ' : '';
   console.log(text(piece.notes));
-  console.log(`${outFile}: ${piece.duration.toFixed(1)} s, ${count('call')} calls, ${count('iter')} loop iterations, ${count('print')} prints${piece.truncated ? ' (cut: the run is longer)' : ''}${piece.error ? `, error: ${piece.error}` : ''}`);
+  const some = (k) => `${count(k) ? atLeast : ''}${count(k)}`;
+  console.log(`${outFile || file}: ${piece.duration.toFixed(1)} s, ${some('call')} calls, ${some('iter')} loop iterations, ${count('print')} prints` +
+    `${piece.stoppedEarly ? ' (the run had not finished when the Ear stopped listening)' : piece.truncated ? ' (cut: the run is longer)' : ''}${piece.error ? `, error: ${piece.error}` : ''}`);
 }
 
 }
@@ -1892,7 +1913,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.m
   const P = Object.assign({}, require('./pebble.js'), require('./vm.js'));
   return Object.assign({ P }, require('./ear.js'));
 })();
-const SAMPLES = [{"name":"1-one-loop","src":"# One loop: eight iterations, eight clicks, evenly spaced.\nlet total = 0;\nfor i in range(1, 9) {\n  total = total + i;\n}\nprint(total);\n"},{"name":"2-nested-loops","src":"# A loop inside a loop: 3 rows of 4. Listen for a low beat (the rows)\n# with four higher, softer clicks after each one (the columns).\nfor row in range(0, 3) {\n  let line = \"\";\n  for col in range(0, 4) {\n    line = line + \"#\";\n  }\n  print(line);\n}\n"},{"name":"3-recursion","src":"# Recursion: factorial(6) calls factorial(5), which calls factorial(4)...\n# Listen for the voice climbing six steps, then coming back down.\nfn factorial(n) {\n  if n \u003c= 1 { return 1; }\n  return n * factorial(n - 1);\n}\nprint(factorial(6));\n"},{"name":"4-tree-recursion","src":"# Tree recursion: fib(5) calls itself twice, so the voice climbs, falls a\n# little, climbs again: a zigzag mountain range rather than one staircase.\nfn fib(n) {\n  if n \u003c 2 { return n; }\n  return fib(n - 1) + fib(n - 2);\n}\nprint(fib(5));\n"},{"name":"5-loop-of-recursion","src":"# A loop whose body recurses: each click of the loop is followed by a\n# staircase, and the staircases get taller as i grows.\nfn depth(n) {\n  if n == 0 { return 0; }\n  return 1 + depth(n - 1);\n}\nfor i in range(1, 5) {\n  print(depth(i));\n}\n"},{"name":"6-search-and-break","src":"# A loop that stops early: it looks for the first number divisible by 7\n# and breaks out. Fewer clicks than the range promised, then a bell.\nfor n in range(30, 60) {\n  if n % 7 == 0 {\n    print(n);\n    break;\n  }\n}\n"},{"name":"7-tail-call","src":"# A tail call: count_down returns the result of calling itself, and Pebble\n# reuses the frame for that. No staircase: the voice stays on one note\n# (compare with 3-recursion.peb), however deep the count goes.\nfn count_down(n) {\n  if n == 0 { return \"done\"; }\n  return count_down(n - 1);\n}\nprint(count_down(6));\n"},{"name":"8-error","src":"# An error: the loop divides by a number that reaches zero.\n# Clicks, then a low thud, and the piece stops.\nfor d in [3, 2, 1, 0] {\n  print(12 / d);\n}\n"},{"name":"9-bubble-sort","src":"# Bubble sort: each pass of the outer loop walks one step less than the\n# last, so the groups of high clicks shrink: 4, 3, 2, 1.\nlet xs = [5, 2, 4, 1, 3];\nlet n = len(xs);\nfor pass in range(0, n - 1) {\n  for i in range(0, n - 1 - pass) {\n    if xs[i] > xs[i + 1] {\n      let t = xs[i];\n      xs[i] = xs[i + 1];\n      xs[i + 1] = t;\n    }\n  }\n}\nprint(xs);\n"},{"name":"10-lisp","src":"# From Pebble's examples (AGENT_EXPLOSION/agent-3/examples/lisp.peb): a small Lisp interpreter\n# written in Pebble. Listen for deep, irregular staircases (eval calling eval) between\n# bursts of clicks (the tokenizer's and reader's loops). Only the start of the run is heard.\n# A tiny Lisp interpreter, written in Pebble (which is itself interpreted by JavaScript).\n# Supports numbers, symbols, define, lambda, if, quote, let-free closures and recursion.\n\nfn tokenize(src) {\n  let tokens = [];\n  let word = \"\";\n  for c in src {\n    if c == \"(\" or c == \")\" or c == \" \" or c == \"\\n\" {\n      if len(word) > 0 { push(tokens, word); word = \"\"; }\n      if c == \"(\" or c == \")\" { push(tokens, c); }\n    } else {\n      word = word + c;\n    }\n  }\n  if len(word) > 0 { push(tokens, word); }\n  return tokens;\n}\n\n# The reader walks a token list with a shared cursor kept in a map.\nfn read(tokens, cur) {\n  let t = tokens[cur.pos];\n  cur.pos = cur.pos + 1;\n  if t == \"(\" {\n    let items = [];\n    while tokens[cur.pos] != \")\" { push(items, read(tokens, cur)); }\n    cur.pos = cur.pos + 1;\n    return items;\n  }\n  let n = num(t);\n  if n != nil { return n; }\n  return t;\n}\n\nfn read_all(src) {\n  let tokens = tokenize(src);\n  let cur = {pos: 0};\n  let forms = [];\n  while cur.pos \u003c len(tokens) { push(forms, read(tokens, cur)); }\n  return forms;\n}\n\nfn new_env(parent) { return {vars: {}, parent: parent}; }\n\nfn lookup(env, name) {\n  let e = env;\n  while e != nil {\n    if has(e.vars, name) { return e.vars[name]; }\n    e = e.parent;\n  }\n  error(\"lisp: unbound symbol \" + name);\n}\n\nfn lisp_eval(x, env) {\n  if type(x) == \"number\" { return x; }\n  if type(x) == \"string\" { return lookup(env, x); }\n  let head = x[0];\n  if head == \"quote\" { return x[1]; }\n  if head == \"if\" {\n    if lisp_eval(x[1], env) != 0 { return lisp_eval(x[2], env); }\n    return lisp_eval(x[3], env);\n  }\n  if head == \"define\" { env.vars[x[1]] = lisp_eval(x[2], env); return x[1]; }\n  if head == \"lambda\" { return {params: x[1], body: x[2], env: env}; }\n  let f = lisp_eval(head, env);\n  let args = [];\n  for a in slice(x, 1) { push(args, lisp_eval(a, env)); }\n  if type(f) == \"fn\" { return f(args); }\n  let local = new_env(f.env);\n  let i = 0;\n  for p in f.params { local.vars[p] = args[i]; i = i + 1; }\n  return lisp_eval(f.body, local);\n}\n\nfn lisp_show(v) {\n  if type(v) == \"list\" { return \"(\" + join(map(v, lisp_show), \" \") + \")\"; }\n  if type(v) == \"map\" { return \"#\u003clambda>\"; }\n  return str(v);\n}\n\nlet global = new_env(nil);\nglobal.vars[\"+\"] = fn(a) { return a[0] + a[1]; };\nglobal.vars[\"-\"] = fn(a) { return a[0] - a[1]; };\nglobal.vars[\"*\"] = fn(a) { return a[0] * a[1]; };\nglobal.vars[\"\u003c\"] = fn(a) { if a[0] \u003c a[1] { return 1; } return 0; };\nglobal.vars[\"=\"] = fn(a) { if a[0] == a[1] { return 1; } return 0; };\nglobal.vars[\"list\"] = fn(a) { return a; };\nglobal.vars[\"car\"] = fn(a) { return a[0][0]; };\nglobal.vars[\"cdr\"] = fn(a) { return slice(a[0], 1); };\nglobal.vars[\"cons\"] = fn(a) { return [a[0]] + a[1]; };\nglobal.vars[\"null?\"] = fn(a) { if len(a[0]) == 0 { return 1; } return 0; };\n\nlet program = \"\n(define fact (lambda (n) (if (\u003c n 2) 1 (* n (fact (- n 1))))))\n(fact 10)\n(define map (lambda (f xs) (if (null? xs) (quote ()) (cons (f (car xs)) (map f (cdr xs))))))\n(map (lambda (x) (* x x)) (list 1 2 3 4 5))\n(define make-adder (lambda (n) (lambda (x) (+ x n))))\n((make-adder 100) 23)\n(quote (lisp in pebble in javascript))\n\";\n\nfor form in read_all(program) {\n  print(\"lisp>\", lisp_show(form));\n  print(\"     \", lisp_show(lisp_eval(form, global)));\n}\n"}];
+const SAMPLES = [{"name":"1-one-loop","src":"# One loop: eight iterations, eight clicks, evenly spaced.\nlet total = 0;\nfor i in range(1, 9) {\n  total = total + i;\n}\nprint(total);\n","quiz":true},{"name":"2-nested-loops","src":"# A loop inside a loop: 3 rows of 4. Listen for a low beat (the rows)\n# with four higher, softer clicks after each one (the columns).\nfor row in range(0, 3) {\n  let line = \"\";\n  for col in range(0, 4) {\n    line = line + \"#\";\n  }\n  print(line);\n}\n","quiz":true},{"name":"3-recursion","src":"# Recursion: factorial(6) calls factorial(5), which calls factorial(4)...\n# Listen for the voice climbing six steps, then coming back down.\nfn factorial(n) {\n  if n \u003c= 1 { return 1; }\n  return n * factorial(n - 1);\n}\nprint(factorial(6));\n","quiz":true},{"name":"4-tree-recursion","src":"# Tree recursion: fib(5) calls itself twice, so the voice climbs, falls a\n# little, climbs again: a zigzag mountain range rather than one staircase.\nfn fib(n) {\n  if n \u003c 2 { return n; }\n  return fib(n - 1) + fib(n - 2);\n}\nprint(fib(5));\n","quiz":true},{"name":"5-loop-of-recursion","src":"# A loop whose body recurses: each click of the loop is followed by a\n# staircase, and the staircases get taller as i grows.\nfn depth(n) {\n  if n == 0 { return 0; }\n  return 1 + depth(n - 1);\n}\nfor i in range(1, 5) {\n  print(depth(i));\n}\n","quiz":true},{"name":"6-search-and-break","src":"# A loop that stops early: it looks for the first number divisible by 7\n# and breaks out. Fewer clicks than the range promised, then a bell.\nfor n in range(30, 60) {\n  if n % 7 == 0 {\n    print(n);\n    break;\n  }\n}\n","quiz":true},{"name":"7-tail-call","src":"# A tail call: count_down returns the result of calling itself, and Pebble\n# reuses the frame for that. No staircase: the voice stays on one note\n# (compare with 3-recursion.peb), however deep the count goes.\nfn count_down(n) {\n  if n == 0 { return \"done\"; }\n  return count_down(n - 1);\n}\nprint(count_down(6));\n","quiz":true},{"name":"8-error","src":"# An error: the loop divides by a number that reaches zero.\n# Clicks, then a low thud, and the piece stops.\nfor d in [3, 2, 1, 0] {\n  print(12 / d);\n}\n","quiz":true},{"name":"9-bubble-sort","src":"# Bubble sort: each pass of the outer loop walks one step less than the\n# last, so the groups of high clicks shrink: 4, 3, 2, 1.\nlet xs = [5, 2, 4, 1, 3];\nlet n = len(xs);\nfor pass in range(0, n - 1) {\n  for i in range(0, n - 1 - pass) {\n    if xs[i] > xs[i + 1] {\n      let t = xs[i];\n      xs[i] = xs[i + 1];\n      xs[i + 1] = t;\n    }\n  }\n}\nprint(xs);\n","quiz":true},{"name":"10-lisp","src":"# From Pebble's examples (AGENT_EXPLOSION/agent-3/examples/lisp.peb): a small Lisp interpreter\n# written in Pebble. Listen for deep, irregular staircases (eval calling eval) between\n# bursts of clicks (the tokenizer's and reader's loops). Only the start of the run is heard.\n# A tiny Lisp interpreter, written in Pebble (which is itself interpreted by JavaScript).\n# Supports numbers, symbols, define, lambda, if, quote, let-free closures and recursion.\n\nfn tokenize(src) {\n  let tokens = [];\n  let word = \"\";\n  for c in src {\n    if c == \"(\" or c == \")\" or c == \" \" or c == \"\\n\" {\n      if len(word) > 0 { push(tokens, word); word = \"\"; }\n      if c == \"(\" or c == \")\" { push(tokens, c); }\n    } else {\n      word = word + c;\n    }\n  }\n  if len(word) > 0 { push(tokens, word); }\n  return tokens;\n}\n\n# The reader walks a token list with a shared cursor kept in a map.\nfn read(tokens, cur) {\n  let t = tokens[cur.pos];\n  cur.pos = cur.pos + 1;\n  if t == \"(\" {\n    let items = [];\n    while tokens[cur.pos] != \")\" { push(items, read(tokens, cur)); }\n    cur.pos = cur.pos + 1;\n    return items;\n  }\n  let n = num(t);\n  if n != nil { return n; }\n  return t;\n}\n\nfn read_all(src) {\n  let tokens = tokenize(src);\n  let cur = {pos: 0};\n  let forms = [];\n  while cur.pos \u003c len(tokens) { push(forms, read(tokens, cur)); }\n  return forms;\n}\n\nfn new_env(parent) { return {vars: {}, parent: parent}; }\n\nfn lookup(env, name) {\n  let e = env;\n  while e != nil {\n    if has(e.vars, name) { return e.vars[name]; }\n    e = e.parent;\n  }\n  error(\"lisp: unbound symbol \" + name);\n}\n\nfn lisp_eval(x, env) {\n  if type(x) == \"number\" { return x; }\n  if type(x) == \"string\" { return lookup(env, x); }\n  let head = x[0];\n  if head == \"quote\" { return x[1]; }\n  if head == \"if\" {\n    if lisp_eval(x[1], env) != 0 { return lisp_eval(x[2], env); }\n    return lisp_eval(x[3], env);\n  }\n  if head == \"define\" { env.vars[x[1]] = lisp_eval(x[2], env); return x[1]; }\n  if head == \"lambda\" { return {params: x[1], body: x[2], env: env}; }\n  let f = lisp_eval(head, env);\n  let args = [];\n  for a in slice(x, 1) { push(args, lisp_eval(a, env)); }\n  if type(f) == \"fn\" { return f(args); }\n  let local = new_env(f.env);\n  let i = 0;\n  for p in f.params { local.vars[p] = args[i]; i = i + 1; }\n  return lisp_eval(f.body, local);\n}\n\nfn lisp_show(v) {\n  if type(v) == \"list\" { return \"(\" + join(map(v, lisp_show), \" \") + \")\"; }\n  if type(v) == \"map\" { return \"#\u003clambda>\"; }\n  return str(v);\n}\n\nlet global = new_env(nil);\nglobal.vars[\"+\"] = fn(a) { return a[0] + a[1]; };\nglobal.vars[\"-\"] = fn(a) { return a[0] - a[1]; };\nglobal.vars[\"*\"] = fn(a) { return a[0] * a[1]; };\nglobal.vars[\"\u003c\"] = fn(a) { if a[0] \u003c a[1] { return 1; } return 0; };\nglobal.vars[\"=\"] = fn(a) { if a[0] == a[1] { return 1; } return 0; };\nglobal.vars[\"list\"] = fn(a) { return a; };\nglobal.vars[\"car\"] = fn(a) { return a[0][0]; };\nglobal.vars[\"cdr\"] = fn(a) { return slice(a[0], 1); };\nglobal.vars[\"cons\"] = fn(a) { return [a[0]] + a[1]; };\nglobal.vars[\"null?\"] = fn(a) { if len(a[0]) == 0 { return 1; } return 0; };\n\nlet program = \"\n(define fact (lambda (n) (if (\u003c n 2) 1 (* n (fact (- n 1))))))\n(fact 10)\n(define map (lambda (f xs) (if (null? xs) (quote ()) (cons (f (car xs)) (map f (cdr xs))))))\n(map (lambda (x) (* x x)) (list 1 2 3 4 5))\n(define make-adder (lambda (n) (lambda (x) (+ x n))))\n((make-adder 100) 23)\n(quote (lisp in pebble in javascript))\n\";\n\nfor form in read_all(program) {\n  print(\"lisp>\", lisp_show(form));\n  print(\"     \", lisp_show(lisp_eval(form, global)));\n}\n","quiz":false}];
 const $ = (id) => document.getElementById(id);
 let audio = null;
 let playing = null;
@@ -2026,8 +2047,11 @@ function prepare() {
   showCode(src, 0);
   draw(piece);
   const c = (k) => piece.events.filter((e) => e.kind === k).length;
-  $('status').textContent = piece.duration.toFixed(1) + ' s: ' + c('call') + ' calls, ' + c('iter') + ' loop iterations, ' + c('print') + ' prints' +
-    (piece.truncated ? ' (only the start of a long run)' : '') + (piece.error ? '; it ends in an error' : '');
+  const atLeast = piece.stoppedEarly ? 'at least ' : '';
+  const some = (k) => (c(k) ? atLeast : '') + c(k); // 'at least' only where there is something to count
+  $('status').textContent = piece.duration.toFixed(1) + ' s: ' + some('call') + ' calls, ' + some('iter') + ' loop iterations, ' + c('print') + ' prints' +
+    (piece.stoppedEarly ? ' (the run had not finished when the Ear stopped listening: perhaps an endless loop)' : piece.truncated ? ' (only the start of a long run)' : '') +
+    (piece.error ? '; it ends in an error' : '');
   $('astext').textContent = Ear.text(piece.notes);
   $('out').textContent = piece.lines.join('\n') + (piece.error ? '\n' + piece.error : '');
   return current;
@@ -2106,7 +2130,10 @@ function showConfusions() {
 function showTally() {
   showConfusions(); $('quiz-score').textContent = tally.asked ? tally.right + ' right out of ' + tally.asked + ' (chance would be about ' + (tally.asked / 4).toFixed(1) + ')' : ''; }
 $('quiz-play').onclick = () => {
-  const pool = SAMPLES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+  // a fair shuffle (Fisher-Yates); sort() with a random comparator favours some orders
+  const pool = SAMPLES.filter((s) => s.quiz);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  pool.length = 4;
   const answer = Math.floor(Math.random() * 4);
   mystery = { pool, answer, done: false, piece: Ear.listen(Ear.P, pool[answer].src) };
   const box = $('quiz');

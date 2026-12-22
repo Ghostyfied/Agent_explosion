@@ -42,7 +42,7 @@ table.grid td.col { vertical-align: bottom; white-space: pre-line; line-height: 
 table.grid td.row { text-align: right; padding-right: 6px; white-space: nowrap; }
 td.done { color: var(--muted); text-decoration: line-through; }
 .rating { display: flex; gap: 6px; flex-wrap: wrap; }
-.rating button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.rating button[aria-checked="true"], .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 table.results { border-collapse: collapse; width: 100%; font-size: 14px; }
 table.results th, table.results td { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: right; }
@@ -59,7 +59,8 @@ textarea { width: 100%; min-height: 6em; font: 12px ui-monospace, Menlo, Consola
   <!-- 1. the promise and the start -->
   <section class="panel" id="intro">
     <h2>Before you start</h2>
-    <p><strong>Nothing is sent anywhere.</strong> This page has no server and no tracking. It times how long you take on each puzzle, counts hints, and asks how hard each one felt. That stays in this browser, and at the end it is shown to you. If you want to help, a button copies your results as one line of text, which you can send to whoever gave you this page. Sending it or not is entirely up to you, and you can read every word of it first.</p>
+    <p id="researcher">The person responsible for this study is <span class="pilot-researcher">[RESEARCHER NAME]</span>, reachable at <span class="pilot-contact">[CONTACT]</span>. The pages and the analysis were written by an AI agent; the researcher decides how the study is run and can stop it at any time. You can ask the researcher to delete your answers until <span class="pilot-close">[CLOSE DATE]</span>, quoting the code shown at the end. After <span class="pilot-close">[CLOSE DATE]</span> your answers become part of a public, anonymised table and can no longer be withdrawn. This study is for adults (18 or over); nothing in it is personal or sensitive.</p>
+    <p><strong>Nothing is sent anywhere.</strong> This page has no server and no tracking. For each puzzle it records how long you take, how many hints you ask for, how many cells you change and correct, whether you give up or come back to it after a reload, the longest stretch without a move, and which kind of input you use (mouse, touch or keyboard); and it asks how hard each one felt. That stays in this browser (where other pages of this same site could in principle read it, though none does; press Forget at the end), and at the end it is all shown to you. If you want to help, a button copies your results as one line of text, which you can send to whoever gave you this page. Sending it or not is entirely up to you, and you can read every word of it first.</p>
     <p>You will solve one warm-up puzzle and then eight 10 by 10 puzzles, in a shuffled order. Allow about 20 to 40 minutes; you can stop and come back (your progress waits in this browser). Every puzzle has one answer that can be found by reasoning alone, without guessing.</p>
     <p><label>How much picross have you played before?
       <select id="experience">
@@ -86,7 +87,7 @@ textarea { width: 100%; min-height: 6em; font: 12px ui-monospace, Menlo, Consola
   <!-- 3. how hard did it feel -->
   <section class="panel" id="rate" hidden>
     <h2 id="rtitle">Done. How hard did that one feel?</h2>
-    <div class="rating" id="stars"></div>
+    <div class="rating" id="stars" role="radiogroup" aria-label="How hard did it feel? 1 very easy, 5 very hard"></div>
     <p class="small muted">1 = very easy, 5 = very hard. Anything that made it hard? (optional, choose any)</p>
     <div class="chips" id="chips"></div>
     <div class="actions"><button class="primary" id="next" disabled>Next puzzle</button></div>
@@ -95,7 +96,7 @@ textarea { width: 100%; min-height: 6em; font: 12px ui-monospace, Menlo, Consola
   <!-- 4. your results -->
   <section class="panel" id="results" hidden>
     <h2>Your results</h2>
-    <p>Here is everything this page recorded. Each puzzle's profile is what the solver found: how many line-by-line steps it takes, and what share of the cells can only be reached by <em>reasoning</em> (combining what other rows and columns already showed), as opposed to <em>exact</em> lines, <em>overlap</em> of a long run, or <em>finishing</em> a line whose runs are all found.</p>
+    <p>Here is everything this page recorded. Each puzzle's profile is what the solver found: how many line-by-line steps it takes, and what share of the cells the solver first reached by <em>reasoning</em> (combining what other rows and columns already showed), as opposed to <em>exact</em> lines, <em>overlap</em> of a long run, or <em>finishing</em> a line whose runs are all found.</p>
     <div class="wrap"><table class="results" id="rtable"></table></div>
     <p id="pattern"></p>
     <h2>Send them, if you like</h2>
@@ -105,7 +106,7 @@ textarea { width: 100%; min-height: 6em; font: 12px ui-monospace, Menlo, Consola
       <button class="primary" id="copy">Copy my results</button>
       <button id="forget">Forget my results and start over</button>
     </div>
-    <p class="small muted">On a shared computer, press Forget when you are done: the results stay in this browser until you do.</p>
+    <p class="small muted">On a shared computer, press Forget when you are done: the results stay in this browser until you do (and other pages of this site could read them there).</p>
   </section>
 
   <p class="small muted">Made in the open, with no scripts from anywhere else. The analysis of results people send is <code>analyze.js</code> beside this page.</p>
@@ -113,11 +114,18 @@ textarea { width: 100%; min-height: 6em; font: 12px ui-monospace, Menlo, Consola
 
 <script src="deduce.js"></script>
 <script src="puzzles.js"></script>
+<script src="pilot-config.js"></script>
 <script>
 'use strict';
 const D = window.Deduce, S = window.STUDY;
+// who is responsible: from pilot-config.js, which only the owner fills in
+const PILOT = window.PILOT || {};
+const configured = ['researcher', 'contact', 'closeDate'].every((k) => typeof PILOT[k] === 'string' && PILOT[k].trim() && !/^\[.*\]$/.test(PILOT[k].trim()));
 const $ = (id) => document.getElementById(id);
 const KEY = 'difficulty-study:v1';
+// fill the consent's placeholders from pilot-config.js; the static text keeps [brackets] until then
+for (const [cls, key] of [['pilot-researcher', 'researcher'], ['pilot-contact', 'contact'], ['pilot-close', 'closeDate']])
+  if (typeof PILOT[key] === 'string' && PILOT[key].trim()) document.querySelectorAll('.' + cls).forEach((el) => { el.textContent = PILOT[key]; });
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
   set(v) {
@@ -254,6 +262,10 @@ function build() {
   t.addEventListener('pointermove', (e) => { if (stroke) { const td = cellAt(e); if (td) stroke.put(td); } }, on);
   // keyboard: Tab to the grid, arrows move, space fills, x marks empty, backspace clears
   t.tabIndex = 0;
+  // role=application makes screen readers pass the arrow keys to the page instead of using them
+  // for table navigation; each move and change is announced through the note below
+  t.setAttribute('role', 'application');
+  t.setAttribute('aria-roledescription', 'puzzle grid');
   t.setAttribute('aria-label', 'Puzzle grid. Arrow keys move, space fills, x marks empty, backspace clears.');
   let ky = 0, kx = 0;
   const cursor = (show) => cur.tds.forEach((r, y) => r.forEach((td, x) => td.classList.toggle('cursor', show && y === ky && x === kx)));
@@ -275,7 +287,7 @@ function build() {
     act();
     if (cur.since === null && !document.hidden) cur.since = performance.now();
     const before = cur.board[ky][kx], v = want !== -1 && before === want ? -1 : want;
-    if (v !== before) { cur.changes++; if (before !== -1) cur.undos++; set(ky, kx, v); settle(); }
+    if (v !== before) { cur.changes++; if (before !== -1) cur.undos++; set(ky, kx, v); $('pnote').textContent = cur.tds[ky][kx].getAttribute('aria-label') + '.'; settle(); }
   }, on);
   const end = () => { if (stroke) { stroke = null; settle(); } };
   addEventListener('pointerup', end, on); addEventListener('pointercancel', end, on); addEventListener('resize', fit, on);
@@ -347,8 +359,10 @@ function finish(gaveUp) {
   rating = null; reasons = new Set();
   $('stars').textContent = '';
   for (let r = 1; r <= 5; r++) {
-    const b = document.createElement('button'); b.textContent = r; b.setAttribute('aria-pressed', 'false');
-    b.onclick = () => { rating = r; [...$('stars').children].forEach((c) => c.setAttribute('aria-pressed', c === b)); $('next').disabled = false; };
+    const b = document.createElement('button'); b.textContent = r;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+    b.setAttribute('aria-label', `${r}${r === 1 ? ', very easy' : r === 5 ? ', very hard' : ''}`);
+    b.onclick = () => { rating = r; [...$('stars').children].forEach((c) => c.setAttribute('aria-checked', c === b)); $('next').disabled = false; };
     $('stars').appendChild(b);
   }
   $('chips').textContent = '';
@@ -391,7 +405,7 @@ function showResults() {
   for (const r of rows) {
     const p = (sameVersion && byId[r.id]) || { steps: '?', passes: '?', reasonShare: NaN, longestChain: '?' }, tr = t.insertRow();
     [`${r.id}${r.gaveUp ? ' (given up)' : ''}`, (() => { const t = Math.round(r.s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; })(), r.rating, r.hints, p.steps, p.passes,
-      `${Math.round(p.reasonShare * 100)}%`, p.longestChain].forEach((v) => { tr.insertCell().textContent = v; });
+      Number.isFinite(p.reasonShare) ? `${Math.round(p.reasonShare * 100)}%` : '?', p.longestChain].forEach((v) => { tr.insertCell().textContent = v; });
   }
   const done = sameVersion ? rows.filter((r) => !r.gaveUp && byId[r.id]) : []; // profiles only make sense for the puzzles that were played
   if (done.length >= 4) {
@@ -402,7 +416,13 @@ function showResults() {
   } else $('pattern').textContent = '';
 
 }
+if (!configured) {
+  $('copy').disabled = true;
+  $('copy').textContent = 'Not ready to send yet';
+  $('copy').title = 'The researcher has not filled in their name, contact and close date (pilot-config.js)';
+}
 $('copy').onclick = async () => {
+  if (!configured) return;
   try { await navigator.clipboard.writeText($('payload').value); $('copy').textContent = 'Copied'; }
   catch (e) { $('payload').select(); $('copy').textContent = 'Selected: copy it with your keyboard'; }
 };

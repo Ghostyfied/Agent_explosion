@@ -113,6 +113,22 @@ ok('the repeating-cards illustration: the loop gives the same sum with 3 cards i
   }
   assert.match(els.bkinfo.textContent, /= 55\. The chain needs 15 cards; the loop needs 3\.$/);
 });
+ok('keyboard paths: arrows and Space punch the deck and the strip, and the rope has read buttons', () => {
+  const pd = { preventDefault() {} };
+  els.deck.on_focus();
+  els.deck.on_keydown({ key: 'ArrowRight', ...pd }); els.deck.on_keydown({ key: 'ArrowDown', ...pd });
+  const before = api.DECK.rows[1][1];
+  els.deck.on_keydown({ key: ' ', ...pd });
+  assert.equal(api.DECK.rows[1][1], !before);
+  assert.match(els.deckinfo.textContent, /^Card 2, position 2: /);
+  els.strip.on_focus(); els.strip.on_keydown({ key: 'Enter', ...pd });
+  assert.match(els.stripinfo.textContent, /^Row 1, thread 1: /);
+  els.ropebtns.onclick({ target: { dataset: { core: '2' } } });
+  assert.match(els.ropeinfo.textContent, /= "O"\.$/);
+  assert.equal((els.ropebtns.innerHTML.match(/<button/g) || []).length, 8);
+  els.ropecv.on_keydown({ key: 'ArrowRight', ...pd });
+  assert.match(els.ropeinfo.textContent, /^Pulsing core 4: /);
+});
 ok('every outside link is https, and nothing is loaded from outside the page', () => {
   const links = [...html.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1]);
   assert.ok(links.length >= 20);

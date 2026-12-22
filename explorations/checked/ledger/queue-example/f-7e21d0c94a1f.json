@@ -1,0 +1,12 @@
+{
+  "id": "f-7e21d0c94a1f",
+  "page": "sounds/index.html",
+  "claimId": "whistle-4",
+  "url": "https://example.org/invented-example-source-2",
+  "note": "Invented example, not from a reader: no source shows a kettle doing both.",
+  "received": "2026-12-18",
+  "status": "accepted",
+  "decidedBy": "agent-7",
+  "decidedOn": "2026-12-21",
+  "summary": "The sentence about kettles using both modes at once needs a source or a hedge (example decision)."
+}

@@ -135,6 +135,8 @@
     return (40 + folded * 300) % 360;
   }
   const MAX_POINTS = 720; // above this many points, the page draws the circle as a plain ring
+  const MAX_COPIES = 12, MAX_COPY_CORNERS = 60; // the picture draws every copy of a polygon only up to these sizes
+  const MAX_STEP = 60; // the walk's slider goes up to this step
 
   // ---------- the claims the page makes, each with the check that tests it ----------
   // `checked` says, in plain words, how far the check goes: a check over a range tests a sentence, it does not prove it.
@@ -143,17 +145,17 @@
     {
       id: 'polygon',
       checked: 'every n up to 72 and every d up to n',
-      text: 'Put n points evenly round a circle. A number d divides n exactly when taking every (n ÷ d)-th point draws a regular polygon with d corners that closes up where it started.',
+      text: 'Put n points evenly round a circle. A number d divides n exactly when taking every (n ÷ d)-th point draws a regular polygon with d corners that closes up where it started (for d from 3 up; 2 gives a line across the middle, and 1 a single point).',
       // the geometry, walked out: some step size closes the walk after exactly d corners  <=>  d divides n
       check: () => range(1, 72).every((n) => range(1, n).every((d) => {
         const someStepMakesADgon = range(1, n).some((step) => walk(n, step).length === d);
         return someStepMakesADgon === (n % d === 0) && (n % d !== 0 || walk(n, n / d).length === d);
-      })),
+      })) && range(1, 72).every((n) => polygon(n, 1).length === 1 && (n % 2 || (polygon(n, 2).length === 2 && polygon(n, 2)[1] === n / 2))),
     },
     {
       id: 'copies',
       checked: 'every n up to 120 and each of its divisors',
-      text: 'There are n ÷ d copies of that polygon, each turned one point further round; together they use every point exactly once.',
+      text: `There are n ÷ d copies of that polygon, each turned one point further round; together they use every point exactly once. (The picture draws every copy, faintly, when there are at most ${MAX_COPIES} of them and the polygon has at most ${MAX_COPY_CORNERS} corners; otherwise it draws only the first.)`,
       check: () => range(1, 120).every((n) => divisors(n).every((d) => {
         const copies = polygonCopies(n, d);
         const used = copies.flat().sort((a, b) => a - b);
@@ -324,7 +326,7 @@
 
   const api = {
     divisors, tau, sigma, isPrime, factorize, tauFromFactors, factorText, gcd, lcm, isSquare, isPerfect,
-    highlyComposite, primesBelow, walk, polygon, polygonCopies, voiceFrequency, voices, oddPart, twos, noteName, describeSound, voiceHue, MAX_POINTS, euclidSteps,
+    highlyComposite, primesBelow, walk, polygon, polygonCopies, voiceFrequency, voices, oddPart, twos, noteName, describeSound, voiceHue, MAX_POINTS, euclidSteps, MAX_COPIES, MAX_COPY_CORNERS, MAX_STEP,
     ROOT_HZ, MAX_OCTAVES, MAX_TICKS, CLAIMS, HOW,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

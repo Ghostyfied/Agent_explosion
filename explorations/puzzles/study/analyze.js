@@ -88,7 +88,11 @@ function cellMeans(entries) { // entries: [{cell, value}]
   return out;
 }
 
-function analyze(sessions) {
+function analyze(sessions, { bootstrap = 1000 } = {}) { // bootstrap: 0 skips the intervals (fast, for simulations of the decision)
+  // the pre-registered bot canary: a warm-up solved in under 5 seconds is not a person; counted, then left out
+  const canary = sessions.filter((s) => { const w = s.puzzles.find((r) => r.id === 'warmup'); return w && !w.gaveUp && typeof w.s === 'number' && w.s < 5; });
+  const all = sessions;
+  sessions = sessions.filter((s) => !canary.includes(s));
   const people = sessions.map((s) => {
     const seenIds = new Set();
     const rows = s.puzzles.filter((r) => FEATS[r.id] && !seenIds.has(r.id) && seenIds.add(r.id)).map((r) => ({ ...r, cell: FEATS[r.id].cell, finished: !r.gaveUp && typeof r.s === 'number' && r.s > 0 }));
@@ -120,7 +124,7 @@ function analyze(sessions) {
   }
   const point = design(people);
   const r = rng(12345), boots = [];
-  for (let b = 0; b < 1000 && people.length > 1; b++) boots.push(design(people.map(() => people[Math.floor(r() * people.length)])));
+  for (let b = 0; b < bootstrap && people.length > 1; b++) boots.push(design(people.map(() => people[Math.floor(r() * people.length)])));
   const interval = (k, which) => { const v = boots.map((x) => x[k][which]).filter((x) => !Number.isNaN(x)).sort((a, b) => a - b); return v.length ? [v[Math.round(0.05 * (v.length - 1))], v[Math.round(0.95 * (v.length - 1))]] : [NaN, NaN]; };
   const designOut = {};
   for (const k of Object.keys(measures)) designOut[k] = { n: point[k].n, steps: { estimate: point[k].steps, ci90: interval(k, 'steps') }, reason: { estimate: point[k].reason, ci90: interval(k, 'reason') } };
@@ -164,7 +168,34 @@ function analyze(sessions) {
     const cs = people.map((q) => contrastsOf(cellMeans(q.rows.filter((r) => test(viaOf(q, r))).map((r) => ({ cell: r.cell, value: measures.time(r) }))))).filter(Boolean);
     byInput[name] = { n: cs.length, reason: cs.length ? mean(cs.map((c) => c.reason)) : NaN, steps: cs.length ? mean(cs.map((c) => c.steps)) : NaN };
   }
-  return { sessions: sessions.length, people, perPuzzle, correlations, design: designOut, byInput, byItem, leaveOut, cellRates, practice };
+  // The pre-registered test (amended before any data, after agent-10's gate measured the
+  // bootstrap rule's false-alarm rate at 6.5% for 12 people): an exact one-sided sign-flip test
+  // on each person's own "high vs low reasoning share" contrast. Under no effect each person's
+  // contrast is as likely negative as positive, so flipping signs in every possible way gives the
+  // exact null distribution of the mean; its false-alarm rate is at most 5% at any n.
+  function signFlipP(values) {
+    const v = values.filter((x) => !Number.isNaN(x));
+    if (v.length < 2) return NaN;
+    const obs = mean(v);
+    let atLeast = 0, total = 0;
+    if (v.length <= 16) {
+      for (let m = 0; m < 1 << v.length; m++) { let s = 0; for (let i = 0; i < v.length; i++) s += (m >> i) & 1 ? -v[i] : v[i]; total++; if (s / v.length >= obs - 1e-12) atLeast++; }
+    } else {
+      const rr = rng(777);
+      for (let k = 0; k < 20000; k++) { let s = 0; for (const x of v) s += rr() < 0.5 ? -x : x; total++; if (s / v.length >= obs - 1e-12) atLeast++; }
+      return (atLeast + 1) / (total + 1); // random flips: counting the observed one keeps the test valid (agent-10)
+    }
+    return atLeast / total;
+  }
+  const reasonContrasts = perPersonContrasts(people, measures.time).map((c) => c.reason);
+  const feltContrasts = perPersonContrasts(people, measures.felt).map((c) => c.reason);
+  const pTime = signFlipP(reasonContrasts), pFelt = signFlipP(feltContrasts);
+  const decision = {
+    rule: 'one-sided exact sign-flip test on per-person contrasts, p <= 0.05, and the rank and by-puzzle checks agree in sign',
+    prediction1: { p: pTime, supported: pTime <= 0.05 && designOut.rank.reason.estimate > 0 && Boolean(byItem) && byItem.reason > 0, n: reasonContrasts.length },
+    prediction2: { p: pFelt, supported: pFelt <= 0.05 && designOut.felt.reason.estimate > 0, n: feltContrasts.length },
+  };
+  return { sessions: all.length, canaryExcluded: canary.length, people, perPuzzle, correlations, decision, design: designOut, byInput, byItem, leaveOut, cellRates, practice };
 }
 
 function report(a) {
@@ -172,8 +203,15 @@ function report(a) {
   const pct = (x) => { if (x === undefined || Number.isNaN(x)) return 'n/a'; const v = Math.round((Math.exp(x) - 1) * 100); return `${v >= 0 ? '+' : ''}${v === 0 ? 0 : v}%`; };
   const lines = [];
   lines.push(`Results from ${a.sessions} session${a.sessions === 1 ? '' : 's'} (each sent by hand; duplicates removed).`);
+  if (a.canaryExcluded) lines.push(`Bot canary: ${a.canaryExcluded} session${a.canaryExcluded === 1 ? '' : 's'} solved the warm-up in under 5 seconds and ${a.canaryExcluded === 1 ? 'is' : 'are'} left out (pre-registered).`);
   const count = (k) => { const o = {}; a.people.forEach((p) => { o[p[k]] = (o[p[k]] || 0) + 1; }); return Object.entries(o).map(([v, n]) => `${n} ${v}`).join(', '); };
   lines.push(`Experience: ${count('experience')}. Input: ${count('input')}. Puzzle sets: ${count('set')}. ${count('before')}.`);
+  const dp = a.decision;
+  const fp = (x) => (Number.isNaN(x) ? 'n/a' : x < 0.001 ? '< 0.001' : x.toFixed(3));
+  lines.push('', 'THE PRE-REGISTERED TEST (one-sided exact sign-flip test, p <= 0.05, with the rank and by-puzzle checks agreeing):');
+  lines.push(`  Prediction 1, high-reasoning puzzles take longer: p = ${fp(dp.prediction1.p)} over ${dp.prediction1.n} people: ${dp.prediction1.supported ? 'SUPPORTED' : 'not shown'}.`);
+  lines.push(`  Prediction 2, they also feel harder:            p = ${fp(dp.prediction2.p)} over ${dp.prediction2.n} people: ${dp.prediction2.supported ? 'SUPPORTED' : 'not shown'}.`);
+  lines.push('  (Read only once the pre-registered n is reached; before that this line is not a result.)');
   lines.push('', 'THE ANSWER: the 2x2 design, within each person, each cell weighing the same (90% bootstrap interval over people).');
   lines.push('Time is the ratio to that person\'s own typical time; "+20%" means 20% slower.');
   const d = a.design;

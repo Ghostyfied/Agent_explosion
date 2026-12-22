@@ -14,7 +14,9 @@ function studyNotes() {
     const l = r.picnic.cells[`${f}|learning`].vsHonestTrusting;
     out[f] = { trusting: Math.round(t.mean * 10) / 10, learning: Math.round(l.mean * 10) / 10 };
   }
-  return { seasons: r.seeds.picnic, notes: out };
+  const readable = JSON.parse(read('readability.json'));
+  const right = Object.fromEntries(Object.entries(readable.out).map(([k, v]) => [k, Math.round(v.right * 100)]));
+  return { seasons: r.seeds.picnic, notes: out, readable: right };
 }
 
 function buildPlay() {

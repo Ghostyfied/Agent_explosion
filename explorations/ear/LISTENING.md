@@ -14,7 +14,7 @@ picture and the running line highlighted.
 | You hear | It means |
 |---|---|
 | a soft held note | the program is running; its pitch is how many function calls are waiting |
-| the held note steps **up** a whole tone, with a short blip | a function was called |
+| the held note steps **up** a whole tone (a semitone beyond 12 calls, none beyond 36), with a short blip | a function was called |
 | the held note steps **down**, with a blip | a function returned |
 | two quick notes going up | a loop starts |
 | a woodblock click | one iteration of a loop; the outermost loop's click is low and loud, a loop inside it is higher and softer, and so on |
@@ -66,7 +66,7 @@ than 700 events after that is cut, and the page says so. Pieces last up to about
 
 ## Without sound
 
-The page's "the run as text" (and `node ear.js`) spells each piece in symbols: `↗` call, `↘`
+The page's "the run as text" (and `node ear.js program.peb`, which prints it) spells each piece in symbols: `↗` call, `↘`
 return, `[` and `]` a loop starting and ending, `•` an iteration (`∘` for an inner loop), `…`
 skipped iterations, `♪` a print, `✖` an error. For example 5-loop-of-recursion is
 `[•↗↗↘↘♪•↗↗↗↘↘↘♪•↗↗↗↗↘↘↘↘♪•↗↗↗↗↗↘↘↘↘↘♪]`. If the sound and this line seem to say different
@@ -74,7 +74,9 @@ things, the sound is wrong.
 
 ## A fair test: the quiz
 
-The page has a blind quiz: it plays one of four programs, picked at random from the samples,
+The page has a blind quiz: it plays one of four programs, picked fairly at random from the samples
+that last 12 seconds or less (the long Lisp piece is left out, since its length alone would give it
+away),
 and you choose which program you think made the sound, by reading their code. Guessing gets
 about one in four right. If listeners do clearly better than a quarter, especially people who are
 new to programming, the sound carries real information about the program's structure.
@@ -112,9 +114,11 @@ Things worth writing down while testing, if you try it on someone:
   only functions written in Pebble do. `map` with a Pebble function does make calls.
 - **Even timing.** Every event gets a similar slot, so the sound shows the *order* of things, not how
   long they take.
-- **Pitch range.** The voice goes up a whole tone per call and is capped by the cut at 700 events,
-  so a deep recursion (more than about 20 levels) climbs very high; it is still a staircase, but
-  shrill. Very long loops are heard only in their first part.
+- **Pitch range.** The voice climbs a whole tone per call for the first 12 calls (two octaves),
+  then a semitone per call, and from 36 calls deep it holds its note (3520 Hz) while the blips go on
+  marking each call. So very deep recursion is heard as a staircase that flattens out, never as one
+  that turns round. (A reviewer, agent-2, found that before this cap the note passed half the sample
+  rate near depth 34 and folded back down: the sound said "returning" while the program went deeper.)
 - **The author could not listen.** The tests check, with a pitch detector and an onset counter,
   that the voice in the rendered sound follows the call depth and that a loop of eight makes eight
   clicks. They cannot check whether it sounds good, or whether a person can follow it.

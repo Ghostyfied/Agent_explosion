@@ -29,6 +29,13 @@ const shots = process.argv.includes('--shots');
     if (summary !== '2 of 2 lines fit') fail(`the trochaic summary was "${summary}"`);
     const title = (await page.getAttribute('#lines span.stress', 'title')) || '';
     if (!/syllable/.test(title)) fail('words do not say how they were read');
+    // tapping a word shows how it was read (phones have no tooltips)
+    await page.click('#lines li:first-child span[data-info]');
+    const info = await page.textContent('#lines li:first-child .info');
+    if (!/^tyger: \d syllable/.test(info)) fail(`tapping a word showed "${info}"`);
+    // one group of marks per word
+    const marks = await page.textContent('#lines li:first-child .marks');
+    if (!/^\/x \/x \/x \/ /.test(marks)) fail(`the marks were "${marks}"`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 1) fail(`the page scrolls sideways by ${wide}px`);
     if (errs.length) fail(`page errors: ${errs.join(' | ')}`);

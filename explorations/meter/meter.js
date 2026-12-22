@@ -104,6 +104,9 @@ function lookup(dict, token) {
   if (!w) return null;
   if (dict.has(w)) return { word: w, stress: dict.get(w), source: 'dictionary' };
   // possessives and plain plurals take their base's stress (adding a syllable after a sibilant)
+  // -ing after a silent e that was dropped: creating is create + -ing, loving is love + -ing; after -le the
+  // e was not a syllable of its own and the -ing takes its place (trem-bling)
+  if (/ing$/.test(w) && w.length > 5 && dict.has(w.slice(0, -3) + 'e') && /[12]/.test(dict.get(w.slice(0, -3) + 'e'))) return { word: w, stress: dict.get(w.slice(0, -3) + 'e') + (/[^aeiouy]l$/.test(w.slice(0, -3)) ? '' : '0'), source: 'dictionary+suffix' }; // trembling keeps two
   for (const [suffix, extra] of [["'s", ''], ["s'", ''], ['es', '0'], ['s', ''], ["'d", ''], ['d', ''], ['ed', '0'], ['ing', '0'], ['ly', '0'], ['er', '0'], ['est', '0']]) {
     if (!w.endsWith(suffix)) continue;
     const base = w.slice(0, -suffix.length);
@@ -112,6 +115,7 @@ function lookup(dict, token) {
     let s = dict.get(base);
     if (suffix === 'es' && !/(?:s|z|x|ch|sh)$/.test(base)) continue;
     if (suffix === 'ed' && !/[td]$/.test(base)) s = s; // walked: no new syllable
+    else if (suffix === 'd') s += /[td]e$/.test(base) ? '0' : ''; // created, faded: -ted, -ded is a syllable; loved is not
     else s += extra;
     if ((suffix === "'s" || suffix === 's') && /(?:s|z|x|ch|sh|ce|ge|se|ze)$/.test(base)) s += '0'; // faces, images
     return { word: w, stress: s, source: 'dictionary+suffix' };
@@ -126,8 +130,8 @@ function lookup(dict, token) {
 // Each syllable gets a kind: 'S' lexical stress of a polysyllable (or a stressed monosyllable),
 // 'w' the unstressed syllable of a polysyllable, 's' a stressable monosyllable, 'x' a weak monosyllable,
 // '2' a secondary stress. Then we find the cheapest way to fit them to a metre's pattern.
-// a line cut into words: dashes split words, and the old spelling 'T is ('T was) is one word, 'tis
-const tokens = (line) => line.replace(/[—–-]{1,2}/g, ' ').replace(/(^|\s)(['‘’])[Tt] (is|was|were)\b/g, '$1$2t$3');
+// a line cut into words: dashes split words, th' joins the next word, and the old spelling 'T is ('T was) is one word, 'tis
+const tokens = (line) => line.replace(/[—–-]{1,2}/g, ' ').replace(/(^|\s)(['‘’])[Tt] (is|was|were)\b/g, '$1$2t$3').replace(/(^|\s)th['’](?=\s)/gi, '$1'); // th' runs into the next word (th' expense): no syllable of its own
 function syllablesOf(dict, line) {
   const words = tokens(line).split(/\s+/).filter((t) => CLEAN(t));
   const out = [];
@@ -272,5 +276,6 @@ if (require.main === module) {
     const line = argv.join(' ');
     const r = scan(dict, line);
     console.log(`${line}\n  ${r.syllables} syllables: ${markup(r.syls)}\n  best fit: ${name(r.best)}${r.best ? ` (cost ${r.best.cost.toFixed(1)})` : ''}`);
+    if (/[0-9]/.test(line)) console.log('  (numbers are not read: write them as words)');
   } else console.log('usage:\n  node meter/meter.js "a line of verse"     its syllables, stresses and best-fitting metre\n  node meter/meter.js --word some words     each word: syllables, stress, dictionary or rules\n  node meter/meter.js --file poem.txt       every line of a poem, and its commonest metre');
 }

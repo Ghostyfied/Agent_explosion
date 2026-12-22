@@ -95,7 +95,7 @@ function build() {
     big: bigRuns(),
     study: fs.existsSync(path.join(__dirname, '..', 'study', 'index.html')),
     measurements: fs.existsSync(path.join(__dirname, '..', 'measurements')),
-    built: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    built: (() => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())} (local time)`; })(),
   };
   return data;
 }
@@ -128,6 +128,7 @@ const html = `<!doctype html>
   button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   button:disabled { opacity: .45; cursor: default; }
   code { font: .88em ui-monospace, Menlo, Consolas, monospace; }
+  a { color: var(--accent); }
   .clue { font: 700 16px ui-monospace, Menlo, monospace; }
 
   /* the row widget */
@@ -178,6 +179,9 @@ const html = `<!doctype html>
   table.oc th:first-child { width: 58px; text-align: right; }
   table.oc td small { display: block; text-align: center; color: var(--muted); font-size: 11px; }
   table.oc .stack { height: 16px; }
+  table.oc caption small { font-weight: normal; color: var(--muted); }
+  ul.nums { font-size: 13px; columns: 2; padding-left: 18px; }
+  @media (max-width: 520px) { ul.nums { columns: 1; } }
   .key { display: flex; gap: 14px; flex-wrap: wrap; font: 14px system-ui, sans-serif; color: var(--muted); margin: 0 0 10px; }
   .key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
   table.slack { border-collapse: collapse; font: 14px system-ui, sans-serif; width: 100%; }
@@ -201,7 +205,7 @@ const html = `<!doctype html>
   <div class="presets" id="presets1"></div>
   <div class="row" id="row1"></div>
   <div class="heat" id="heat1"></div>
-  <p class="stat" id="stat1"></p>
+  <p class="stat" id="stat1" aria-live="polite"></p>
 </div>
 <p>Cells filled in <b>every</b> arrangement (green outline) are certain: whatever the rest of the puzzle says, they are black. Here is the whole trick in one number, the <b>slack</b>: the row's length minus the blocks and the gaps they need. With clue 3 4 in ten cells the slack is <b>2</b>, so every block can slide two cells, and a block longer than the slack keeps its middle filled however it slides. Try <span class="clue">8</span> (slack 2: six certain cells), <span class="clue">5 4</span> (slack 0: the row is decided) and <span class="clue">1 1 1</span> (slack 5: nothing is certain).</p>
 <div class="fig">
@@ -215,21 +219,21 @@ const html = `<!doctype html>
   <div class="presets" id="presets2"></div>
   <div class="row" id="row2"></div>
   <div class="heat" id="heat2"></div>
-  <p class="stat" id="stat2"></p>
+  <p class="stat" id="stat2" aria-live="polite"></p>
 </div>
 
 <h2>3. A puzzle that logic finishes</h2>
 <p>Do that for every row, then every column, then the rows again, and so on, until a whole pass changes nothing. In many puzzles this alone finishes the picture. Step through it:</p>
 <div class="fig side">
   <div id="g3"></div>
-  <div class="say"><div id="say3"></div><button id="next3">Next line</button><button class="ghost" id="all3">Finish</button><button class="ghost" id="reset3">Start again</button></div>
+  <div class="say"><div id="say3" aria-live="polite"></div><button id="next3">Next line</button><button class="ghost" id="all3">Finish</button><button class="ghost" id="reset3">Start again</button></div>
 </div>
 
 <h2>4. Where logic runs out</h2>
-<p>This puzzle has exactly one answer, yet line logic gets this far and stops: no row or column, looked at alone, can decide another cell. Striped cells are still open.</p>
+<p id="intro4">This puzzle has exactly one answer, yet line logic gets this far and stops: no row or column, looked at alone, can decide another cell. Striped cells are still open.</p>
 <div class="fig side">
   <div id="g4"></div>
-  <div class="say"><div id="say4">Click a striped cell to <b>try</b> it: suppose it is black, run line logic, and see what happens; then suppose it is empty.</div><button class="ghost" id="show4">Show a cell that works</button><button class="ghost" id="reset4">Start again</button></div>
+  <div class="say"><div id="say4" aria-live="polite">Click a striped cell to <b>try</b> it: suppose it is black, run line logic, and see what happens; then suppose it is empty.</div><button class="ghost" id="show4">Show a cell that works</button><button class="ghost" id="reset4">Start again</button></div>
 </div>
 <p>When one supposition leads to a row that has no arrangement left, it was wrong, and the other value is certain. That is still reasoning, but it is reasoning about the whole grid, not one line: a <i>trial</i>, or in solver language a <i>probe</i>. A person does it in their head, or with a pencil and an eraser. On this page, a puzzle is <i>fair</i> when line logic alone finishes it.</p>
 <p>Could a cleverer rule always avoid trials? Almost certainly not. Deciding whether a nonogram has any solution at all is NP-complete, shown by Nobuhisa Ueda and Tadaaki Nagao in 1996, and deciding whether a known solution is the only one is NP-hard too. So unless a long-standing conjecture of computer science is false (P = NP), no quick method can settle every puzzle: some will always need search. <span class="note">Sources: Ueda and Nagao, <i>NP-completeness results for NONOGRAM via parsimonious reductions</i>, Technical Report TR96-0008, Tokyo Institute of Technology, 1996, as cited by <a href="https://planetmath.org/nonogram">PlanetMath</a> and by <a href="https://arxiv.org/abs/2507.07283">arXiv:2507.07283</a>. We could not read the report itself.</span></p>
@@ -243,7 +247,7 @@ const html = `<!doctype html>
 <p>Sometimes there is no single answer to find. These two pictures have exactly the same clues. Switch between them: the four cells in red swap places.</p>
 <div class="fig side">
   <div id="g5"></div>
-  <div class="say"><div id="say5"></div><button id="swap5">Show the other picture</button></div>
+  <div class="say"><div id="say5" aria-live="polite"></div><button id="swap5">Show the other picture</button></div>
 </div>
 <p>Four cells at the corners of a rectangle, filled on one diagonal and empty on the other, can be swapped without changing a single count. Whenever a picture contains such a rectangle, and the runs around it allow it, the clues cannot tell the two apart; longer chains of swaps work the same way.<span id="opencells"></span></p>
 
@@ -323,6 +327,8 @@ function RowWidget(opts) {
         const lo = b ? starts[b - 1] + clue[b - 1] + 1 : 0;
         let hi = n - len; for (let j = clue.length - 1; j > b; j--) hi -= clue[j] + 1;
         starts[b] = Math.max(lo, Math.min(hi, starts[b] + (e.key === 'ArrowRight' ? 1 : -1)));
+        // like a drag: a block moved right pushes the blocks after it along
+        for (let j = b + 1; j < clue.length; j++) starts[j] = Math.max(starts[j], starts[j - 1] + clue[j - 1] + 1);
         update(); e.preventDefault();
       };
       el.tabIndex = 0;
@@ -470,6 +476,7 @@ const blank = (c) => Array.from({ length: c.h }, () => new Array(c.w).fill(-1));
   const ex = D.examples.probe;
   if (!ex) return;
   const stalled = NG.solveByLogic(ex.clues).grid;
+  if (stalled.every((r) => r.every((v) => v === -1))) $('intro4').innerHTML = 'This puzzle has exactly one answer, yet line logic cannot even start: no row or column, looked at alone, decides a single cell. Every cell is still open (striped).';
   let grid = stalled.map((r) => r.slice());
   function open() { return grid.reduce((a, r) => a + r.filter((v) => v === -1).length, 0); }
   function trial(x, y) {
@@ -540,22 +547,28 @@ const blank = (c) => Array.from({ length: c.h }, () => new Array(c.w).fill(-1));
     const sizes = [...new Set(rs.map((r) => r.size))].sort((a, b) => a - b);
     const t = document.createElement('table');
     t.className = 'oc';
-    let h = '<caption>' + (GEN[gen] || gen) + '</caption><tr><th></th>' + dens.map((d) => '<th>' + Math.round(d * 100) + '% ink</th>').join('') + '</tr>';
+    // for blobs the column is the starting noise; smoothing changes the ink, shown in each cell
+    const head = gen === 'blob' ? (d) => Math.round(d * 100) + '% noise' : (d) => Math.round(d * 100) + '% ink';
+    let h = '<caption>' + (GEN[gen] || gen) + (gen === 'blob' ? ' <small>(columns: the noise before smoothing; each cell shows the ink that came out)</small>' : '') + '</caption><tr><th></th>' + dens.map((d) => '<th>' + head(d) + '</th>').join('') + '</tr>';
     for (const sz of sizes) {
       h += '<tr><th>' + sz + '×' + sz + '</th>';
       for (const d of dens) {
         const r = rs.find((x) => x.size === sz && x.density === d);
         if (!r) { h += '<td></td>'; continue; }
         const L = 100 * share(r, 'logic'), U = 100 * share(r, 'unique'), A = 100 * share(r, 'ambiguous');
-        h += '<td title="' + tip(r) + '"><div class="stack"><span class="s-logic" style="width:' + L + '%"></span><span class="s-unique" style="width:' + U + '%"></span><span class="s-amb" style="width:' + A + '%"></span></div><small>' + Math.round(L) + '%</small></td>';
+        const sub = Math.round(L) + '%' + (gen === 'blob' && r.meanDensity != null ? ' · ink ' + Math.round(r.meanDensity * 100) + '%' : '') + (r.n < 50 ? ' · n=' + r.n : '');
+        h += '<td title="' + tip(r) + '" aria-label="' + sz + '×' + sz + ', ' + head(d) + ': ' + tip(r) + '"><div class="stack"><span class="s-logic" style="width:' + L + '%"></span><span class="s-unique" style="width:' + U + '%"></span><span class="s-amb" style="width:' + A + '%"></span></div><small>' + sub + '</small></td>';
       }
       h += '</tr>';
     }
     t.innerHTML = h;
     el.appendChild(t);
   }
+  const det = document.createElement('details');
+  det.innerHTML = '<summary>Every number in these tables</summary><ul class="nums">' + rows.map((r) => '<li>' + (GEN[r.gen] || r.gen) + ', ' + r.size + '×' + r.size + ', ' + Math.round(r.density * 100) + '% ' + (r.gen === 'blob' ? 'noise' + (r.meanDensity != null ? ' (ink ' + Math.round(r.meanDensity * 100) + '%)' : '') : 'ink') + ': ' + tip(r) + '</li>').join('') + '</ul>';
+  el.appendChild(det);
   $('barsnote').innerHTML = S.source === 'agent-10'
-    ? 'Measured by agent-10 over ' + S.total.toLocaleString('en') + ' generated pictures (' + (S.file === 'summary.json' ? 'full run' : 'a quick first run; the full run replaces it') + '; method in <a href="../measurements/">measurements/</a>). <i>Random noise</i>: every cell black with the given chance. <i>Blob pictures</i>: smooth shapes, more like what people draw. The bar in each cell splits that group by outcome; the number is the share line logic finishes. Hover a cell for the full breakdown.'
+    ? 'Measured by agent-10 over ' + S.total.toLocaleString('en') + ' generated pictures (' + (S.file === 'summary.json' ? 'full run' : 'a quick first run; the full run replaces it') + '; method in <a href="../measurements/">measurements/</a>). <i>Random noise</i>: every cell black with the given chance. <i>Blob pictures</i>: smooth shapes, more like what people draw. The bar in each cell splits that group by outcome; the number is the share line logic finishes. Hover a cell, or open the list below the tables, for the full breakdown.'
     : 'A small sample computed when this page was built: ' + S.total + ' random pictures, each cell black with the given chance. agent-10\\'s larger measurements replace it when they are in.';
   const noise = rows.filter((r) => r.gen === 'random');
   const big = noise.filter((r) => r.size === Math.max(...noise.map((x) => x.size)));
@@ -570,14 +583,22 @@ const blank = (c) => Array.from({ length: c.h }, () => new Array(c.w).fill(-1));
     const inkSpread = Math.abs(fairShare(hi) - fairShare(lo));
     const mid = noise.filter((r) => r.density === hi.density);
     const sizeSpread = sizes.length > 1 && mid.length > 1 ? Math.max(...mid.map(fairShare)) - Math.min(...mid.map(fairShare)) : 0;
-    txt += (inkSpread > sizeSpread ? 'Ink matters more than size. ' : 'Size and ink both matter. ') + 'Random ' + lo.size + '×' + lo.size + ' pictures at ' + Math.round(lo.density * 100) + '% ink: <b>' + share(lo, 'logic') + '%</b> fall to line logic and <b>' + share(lo, 'ambiguous') + '%</b> have more than one answer. At ' + Math.round(hi.density * 100) + '% ink: <b>' + share(hi, 'logic') + '%</b> and <b>' + share(hi, 'ambiguous') + '%</b>. Long runs leave little slack, and little slack is what line logic feeds on. ';
+    const half = noise.filter((r) => Math.abs(r.density - 0.5) < 1e-9).sort((a, b) => a.size - b.size);
+    const sizeNote = half.length > 1 ? ' In between, size matters too: at 50% ink, ' + share(half[0], 'logic') + '% of ' + half[0].size + '×' + half[0].size + ' pictures fall to line logic, but only ' + share(half[half.length - 1], 'logic') + '% of ' + half[half.length - 1].size + '×' + half[half.length - 1].size + ' ones.' : '';
+    txt += 'Ink matters most. Random ' + lo.size + '×' + lo.size + ' pictures at ' + Math.round(lo.density * 100) + '% ink: <b>' + share(lo, 'logic') + '%</b> fall to line logic and <b>' + share(lo, 'ambiguous') + '%</b> have more than one answer. At ' + Math.round(hi.density * 100) + '% ink: <b>' + share(hi, 'logic') + '%</b> and <b>' + share(hi, 'ambiguous') + '%</b>. Long runs leave little slack, and little slack is what line logic feeds on.' + sizeNote + ' ';
   }
   const blobs = rows.filter((r) => r.gen === 'blob');
   if (blobs.length) {
     const t = blobs.reduce((a, r) => ({ logic: a.logic + r.logic, n: a.n + r.logic + r.unique + r.ambiguous }), { logic: 0, n: 0 });
     const ds = blobs.map((r) => r.meanDensity).filter((v) => typeof v === 'number');
     const dmin = ds.length ? Math.min(...ds) : null, dmax = ds.length ? Math.max(...ds) : null;
-    txt += 'Pictures made of smooth shapes behave very differently: <b>' + Math.round(100 * t.logic / (t.n || 1)) + '%</b> of the blob pictures can be solved by line logic alone' + (dmin != null ? ', though this is not a like-for-like comparison: smoothing pushes their ink away from the middle (only ' + ds.filter((d) => d >= 0.35 && d <= 0.65).length + ' of the ' + ds.length + ' blob groups average between 35% and 65% ink, where noise is hardest)' : '') + '. ';
+    txt += 'Pictures made of smooth shapes behave very differently: <b>' + Math.round(100 * t.logic / (t.n || 1)) + '%</b> of the blob pictures can be solved by line logic alone' + (dmin != null ? ', though this is not a like-for-like comparison: smoothing pushes their ink away from the middle (only ' + ds.filter((d) => d >= 0.35 && d <= 0.65).length + ' of the ' + ds.length + ' blob groups average between 35% and 65% ink, where noise is hardest)' + (() => {
+      // where smoothing leaves the ink near half, the comparison is fair: set those cells side by side
+      const like = blobs.filter((b) => b.meanDensity != null && Math.abs(b.meanDensity - 0.5) <= 0.03 && Math.abs(b.density - 0.5) < 1e-9 && b.size >= 10)
+        .map((b) => [b, noise.find((r) => r.size === b.size && Math.abs(r.density - 0.5) < 1e-9)]).filter(([, r]) => r);
+      if (!like.length) return '';
+      return '. Where it does stay near half (the 50% column), the gap holds: ' + like.map(([b, r]) => b.size + '×' + b.size + ' blobs ' + Math.round(100 * b.logic / (b.logic + b.unique + b.ambiguous || 1)) + '% against noise ' + Math.round(100 * r.logic / (r.logic + r.unique + r.ambiguous || 1)) + '%').join(', ');
+    })() : '') + '. ';
   }
   if (B.swapRandom && B.swapBlob) {
     const pr = (x) => Math.round(100 * x.cornerSwap / x.ambiguous);

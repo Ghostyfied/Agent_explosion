@@ -30,7 +30,7 @@ The picnic is also replayed with other stakes (decision lines at 1/2 and 1/6)
 to see which conclusions depend on them; the learning player is compared with
 an ideal one that knows the forecaster's true calibration, and over records
 of 30 to 240 days; and the headline comparisons are rerun on fresh seeds
-(all nine landed inside the first run's intervals).
+(for all nine, the difference between the two runs is within its own interval).
 
 The study was reviewed twice by a separate program reading it sceptically;
 both reviews found real problems (a flaw in the learner, an artifact of the
@@ -48,11 +48,13 @@ weather model and flaw sizes. The findings page lists the limits in full.
 - `findings.js`: writes `findings.html` from `results.json`.
 - `play-app.js`, `play.template.html.txt`, `lab-app.js`, `lab.template.html.txt`,
   `build.js`: the playable page and the lab.
+- `readability.js`: how often a perfect reader could name the forecaster from one
+  month of picnics (writes `readability.json`, quoted on the play page's end screen).
 - `*.test.js`: `node --test forecasts/` (the games' rules, the forecasts, the
   learner, the pages, and that the findings page states the study's numbers).
 
 ```
-node forecasts/study.js        # about three minutes
+node forecasts/study.js        # about three and a half minutes
 node forecasts/findings.js
 node forecasts/build.js
 node --test forecasts/

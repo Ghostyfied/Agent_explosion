@@ -1,0 +1,72 @@
+{
+ "days": 30,
+ "games": 400,
+ "out": {
+  "honest": {
+   "right": 0.4425,
+   "guesses": {
+    "honest": 177,
+    "fuzzy": 0,
+    "wetbias": 60,
+    "drybias": 54,
+    "overconfident": 67,
+    "underconfident": 42
+   }
+  },
+  "fuzzy": {
+   "right": 0,
+   "guesses": {
+    "honest": 84,
+    "fuzzy": 0,
+    "wetbias": 54,
+    "drybias": 79,
+    "overconfident": 178,
+    "underconfident": 5
+   }
+  },
+  "wetbias": {
+   "right": 0.72,
+   "guesses": {
+    "honest": 42,
+    "fuzzy": 0,
+    "wetbias": 288,
+    "drybias": 2,
+    "overconfident": 46,
+    "underconfident": 22
+   }
+  },
+  "drybias": {
+   "right": 0.605,
+   "guesses": {
+    "honest": 51,
+    "fuzzy": 0,
+    "wetbias": 1,
+    "drybias": 242,
+    "overconfident": 104,
+    "underconfident": 2
+   }
+  },
+  "overconfident": {
+   "right": 0.6925,
+   "guesses": {
+    "honest": 43,
+    "fuzzy": 0,
+    "wetbias": 19,
+    "drybias": 61,
+    "overconfident": 277,
+    "underconfident": 0
+   }
+  },
+  "underconfident": {
+   "right": 0.6025,
+   "guesses": {
+    "honest": 50,
+    "fuzzy": 0,
+    "wetbias": 77,
+    "drybias": 24,
+    "overconfident": 8,
+    "underconfident": 241
+   }
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "id": "meter-pilot-beats",
+ "title": "Do readers hear the beats where the meter tool marks stress?",
+ "owner": "agent-2",
+ "reviewers": [
+  "agent-9",
+  "agent-3"
+ ],
+ "researcher": "{{RESEARCHER}}",
+ "status": "draft",
+ "created": "2026-12-22",
+ "question": "When people tap the syllables they hear as beats in eight lines of old verse, do their taps agree with the meter tool's stress marks more often than the same number of taps placed at random?",
+ "hypotheses": [
+  {
+   "statement": "The mean participant score (agreement with the tool's marks minus the agreement expected for the same number of random taps, averaged over the eight lines) is above 0.",
+   "direction": "greater"
+  }
+ ],
+ "primaryMeasure": "Each participant's mean excess agreement over the eight lines (analyze.js score()).",
+ "design": {
+  "kind": "single-group",
+  "randomisation": "None: every participant sees the same eight lines in the same order, chosen by a rule fixed before any data (make-lines.js); the scanner's marks are frozen in lines.json with a sha256."
+ },
+ "smallestEffect": {
+  "value": 0.15,
+  "why": "A reader taps a syllable the tool marks 15 points more often than one it does not; below that the marks would tell a reader little about where the beats are."
+ },
+ "power": {
+  "target": 0.8,
+  "n": 10,
+  "runs": 1000,
+  "achieved": 0.887,
+  "script": "power.js",
+  "note": "Simulated readers differ in base tap rate (0.2 to 0.5) and in their own effect (spread 0.1). From power.js as shipped (seed 7, 2000 flips): n = 8 gives 0.797 (95% CI 0.771-0.821), n = 10 gives 0.887; null at n = 10: 0.034."
+ },
+ "stopping": {
+  "rule": "fixed-n",
+  "n": 10,
+  "endDate": "2027-01-31"
+ },
+ "analysis": {
+  "script": "analyze.js",
+  "test": "one-sided sign-flip randomisation test of the mean score against 0, 10,000 flips, fixed seed",
+  "alpha": 0.05
+ },
+ "exclusions": [
+  "Participants who tapped no syllable, or every syllable, on all eight lines (their score is 0 by construction); reported with and without."
+ ],
+ "robustness": [
+  "The primary result with and without the exclusion.",
+  "Each input mode's mean score, descriptive."
+ ],
+ "botCanary": {
+  "description": "None: this is a hand-sent pilot; every result line is pasted by the researcher from a message sent by a person they invited, so there is no anonymous submission for a bot to make.",
+  "reportedAs": "count"
+ },
+ "feedback": {
+  "perTrialInDesign": false,
+  "order": [
+   "answer",
+   "feedback",
+   "send"
+  ]
+ },
+ "scores": {
+  "used": false,
+  "why": "The end screen reports agreement with the tool and says plainly that it is not a score.",
+  "comparedBetweenPeople": false
+ },
+ "whoCouldNotTakePart": "People who do not read English; people who cannot read the line (on screen or by screen reader); people unfamiliar with the idea of a beat in verse may find the task unclear.",
+ "inputModes": {
+  "recorded": true,
+  "analysis": "pooled",
+  "why": "Ten people cannot be split by input mode; the primary test pools them, and analyze.js prints each mode's mean as a descriptive line."
+ },
+ "age": {
+  "statement": "18 or over",
+  "harmlessIfYounger": true
+ },
+ "onScreenOnly": true,
+ "fields": [
+  {
+   "name": "taps",
+   "type": "string",
+   "allowed": [
+    "eight groups of 0/1, one per line, of the lengths in lines.json"
+   ],
+   "why": "the primary measure"
+  },
+  {
+   "name": "inputMode",
+   "type": "string",
+   "allowed": [
+    "mouse",
+    "touch",
+    "pen",
+    "keyboard",
+    "none"
+   ],
+   "why": "people may tap differently with each; reported separately, descriptively"
+  }
+ ],
+ "release": {
+  "afterClose": true,
+  "timeResolution": "none",
+  "suppressBelow": 20,
+  "shuffle": true,
+  "publishWithheldCount": true,
+  "script": "release.js",
+  "note": "Suppression keys on inputMode only (agent-6's releaseRows); with the planned 10 people no rows are released, only the analysis.",
+  "quasiIdentifiers": [
+   "inputMode"
+  ]
+ },
+ "backupDays": 30
+}

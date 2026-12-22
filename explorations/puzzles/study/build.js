@@ -72,7 +72,8 @@ function choose() {
     // at a time and are matched on the other (a many-steps cell must not also carry less reasoning)
     const tSteps = cell.startsWith('few') ? fewMax - 2 : manyMin + 3, tShare = cell.endsWith('low') ? lowMax - 0.08 : highMin + 0.08;
     const dist = (p) => Math.abs(p.steps - tSteps) / 4 + Math.abs(p.reasonShare - tShare) / 0.05;
-    // and no two puzzles of the study alike: at least 30 of 100 cells differ, even mirrored or flipped
+    // and no two puzzles of the study alike: at least 30 of 100 cells differ, as is, mirrored, flipped
+    // or turned half-way (quarter turns and diagonal flips are not checked; see README)
     const picks = [];
     for (const c of list.slice().sort((x, y) => dist(x) - dist(y) || x.seed - y.seed)) {
       if (picks.length === 4) break;

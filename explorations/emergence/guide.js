@@ -8,6 +8,23 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id) => document.getElementById(id);
   const fmt = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
+  // Canvas text is drawn in canvas pixels, so on a narrow screen it shrinks with
+  // the canvas; scale it back up (to a point) so labels stay readable on a phone.
+  const fnt = (g, size, weight = 400) => `${weight} ${Math.round(size * Math.min(1.5, Math.max(1, g.canvas.width / Math.max(1, g.canvas.clientWidth))))}px system-ui, sans-serif`;
+  // Keep every canvas label inside its canvas (larger phone text could run off the edge).
+  const fitText = (g) => {
+    if (g.__fit) return g;
+    const orig = g.fillText.bind(g);
+    g.fillText = (t, x, y) => {
+      const w = g.measureText(t).width, a = g.textAlign;
+      const left = a === 'center' ? x - w / 2 : a === 'right' || a === 'end' ? x - w : x;
+      orig(t, x + Math.min(0, g.canvas.width - 2 - (left + w)) + Math.max(0, 2 - left), y);
+    };
+    g.__fit = true;
+    return g;
+  };
+  // A measuring button runs once at a time; a second press while it runs is ignored.
+  const once = (btn, run) => btn.addEventListener('click', () => { if (btn.disabled) return; btn.disabled = true; run(() => { btn.disabled = false; }); });
 
   // ---- 1. Flock --------------------------------------------------------------
   const flock = {
@@ -16,7 +33,7 @@
     frame() {
       this.s.eta = +$('s-flock-eta').value; this.s.step();
       const o = this.s.order(); this.avg = this.avg == null ? o : this.avg * 0.95 + o * 0.05;
-      const g = this.c.getContext('2d'), W = this.c.width, k = W / this.s.L;
+      const g = fitText(this.c.getContext('2d')), W = this.c.width, k = W / this.s.L;
       g.fillStyle = css('--soft'); g.fillRect(0, 0, W, W);
       g.strokeStyle = css('--ink'); g.lineWidth = 2; g.lineCap = 'round'; g.beginPath();
       for (const a of this.s.p) { const x = a.x * k, y = a.y * k; g.moveTo(x, y); g.lineTo(x - Math.cos(a.th) * 9, y - Math.sin(a.th) * 9); }
@@ -34,7 +51,7 @@
     },
     frame() {
       this.s.K = +$('s-fire-k').value; this.s.step();
-      const W = this.c.width, H = this.c.height, g = this.c.getContext('2d');
+      const W = this.c.width, H = this.c.height, g = fitText(this.c.getContext('2d'));
       g.fillStyle = '#121019'; g.fillRect(0, 0, W, H * 0.72);
       this.s.th.forEach((t, i) => {
         const glow = Math.max(0, Math.cos(t)) ** 6; // flash as the phase comes round
@@ -48,7 +65,7 @@
       g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(0, top + h); g.lineTo(W, top + h); g.stroke();
       g.strokeStyle = css('--accent'); g.lineWidth = 2; g.beginPath();
       this.hist.forEach((v, i) => (i ? g.lineTo(i, top + h - v * h) : g.moveTo(i, top + h - v * h))); g.stroke(); g.lineWidth = 1;
-      g.fillStyle = css('--muted'); g.font = '13px system-ui, sans-serif'; g.fillText('synchrony over time', 6, top + 14);
+      g.fillStyle = css('--muted'); g.font = fnt(g, 13); g.fillText('synchrony over time', 6, top + 14);
       $('r-fire').textContent = fmt(r); $('v-fire-k').textContent = fmt(this.s.K); $('k-fire').textContent = 'K ≈ ' + fmt(this.s.critical());
     },
   };
@@ -61,7 +78,7 @@
       this.rows = []; this.flows = []; this.tick = 0;
     },
     frame() {
-      const W = this.c.width, H = this.c.height, g = this.c.getContext('2d'), L = this.s.L;
+      const W = this.c.width, H = this.c.height, g = fitText(this.c.getContext('2d')), L = this.s.L;
       if (this.tick++ % this.every === 0) {
         this.s.step();
         this.flows.push(this.s.flow()); if (this.flows.length > 150) this.flows.shift();
@@ -78,7 +95,7 @@
       }
       // Space-time diagram: one row per step, time running down.
       const top = 236, cell = W / L, rh = (H - top - 6) / 120;
-      g.fillStyle = css('--muted'); g.font = '13px system-ui, sans-serif'; g.fillText('time ↓   road position →   (red = slow)', 6, top - 6);
+      g.fillStyle = css('--muted'); g.font = fnt(g, 13); g.fillText('time ↓   road position →   (red = slow)', 6, top - 6);
       this.rows.forEach((row, r) => { for (const [x, v] of row) { g.fillStyle = v <= 1 ? '#c2412d' : css('--ink'); g.fillRect(x * cell, top + r * rh, Math.max(1.5, cell - 0.5), Math.max(1, rh)); } });
       const flow = this.flows.reduce((a, b) => a + b, 0) / (this.flows.length || 1);
       $('r-traffic').textContent = fmt(flow, 3); $('r-traffic-stop').textContent = Math.round(this.s.stopped() * 100) + '%';
@@ -95,7 +112,7 @@
       const rate = +$('s-sand-rate').value;
       const before = this.s.z.slice();
       for (let i = 0; i < rate; i++) this.big = Math.max(this.big, this.s.drop());
-      const W = this.c.width, H = this.c.height, g = this.c.getContext('2d'), N = this.s.N, gh = 400, k = Math.min(W, gh) / N, ox = (W - k * N) / 2;
+      const W = this.c.width, H = this.c.height, g = fitText(this.c.getContext('2d')), N = this.s.N, gh = 400, k = Math.min(W, gh) / N, ox = (W - k * N) / 2;
       const shades = [css('--soft'), '#e9c58a', '#d98b4e', '#8f3b26'];
       g.fillStyle = css('--card'); g.fillRect(0, 0, W, H);
       for (let i = 0; i < N * N; i++) {
@@ -111,7 +128,7 @@
       const dens = bins.map((b, i) => (b ? Math.log10(b / 2 ** i) : null));
       const ok = dens.filter((v) => v != null), hi = Math.max(...ok, 0), lo = Math.min(...ok, hi - 1);
       const top = gh + 18, ch = H - top - 22, bw = (W - 60) / bins.length;
-      g.fillStyle = css('--muted'); g.font = '13px system-ui, sans-serif';
+      g.fillStyle = css('--muted'); g.font = fnt(g, 13);
       g.fillText('how often each avalanche size happens (both axes logarithmic)', 6, top - 4);
       g.fillText('1 grain', 40, H - 6); g.fillText('8000 grains', W - 100, H - 6);
       g.fillStyle = css('--accent');
@@ -141,7 +158,7 @@
         d[i * 4] = dark ? 30 + 225 * v : 245 - 10 * v; d[i * 4 + 1] = dark ? 26 + 190 * v : 240 - 70 * v; d[i * 4 + 2] = dark ? 36 + 20 * v : 230 - 215 * v; d[i * 4 + 3] = 255;
       }
       this.off.getContext('2d').putImageData(this.img, 0, 0);
-      const g = this.c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(this.off, 0, 0, this.c.width, this.c.height);
+      const g = fitText(this.c.getContext('2d')); g.imageSmoothingEnabled = true; g.drawImage(this.off, 0, 0, this.c.width, this.c.height);
       if (this.n++ % 10 === 0) $('r-slime').textContent = fmt(this.s.concentration());
       $('v-slime-sa').textContent = $('s-slime-sa').value + '°';
     },
@@ -154,7 +171,7 @@
     frame() {
       this.s.want = +$('s-seg-want').value;
       if (this.tick++ % this.every === 0) this.s.step();
-      const W = this.c.width, g = this.c.getContext('2d'), N = this.s.N, k = W / N;
+      const W = this.c.width, g = fitText(this.c.getContext('2d')), N = this.s.N, k = W / N;
       const col = [css('--soft'), '#2f6bd1', '#e08a2c'];
       // Whole-pixel cell edges, so no seams appear where 560 / 50 is not a whole number.
       for (let i = 0; i < N * N; i++) { const x = i % N, y = (i - x) / N, x0 = Math.round(x * k), y0 = Math.round(y * k); g.fillStyle = col[this.s.g[i]]; g.fillRect(x0, y0, Math.round((x + 1) * k) - x0, Math.round((y + 1) * k) - y0); }
@@ -181,7 +198,7 @@
         d[i * 4] = g0 + (i0 - g0) * t; d[i * 4 + 1] = g1 + (i1 - g1) * t; d[i * 4 + 2] = g2 + (i2 - g2) * t; d[i * 4 + 3] = 255;
       }
       this.off.getContext('2d').putImageData(this.img, 0, 0);
-      const g = this.c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(this.off, 0, 0, this.c.width, this.c.height);
+      const g = fitText(this.c.getContext('2d')); g.imageSmoothingEnabled = true; g.drawImage(this.off, 0, 0, this.c.width, this.c.height);
       if (this.n++ % 15 === 0) {
         const p = this.s.patches(), cov = this.s.cover();
         $('r-turing').textContent = `${p} · ${Math.round(cov * 100)}%`;
@@ -196,7 +213,7 @@
     id: 'ants', c: $('c-ants'),
     make() { const r = +$('s-ants-r').value; this.s = E.antbridge({ shortLen: 40, longLen: Math.round(40 * r), rate: 0.6, seed: 1 + Math.floor(Math.random() * 1e6) }); },
     frame() {
-      const W = this.c.width, H = this.c.height, g = this.c.getContext('2d'), r = +$('s-ants-r').value;
+      const W = this.c.width, H = this.c.height, g = fitText(this.c.getContext('2d')), r = +$('s-ants-r').value;
       for (let i = 0; i < 2; i++) this.s.step();
       // Short branch: an arc over the top; long branch: a deeper arc underneath, drawn longer.
       const nest = { x: 64, y: H / 2 }, food = { x: W - 64, y: H / 2 };
@@ -211,9 +228,9 @@
       }
       g.fillStyle = css('--ink');
       for (const a of this.s.ants) { const len = a.br === 0 ? this.s.shortLen : this.s.longLen, t = a.back ? 1 - a.pos / len : a.pos / len, p = point(a.br, t); g.beginPath(); g.arc(p.x, p.y, 2.6, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = css('--text'); g.font = '600 14px system-ui, sans-serif';
+      g.fillStyle = css('--text'); g.font = fnt(g, 14, 600);
       g.textAlign = 'right'; g.fillText('nest', nest.x - 12, nest.y + 5); g.textAlign = 'left'; g.fillText('food', food.x + 12, food.y + 5);
-      g.fillStyle = css('--muted'); g.font = '13px system-ui, sans-serif';
+      g.fillStyle = css('--muted'); g.font = fnt(g, 13);
       g.fillText('short branch', W / 2 - 40, H / 2 - 70); g.fillText('long branch', W / 2 - 36, Math.min(H - 8, H / 2 + 78 + 70 * (r - 1)));
       $('r-ants').textContent = Math.round(this.s.shortShare() * 100) + '%'; $('v-ants-r').textContent = r.toFixed(1) + '×';
     },
@@ -225,34 +242,35 @@
   });
 
   // The order-versus-noise curve for the flock, measured a point at a time so the page stays responsive.
-  $('flock-curve').addEventListener('click', () => {
-    const cv = $('c-flock-curve'), g = cv.getContext('2d'), W = cv.width, H = cv.height, pts = [];
+  once($('flock-curve'), (done) => {
+    const cv = $('c-flock-curve'), g = fitText(cv.getContext('2d')), W = cv.width, H = cv.height, pts = [];
     cv.hidden = false;
     const etas = Array.from({ length: 13 }, (_, i) => i * 0.5);
     const draw = () => {
       g.fillStyle = css('--soft'); g.fillRect(0, 0, W, H);
       g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(40, 10); g.lineTo(40, H - 30); g.lineTo(W - 10, H - 30); g.stroke();
-      g.fillStyle = css('--muted'); g.font = '12px system-ui, sans-serif';
+      g.fillStyle = css('--muted'); g.font = fnt(g, 12);
       g.fillText('1', 26, 16); g.fillText('0', 26, H - 30); g.fillText('alignment ↑', W - 90, 20);
       etas.forEach((e, i) => { if (i % 2 === 0) g.fillText(String(e), 40 + (e / 6) * (W - 60) - 4, H - 16); });
       g.fillText('noise →', W / 2 - 20, H - 2);
       g.fillStyle = css('--accent');
       for (const [e, o] of pts) { g.beginPath(); g.arc(40 + (e / 6) * (W - 60), 10 + (1 - o) * (H - 40), 5, 0, Math.PI * 2); g.fill(); }
     };
-    let i = 0;
+    // Each noise level needs 460 steps of 450 particles; do them 40 at a time so a phone stays responsive.
+    let i = 0, s = null, t = 0, o = 0;
     const next = () => {
-      if (i >= etas.length) { window.flockCurve = pts.slice(); return; }
-      const s = E.vicsek({ n: 450, L: 12, r: 1, v: 0.05, eta: etas[i], seed: 11 + i });
-      for (let t = 0; t < 400; t++) s.step();
-      let o = 0; for (let t = 0; t < 60; t++) { s.step(); o += s.order(); }
-      pts.push([etas[i], o / 60]); i++; draw(); setTimeout(next, 0);
+      if (i >= etas.length) { window.flockCurve = pts.slice(); done(); return; }
+      if (!s) { s = E.vicsek({ n: 450, L: 12, r: 1, v: 0.05, eta: etas[i], seed: 11 + i }); t = 0; o = 0; }
+      for (let k = 0; k < 40 && t < 460; k++, t++) { s.step(); if (t >= 400) o += s.order(); }
+      if (t >= 460) { pts.push([etas[i], o / 60]); i++; s = null; draw(); }
+      setTimeout(next, 0);
     };
     draw(); next();
   });
 
   // Synchrony against coupling, with the theory's threshold marked.
-  $('fire-curve').addEventListener('click', () => {
-    const cv = $('c-fire-curve'), g = cv.getContext('2d'), W = cv.width, H = cv.height, pts = [];
+  once($('fire-curve'), (done) => {
+    const cv = $('c-fire-curve'), g = fitText(cv.getContext('2d')), W = cv.width, H = cv.height, pts = [];
     cv.hidden = false;
     const Ks = Array.from({ length: 21 }, (_, i) => i * 0.125), Kc = E.kuramoto({ sigma: 0.5 }).critical();
     const x = (k) => 40 + (k / 2.5) * (W - 60), y = (r) => 10 + (1 - r) * (H - 40);
@@ -260,7 +278,7 @@
       g.fillStyle = css('--soft'); g.fillRect(0, 0, W, H);
       g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(40, 10); g.lineTo(40, H - 30); g.lineTo(W - 10, H - 30); g.stroke();
       g.setLineDash([4, 4]); g.strokeStyle = css('--muted'); g.beginPath(); g.moveTo(x(Kc), 10); g.lineTo(x(Kc), H - 30); g.stroke(); g.setLineDash([]);
-      g.fillStyle = css('--muted'); g.font = '12px system-ui, sans-serif';
+      g.fillStyle = css('--muted'); g.font = fnt(g, 12);
       g.fillText('1', 26, 16); g.fillText('0', 26, H - 30); g.fillText('synchrony ↑', 48, 24); g.fillText('predicted threshold', x(Kc) + 6, 24);
       [0, 0.5, 1, 1.5, 2, 2.5].forEach((k) => g.fillText(String(k), x(k) - 6, H - 16));
       g.fillText('coupling →', W / 2 - 28, H - 2);
@@ -269,7 +287,7 @@
     };
     let i = 0;
     const next = () => {
-      if (i >= Ks.length) { window.fireCurve = pts.slice(); return; }
+      if (i >= Ks.length) { window.fireCurve = pts.slice(); done(); return; }
       const s = E.kuramoto({ n: 400, K: Ks[i], sigma: 0.5, dt: 0.06, seed: 21 + i });
       for (let t = 0; t < 1200; t++) s.step();
       let r = 0; for (let t = 0; t < 200; t++) { s.step(); r += s.order(); }
@@ -279,15 +297,15 @@
   });
 
   // The fundamental diagram: flow against density, one fresh ring road per density.
-  $('traffic-curve').addEventListener('click', () => {
-    const cv = $('c-traffic-curve'), g = cv.getContext('2d'), W = cv.width, H = cv.height, pts = [];
+  once($('traffic-curve'), (done) => {
+    const cv = $('c-traffic-curve'), g = fitText(cv.getContext('2d')), W = cv.width, H = cv.height, pts = [];
     cv.hidden = false;
     const ds = Array.from({ length: 24 }, (_, i) => 0.02 + i * 0.025);
     const x = (d) => 40 + (d / 0.62) * (W - 60), y = (f) => 10 + (1 - f / 0.7) * (H - 40);
     const draw = () => {
       g.fillStyle = css('--soft'); g.fillRect(0, 0, W, H);
       g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(40, 10); g.lineTo(40, H - 30); g.lineTo(W - 10, H - 30); g.stroke();
-      g.fillStyle = css('--muted'); g.font = '12px system-ui, sans-serif';
+      g.fillStyle = css('--muted'); g.font = fnt(g, 12);
       g.fillText('0.7', 16, 16); g.fillText('0', 26, H - 30); g.fillText('flow ↑', 48, 24);
       [0, 0.2, 0.4, 0.6].forEach((d) => g.fillText(String(d), x(d) - 6, H - 16));
       g.fillText('density (share of the road taken) →', W / 2 - 100, H - 2);
@@ -296,7 +314,7 @@
     };
     let i = 0;
     const next = () => {
-      if (i >= ds.length) { window.trafficCurve = pts.slice(); return; }
+      if (i >= ds.length) { window.trafficCurve = pts.slice(); done(); return; }
       const s = E.nasch({ L: 400, density: ds[i], vmax: 5, p: 0.3, seed: 31 + i });
       for (let t = 0; t < 400; t++) s.step();
       let f = 0; for (let t = 0; t < 400; t++) { s.step(); f += s.flow(); }
@@ -306,8 +324,8 @@
   });
 
   // How alike neighbourhoods end up, against how alike each household asks for.
-  $('seg-curve').addEventListener('click', () => {
-    const cv = $('c-seg-curve'), g = cv.getContext('2d'), W = cv.width, H = cv.height, pts = [];
+  once($('seg-curve'), (done) => {
+    const cv = $('c-seg-curve'), g = fitText(cv.getContext('2d')), W = cv.width, H = cv.height, pts = [];
     cv.hidden = false;
     const wants = Array.from({ length: 16 }, (_, i) => i * 0.05);
     const x = (w) => 40 + (w / 0.8) * (W - 60), y = (v) => 10 + (1 - v) * (H - 40);
@@ -315,15 +333,15 @@
       g.fillStyle = css('--soft'); g.fillRect(0, 0, W, H);
       g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(40, 10); g.lineTo(40, H - 30); g.lineTo(W - 10, H - 30); g.stroke();
       g.setLineDash([4, 4]); g.strokeStyle = css('--muted'); g.beginPath(); g.moveTo(x(0), y(0)); g.lineTo(x(0.8), y(0.8)); g.stroke(); g.setLineDash([]);
-      g.fillStyle = css('--muted'); g.font = '12px system-ui, sans-serif';
+      g.fillStyle = css('--muted'); g.font = fnt(g, 12);
       g.fillText('100%', 6, 16); g.fillText('0', 26, H - 30); g.fillText('alike, after settling ↑', 48, 24); g.fillText('asked for = got', x(0.6), y(0.6) + 18);
       [0, 0.2, 0.4, 0.6, 0.8].forEach((w) => g.fillText(Math.round(w * 100) + '%', x(w) - 10, H - 16));
-      g.fillText('share of like neighbours each household wants →', W / 2 - 130, H - 2);
+      g.fillText('share of like neighbours wanted →', W / 2 - 100, H - 2);
       for (const [w, v, u] of pts) { g.fillStyle = u > 0.05 ? css('--muted') : css('--accent'); g.beginPath(); g.arc(x(w), y(v), 5, 0, Math.PI * 2); g.fill(); }
     };
     let i = 0;
     const next = () => {
-      if (i >= wants.length) { window.segCurve = pts.slice(); return; }
+      if (i >= wants.length) { window.segCurve = pts.slice(); done(); return; }
       const s = E.schelling({ N: 50, empty: 0.1, want: wants[i], seed: 41 + i });
       for (let t = 0; t < 80; t++) s.step();
       pts.push([wants[i], s.segregation(), s.unhappy()]); i++; draw(); setTimeout(next, 0);

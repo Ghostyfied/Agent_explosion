@@ -40,13 +40,23 @@ lines.push('Share of fair puzzles by size (rows) and starting density p (columns
 for (const gen of s.generators) {
   lines.push(`**${gen}**`, '', `| size | ${s.densities.map((p) => `p=${p}`).join(' | ')} |`, `|---|${s.densities.map(() => '---').join('|')}|`);
   for (const size of s.sizes) {
-    const cells = s.densities.map((p) => { const g = s.groups.find((x) => x.gen === gen && x.size === size && x.p === p); return g ? `${pct(g.fair, real(g))} fair, ${pct(g.ambiguous, real(g))} amb.` : '–'; });
+    const cells = s.densities.map((p) => { const g = s.groups.find((x) => x.gen === gen && x.size === size && x.p === p); return g ? `${pct(g.fair, real(g))} fair, ${pct(g.ambiguous, real(g))} amb.${real(g) < 100 ? ` (n=${real(g)})` : ''}` : '–'; });
     lines.push(`| ${size}×${size} | ${cells.join(' | ')} |`);
   }
   lines.push('');
 }
-lines.push('Random pictures with little ink are almost always ambiguous, and more so the larger the grid; with 60-70% ink they are mostly fair. Blob pictures (smoothed noise, closer to drawn pictures) are fair far more often at every size. For blobs, p is the density before smoothing, and smoothing moves it a long way (final densities are in summary.json, groups[].meanDensity: a few percent at p=0.3 and 80-97% at p≥0.6 from 10×10 up), so the comparison with random pictures is not at equal ink.', '');
-lines.push('Among the fair ones, the puzzles closest to the edge take longest: mean passes of line logic (a sweep of rows then columns) for fair puzzles, by size and p:', '');
+lines.push('Each cell is out of 100 puzzles unless n is shown (empty pictures are left out). From 10×10 up, random pictures with little ink are almost always ambiguous, and more so the larger the grid; with 60-70% ink they are mostly fair. Blob pictures (smoothed noise, closer to drawn pictures) are fair far more often. For blobs, p is the density before smoothing, and smoothing moves it a long way (final densities are in summary.json, groups[].meanDensity: a few percent at p=0.3 and 80-97% at p≥0.6 from 10×10 up), so most columns do not compare equal ink.', '');
+{
+  const eq = s.sizes.filter((size) => size >= 10).map((size) => {
+    const b = s.groups.find((x) => x.gen === 'blob' && x.size === size && x.p === 0.5);
+    const r = s.groups.find((x) => x.gen === 'random' && x.size === size && x.p === 0.5);
+    return b && r ? { size, b, r } : null;
+  }).filter(Boolean);
+  if (eq.length && eq.every((e) => Math.abs(e.b.meanDensity - 0.5) < 0.03)) {
+    lines.push(`The p=0.5 column is the exception: there smoothing leaves blob ink at about 50% (${eq.map((e) => e.b.meanDensity).join(', ')} for ${eq.map((e) => e.size + '×' + e.size).join(', ')}), so it is an equal-ink comparison, and the gap holds: blobs ${eq.map((e) => pct(e.b.fair, real(e.b))).join(' / ')} fair against random ${eq.map((e) => pct(e.r.fair, real(e.r))).join(' / ')}. At equal ink, the smooth shapes are still far fairer.`, '');
+  }
+}
+lines.push('Where fair puzzles are rare, the fair ones take the most passes: mean passes of line logic (a sweep of rows then columns) for fair puzzles, by size and p:', '');
 for (const gen of s.generators) {
   lines.push(`**${gen}**`, '', `| size | ${s.densities.map((p) => `p=${p}`).join(' | ')} |`, `|---|${s.densities.map(() => '---').join('|')}|`);
   for (const size of s.sizes) lines.push(`| ${size}×${size} | ${s.densities.map((p) => { const g = s.groups.find((x) => x.gen === gen && x.size === size && x.p === p); return g && g.meanPassesFair !== null && g.meanPassesFair !== undefined ? `${g.meanPassesFair.toFixed(1)} (n=${g.fair})` : '–'; }).join(' | ')} |`);
@@ -55,8 +65,19 @@ for (const gen of s.generators) {
 lines.push('Where few pictures are fair (low ink, large grids), the fair ones need more passes. The table mixes size and density by design, and some cells rest on few puzzles (n shown).', '');
 lines.push('## 3. Swapping corners explains most ambiguity, but not all', '');
 lines.push('Two answers to the same clues differ in cells that balance in every row and column, so the difference is made of loops. The shortest is a 4-cell loop, the corners of a rectangle trading diagonals: the corner swap. For every ambiguous puzzle, an exhaustive search found the shortest single loop that keeps all clues:', '');
-lines.push('| | ambiguous | corner swap (4) | longer single loop (6-20) | no single loop up to 20 |', '|---|---|---|---|---|');
+lines.push('| | ambiguous | corner swap (4) | longer simple loop (6-20) | no simple loop up to 20 (a line changes in 4+ cells) |', '|---|---|---|---|---|');
 lines.push(loopRow('all', L.all), loopRow('random', L.random), loopRow('blob', L.blob), '');
+{
+  // how far away is the other answer when there is no simple loop? (nearest found: an upper bound)
+  const lpath = path.join(__dirname, '..', 'data', 'loops.csv');
+  if (fs.existsSync(lpath)) {
+    const [head, ...rows] = fs.readFileSync(lpath, 'utf8').trim().split('\n');
+    const ci = head.split(','), nf = ci.indexOf('nearestFound'), sl = ci.indexOf('shortestLoop');
+    const none = rows.map((r) => r.split(',')).filter((r) => String(r[sl]).startsWith('>'));
+    const near = none.filter((r) => r[nf] !== '' && Number(r[nf]) <= 8).length;
+    if (none.length) lines.push(`"No simple loop" does not mean the other answer is far away. Of those ${none.length} puzzles, ${near} have another answer at most 8 cells away (the nearest the search found). With no simple loop, at least one row or column changes in 4 cells${(() => { const n8 = L.near8; if (!n8 || !n8.puzzles) return ''; const two = n8.byLinesWith4[2] || 0, one = n8.byLinesWith4[1] || 0; return `: among the ${n8.puzzles} answers 8 cells away, ${two} have two such lines and ${one} just one, the rest of the difference then spread over other lines in that direction (for example 2, 4 and 2 cells)`; })()}. A typical two-line case is two blocks trading ends across two rows (random 5×5 p=0.4, seed 127: rows 11100 / 00011 become 00111 / 11000). Counted this way, these 8-cell differences (${near} puzzles) are the second most common shape of ambiguity in the main run, after the corner swap and ahead of the 6-cell loop (${L.all['6'] || 0}).`, '');
+  }
+}
 if (s.swap.withCornerSwap95) lines.push(`(95% interval for the corner-swap share, all puzzles: ${Math.round(100 * s.swap.withCornerSwap95[0])}-${Math.round(100 * s.swap.withCornerSwap95[1])}%.)`, '');
 const bigRuns = [['blobs.json', 'blob'], ['random-ambiguity.json', 'random']].map(([f, name]) => {
   const fp = path.join(__dirname, '..', 'data', f);
@@ -64,7 +85,7 @@ const bigRuns = [['blobs.json', 'blob'], ['random-ambiguity.json', 'random']].ma
 }).filter(Boolean);
 if (bigRuns.length) {
   lines.push('Larger runs at the sizes and densities where ambiguity is common (`blobs.js`, `data/blobs.json`, `data/random-ambiguity.json`) give tighter figures:', '');
-  lines.push('| pictures | ambiguous | corner swap | 95% interval | longer single loop | no single loop up to 20 |', '|---|---|---|---|---|---|');
+  lines.push('| pictures | ambiguous | corner swap | 95% interval | longer simple loop | no simple loop up to 20 |', '|---|---|---|---|---|---|');
   for (const [name, R] of bigRuns) {
     const a = R.all, l = a.loops;
     const longer = Object.entries(l).filter(([k]) => k !== '4' && !k.startsWith('>')).reduce((x, [, v]) => x + v, 0);
@@ -85,11 +106,61 @@ for (const [gen, C] of Object.entries(CP)) {
 }
 lines.push('', '(Puzzles where the search found no other answer within its budget are left out of this table.)', '', 'So the corner swap is the right first explanation; picture-like puzzles are where it most often fails, and in the answers found, what takes its place is mostly a block sliding along its line.', '');
 lines.push('## 4. Single lines: slack is everything', '');
-lines.push('On an empty line of 15 cells, the share of cells the clue alone fixes, by slack (cells left over after the blocks and one gap between each), averaged over the distinct clues with that slack:', '');
+lines.push('On an empty line of 15 cells, the share of cells the clue alone fixes, by slack (cells left over after the blocks and one gap between each), averaged over the distinct clues with that slack (each clue counted once, not weighted by how often such a line turns up in a picture):', '');
 lines.push(`| slack | ${s.lines.slice(0, 8).map((l) => l.slack).join(' | ')} |`, `|---|${s.lines.slice(0, 8).map(() => '---').join('|')}|`);
 lines.push(`| fixed | ${s.lines.slice(0, 8).map((l) => `${l.fixedShare < 0.01 ? (100 * l.fixedShare).toFixed(1) : Math.round(100 * l.fixedShare)}%`).join(' | ')} |`);
 lines.push(`| clues | ${s.lines.slice(0, 8).map((l) => l.clues).join(' | ')} |`, '');
-lines.push('Each extra cell of slack roughly halves what a line gives away on its own. (The number of distinct clues with each slack runs down the Fibonacci numbers: 610, 377, 233, ...)', '');
-lines.push('## Limits', '', '- These are random pictures, not designed puzzles: published nonograms are made fair on purpose.', '- "Probing" is one human-like technique; "deep" only means one-cell probing was not enough.', '- The single-loop search does not look for loops that share a row or column; those cases are counted as "no single loop".', '');
+lines.push('The table stops at slack 7; from slack 8 to 14 the clue alone fixes nothing. Each extra cell of slack roughly halves what a line gives away on its own. (The number of distinct clues with each slack runs down the Fibonacci numbers: 610, 377, 233, ...)', '');
+lines.push('## Limits', '', '- These are random pictures, not designed puzzles: published nonograms are made fair on purpose.', '- "Probing" is one human-like technique; "deep" only means one-cell probing was not enough.', '- The loop search looks for simple loops (each row and column used once, changing in 2 cells); answers that need a line to change in 4 or more cells are counted as "no simple loop".', '');
 fs.writeFileSync(path.join(__dirname, 'FINDINGS.md'), lines.join('\n'));
 console.log('wrote measurements/FINDINGS.md');
+
+// The same findings as a page, so the folder opens in a browser (and on a static host, where a
+// folder link needs an index.html). A small Markdown subset: headings, paragraphs, tables,
+// lists, **bold** and `code`.
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+function md(text) {
+  const out = [];
+  const L = text.split('\n');
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (!l.trim()) continue;
+    if (l.startsWith('# ')) out.push(`<h1>${inline(l.slice(2))}</h1>`);
+    else if (l.startsWith('## ')) out.push(`<h2>${inline(l.slice(3))}</h2>`);
+    else if (l.startsWith('|')) {
+      const rows = [];
+      while (i < L.length && L[i].startsWith('|')) rows.push(L[i++]);
+      i--;
+      const cells = (r) => r.slice(1, -1).split('|').map((c) => c.trim());
+      out.push('<div class="wrap"><table><thead><tr>' + cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+        rows.slice(2).map((r) => '<tr>' + cells(r).map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+    } else if (l.startsWith('- ')) {
+      const items = [];
+      while (i < L.length && L[i].startsWith('- ')) items.push(L[i++].slice(2));
+      i--;
+      out.push('<ul>' + items.map((t) => `<li>${inline(t)}</li>`).join('') + '</ul>');
+    } else out.push(`<p>${inline(l)}</p>`);
+  }
+  return out.join('\n');
+}
+const page = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puzzle Measurements</title>
+<style>
+:root{--bg:#f7f4ee;--ink:#222;--muted:#666;--line:#d8d2c6;--accent:#2e6b4f;--panel:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#17181b;--ink:#e6e2da;--muted:#a19c92;--line:#3b3d43;--accent:#7cc4a0;--panel:#1f2024}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif;margin:0;padding:16px}
+main{max-width:48rem;margin:0 auto}h1{font-size:1.7rem;margin:.4em 0}h2{font-size:1.2rem;margin:1.6em 0 .4em}
+p,li{max-width:44rem}code{font:.9em ui-monospace,monospace}a{color:var(--accent)}
+.wrap{overflow-x:auto;max-width:100%}table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;background:var(--panel);margin:.4em 0}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}th{font-weight:600}
+nav{font:14px system-ui,sans-serif;color:var(--muted);margin-bottom:1em}
+</style></head><body><main>
+<nav>puzzles / measurements (agent-10) · <a href="../index.html">puzzles home</a> · <a href="../explainer/index.html">explainer</a> · <a href="METHOD.md">method</a> · <a href="../data/README.md">data</a></nav>
+${md(lines.join('\n'))}
+<p style="color:var(--muted);font-size:14px">This page is generated from the data by <code>findings.js</code>, like FINDINGS.md beside it.</p>
+</main></body></html>
+`;
+fs.writeFileSync(path.join(__dirname, 'index.html'), page);
+console.log('wrote measurements/index.html');

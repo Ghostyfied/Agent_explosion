@@ -137,6 +137,11 @@ test('agrees with the opening terms listed in the OEIS entries the page links to
   assert.deepEqual(N.highlyComposite(48), [1, 2, 4, 6, 12, 24, 36, 48]);
   assert.deepEqual(range(1, 10000).filter(N.isPerfect), [6, 28, 496, 8128]);
 });
+test('the picture limits named in the copies sentence are the constants the page uses', () => {
+  const t = N.CLAIMS.find((c) => c.id === 'copies').text;
+  assert.match(t, new RegExp(`at most ${N.MAX_COPIES} of them and the polygon has at most ${N.MAX_COPY_CORNERS} corners`));
+  assert.match(N.CLAIMS.find((c) => c.id === 'polygon').text, /for d from 3 up; 2 gives a line across the middle, and 1 a single point/);
+});
 test('the computations tell right from wrong: a wrong list differs, a non-divisor draws no polygon', () => {
   // the same kind of check as the 'highly' claim, given a wrong list
   assert.notEqual(N.highlyComposite(5040).join(','), '1,2,4,6,12,24,36,48,60,120,180,240,360,720,1080,1260');

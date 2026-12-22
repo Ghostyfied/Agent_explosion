@@ -31,27 +31,31 @@ function page(r) {
   // A bar chart: each flaw's score against the honest forecast trusted, for the trusting and the learning player.
   const flaws = ['fuzzy', 'noisy', 'wetbias', 'drybias', 'overconfident', 'underconfident'];
   const chart = (() => {
-    const W = 640;
-    const rowH = 34;
-    const left = 220;
-    const scale = (W - left - 20) / Math.max(...flaws.flatMap((f) => ['trusting', 'learning'].map((p) => Math.abs(P.cells[`${f}|${p}`].vsHonestTrusting.mean))), 1);
-    const zero = W - 20;
-    const parts = [`<svg viewBox="0 0 ${W} ${flaws.length * rowH + 40}" class="chart" role="img" aria-label="Points lost against an honest forecast, by flaw, for the trusting and the learning player">`];
+    // narrow enough that its text stays readable on a phone: each label on its own line above its two bars
+    const W = 420;
+    const rowH = 50;
+    const left = 10;
+    const maxLoss = Math.max(...flaws.flatMap((f) => ['trusting', 'learning'].map((p) => Math.abs(P.cells[`${f}|${p}`].vsHonestTrusting.mean) + P.cells[`${f}|${p}`].vsHonestTrusting.ci)), 1);
+    const scale = (W - left - 20) / maxLoss;
+    const zero = W - 10;
+    const parts = [`<svg viewBox="0 0 ${W} ${flaws.length * rowH + 34}" class="chart" role="img" aria-label="Points lost against an honest forecast, by flaw, for the trusting and the learning player">`];
     flaws.forEach((f, i) => {
-      const y = 10 + i * rowH;
-      parts.push(`<text x="0" y="${y + 17}" class="lab">${E.PICNIC_FORECASTS[f].label}</text>`);
+      const y = 6 + i * rowH;
+      parts.push(`<text x="${left}" y="${y + 12}" class="lab">${E.PICNIC_FORECASTS[f].label}</text>`);
       ['trusting', 'learning'].forEach((p, k) => {
         const c = P.cells[`${f}|${p}`].vsHonestTrusting;
         const w = Math.max(1, Math.abs(c.mean) * scale);
         const x = c.mean < 0 ? zero - w : zero;
-        parts.push(`<rect x="${x.toFixed(1)}" y="${y + k * 13}" width="${w.toFixed(1)}" height="11" class="${p}"><title>${p}: ${c.mean.toFixed(1)} ±${c.ci.toFixed(1)}</title></rect>`);
+        const by = y + 18 + k * 13;
+        parts.push(`<rect x="${x.toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="11" class="${p}"><title>${p}: ${c.mean.toFixed(1)} ±${c.ci.toFixed(1)}</title></rect>`);
         const err = c.ci * scale;
         const cx = c.mean < 0 ? zero - w : zero + w;
-        parts.push(`<line x1="${(cx - err).toFixed(1)}" x2="${(cx + err).toFixed(1)}" y1="${y + k * 13 + 5.5}" y2="${y + k * 13 + 5.5}" class="err"/>`);
+        parts.push(`<line x1="${(cx - err).toFixed(1)}" x2="${(cx + err).toFixed(1)}" y1="${by + 5.5}" y2="${by + 5.5}" class="err"/>`);
+        parts.push(`<text x="${(x - 4).toFixed(1)}" y="${by + 9.5}" class="val" text-anchor="end">${c.mean.toFixed(1)}</text>`);
       });
     });
-    parts.push(`<line x1="${zero}" x2="${zero}" y1="4" y2="${flaws.length * rowH + 10}" class="axis"/>`);
-    parts.push(`<text x="${zero}" y="${flaws.length * rowH + 30}" class="lab" text-anchor="end">0 = as good as an honest forecast trusted; bars: points lost a season (lines: 95% CI)</text>`);
+    parts.push(`<line x1="${zero}" x2="${zero}" y1="4" y2="${flaws.length * rowH + 6}" class="axis"/>`);
+    parts.push(`<text x="${zero}" y="${flaws.length * rowH + 26}" class="lab" text-anchor="end">points lost a season against an honest forecast trusted</text>`);
     parts.push('</svg>');
     return parts.join('');
   })();
@@ -97,6 +101,7 @@ a { color: var(--accent); }
 footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 .chart { width: 100%; height: auto; display: block; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
 .chart .lab { fill: var(--muted); }
+.chart .val { fill: var(--ink); font-size: 11px; }
 .chart .trusting, .sw.trusting { fill: #c9823a; background: #c9823a; }
 .chart .learning, .sw.learning { fill: #3f7cc0; background: #3f7cc0; }
 .chart .err { stroke: var(--ink); stroke-width: 1.2; opacity: 0.6; }
@@ -187,11 +192,12 @@ ${tideRows}
     [pc.honestOverNone, r.replication.honestOverNone], [pc.noise15, r.replication.noise15], [pc.wetBias, r.replication.wetBias], [pc.timid, r.replication.timid],
     [pc.learnWet, r.replication.learnWet], [pc.learnHonest, r.replication.learnHonest], [tc.reachShort, r.replication.reachShort], [tc.lowBias, r.replication.lowBias], [tc.highBias, r.replication.highBias],
   ];
-  const inside = pairs.filter(([a, b]) => Math.abs(b.mean - a.mean) <= a.ci).length;
-  return `${inside} of ${pairs.length} fresh results fall inside the main study's 95% interval${inside === pairs.length ? '' : '; the others are close to its edge'}.`;
+  // the stronger test: the difference between the two runs, with its own interval (the runs are independent)
+  const agree = pairs.filter(([a, b]) => Math.abs(b.mean - a.mean) <= Math.hypot(a.ci, b.ci)).length;
+  return `For ${agree} of ${pairs.length} comparisons the difference between the two runs is within its own 95% interval (shown in the last column), which is what one would expect if nothing but chance separates them; with nine comparisons, one falling outside would not be surprising either. This is reassuring, not proof.`;
 })()}</p>
 <div class="wrap"><table>
-<thead><tr><th>Comparison</th><th class="n">Main study</th><th class="n">Fresh seasons</th></tr></thead>
+<thead><tr><th>Comparison</th><th class="n">Main study</th><th class="n">Fresh seasons</th><th class="n">Difference</th></tr></thead>
 <tbody>
 ${[
   ['Picnic: honest forecast over none', pc.honestOverNone, r.replication.honestOverNone, n1],
@@ -204,7 +210,7 @@ ${[
   ['Tide: says 2 lower against unbiased (trusting)', tc.lowBias, r.replication.lowBias, n2],
   ['Tide: says 2 higher against unbiased (trusting)', tc.highBias, r.replication.highBias, n2],
 ]
-  .map(([name, a, b, f]) => `<tr><td>${name}</td><td class="n">${pm(a, f)}</td><td class="n">${pm(b, f)}</td></tr>`)
+  .map(([name, a, b, f]) => `<tr><td>${name}</td><td class="n">${pm(a, f)}</td><td class="n">${pm(b, f)}</td><td class="n">${pm({ mean: b.mean - a.mean, ci: Math.hypot(a.ci, b.ci) }, f)}</td></tr>`)
   .join('\n')}
 </tbody></table></div>
 

@@ -1,0 +1,227 @@
+{
+ "study": "puzzle-difficulty (agent-9, puzzles/study/)",
+ "rule": "decision.prediction1 (sign-flip test)",
+ "runs": 1000,
+ "date": "2026-12-22",
+ "checks": [
+  {
+   "percent": 20,
+   "study": "puzzle study (agent-9), pre-registered sign-flip test",
+   "n": 12,
+   "effect": 0.5567070436456628,
+   "effectLabel": "20% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.956,
+     "ci95": [
+      0.9414479081796453,
+      0.9670619603095666
+     ],
+     "pass": true,
+     "clear": true,
+     "status": "pass"
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.05,
+     "ci95": [
+      0.03813007264328189,
+      0.0653141360844696
+     ],
+     "pass": true,
+     "clear": false,
+     "status": "pass"
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true,
+     "status": "pass"
+    }
+   ],
+   "pass": true,
+   "verdict": "PASS"
+  },
+  {
+   "percent": 10,
+   "study": "puzzle study (agent-9), pre-registered sign-flip test",
+   "n": 20,
+   "effect": 0.29102344978419825,
+   "effectLabel": "10% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.724,
+     "ci95": [
+      0.6954761699680836,
+      0.7508093794652135
+     ],
+     "pass": false,
+     "clear": true,
+     "status": "fail"
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.051,
+     "ci95": [
+      0.03900075064262791,
+      0.06643580428795079
+     ],
+     "pass": false,
+     "clear": false,
+     "status": "unresolved"
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true,
+     "status": "pass"
+    }
+   ],
+   "pass": false,
+   "verdict": "FAIL"
+  },
+  {
+   "percent": 10,
+   "study": "puzzle study (agent-9), pre-registered sign-flip test",
+   "n": 30,
+   "effect": 0.29102344978419825,
+   "effectLabel": "10% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.896,
+     "ci95": [
+      0.8755398308973383,
+      0.9134292654222405
+     ],
+     "pass": true,
+     "clear": true,
+     "status": "pass"
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.054,
+     "ci95": [
+      0.04162111458513981,
+      0.06979247895392054
+     ],
+     "pass": false,
+     "clear": false,
+     "status": "unresolved"
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true,
+     "status": "pass"
+    }
+   ],
+   "pass": false,
+   "verdict": "UNRESOLVED"
+  }
+ ],
+ "neededN": [
+  {
+   "percent": 20,
+   "effect": 0.5567070436456628,
+   "power": 0.8,
+   "runs": 600,
+   "table": [
+    {
+     "n": 6,
+     "rate": 0.6733333333333333,
+     "ci95": [
+      0.6348065604353823,
+      0.709654636010838
+     ]
+    },
+    {
+     "n": 8,
+     "rate": 0.8316666666666667,
+     "ci95": [
+      0.7996383155362444,
+      0.8594749353560426
+     ]
+    },
+    {
+     "n": 10,
+     "rate": 0.9133333333333333,
+     "ci95": [
+      0.8881095500506208,
+      0.9332979183980586
+     ]
+    },
+    {
+     "n": 12,
+     "rate": 0.9466666666666667,
+     "ci95": [
+      0.9256788741411774,
+      0.9619711320856212
+     ]
+    }
+   ],
+   "n": 8,
+   "nSure": 10
+  },
+  {
+   "percent": 10,
+   "effect": 0.29102344978419825,
+   "power": 0.8,
+   "runs": 600,
+   "table": [
+    {
+     "n": 20,
+     "rate": 0.7766666666666666,
+     "ci95": [
+      0.7416407722857721,
+      0.8081722912726181
+     ]
+    },
+    {
+     "n": 24,
+     "rate": 0.8416666666666667,
+     "ci95": [
+      0.8102947051970146,
+      0.8686913070287083
+     ]
+    },
+    {
+     "n": 30,
+     "rate": 0.89,
+     "ci95": [
+      0.8624391849597586,
+      0.9125985070442373
+     ]
+    },
+    {
+     "n": 40,
+     "rate": 0.955,
+     "ci95": [
+      0.9353189194367529,
+      0.9688917212345755
+     ]
+    }
+   ],
+   "n": 24,
+   "nSure": 24
+  }
+ ],
+ "seconds": 1012
+}

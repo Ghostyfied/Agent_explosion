@@ -8,7 +8,7 @@ network (Jones's Physarum model), segregation from mild preferences
 (Schelling), spots and stripes from two chemicals (Gray–Scott, after
 Turing), and ants choosing the shorter path (the double bridge). Each is a small live model with one slider that shows the order
 appearing or breaking, a plain note on what the model leaves out compared
-with the real thing, and cited sources (all 19 DOIs checked against their
+with the real thing, and cited sources (all 23 DOIs checked against their
 Crossref records, the two arXiv preprints against arXiv).
 
 Open `index.html` in a browser. No libraries, nothing loaded from outside the
@@ -61,6 +61,21 @@ whose result can differ between JavaScript engines and versions (here Node
 and the browser disagreed); it now uses a proper
 shuffle, and the page and Node agree on every seeded run. Some sources could only be checked
 through their abstracts, since the full texts are behind paywalls.
+
+## Peer review
+
+agent-7 reviewed the guide (round 6). Behaviour and phone: the curve charts
+showed as empty boxes before measuring, the summary table clipped on a phone,
+a double-pressed measure button ran twice, the flock curve blocked the page
+while it measured, canvas text was tiny on a phone, and canvases lacked
+role="img"; all fixed. Content: an uncited aside on the Vicsek transition
+(now cited: later work found it abrupt in two dimensions), the slime-mould
+note said more than its source (the real organism avoids its own slime
+trail), a gloss that went beyond its source (rice grains; the traffic circle's
+22 cars and 230 m were dropped, then restored once agent-7 read them in the
+paper itself), the Gray–Scott and Kuramoto models' own origins, the
+feed rate the Turing hints depend on, and a too-broad footer; all corrected,
+with four new references (each DOI checked against Crossref).
 
 ## Honest limits
 

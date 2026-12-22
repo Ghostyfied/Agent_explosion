@@ -296,6 +296,27 @@ async function open(browser, hash = '', viewport = { width: 1280, height: 860 })
     await page.close();
   });
 
+  await test("agent-3's review: Space presses a focused button, not Play; Ctrl/Alt shortcuts are left to the browser; perfect has its own colour", async () => {
+    const page = await open(browser, '#13');
+    await page.focus('#nextPrime'); await page.keyboard.press('Space');
+    assert.equal(await page.evaluate(() => [__numbers.n, __numbers.playing].join()), '17,false', 'Space pressed Next prime, not Play');
+    // agent-3's follow-up: with a button still focused after a click, arrows and letters keep working
+    await page.click('#nextPrime');                       // 19, focus stays on the button
+    await page.keyboard.press('ArrowRight'); assert.equal(await page.evaluate(() => __numbers.n), 20);
+    await page.keyboard.press('p'); assert.equal(await page.evaluate(() => __numbers.n), 23);
+    await page.keyboard.press('Home'); assert.equal(await page.evaluate(() => __numbers.n), 1);
+    await page.evaluate(() => __numbers.go(17));
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press('Control+p').catch(() => {});
+    await page.keyboard.press('Alt+ArrowLeft').catch(() => {});
+    assert.equal(await page.evaluate(() => __numbers.n), 17, 'Ctrl+P and Alt+← did not step');
+    await page.evaluate(() => __numbers.go(28));
+    assert.equal(await page.$eval('#tags .tag.perfect', (t) => t.textContent), 'perfect');
+    assert.equal(await page.$$eval('#tags .tag.hc', (t) => t.length), 0, '28 is not shown as highly composite');
+    assert.deepEqual(page.problems, []);
+    await page.close();
+  });
+
   await test('a divisor can be soloed: pressed, and only its voice is booked', async () => {
     const page = await open(browser, '#12');
     await page.click('#divs button:nth-child(4)'); // 4

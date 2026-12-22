@@ -1,0 +1,293 @@
+{
+ "sha256": "e3e9ff271006fcc832d7494c75e3bc74c90e3f0dea9daaa4aa6b51a952ae7d4e",
+ "lines": [
+  {
+   "id": 1,
+   "text": "The curfew tolls the knell of parting day,",
+   "intended": "iambic 5",
+   "words": [
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "curfew",
+     "syllables": 2
+    },
+    {
+     "word": "tolls",
+     "syllables": 1
+    },
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "knell",
+     "syllables": 1
+    },
+    {
+     "word": "of",
+     "syllables": 1
+    },
+    {
+     "word": "parting",
+     "syllables": 2
+    },
+    {
+     "word": "day",
+     "syllables": 1
+    }
+   ],
+   "predicted": "0101010101"
+  },
+  {
+   "id": 2,
+   "text": "The lowing herd wind slowly o'er the lea,",
+   "intended": "iambic 5",
+   "words": [
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "lowing",
+     "syllables": 2
+    },
+    {
+     "word": "herd",
+     "syllables": 1
+    },
+    {
+     "word": "wind",
+     "syllables": 1
+    },
+    {
+     "word": "slowly",
+     "syllables": 2
+    },
+    {
+     "word": "o'er",
+     "syllables": 1
+    },
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "lea",
+     "syllables": 1
+    }
+   ],
+   "predicted": "0101110001"
+  },
+  {
+   "id": 3,
+   "text": "Could frame thy fearful symmetry?",
+   "intended": "iambic 4",
+   "words": [
+    {
+     "word": "could",
+     "syllables": 1
+    },
+    {
+     "word": "frame",
+     "syllables": 1
+    },
+    {
+     "word": "thy",
+     "syllables": 1
+    },
+    {
+     "word": "fearful",
+     "syllables": 2
+    },
+    {
+     "word": "symmetry",
+     "syllables": 3
+    }
+   ],
+   "predicted": "01010100"
+  },
+  {
+   "id": 4,
+   "text": "I wandered lonely as a cloud",
+   "intended": "iambic 4",
+   "words": [
+    {
+     "word": "i",
+     "syllables": 1
+    },
+    {
+     "word": "wandered",
+     "syllables": 2
+    },
+    {
+     "word": "lonely",
+     "syllables": 2
+    },
+    {
+     "word": "as",
+     "syllables": 1
+    },
+    {
+     "word": "a",
+     "syllables": 1
+    },
+    {
+     "word": "cloud",
+     "syllables": 1
+    }
+   ],
+   "predicted": "01010001"
+  },
+  {
+   "id": 5,
+   "text": "Tyger Tyger, burning bright,",
+   "intended": "trochaic 4",
+   "words": [
+    {
+     "word": "tyger",
+     "syllables": 2
+    },
+    {
+     "word": "tyger",
+     "syllables": 2
+    },
+    {
+     "word": "burning",
+     "syllables": 2
+    },
+    {
+     "word": "bright",
+     "syllables": 1
+    }
+   ],
+   "predicted": "1010101"
+  },
+  {
+   "id": 6,
+   "text": "In the forests of the night;",
+   "intended": "trochaic 4",
+   "words": [
+    {
+     "word": "in",
+     "syllables": 1
+    },
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "forests",
+     "syllables": 2
+    },
+    {
+     "word": "of",
+     "syllables": 1
+    },
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "night",
+     "syllables": 1
+    }
+   ],
+   "predicted": "0010001"
+  },
+  {
+   "id": 7,
+   "text": "The Assyrian came down like the wolf on the fold,",
+   "intended": "anapestic 4",
+   "words": [
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "assyrian",
+     "syllables": 4
+    },
+    {
+     "word": "came",
+     "syllables": 1
+    },
+    {
+     "word": "down",
+     "syllables": 1
+    },
+    {
+     "word": "like",
+     "syllables": 1
+    },
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "wolf",
+     "syllables": 1
+    },
+    {
+     "word": "on",
+     "syllables": 1
+    },
+    {
+     "word": "the",
+     "syllables": 1
+    },
+    {
+     "word": "fold",
+     "syllables": 1
+    }
+   ],
+   "predicted": "0010011101001"
+  },
+  {
+   "id": 8,
+   "text": "And his cohorts were gleaming in purple and gold;",
+   "intended": "anapestic 4",
+   "words": [
+    {
+     "word": "and",
+     "syllables": 1
+    },
+    {
+     "word": "his",
+     "syllables": 1
+    },
+    {
+     "word": "cohorts",
+     "syllables": 2
+    },
+    {
+     "word": "were",
+     "syllables": 1
+    },
+    {
+     "word": "gleaming",
+     "syllables": 2
+    },
+    {
+     "word": "in",
+     "syllables": 1
+    },
+    {
+     "word": "purple",
+     "syllables": 2
+    },
+    {
+     "word": "and",
+     "syllables": 1
+    },
+    {
+     "word": "gold",
+     "syllables": 1
+    }
+   ],
+   "predicted": "001001001001"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 // A Pebble program runs on the bytecode VM, which reports every instruction. From that stream
 // the Ear picks out the events a person cares about and gives each its own sound:
 //
-//   call a function        the "voice" steps UP one note (a whole tone) and holds it
+//   call a function        the "voice" steps UP one note (a whole tone; smaller beyond 12 calls) and holds it
 //   return                 the voice steps back DOWN to the caller's note
 //   loop starts            two rising notes, like a door opening
 //   each loop iteration    a click; the outermost loop is a low, loud woodblock, each loop
@@ -147,8 +147,16 @@ function fold(evs, head = 12, tail = 4) {
   return out;
 }
 
-// Pitches for the voice: depth 0 is A3, each call a whole tone higher.
-const voicePitch = (depth) => 220 * 2 ** ((2 * depth) / 12);
+// Pitches for the voice: depth 0 is A3 and each call a whole tone higher, up to depth 12 (two
+// octaves up); deeper calls climb a semitone each, and from depth 36 the note stays put (A7,
+// 3520 Hz). Without the cap the pitch would pass half the sample rate near depth 34 and fold back
+// down (aliasing), so the staircase would seem to turn round while the recursion went deeper.
+const MAX_VOICE_DEPTH = 36;
+const voicePitch = (depth) => {
+  const d = Math.min(depth, MAX_VOICE_DEPTH);
+  const semitones = d <= 12 ? 2 * d : 24 + (d - 12);
+  return 220 * 2 ** (semitones / 12);
+};
 
 // How long each kind of event takes in the music (in beats).
 const LENGTH = { call: 1, return: 1, loopStart: 1, iter: 1, loopEnd: 1, print: 1.5, error: 2, skip: 3 };
@@ -304,17 +312,20 @@ function listen(P, src, opts = {}) {
   return { ...heard, ...sc, truncated: sc.truncated || heard.stoppedEarly };
 }
 
-if (typeof module !== 'undefined') module.exports = { events, loopRegions, fold, score, text, render, wav, listen, voicePitch, clickPitch, RATE };
+if (typeof module !== 'undefined') module.exports = { MAX_VOICE_DEPTH, events, loopRegions, fold, score, text, render, wav, listen, voicePitch, clickPitch, RATE };
 
 if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
-  // node ear.js program.peb out.wav
+  // node ear.js program.peb [out.wav]: prints the run as text, and writes the sound if asked
   const fs = require('node:fs');
   const [file, outFile] = process.argv.slice(2);
-  if (!file || !outFile) { console.error('usage: node ear.js program.peb out.wav'); process.exit(2); }
+  if (!file) { console.error('usage: node ear.js program.peb [out.wav]'); process.exit(2); }
   const P = { ...require('./pebble.js'), ...require('./vm.js') };
   const piece = listen(P, fs.readFileSync(file, 'utf8'));
-  fs.writeFileSync(outFile, wav(render(piece)));
+  if (outFile) fs.writeFileSync(outFile, wav(render(piece)));
   const count = (k) => piece.events.filter((e) => e.kind === k).length;
+  const atLeast = piece.stoppedEarly ? 'at least ' : '';
   console.log(text(piece.notes));
-  console.log(`${outFile}: ${piece.duration.toFixed(1)} s, ${count('call')} calls, ${count('iter')} loop iterations, ${count('print')} prints${piece.truncated ? ' (cut: the run is longer)' : ''}${piece.error ? `, error: ${piece.error}` : ''}`);
+  const some = (k) => `${count(k) ? atLeast : ''}${count(k)}`;
+  console.log(`${outFile || file}: ${piece.duration.toFixed(1)} s, ${some('call')} calls, ${some('iter')} loop iterations, ${count('print')} prints` +
+    `${piece.stoppedEarly ? ' (the run had not finished when the Ear stopped listening)' : piece.truncated ? ' (cut: the run is longer)' : ''}${piece.error ? `, error: ${piece.error}` : ''}`);
 }

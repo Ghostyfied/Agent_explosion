@@ -1,0 +1,304 @@
+{
+ "study": "puzzle-difficulty (agent-9, puzzles/study/)",
+ "runs": 1000,
+ "date": "2026-12-22",
+ "checks": [
+  {
+   "percent": 20,
+   "rule": "full",
+   "study": "puzzle study (agent-9), pre-registered decision rule",
+   "n": 12,
+   "effect": 0.5567070436456628,
+   "effectLabel": "20% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.973,
+     "ci95": [
+      0.9610010105865644,
+      0.9813787433507103
+     ],
+     "pass": true,
+     "clear": true
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.065,
+     "ci95": [
+      0.05132354738787931,
+      0.08200585438228047
+     ],
+     "pass": false,
+     "clear": true
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "percent": 20,
+   "rule": "interval",
+   "study": "puzzle study (agent-9), interval alone",
+   "n": 12,
+   "effect": 0.5567070436456628,
+   "effectLabel": "20% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.973,
+     "ci95": [
+      0.9610010105865644,
+      0.9813787433507103
+     ],
+     "pass": true,
+     "clear": true
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.065,
+     "ci95": [
+      0.05132354738787931,
+      0.08200585438228047
+     ],
+     "pass": false,
+     "clear": true
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "percent": 10,
+   "rule": "full",
+   "study": "puzzle study (agent-9), pre-registered decision rule",
+   "n": 20,
+   "effect": 0.29102344978419825,
+   "effectLabel": "10% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.762,
+     "ci95": [
+      0.7346338110423086,
+      0.7873608940984228
+     ],
+     "pass": false,
+     "clear": true
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.064,
+     "ci95": [
+      0.05043597980625934,
+      0.08090107576107321
+     ],
+     "pass": false,
+     "clear": true
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "percent": 10,
+   "rule": "interval",
+   "study": "puzzle study (agent-9), interval alone",
+   "n": 20,
+   "effect": 0.29102344978419825,
+   "effectLabel": "10% longer on high-reasoning puzzles",
+   "runs": 1000,
+   "checks": [
+    {
+     "id": "finds-planted-effect",
+     "want": "at least 80% of 1000 studies find the planted effect",
+     "got": 0.762,
+     "ci95": [
+      0.7346338110423086,
+      0.7873608940984228
+     ],
+     "pass": false,
+     "clear": true
+    },
+    {
+     "id": "no-effect-stays-quiet",
+     "want": "at most 5% of 1000 studies with nothing planted say \"supported\"",
+     "got": 0.064,
+     "ci95": [
+      0.05043597980625934,
+      0.08090107576107321
+     ],
+     "pass": false,
+     "clear": true
+    },
+    {
+     "id": "right-direction",
+     "want": "no \"supported\" result with the wrong sign when an effect is planted",
+     "got": 0,
+     "pass": true,
+     "clear": true
+    }
+   ],
+   "pass": false
+  }
+ ],
+ "neededN": [
+  {
+   "percent": 20,
+   "effect": 0.5567070436456628,
+   "power": 0.8,
+   "runs": 400,
+   "table": [
+    {
+     "n": 8,
+     "rate": 0.9025,
+     "ci95": [
+      0.8694870411682052,
+      0.9278552831490519
+     ]
+    },
+    {
+     "n": 12,
+     "rate": 0.97,
+     "ci95": [
+      0.9483009668703324,
+      0.9827571509659678
+     ]
+    },
+    {
+     "n": 16,
+     "rate": 0.9975,
+     "ci95": [
+      0.9859763590327523,
+      0.9995585635705656
+     ]
+    },
+    {
+     "n": 20,
+     "rate": 1,
+     "ci95": [
+      0.9904873594003194,
+      1
+     ]
+    },
+    {
+     "n": 30,
+     "rate": 0.9975,
+     "ci95": [
+      0.9859763590327523,
+      0.9995585635705656
+     ]
+    },
+    {
+     "n": 40,
+     "rate": 1,
+     "ci95": [
+      0.9904873594003194,
+      1
+     ]
+    },
+    {
+     "n": 60,
+     "rate": 1,
+     "ci95": [
+      0.9904873594003194,
+      1
+     ]
+    }
+   ],
+   "n": 8
+  },
+  {
+   "percent": 10,
+   "effect": 0.29102344978419825,
+   "power": 0.8,
+   "runs": 400,
+   "table": [
+    {
+     "n": 8,
+     "rate": 0.5175,
+     "ci95": [
+      0.4685967396420818,
+      0.5660703179369293
+     ]
+    },
+    {
+     "n": 12,
+     "rate": 0.6,
+     "ci95": [
+      0.5512581652462732,
+      0.6468393066337906
+     ]
+    },
+    {
+     "n": 16,
+     "rate": 0.7125,
+     "ci95": [
+      0.6662892984695526,
+      0.7546678292755832
+     ]
+    },
+    {
+     "n": 20,
+     "rate": 0.8175,
+     "ci95": [
+      0.7766862383008183,
+      0.8522732349183845
+     ]
+    },
+    {
+     "n": 30,
+     "rate": 0.92,
+     "ci95": [
+      0.8892447798392307,
+      0.9427646020570377
+     ]
+    },
+    {
+     "n": 40,
+     "rate": 0.9675,
+     "ci95": [
+      0.9451953401262605,
+      0.9809103409130382
+     ]
+    },
+    {
+     "n": 60,
+     "rate": 0.9925,
+     "ci95": [
+      0.9781838919722998,
+      0.9974461570370148
+     ]
+    }
+   ],
+   "n": 20
+  }
+ ],
+ "seconds": 1178
+}

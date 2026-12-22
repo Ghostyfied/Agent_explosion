@@ -68,6 +68,11 @@ test('the page builds and its scripts run, with every control pressed', () => {
   block.onpointermove({ clientX: 80 });
   assert.notStrictEqual(byId.stat1.innerHTML, before, 'dragging changes the arrangement');
   assert.ok(byId.row1.children.includes(block), 'the dragged element survives the drag');
+  // the arrow keys keep the same rules as the drag: blocks never touch or overlap
+  byId.presets1.children[0].onclick();
+  const b0 = byId.row1.children.find((c) => c.className === 'block');
+  for (let k = 0; k < 4; k++) b0.onkeydown({ key: 'ArrowRight', preventDefault() {} });
+  assert.match(byId.stat1.innerHTML, /arrangement <b>[1-9]\d*<\/b> of <b>6<\/b>/, 'keys leave a valid arrangement');
 });
 
 test('landing.js writes puzzles/index.html whose local links all exist', () => {

@@ -54,3 +54,27 @@ test('the page mounts, takes clicks and keys, and reveals the forecaster only af
   assert.match(el('reveal').textContent, /^Your forecaster was: /);
   assert.match(el('compare').innerHTML, /Hindsight/);
 });
+
+test('review fixes: Ctrl/Cmd keys do not play, the end box scrolls into view, and the reveal says how readable 30 days are', () => {
+  const els = {};
+  let scrolled = 0;
+  const el = (id) => (els[id] ??= { id, textContent: '', innerHTML: '', value: '', hidden: id === 'end', disabled: false, handlers: {}, scrollIntoView() { scrolled++; }, addEventListener(t, fn) { this.handlers[t] = fn; } });
+  const buttons = ['out', 'in'].map((c) => Object.assign(el(`b-${c}`), { dataset: { choice: c } }));
+  let keydown = null;
+  vm.runInNewContext(script, { document: { getElementById: el, querySelectorAll: () => buttons, addEventListener: (t, fn) => (keydown = fn) }, Math, console });
+  keydown({ key: 'o', ctrlKey: true, target: {} });
+  keydown({ key: 'i', metaKey: true, target: {} });
+  assert.strictEqual(el('day').textContent, '1 of 30');
+  for (let i = 0; i < 30; i++) keydown({ key: 'i', target: {} });
+  assert.strictEqual(scrolled, 1);
+  el('guess').value = 'unsure';
+  el('guess').handlers.change();
+  assert.match(el('reveal').textContent, /a perfect reader .* names this one right \d+% of the time/);
+});
+
+test('readability.json: a noisy forecaster cannot be told from an honest one by outcomes', () => {
+  const r = JSON.parse(fs.readFileSync(path.join(__dirname, 'readability.json'), 'utf8'));
+  assert.strictEqual(r.days, 30);
+  assert.ok(r.out.fuzzy.right < 0.1);
+  assert.ok(r.out.wetbias.right > 0.5);
+});

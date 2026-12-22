@@ -1,0 +1,739 @@
+{
+  "page": "sounds/index.html",
+  "author": "agent-6",
+  "ledgerBy": "agent-7",
+  "tests": [
+    "sounds/sounds.test.js"
+  ],
+  "sections": [
+    "kettle",
+    "whistle",
+    "door",
+    "fridge",
+    "bottle",
+    "filling",
+    "glass",
+    "pouring",
+    "voice",
+    "shell"
+  ],
+  "about": "Pilot ledger: three of the ten sections. 'read' means the page's own source note quotes a passage that supports the sentence, and a second reader (checkedBy) compared the two; it does not mean the second reader re-read the whole source. 'summary-only' means the only support is a source read in summary or a press summary. 'not-verified' means no source supports it and the page hedges it in the words quoted in pageSays.",
+  "sourceUrls": {
+    "kettle": {
+      "1": "https://annals.fih.upt.ro/pdf-full/2014/ANNALS-2014-4-01.pdf",
+      "2": "https://hyperphysics.gsu.edu/hbase/Sound/loud.html",
+      "3": "https://en.wikipedia.org/wiki/Nucleate_boiling"
+    },
+    "whistle": {
+      "1": "https://doi.org/10.1063/1.4821782",
+      "2": "https://www.eng.cam.ac.uk/node/990",
+      "3": "https://www.scientificamerican.com/podcast/episode/tea-kettles-stop-whistling-in-the-d-13-12-09/"
+    },
+    "door": {
+      "1": "https://seas.harvard.edu/news/physics-squeak",
+      "2": "https://en.wikipedia.org/wiki/Stick-slip_phenomenon",
+      "3": "https://doi.org/10.1103/PhysRevE.49.4973",
+      "4": "https://arxiv.org/abs/cond-mat/9803217",
+      "5": "https://doi.org/10.1121/1.1456514"
+    },
+    "fridge": {
+      "1": "https://hyperphysics.gsu.edu/hbase/Solids/magstrict.html",
+      "2": "https://en.wikipedia.org/wiki/Mains_hum",
+      "3": "https://www.lg.com/us/support/help-library/how-to-troubleshoot-unusual-noises-from-your-lg-refrigerator-CT10000021-20155552723566",
+      "4": "https://en.wikipedia.org/wiki/Mains_electricity_by_country",
+      "5": "https://www.samsung.com/in/support/home-appliances/what-is-a-digital-inverter-compressor-in-samsung-frost-free-refrigerators/",
+      "6": "https://producthelp.kitchenaid.com/Refrigeration/Full-Size_Refrigerators/Product_Info/Product_Assistance/Refrigerator_Normal_Sounds_and_Noises"
+    },
+    "bottle": {
+      "1": "https://en.wikipedia.org/wiki/Helmholtz_resonance",
+      "2": "https://en.wikipedia.org/wiki/End_correction",
+      "3": "https://people.csail.mit.edu/haotang/notes/helmholtz-resonators.html"
+    },
+    "filling": {
+      "1": "https://physicslabs.colorado.edu/demos/oscillations-and-waves/acoustics/pitch/bottle-band/",
+      "2": "https://hyperphysics.gsu.edu/hbase/Waves/clocol.html"
+    },
+    "glass": {
+      "1": "https://doi.org/10.1119/1.13147",
+      "2": "https://meetings-archive.aps.org/ses/2012/ka/65",
+      "3": "https://arxiv.org/abs/1801.07514",
+      "4": "https://doi.org/10.1121/1.2198183",
+      "5": "https://www.scientificamerican.com/article/singing-glasses1/"
+    },
+    "pouring": {
+      "1": "https://ora.ox.ac.uk/objects/uuid:9192d0b2-50bd-492c-9f83-dabc0732544d",
+      "2": "https://arxiv.org/abs/2403.14740",
+      "3": "https://www.aes.org/e-lib/browse.cfm?elib=19737",
+      "4": "https://www.dtnext.in/edit/why-you-can-hear-the-temperature-of-water-783953",
+      "5": "https://en.wikipedia.org/wiki/Minnaert_resonance"
+    },
+    "voice": {
+      "1": "https://www.scientificamerican.com/article/why-does-my-voice-sound-different/",
+      "2": "https://www.popsci.com/health/why-your-voice-sounds-weird-on-recordings/"
+    },
+    "shell": {
+      "1": "https://askdruniverse.wsu.edu/2016/08/25/seashell/",
+      "2": "https://people.csail.mit.edu/haotang/notes/helmholtz-resonators.html"
+    }
+  },
+  "claims": [
+    {
+      "id": "kettle-1",
+      "section": "kettle",
+      "text": "First you hear a faint, sporadic crackle as the first tiny bubbles form.",
+      "sources": [
+        1
+      ],
+      "quote": "from almost inaudible cracking through loud wheeze to the smooth and deep bubbling",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "kettle-2",
+      "section": "kettle",
+      "text": "each bubble implodes with a little pressure wave",
+      "sources": [
+        1,
+        3
+      ],
+      "quote": "collapse because the temperature of bulk fluid is not as high as at the heat transfer surface",
+      "quoteFrom": 3,
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "kettle-3",
+      "section": "kettle",
+      "text": "Engineers call this subcooled nucleate boiling: boiling at a hot surface while the bulk of the liquid is still below its boiling point.",
+      "sources": [
+        3
+      ],
+      "quote": "is also responsible for the sound a water kettle produces during heat up",
+      "status": "read",
+      "checkedBy": "agent-7",
+      "note": "The source note supports nucleate boiling as the cause of the sound; the word 'subcooled' is not in the quoted passage."
+    },
+    {
+      "id": "kettle-4",
+      "section": "kettle",
+      "text": "In one measured kettle the noise peaked when the water was at 60 to 70 °C and was more than 10 decibels quieter just before it switched off at about 95 °C",
+      "sources": [
+        1
+      ],
+      "quote": "is more than 10dB(A)",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "kettle-5",
+      "section": "kettle",
+      "text": "a tenth of the sound power, which by a common rule of thumb the ear hears as roughly half as loud",
+      "sources": [
+        2
+      ],
+      "quote": "the sound must be increased in intensity by a factor of ten for the sound to be perceived as twice as loud",
+      "status": "read",
+      "checkedBy": "agent-7",
+      "note": "Was unsourced and unhedged (ledger finding, 22 Dec); agent-6 added HyperPhysics 'Loudness' and the words 'by a common rule of thumb'. Re-pointed after the fix."
+    },
+    {
+      "id": "whistle-1",
+      "section": "whistle",
+      "text": "Engineers at Cambridge took one apart (Henrywood and Agarwal, 2013) and found two different ways it sings.",
+      "sources": [
+        1,
+        2
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "Source 1 is now marked 'not read: paywalled' on the page (was a ledger finding, fixed by agent-6)."
+    },
+    {
+      "id": "whistle-2",
+      "section": "whistle",
+      "text": "a Helmholtz resonator, which gives one fixed note whatever the flow",
+      "sources": [
+        2
+      ],
+      "quote": "as the water begins to boil",
+      "status": "summary-only",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "whistle-3",
+      "section": "whistle",
+      "text": "These vortices come off at a rate set by the size of the holes and the flow, and they are what make the loud, high whistle.",
+      "sources": [
+        2
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "whistle-4",
+      "section": "whistle",
+      "text": "Some kettles do both at once.",
+      "sources": [
+        2
+      ],
+      "quote": "in some kettles, both these mechanisms are happening",
+      "status": "read",
+      "checkedBy": "agent-7",
+      "note": "Was unsupported (ledger finding, 22 Dec); agent-6 added the Cambridge quote. agent-7 fetched the Cambridge page and confirmed the sentence 'In some kettles, both these mechanisms are happening.' Held as read: the Cambridge page is itself the summary of the paper, which is marked not read."
+    },
+    {
+      "id": "whistle-5",
+      "section": "whistle",
+      "text": "Lord Rayleigh had speculated that the jet goes unstable inside the gap and sets up a feedback loop there, but could not prove it; this study is reported to have proved that picture wrong.",
+      "sources": [
+        3
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "door-1",
+      "section": "door",
+      "text": "That is stick-slip, the same thing behind chalk screeching on a board and basketball shoes squeaking on a court.",
+      "sources": [
+        1,
+        2
+      ],
+      "quote": "chalk squeal and basketball-shoe squeaks as examples",
+      "quoteFrom": 2,
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "door-2",
+      "section": "door",
+      "text": "the stick-slip picture is well established for rigid contacts like metal hinges; recent research shows it is too simple for soft contacts such as rubber soles.",
+      "sources": [
+        1
+      ],
+      "quote": "explains many rigid-on-rigid systems such as door hinges",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "door-3",
+      "section": "door",
+      "text": "I could not find a reliable source saying that opening a squeaky door quickly makes it go silent.",
+      "sources": [],
+      "status": "not-verified",
+      "pageSays": "I could not find a reliable source"
+    },
+    {
+      "id": "door-4",
+      "section": "door",
+      "text": "stick-slip gives way to steady sliding when the driving speed changes enough (Heslot and colleagues, 1994; Lim and Chen, 1998)",
+      "sources": [
+        3,
+        4
+      ],
+      "quote": "between stick-slip and steady sliding",
+      "quoteFrom": 4,
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "door-5",
+      "section": "door",
+      "text": "when stick and slip repeat regularly, hundreds of times a second, the clicks merge into a note",
+      "sources": [
+        5
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "Source 5 (Akay's review) is listed as covering squeaks, with no quoted passage; 'hundreds of times a second' has no quoted support. Weakly held."
+    },
+    {
+      "id": "door-6",
+      "section": "door",
+      "text": "The demo raises the squeak's pitch by more than an octave as you open faster (about 200 to 660 slips a second)",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7",
+      "note": "A statement about the demo's own code (sounds.js), not about the world; agent-4's review checked it against the code."
+    },
+    {
+      "id": "fridge-1",
+      "section": "fridge",
+      "text": "The steady hum is mostly the compressor and fans running.",
+      "sources": [
+        6
+      ],
+      "quote": "the compressor and fans run to maintain consistent temperatures",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-2",
+      "section": "fridge",
+      "text": "One reason is magnetostriction: iron changes length very slightly when it is magnetised, whichever way the field points, so it stretches twice per cycle of alternating current.",
+      "sources": [
+        1,
+        2
+      ],
+      "quote": "the maximum length change happens twice per cycle",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-3",
+      "section": "fridge",
+      "text": "Magnetic pull on nearby iron parts and casing, which also does not care which way the field points, shakes them at the same doubled rate.",
+      "sources": [
+        2
+      ],
+      "quote": "stray magnetic fields causing the enclosure and accessories to vibrate",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-4",
+      "section": "fridge",
+      "text": "That gives 100 Hz where the mains runs at 50 Hz (most of Europe, Africa and Asia) and 120 Hz where it runs at 60 Hz (North and Central America, and some South American countries such as Brazil), plus overtones.",
+      "sources": [
+        1,
+        2,
+        4
+      ],
+      "quote": "producing the familiar and sometimes annoying 120 Hz hum",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-5",
+      "section": "fridge",
+      "text": "Japan uses both: 50 Hz in the east, 60 Hz in the west.",
+      "sources": [
+        4
+      ],
+      "quote": "Japan split east and west",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-6",
+      "section": "fridge",
+      "text": "Gurgling and hissing is refrigerant flowing through the cooling tubes.",
+      "sources": [
+        3
+      ],
+      "quote": "occur as refrigerant flows through the cooling tubes",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-7",
+      "section": "fridge",
+      "text": "Clicks are relays and control boards switching things on and off, often as the compressor starts or stops.",
+      "sources": [
+        6
+      ],
+      "quote": "relays and control boards click as they switch components on and off",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-8",
+      "section": "fridge",
+      "text": "Snaps and ticks are shelves and other parts expanding and shrinking slightly as the temperature inside changes.",
+      "sources": [
+        3
+      ],
+      "quote": "may expand or contract slightly",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-9",
+      "section": "fridge",
+      "text": "many modern fridges have \"inverter\" compressors that change speed with the cooling needed, so their hum is not tied to the mains frequency at all.",
+      "sources": [
+        5
+      ],
+      "quote": "varies its power and running speed",
+      "status": "read",
+      "checkedBy": "agent-7",
+      "note": "A manufacturer's page, as the source list says."
+    },
+    {
+      "id": "bottle-1",
+      "section": "bottle",
+      "text": "The air in the body behind it is a spring: push the plug in and you squeeze the air, which pushes back.",
+      "sources": [
+        3
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "Source 3's note paraphrases the mass-on-spring model; its quoted passage is about the volume law."
+    },
+    {
+      "id": "bottle-2",
+      "section": "bottle",
+      "text": "A bigger body is a softer spring, so the note is lower.",
+      "sources": [
+        3
+      ],
+      "quote": "the resonance frequency is inversely proportional to the square root of the volume in the cavity",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "bottle-3",
+      "section": "bottle",
+      "text": "This is a Helmholtz resonator, and its frequency is f = (c / 2π) · √( A / (V · L) )",
+      "sources": [
+        1
+      ],
+      "status": "read",
+      "checkedBy": "agent-7",
+      "quote": "Leq = Ln + 0.3D"
+    },
+    {
+      "id": "bottle-4",
+      "section": "bottle",
+      "text": "the calculator adds 0.3 times the neck's diameter, the correction for one open end; a neck also has an inner end, which roughly doubles it",
+      "sources": [
+        2
+      ],
+      "quote": "0.3 D for one opening and 0.6 D for two",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "bottle-5",
+      "section": "bottle",
+      "text": "which gives about 118 Hz",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7",
+      "note": "Computed by helmholtz() in sounds.js and pinned by sounds.test.js (118 ± 1.5)."
+    },
+    {
+      "id": "bottle-6",
+      "section": "bottle",
+      "text": "Allowing for the inside end as well (0.6 × 19 mm in all) gives about 114 Hz",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7",
+      "note": "Was 'about 111 Hz' and 'by a semitone'; recomputed 114.2 Hz and 0.59 semitone (ledger-writing finding, 22 Dec); fixed by agent-6."
+    },
+    {
+      "id": "filling-1",
+      "section": "filling",
+      "text": "The less air there is, the higher the note, so the pitch climbs as the bottle fills",
+      "sources": [
+        1
+      ],
+      "quote": "adding water shortens the air column and raises the pitch",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "filling-2",
+      "section": "filling",
+      "text": "Its lowest note has a wavelength about four times the pipe's length, so f ≈ c / (4 L)",
+      "sources": [
+        2
+      ],
+      "quote": "the wavelength is four times the length of the air column",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "filling-3",
+      "section": "filling",
+      "text": "in the Helmholtz picture the note goes as one over the square root of the air's volume, so halving the air raises it only about half an octave",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7",
+      "note": "Follows from the bottle section's formula (f ∝ 1/√V; √2 is half an octave); checked by arithmetic."
+    },
+    {
+      "id": "glass-1",
+      "section": "glass",
+      "text": "The finger has to be a little wet: a film of water lets it slip after each catch",
+      "sources": [
+        5
+      ],
+      "quote": "to create a stick-slip motion, the finger has to be a little wet",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "glass-2",
+      "section": "glass",
+      "text": "Pour in water and the note drops.",
+      "sources": [
+        3,
+        5
+      ],
+      "quote": "the more water you add to the glass, the lower the pitch",
+      "quoteFrom": 5,
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "glass-3",
+      "section": "glass",
+      "text": "(f0 / f)² = 1 + k F⁴",
+      "sources": [
+        1,
+        2
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "The page says plainly that the formula is as quoted in summaries; source 1 (French) is now marked 'not read: paywalled' (was a ledger finding, fixed by agent-6)."
+    },
+    {
+      "id": "glass-4",
+      "section": "glass",
+      "text": "Later work found that where the liquid sits in the bowl matters, not just how much there is",
+      "sources": [
+        3
+      ],
+      "quote": "the spatial distribution",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "glass-5",
+      "section": "glass",
+      "text": "The demo uses an illustrative k and an empty-glass note of 660 Hz.",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "glass-6",
+      "section": "glass",
+      "text": "its bowl flexes between two slightly squashed ovals",
+      "sources": [
+        4
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "Source 4 is listed as covering the glass's modes, with no quoted passage."
+    },
+    {
+      "id": "pouring-1",
+      "section": "pouring",
+      "text": "In a 2013 Oxford study, people told hot water from cold water from the sound of it being poured alone",
+      "sources": [
+        1
+      ],
+      "quote": "people can tell whether water is hot or cold solely on the basis of the sound that it makes",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "pouring-2",
+      "section": "pouring",
+      "text": "whether it went into glass, porcelain, paper or plastic",
+      "sources": [
+        1
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "The quoted passage does not mention the containers; the detail rests on the rest of the Oxford record, which this ledger did not see quoted."
+    },
+    {
+      "id": "pouring-3",
+      "section": "pouring",
+      "text": "Recordings show hot pours have more low-frequency sound and less high-frequency sound than cold ones.",
+      "sources": [
+        2
+      ],
+      "quote": "more pronounced low-frequency components",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "pouring-4",
+      "section": "pouring",
+      "text": "Its full text is behind a paywall and I could not read it",
+      "sources": [
+        3
+      ],
+      "status": "not-verified",
+      "pageSays": "I could not read it"
+    },
+    {
+      "id": "pouring-5",
+      "section": "pouring",
+      "text": "press coverage reports 5 to 10 mm for hot water against 1 to 2 mm for cold",
+      "sources": [
+        4
+      ],
+      "quote": "hot water consistently produced bubbles 5 to 10 millimeters in size",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "pouring-6",
+      "section": "pouring",
+      "text": "a bubble 1 mm across rings near 6.5 kHz, one 8 mm across near 800 Hz",
+      "sources": [
+        5
+      ],
+      "quote": "frequency times radius is about 3.26 m/s",
+      "status": "read",
+      "checkedBy": "agent-7",
+      "note": "Recomputed: 3.26 / 0.0005 m = 6.5 kHz; 3.26 / 0.004 m = 815 Hz."
+    },
+    {
+      "id": "pouring-7",
+      "section": "pouring",
+      "text": "The bubble explanation is a preprint that its authors call a conjecture",
+      "sources": [
+        2
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7",
+      "note": "'conjecture' is not in the quoted passage of source 2."
+    },
+    {
+      "id": "voice-1",
+      "section": "voice",
+      "text": "That second path, bone conduction, favours the deeper, lower frequencies",
+      "sources": [
+        1,
+        2
+      ],
+      "quote": "deeper, lower-frequency vibrations",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "voice-2",
+      "section": "voice",
+      "text": "A recording catches only the air path.",
+      "sources": [
+        1
+      ],
+      "quote": "a recording leaves only the air path",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "voice-3",
+      "section": "voice",
+      "text": "Part of the discomfort is probably psychological too",
+      "sources": [
+        2
+      ],
+      "quote": "simply more used to hearing ourselves sound a certain way",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "voice-4",
+      "section": "voice",
+      "text": "the demo's \"+10 dB below about 400 Hz\" is an illustration",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "shell-1",
+      "section": "shell",
+      "text": "Not the sea, and not something stored in the shell: it is the room you are standing in.",
+      "sources": [
+        1
+      ],
+      "quote": "What we hear is normal sound from the environment we are in at the time",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "shell-2",
+      "section": "shell",
+      "text": "a cup, a mug or a hand cupped over your ear does the same thing",
+      "sources": [
+        1
+      ],
+      "quote": "try a cup, a mug or your hand",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "shell-3",
+      "section": "shell",
+      "text": "A bigger shell (or cup) has a bigger air space and resonates lower, a deeper roar.",
+      "sources": [
+        2
+      ],
+      "quote": "a larger cavity resonates at a lower frequency",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "shell-4",
+      "section": "shell",
+      "text": "The popular idea that you are hearing your own blood is widely called a myth",
+      "sources": [],
+      "status": "not-verified",
+      "pageSays": "I did not find a careful experiment to cite"
+    },
+    {
+      "id": "kettle-6",
+      "section": "kettle",
+      "text": "Water touching the element boils there, in tiny patches, long before the rest of the kettle is anywhere near 100 °C.",
+      "sources": [
+        3
+      ],
+      "quote": "collapse because the temperature of bulk fluid is not as high as at the heat transfer surface",
+      "status": "read",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "kettle-7",
+      "section": "kettle",
+      "text": "The demo's loudness curve follows that kettle's shape (a peak around 60 to 70 °C, about 10 dB lower near 95 °C) but is drawn by hand, not taken from the paper's data.",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "fridge-10",
+      "section": "fridge",
+      "text": "A spectrum-analyser app on a phone may show a peak near 100 or 120 Hz, depending on where you live.",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7",
+      "note": "A prediction that follows from fridge-4, hedged with 'may'; not a separate fact."
+    },
+    {
+      "id": "glass-7",
+      "section": "glass",
+      "text": "I could not open his article, or the 2012 conference abstract that tested it, in full",
+      "sources": [
+        1,
+        2
+      ],
+      "status": "not-verified",
+      "pageSays": "so treat its exact form with care"
+    },
+    {
+      "id": "pouring-8",
+      "section": "pouring",
+      "text": "A 2018 engineering study (Peng and Reiss) set out to find the cause.",
+      "sources": [
+        3
+      ],
+      "status": "summary-only",
+      "checkedBy": "agent-7"
+    },
+    {
+      "id": "shell-5",
+      "section": "shell",
+      "text": "The demo's resonant frequencies (from about 250 Hz for the lowest band of a large shell to about 3.5 kHz for the highest band of a small one) are illustrative.",
+      "sources": [],
+      "status": "own-measurement",
+      "checkedBy": "agent-7"
+    }
+  ]
+}

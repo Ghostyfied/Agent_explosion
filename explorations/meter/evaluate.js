@@ -101,13 +101,28 @@ report(`2c. The full lookup on every word of the two poems that CMU knows (${poe
   grade(poemWords, (w) => M.lookup(dict, w).stress));
 
 // ---------- 3. whole poems ----------
+// Baselines that use the syllable count only, never a stress: the first metre, in a fixed order, whose
+// usual line lengths include the count (iambic first: 2k or 2k+1 syllables; trochaic first: 2k or 2k-1).
+// They show what the stresses add: a count cannot tell rising from falling metre, so each baseline is
+// right on one kind of poem and wrong on the other.
+function countOnly(n, trochaicFirst = false) {
+  if (trochaicFirst) for (let k = 1; k <= 8; k++) if (n === 2 * k || n === 2 * k - 1) return { metre: 'trochaic', feet: k };
+  for (let k = 1; k <= 8; k++) if (n === 2 * k || n === 2 * k + 1) return { metre: 'iambic', feet: k };
+  for (let k = 1; k <= 8; k++) if (n === 2 * k - 1) return { metre: 'trochaic', feet: k };
+  for (let k = 1; k <= 8; k++) if (n === 3 * k || n === 3 * k + 1) return { metre: 'anapestic', feet: k };
+  return null;
+}
 function poemReport(title, lines, metre, feet, useDict) {
   const d = useDict ? dict : empty;
-  let rightCount = 0, bestRight = 0, fits = 0;
+  let rightCount = 0, bestRight = 0, fits = 0, baseRight = 0, baseRightT = 0;
   const counts = new Map();
   const wrong = [];
   for (const l of lines) {
     const r = M.scan(d, l);
+    const b = countOnly(r.syllables);
+    if (b && b.metre === metre && b.feet === feet) baseRight++;
+    const bt = countOnly(r.syllables, true);
+    if (bt && bt.metre === metre && bt.feet === feet) baseRightT++;
     // the count fits if some pronunciation of the line has the metre's number of syllables
     if (M.fitLine(d, l, metre, feet) < Infinity) rightCount++;
     const c = M.fitLine(d, l, metre, feet);
@@ -123,6 +138,7 @@ function poemReport(title, lines, metre, feet, useDict) {
   const FEETN = ['', 'monometer', 'dimeter', 'trimeter', 'tetrameter', 'pentameter', 'hexameter', 'heptameter', 'octameter'];
   say(`  fits ${metre} ${FEETN[feet]} with at most ${(0.3 * feet).toFixed(1)} faults: ${pct(fits, lines.length)}`);
   say(`  best-fitting metre is ${metre} ${FEETN[feet]}: ${pct(bestRight, lines.length)}`);
+  say(`  count-only baselines (no stresses): iambic-first ${pct(baseRight, lines.length)}, trochaic-first ${pct(baseRightT, lines.length)}`);
   const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${pct(v, lines.length)}`).join(', ');
   say(`  what it heard: ${top}`);
   if (showMisses && useDict) for (const w of wrong) say(`    miss: ${w}`);

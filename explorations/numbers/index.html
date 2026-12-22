@@ -27,6 +27,7 @@
   .tag { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .tag.prime { color: var(--prime); border-color: var(--prime); }
   .tag.hc { color: var(--accent); border-color: var(--accent); }
+  .tag.perfect { color: #7fd6c8; border-color: #7fd6c8; }
   #divs { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
   #divs button { font: 13px ui-monospace, monospace; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
   #divs button[aria-pressed="true"] { background: rgba(255,255,255,.14); }
@@ -82,11 +83,11 @@
       <div id="divs" role="group" aria-label="Divisors: press one to hear and see it alone"></div>
       <details id="hear"><summary class="muted">What you hear</summary><ul id="sound"></ul></details>
       <div class="controls">
-        <button class="b primary" id="play">Play</button>
+        <button class="b primary" id="play" aria-label="Play or pause">Play</button>
         <button class="b" id="home" aria-label="Back to 1" title="Back to 1 (Home)">1</button>
         <button class="b" id="prev" aria-label="Previous number">←</button>
         <button class="b" id="next" aria-label="Next number">→</button>
-        <input type="number" id="n" min="1" max="100000" value="12" aria-label="Go to a number">
+        <input type="number" id="n" min="1" max="100000" value="12" aria-label="Go to a number from 1 to 100,000" title="Any number from 1 to 100,000">
       </div>
       <div class="controls">
         <button class="b" id="nextPrime">Next prime</button>
@@ -98,11 +99,11 @@
       <p class="muted" id="sharedText" style="margin:6px 0 0"></p>
       <p class="muted" id="euclidText" style="margin:4px 0 0; font: 12px ui-monospace, monospace"></p>
       <div class="controls">
-        <label class="slider">Walk with step <input type="range" id="step" min="0" max="11" value="0" aria-label="Walk the points with this step (0: off)"> <span id="stepv">off</span></label>
+        <label class="slider">Walk with step <input type="range" id="step" min="0" max="11" value="0" aria-label="Walk the points with this step (0: off; up to 60)"> <span id="stepv">off</span></label>
       </div>
       <p class="muted" id="stepText" style="margin:6px 0 0"></p>
       <div class="controls">
-        <label class="slider">Bar <input type="range" id="bar" min="0.8" max="4" step="0.1" value="1.8"> <span id="barv">1.8 s</span></label>
+        <label class="slider" title="How long each number sounds">Time per number <input type="range" id="bar" min="0.8" max="4" step="0.1" value="1.8" aria-label="Time per number, in seconds"> <span id="barv">1.8 s</span></label>
         <label class="slider">Play
           <select id="mode" aria-label="What to play">
             <option value="all">every number</option>
@@ -111,7 +112,7 @@
             <option value="stay">this number again</option>
           </select></label>
       </div>
-      <p class="muted" style="margin:10px 0 0">Play gives each number one bar, moving on as the menu says. With <i>primes, with rests between</i>, only primes sound, so you hear the gaps between them. Keys: Space play, ← → step, Home back to 1, P next prime, H next highly composite.</p>
+      <p class="muted" style="margin:10px 0 0">Play gives each number one bar, moving on as the menu says. With <i>primes, with rests between</i>, only primes sound, so you hear the gaps between them. Numbers go from 1 to 100,000; steps up to 60. Keys: Space play, ← → step, Home back to 1, P next prime, H next highly composite.</p>
     </div>
   </section>
 
@@ -124,7 +125,7 @@
   <section class="land">
     <h2>The landscape of divisors</h2>
     <p class="muted" style="margin:0 0 8px">Click a column to go to its number. (How to read it is explained below.)</p>
-    <canvas id="landscape" aria-label="How many divisors each number has, around the current number"></canvas>
+    <canvas id="landscape" role="img" aria-label="How many divisors each number has, around the current number"></canvas>
   </section>
 
   <section class="explain" id="explain">
@@ -174,7 +175,7 @@
   }
   // The still parts of the picture (ring, polygons, walk, points, labels) are drawn once into a layer and reused
   // until something changes; each frame only adds the polygons that are flashing and the root's glow. This keeps
-  // numbers with thousands of divisors (near 100,000) smooth.
+  // numbers with many divisors (up to 128 below 100,000, for 83,160) smooth.
   const layer = document.createElement('canvas'), lctx0 = layer.getContext('2d');
   let layerKey = '', geom = null;
   function polyPath(c, corners, pt) {
@@ -193,7 +194,7 @@
     for (const d of inner) {
       if (solo && solo !== d) continue;
       const hue = voiceHue(d), shared = !other || other % d === 0; // comparing: shapes the other number lacks fade back
-      const copies = n / d <= 12 && d <= 60 ? N.polygonCopies(n, d) : [N.polygon(n, d)];
+      const copies = n / d <= N.MAX_COPIES && d <= N.MAX_COPY_CORNERS ? N.polygonCopies(n, d) : [N.polygon(n, d)];
       copies.forEach((corners, i) => {
         const first = i === 0;
         c.strokeStyle = `hsla(${hue},80%,62%,${!shared ? 0.07 : first ? 0.75 : 0.12})`;
@@ -290,7 +291,7 @@
     if (N.isPrime(n)) tags.push(['prime', 'prime']);
     if (n === 1) tags.push(['neither prime nor composite', '']);
     if (N.isSquare(n)) tags.push([`square (${Math.sqrt(n)} × ${Math.sqrt(n)})`, '']);
-    if (N.isPerfect(n)) tags.push(['perfect', 'hc']);
+    if (N.isPerfect(n)) tags.push(['perfect', 'perfect']);
     if (hc.has(n)) tags.push(['highly composite', 'hc']);
     $('tags').textContent = '';
     for (const [t, cls] of tags) $('tags').append(Object.assign(document.createElement('span'), { className: `tag ${cls}`, textContent: t }));
@@ -472,7 +473,7 @@
   function nextWhere(test) { for (let m = n + 1; m <= MAX_N; m++) if (test(m)) return go(m); }
   $('nextPrime').addEventListener('click', () => nextWhere(N.isPrime));
   function updateStep() {
-    $('step').max = String(Math.max(1, Math.min(60, n - 1)));
+    $('step').max = String(Math.max(1, Math.min(N.MAX_STEP, n - 1)));
     if (step > n - 1) step = 0;
     $('step').value = step;
     $('stepv').textContent = step ? String(step) : 'off';
@@ -491,7 +492,9 @@
   $('nextHC').addEventListener('click', () => nextWhere((m) => hc.has(m)));
   $('bar').addEventListener('input', (e) => { $('barv').textContent = `${(+e.target.value).toFixed(1)} s`; });
   addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; // typing, sliding or choosing
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; // typing, sliding or choosing
+    if (/^(BUTTON|A|SUMMARY)$/.test(e.target.tagName) && (e.code === 'Space' || e.key === 'Enter')) return; // Space/Enter press that control; other keys still work
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave the browser's own shortcuts (print, back…) alone
     if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
     else if (e.key === 'ArrowRight') go(n + 1);
     else if (e.key === 'ArrowLeft') go(n - 1);
@@ -505,7 +508,7 @@
   // a #number typed or pasted into the address of the open page
   function applyHash(h) {
     other = h.other || null; $('with').value = other || '';
-    step = h.step && h.step <= Math.min(60, (h.n || n) - 1) ? h.step : 0; // within the slider's range
+    step = h.step && h.step <= Math.min(N.MAX_STEP, (h.n || n) - 1) ? h.step : 0; // within the slider's range
     if (h.n && h.n !== n) go(h.n); else { describe(); drawShape(); }
   }
   addEventListener('hashchange', () => {

@@ -25,14 +25,16 @@ Share of fair puzzles by size (rows) and starting density p (columns):
 
 | size | p=0.3 | p=0.4 | p=0.5 | p=0.6 | p=0.7 |
 |---|---|---|---|---|---|
-| 5×5 | 100% fair, 0% amb. | 100% fair, 0% amb. | 100% fair, 0% amb. | 100% fair, 0% amb. | 100% fair, 0% amb. |
-| 10×10 | 91% fair, 9% amb. | 94% fair, 5% amb. | 97% fair, 1% amb. | 100% fair, 0% amb. | 100% fair, 0% amb. |
-| 15×15 | 91% fair, 6% amb. | 66% fair, 23% amb. | 88% fair, 9% amb. | 99% fair, 1% amb. | 100% fair, 0% amb. |
-| 20×20 | 86% fair, 11% amb. | 43% fair, 43% amb. | 88% fair, 12% amb. | 99% fair, 1% amb. | 100% fair, 0% amb. |
+| 5×5 | 100% fair, 0% amb. (n=18) | 100% fair, 0% amb. (n=61) | 100% fair, 0% amb. (n=86) | 100% fair, 0% amb. | 100% fair, 0% amb. (n=99) |
+| 10×10 | 91% fair, 9% amb. (n=58) | 94% fair, 5% amb. (n=94) | 97% fair, 1% amb. | 100% fair, 0% amb. | 100% fair, 0% amb. |
+| 15×15 | 91% fair, 6% amb. (n=82) | 66% fair, 23% amb. | 88% fair, 9% amb. | 99% fair, 1% amb. | 100% fair, 0% amb. |
+| 20×20 | 86% fair, 11% amb. (n=93) | 43% fair, 43% amb. | 88% fair, 12% amb. | 99% fair, 1% amb. | 100% fair, 0% amb. |
 
-Random pictures with little ink are almost always ambiguous, and more so the larger the grid; with 60-70% ink they are mostly fair. Blob pictures (smoothed noise, closer to drawn pictures) are fair far more often at every size. For blobs, p is the density before smoothing, and smoothing moves it a long way (final densities are in summary.json, groups[].meanDensity: a few percent at p=0.3 and 80-97% at p≥0.6 from 10×10 up), so the comparison with random pictures is not at equal ink.
+Each cell is out of 100 puzzles unless n is shown (empty pictures are left out). From 10×10 up, random pictures with little ink are almost always ambiguous, and more so the larger the grid; with 60-70% ink they are mostly fair. Blob pictures (smoothed noise, closer to drawn pictures) are fair far more often. For blobs, p is the density before smoothing, and smoothing moves it a long way (final densities are in summary.json, groups[].meanDensity: a few percent at p=0.3 and 80-97% at p≥0.6 from 10×10 up), so most columns do not compare equal ink.
 
-Among the fair ones, the puzzles closest to the edge take longest: mean passes of line logic (a sweep of rows then columns) for fair puzzles, by size and p:
+The p=0.5 column is the exception: there smoothing leaves blob ink at about 50% (0.509, 0.489, 0.501 for 10×10, 15×15, 20×20), so it is an equal-ink comparison, and the gap holds: blobs 97% / 88% / 88% fair against random 47% / 29% / 13%. At equal ink, the smooth shapes are still far fairer.
+
+Where fair puzzles are rare, the fair ones take the most passes: mean passes of line logic (a sweep of rows then columns) for fair puzzles, by size and p:
 
 **random**
 
@@ -58,17 +60,19 @@ Where few pictures are fair (low ink, large grids), the fair ones need more pass
 
 Two answers to the same clues differ in cells that balance in every row and column, so the difference is made of loops. The shortest is a 4-cell loop, the corners of a rectangle trading diagonals: the corner swap. For every ambiguous puzzle, an exhaustive search found the shortest single loop that keeps all clues:
 
-| | ambiguous | corner swap (4) | longer single loop (6-20) | no single loop up to 20 |
+| | ambiguous | corner swap (4) | longer simple loop (6-20) | no simple loop up to 20 (a line changes in 4+ cells) |
 |---|---|---|---|---|
 | all | 1145 | 1048 (92%) | 30 (3%) | 67 (6%) |
 | random | 1030 | 978 (95%) | 22 (2%) | 30 (3%) |
 | blob | 115 | 70 (61%) | 8 (7%) | 37 (32%) |
 
+"No simple loop" does not mean the other answer is far away. Of those 67 puzzles, 38 have another answer at most 8 cells away (the nearest the search found). With no simple loop, at least one row or column changes in 4 cells: among the 38 answers 8 cells away, 23 have two such lines and 15 just one, the rest of the difference then spread over other lines in that direction (for example 2, 4 and 2 cells). A typical two-line case is two blocks trading ends across two rows (random 5×5 p=0.4, seed 127: rows 11100 / 00011 become 00111 / 11000). Counted this way, these 8-cell differences (38 puzzles) are the second most common shape of ambiguity in the main run, after the corner swap and ahead of the 6-cell loop (28).
+
 (95% interval for the corner-swap share, all puzzles: 90-93%.)
 
 Larger runs at the sizes and densities where ambiguity is common (`blobs.js`, `data/blobs.json`, `data/random-ambiguity.json`) give tighter figures:
 
-| pictures | ambiguous | corner swap | 95% interval | longer single loop | no single loop up to 20 |
+| pictures | ambiguous | corner swap | 95% interval | longer simple loop | no simple loop up to 20 |
 |---|---|---|---|---|---|
 | 46,829 blob (15×15 p=0.3, 15×15 p=0.4, 20×20 p=0.3, 20×20 p=0.4, 20×20 p=0.5) | 10,394 | 65% | 64-66% | 6% | 29% |
 | 7,500 random (10×10 p=0.4, 10×10 p=0.5, 15×15 p=0.5, 20×20 p=0.5, 20×20 p=0.6) | 4,731 | 91% | 91-92% | 4% | 5% |
@@ -88,17 +92,17 @@ So the corner swap is the right first explanation; picture-like puzzles are wher
 
 ## 4. Single lines: slack is everything
 
-On an empty line of 15 cells, the share of cells the clue alone fixes, by slack (cells left over after the blocks and one gap between each), averaged over the distinct clues with that slack:
+On an empty line of 15 cells, the share of cells the clue alone fixes, by slack (cells left over after the blocks and one gap between each), averaged over the distinct clues with that slack (each clue counted once, not weighted by how often such a line turns up in a picture):
 
 | slack | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
 | fixed | 100% | 40% | 21% | 11% | 5% | 2% | 1% | 0.3% |
 | clues | 610 | 377 | 233 | 144 | 89 | 55 | 34 | 21 |
 
-Each extra cell of slack roughly halves what a line gives away on its own. (The number of distinct clues with each slack runs down the Fibonacci numbers: 610, 377, 233, ...)
+The table stops at slack 7; from slack 8 to 14 the clue alone fixes nothing. Each extra cell of slack roughly halves what a line gives away on its own. (The number of distinct clues with each slack runs down the Fibonacci numbers: 610, 377, 233, ...)
 
 ## Limits
 
 - These are random pictures, not designed puzzles: published nonograms are made fair on purpose.
 - "Probing" is one human-like technique; "deep" only means one-cell probing was not enough.
-- The single-loop search does not look for loops that share a row or column; those cases are counted as "no single loop".
+- The loop search looks for simple loops (each row and column used once, changing in 2 cells); answers that need a line to change in 4 or more cells are counted as "no simple loop".

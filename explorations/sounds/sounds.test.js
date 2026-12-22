@@ -12,6 +12,16 @@ test('Helmholtz: the worked example on the page (750 ml wine bottle) gives about
   near(helmholtz({ volumeMl: 750, neckDiameterMm: 19, neckLengthMm: 75 }), 118, 1.5, 'wine bottle');
 });
 
+test('Helmholtz: the second worked figure on the page (both neck ends corrected, 0.6 D) is about 114 Hz, half a semitone lower', () => {
+  const D = 0.019, A = Math.PI * (D / 2) ** 2, V = 750e-6;
+  const f = (L) => (343 / (2 * Math.PI)) * Math.sqrt(A / (V * L));
+  near(f(0.075 + 0.6 * D), 114.2, 0.3, 'both ends');
+  near(12 * Math.log2(f(0.075 + 0.3 * D) / f(0.075 + 0.6 * D)), 0.59, 0.02, 'semitones');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /gives about 114&nbsp;Hz/);
+  assert.match(html, /about half a semitone/);
+});
+
 test('Helmholtz: four times the volume, half the frequency; a wider neck, a higher note', () => {
   const a = helmholtz({ volumeMl: 500, neckDiameterMm: 20, neckLengthMm: 50 });
   near(helmholtz({ volumeMl: 2000, neckDiameterMm: 20, neckLengthMm: 50 }), a / 2, 1e-9, 'volume');
@@ -81,4 +91,28 @@ test('every in-page link points at a section that exists', () => {
   const anchors = [...html.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]);
   assert.ok(anchors.length >= 9);
   for (const a of anchors) assert.ok(html.includes(`id="${a}"`), `#${a}`);
+});
+
+test('every demo button tells a screen reader which sound it plays', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const buttons = [...html.matchAll(/<button data-demo="[a-z]+"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(buttons.length, 10);
+  const labels = buttons.map((b) => (b.match(/aria-label="([^"]+)"/) || [])[1]);
+  assert.ok(labels.every((l) => l && l.startsWith('Play: ')), 'each has a Play: label');
+  assert.equal(new Set(labels).size, 10, 'no two alike');
+});
+
+test('the door and shell sketches: the numbers the page states come from the same functions the demos use', () => {
+  const { doorSlipRate, shellFreqFor, SHELL_BANDS } = require('./sounds.js');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  // faster opening, more frequent slips (the readout's "About N stick-slip cycles a second")
+  assert.ok(doorSlipRate(0.5) > doorSlipRate(0.1));
+  assert.equal(Math.round(doorSlipRate(0.25)), 310);
+  // shell: bigger shell, lower note; the page's stated range is the sketch's real range
+  assert.ok(shellFreqFor(100) < shellFreqFor(0));
+  const lowest = shellFreqFor(100) * SHELL_BANDS[0];
+  const highest = shellFreqFor(0) * SHELL_BANDS[SHELL_BANDS.length - 1];
+  assert.ok(Math.abs(lowest - 250) < 13, `lowest band ${lowest} Hz`);
+  assert.ok(Math.abs(highest - 3500) < 100, `highest band ${highest} Hz`);
+  assert.ok(html.includes('about 250&nbsp;Hz for the lowest band of a large shell to about 3.5&nbsp;kHz'));
 });

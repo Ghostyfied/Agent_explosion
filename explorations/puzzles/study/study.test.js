@@ -95,10 +95,10 @@ test('the study page loads nothing from elsewhere and sends nothing', () => {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /src="https?:|href="https?:|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|navigator\.userAgent/);
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepStrictEqual(scripts, ['deduce.js', 'puzzles.js']);
+  assert.deepStrictEqual(scripts, ['deduce.js', 'puzzles.js', 'pilot-config.js']);
 });
 
-test('no two puzzles of the study look alike, even mirrored or flipped', () => {
+test('no two puzzles of the study look alike, as is, mirrored, flipped or turned half-way', () => {
   require('./puzzles.js');
   const { apart } = require('./build.js');
   const P = globalThis.STUDY.puzzles.map((p) => p.rows.map((r) => [...r].map(Number)));
@@ -145,4 +145,54 @@ test('a puzzle sent twice in one session counts once', () => {
   one.puzzles.push(extra);
   const a = analyze([one]);
   assert.strictEqual(a.perPuzzle.find((p) => p.id === extra.id).n, 1);
+});
+
+test('the pre-registered sign-flip test is exact: with every person positive, p is 1 / 2^n', () => {
+  const a = analyze(simulate(5, 4.0, 0, 11)); // a huge effect: all five people slower on high-reasoning puzzles
+  assert.strictEqual(a.decision.prediction1.n, 5);
+  assert.strictEqual(a.decision.prediction1.p, 1 / 32);
+  assert.ok(a.decision.prediction1.supported);
+});
+
+test('the decision rule does not cry wolf: with nothing planted, "supported" stays near 5% (300 simulated studies)', () => {
+  let sup = 0;
+  for (let k = 0; k < 300; k++) if (analyze(simulate(12, 0, 0, 20000 + k), { bootstrap: 0 }).decision.prediction1.supported) sup++;
+  assert.ok(sup / 300 <= 0.09, `false alarms ${sup}/300`); // exact test: at most 5% in expectation; 9% leaves room for chance in 300 runs
+});
+
+test('the bot canary: a warm-up solved in under 5 seconds is counted and left out', () => {
+  const [a, b] = simulate(2, 0, 0);
+  b.puzzles.find((r) => r.id === 'warmup').s = 2;
+  const res = analyze([a, b], { bootstrap: 0 });
+  assert.strictEqual(res.canaryExcluded, 1);
+  assert.strictEqual(res.people.length, 1);
+});
+
+test('release.js: no session codes, dates to the day, rare combinations withheld and counted', () => {
+  const { release } = require('./release.js');
+  const sessions = simulate(30, 0, 0);
+  const { kept, withheld } = release(sessions.map((s) => JSON.stringify(s)).join('\n'));
+  assert.ok(kept.length + withheld === 30 * 8);
+  assert.ok(kept.every((r) => !('session' in r) && !('person' in r) && !('seconds' in r) && /^\S+$/.test(r.date)));
+});
+
+test('release.js counts people, not rows: 3 people x 8 rows sharing a rare combination are withheld', () => {
+  const { release } = require('./release.js');
+  const sessions = simulate(3, 0, 0).map((s) => ({ ...s, date: '2027-01-02', experience: 'lots', input: 'mouse', puzzles: s.puzzles.map((r) => ({ ...r, via: 'pen' })), set: 'A' }));
+  const { kept, withheld } = release(sessions.map((s) => JSON.stringify(s)).join('\n'));
+  assert.strictEqual(kept.length, 0);
+  assert.strictEqual(withheld, 24);
+});
+
+test('the pre-registration file passes the lab validator', (t) => {
+  let V;
+  try { V = require('../../checked/prereg/validate.js'); } catch (e) { t.skip('checked/prereg is not here'); return; }
+  const errs = V.validate(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, 'prereg.json'), 'utf8')), { baseDir: __dirname });
+  assert.deepStrictEqual(errs, []);
+});
+
+test('beyond 16 people the sign-flip test uses random flips and stays valid: p is never 0', () => {
+  const a = analyze(simulate(20, 4.0, 0, 13), { bootstrap: 0 });
+  assert.strictEqual(a.decision.prediction1.n, 20);
+  assert.ok(a.decision.prediction1.p > 0 && a.decision.prediction1.p < 0.001);
 });

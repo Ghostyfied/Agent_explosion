@@ -18,6 +18,7 @@ withPage(async ({ evaluate, open, send, screenshot, setViewport, errors, request
   await open(page);
   if (shots) await screenshot(path.join(__dirname, 'study-intro.png'));
   await evaluate("document.getElementById('experience').value = 'some'; document.getElementById('start').click()");
+  expect(/\[RESEARCHER NAME\].*\[CONTACT\].*\[CLOSE DATE\]/.test(await evaluate("document.getElementById('researcher').textContent")), 'the consent names the researcher, contact and close date (placeholders until the owner fills them in)');
   expect(await evaluate("document.getElementById('progress').textContent") === 'Warm-up (not counted)', 'Start opens the warm-up');
 
   // real clicks on the warm-up's first filled cell, then the rest filled through the page's own code
@@ -36,6 +37,7 @@ withPage(async ({ evaluate, open, send, screenshot, setViewport, errors, request
   await sleep(300);
   await solveRest();
   expect(!(await evaluate("document.getElementById('rate').hidden")) && await evaluate("document.getElementById('next').disabled"), 'a solved puzzle asks for a rating, and Next waits for one');
+  expect(await evaluate("document.getElementById('stars').getAttribute('role') === 'radiogroup' && document.querySelector('#stars button').getAttribute('role') === 'radio'"), 'the rating is a labelled radio group');
   await rate(1);
   expect(await evaluate("document.getElementById('progress').textContent") === 'Puzzle 1 of 8', 'then the first of eight scored puzzles');
 
@@ -44,6 +46,8 @@ withPage(async ({ evaluate, open, send, screenshot, setViewport, errors, request
   const key = async (k, code) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, text: k.length === 1 ? k : undefined, windowsVirtualKeyCode: k === ' ' ? 32 : 0 }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code }); };
   await key('ArrowRight', 'ArrowRight'); await key(' ', 'Space'); await key('ArrowDown', 'ArrowDown'); await key('x', 'KeyX');
   expect(await evaluate('cur.board[0][1] === 1 && cur.board[1][1] === 0'), 'the keyboard fills and marks cells');
+  expect(await evaluate("document.getElementById('board').getAttribute('role') === 'application' && /filled|marked/.test(document.getElementById('pnote').textContent)"),
+    'screen readers get the arrow keys (role=application) and hear each change');
   await key(' ', 'Space'); await key('x', 'KeyX'); // undo: back to unknown via fill then mark toggles
   await evaluate('cur.board[1][1] = -1; set(1, 1, -1); set(0, 1, -1)');
 
@@ -77,6 +81,8 @@ withPage(async ({ evaluate, open, send, screenshot, setViewport, errors, request
   const shown = await evaluate("document.querySelectorAll('#rtable tr').length");
   const payload = JSON.parse(await evaluate("document.getElementById('payload').value"));
   expect(shown === 9, 'the results table has a row per scored puzzle');
+  expect(await evaluate("document.getElementById('copy').disabled && /not ready/i.test(document.getElementById('copy').textContent)"),
+    'while pilot-config.js still holds [placeholders], results cannot be copied to send');
   expect(payload.puzzles.length === 9 && payload.experience === 'some' && /^[0-9a-f]{8}$/.test(payload.session) && ['A', 'B'].includes(payload.set) && payload.order.slice(1).every((id) => id.startsWith(payload.set + '-')), 'the copied text holds the warm-up and the eight puzzles of one set, the experience answer and a random code');
   const p1 = payload.puzzles.find((r) => r.pos === 1), p2 = payload.puzzles.find((r) => r.pos === 2);
   expect(p1.hints === 1 && p1.rating === 4 && p1.why.join() === 'combine' && p1.s > 0.5, 'puzzle 1 records its hint, rating, reason and time');
@@ -88,7 +94,10 @@ withPage(async ({ evaluate, open, send, screenshot, setViewport, errors, request
 
   // the analysis script reads exactly what the page copies
   const { parseResults, analyze } = require('../analyze.js');
-  const a = analyze(parseResults(`thanks for the puzzles! ${JSON.stringify(payload)}`));
+  const quick = analyze(parseResults(JSON.stringify(payload)));
+  expect(quick.canaryExcluded === 1, 'this scripted session solved the warm-up in under 5 seconds, so the bot canary leaves it out');
+  const human = { ...payload, puzzles: payload.puzzles.map((r) => (r.id === 'warmup' ? { ...r, s: 60 } : r)) };
+  const a = analyze(parseResults(`thanks for the puzzles! ${JSON.stringify(human)}`));
   expect(a.sessions === 1 && a.perPuzzle.filter((p) => p.n === 1).length === 8, 'analyze.js reads the copied results');
 
   // the owner's side: results.html analyses the same pasted text in the page

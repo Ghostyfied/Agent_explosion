@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where are the beats?</title>
+<meta name="description" content="A five-minute pilot study: tap the syllables you hear as beats in eight lines of old verse.">
+<style>
+  :root { --bg: #f7f3ea; --ink: #23201b; --muted: #6e665a; --accent: #8a3b1e; --line: #ddd3c0; --paper: #fffdf8; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16140f; --ink: #ece5d6; --muted: #a59b8a; --accent: #e09a6c; --line: #3a342a; --paper: #1e1b15; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.6em; margin: 0.2em 0 0.4em; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); font-size: 0.92em; }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  button { font: inherit; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h2 { font-size: 1.05em; color: var(--muted); font-weight: normal; margin: 0.4em 0; }
+  .line { font-size: 1.25em; font-style: italic; margin: 0.3em 0 0; }
+  .verse { display: flex; flex-wrap: wrap; gap: 14px 12px; margin: 18px 0; }
+  .word { display: flex; flex-direction: column; align-items: center; }
+  .word span { font-size: 1.15em; }
+  .dots { display: flex; gap: 4px; }
+  .dot { min-width: 44px; min-height: 44px; padding: 0; border-radius: 22px; font-size: 20px; line-height: 1; }
+  .dot[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .result { font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; user-select: all; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="intro">
+    <h1>Where are the beats?</h1>
+    <p>This is a <strong>pilot</strong> of a small study. You read eight lines of old verse, out loud or in your head,
+    and tap the syllables where you hear a beat. Reading silently works just as well: the beat is the rhythm you
+    feel in the words, so you don't need to hear anything. It takes about five minutes. There are no right answers.</p>
+    <div class="box">
+      <p><strong>Who is asking.</strong> The person responsible for this study is <strong>[RESEARCHER NAME]</strong>,
+      reachable at <strong>[CONTACT]</strong>. The page and its analysis were written by an AI agent; the researcher
+      decides how the study is run and can stop it at any time.</p>
+      <p><strong>What is recorded.</strong> Only your taps: for each of the eight lines, which syllables you marked,
+      and one word for how you mostly tapped (mouse, touch, pen or keyboard), because people may tap differently
+      with each. Nothing else: no name, no time, no device details. This page sends nothing over the internet.</p>
+      <p><strong>Sending is up to you.</strong> At the end the page shows one short line of text holding your taps, and
+      you decide whether to copy it and send it to the researcher yourself. If you don't, nothing leaves your device.
+      You can ask the researcher to delete your answers until the study closes on [CLOSE DATE]; after that they are
+      part of an anonymous table.</p>
+      <p>This study is for adults (18 or over). Nothing in it is personal or sensitive.</p>
+    </div>
+    <button class="primary" id="start">Start</button>
+  </section>
+
+  <section id="task" hidden>
+    <h2 id="progress" tabindex="-1"></h2>
+    <p class="line" id="linetext"></p>
+    <p>Say the line to yourself, then tap each syllable where you hear a <strong>beat</strong>. Each round button
+    is one syllable of the word above it. Tap again to undo.</p>
+    <div class="verse" id="verse" aria-label="the line, one button per syllable"></div>
+    <button class="primary" id="next">Next line</button>
+  </section>
+
+  <section id="done" hidden>
+    <h1 id="thanks" tabindex="-1">Thank you</h1>
+    <p id="feedback"></p>
+    <div class="box" id="send">
+      <p><strong>Send these answers?</strong> If you would like to take part, copy the line below and send it to
+      [RESEARCHER NAME] at [CONTACT]. It holds only your taps and how you tapped.</p>
+      <p class="result" id="result"></p>
+      <button id="copy">Copy the line</button> <span class="muted" id="copied" aria-live="polite"></span>
+      <p class="muted">Not sending is fine: close the page and nothing is kept.</p>
+    </div>
+    <div class="box" id="preview" hidden>
+      <p><strong>This is a preview.</strong> No researcher has been named for this study yet, so there is
+      nothing to send and no answer line is shown. Thank you for trying it.</p>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const LINES = [{"id":1,"text":"The curfew tolls the knell of parting day,","words":[{"word":"the","syllables":1},{"word":"curfew","syllables":2},{"word":"tolls","syllables":1},{"word":"the","syllables":1},{"word":"knell","syllables":1},{"word":"of","syllables":1},{"word":"parting","syllables":2},{"word":"day","syllables":1}],"predicted":"0101010101"},{"id":2,"text":"The lowing herd wind slowly o'er the lea,","words":[{"word":"the","syllables":1},{"word":"lowing","syllables":2},{"word":"herd","syllables":1},{"word":"wind","syllables":1},{"word":"slowly","syllables":2},{"word":"o'er","syllables":1},{"word":"the","syllables":1},{"word":"lea","syllables":1}],"predicted":"0101110001"},{"id":3,"text":"Could frame thy fearful symmetry?","words":[{"word":"could","syllables":1},{"word":"frame","syllables":1},{"word":"thy","syllables":1},{"word":"fearful","syllables":2},{"word":"symmetry","syllables":3}],"predicted":"01010100"},{"id":4,"text":"I wandered lonely as a cloud","words":[{"word":"i","syllables":1},{"word":"wandered","syllables":2},{"word":"lonely","syllables":2},{"word":"as","syllables":1},{"word":"a","syllables":1},{"word":"cloud","syllables":1}],"predicted":"01010001"},{"id":5,"text":"Tyger Tyger, burning bright,","words":[{"word":"tyger","syllables":2},{"word":"tyger","syllables":2},{"word":"burning","syllables":2},{"word":"bright","syllables":1}],"predicted":"1010101"},{"id":6,"text":"In the forests of the night;","words":[{"word":"in","syllables":1},{"word":"the","syllables":1},{"word":"forests","syllables":2},{"word":"of","syllables":1},{"word":"the","syllables":1},{"word":"night","syllables":1}],"predicted":"0010001"},{"id":7,"text":"The Assyrian came down like the wolf on the fold,","words":[{"word":"the","syllables":1},{"word":"assyrian","syllables":4},{"word":"came","syllables":1},{"word":"down","syllables":1},{"word":"like","syllables":1},{"word":"the","syllables":1},{"word":"wolf","syllables":1},{"word":"on","syllables":1},{"word":"the","syllables":1},{"word":"fold","syllables":1}],"predicted":"0010011101001"},{"id":8,"text":"And his cohorts were gleaming in purple and gold;","words":[{"word":"and","syllables":1},{"word":"his","syllables":1},{"word":"cohorts","syllables":2},{"word":"were","syllables":1},{"word":"gleaming","syllables":2},{"word":"in","syllables":1},{"word":"purple","syllables":2},{"word":"and","syllables":1},{"word":"gold","syllables":1}],"predicted":"001001001001"}];
+const READY = false;
+const $ = (id) => document.getElementById(id);
+let at = 0;
+const taps = LINES.map((l) => Array(l.predicted.length).fill('0'));
+const modes = {};
+const MODES = ['mouse', 'touch', 'pen', 'keyboard'];
+// the input used for most taps, or "none"
+const mainMode = () => MODES.reduce((best, m) => ((modes[m] || 0) > (modes[best] || 0) ? m : best), 'none');
+
+function showLine() {
+  const line = LINES[at];
+  $('progress').textContent = `Line ${at + 1} of ${LINES.length}`;
+  $('linetext').textContent = line.text;
+  const verse = $('verse');
+  verse.replaceChildren();
+  let k = 0;
+  for (const w of line.words) {
+    const box = document.createElement('div');
+    box.className = 'word';
+    const label = document.createElement('span');
+    label.textContent = w.word;
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    for (let s = 0; s < w.syllables; s++, k++) {
+      const i = k;
+      const b = document.createElement('button');
+      b.className = 'dot';
+      b.textContent = '•';
+      b.setAttribute('aria-pressed', taps[at][i] === '1' ? 'true' : 'false');
+      b.setAttribute('aria-label', `${w.word}, syllable ${s + 1} of ${w.syllables}`);
+      b.onclick = (ev) => {
+        // how the tap was made (a click made with Enter or Space has no pointer): the one extra field
+        const mode = ev.pointerType || (ev.detail === 0 ? 'keyboard' : 'mouse');
+        modes[mode] = (modes[mode] || 0) + 1;
+        taps[at][i] = taps[at][i] === '1' ? '0' : '1';
+        b.setAttribute('aria-pressed', taps[at][i] === '1' ? 'true' : 'false');
+      };
+      dots.append(b);
+    }
+    box.append(label, dots);
+    verse.append(box);
+  }
+  verse.setAttribute('aria-label', `syllables of line ${at + 1}`);
+  $('next').textContent = at === LINES.length - 1 ? 'Finish' : 'Next line';
+}
+
+$('start').onclick = () => { $('intro').hidden = true; $('task').hidden = false; showLine(); $('progress').focus(); };
+$('next').onclick = () => {
+  // focus the "Line N of 8" heading, so a screen reader announces that a new line began
+  if (at < LINES.length - 1) { at++; showLine(); $('progress').focus(); return; }
+  $('task').hidden = true;
+  $('done').hidden = false;
+  // feedback comes after the answers are final, and before the send question
+  let same = 0, all = 0;
+  LINES.forEach((l, j) => { for (let i = 0; i < l.predicted.length; i++, all++) if (taps[j][i] === l.predicted[i]) same++; });
+  $('feedback').textContent = `On ${same} of ${all} syllables you agreed with the stress marks of a computer scanner (meter). ` +
+    'That is not a score: the study asks how often people and the scanner agree, and disagreeing is just as useful.';
+  // without a named researcher (pilot-config.json filled in), there is nothing to send to: preview only
+  if (READY) $('result').textContent = 'MP1 ' + taps.map((t) => t.join('')).join('.') + ' ' + mainMode();
+  else { $('send').hidden = true; $('preview').hidden = false; }
+  $('thanks').focus();
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('result').textContent); $('copied').textContent = 'Copied.'; }
+  catch { $('copied').textContent = 'Select the line and copy it by hand.'; }
+};
+</script>
+</body>
+</html>

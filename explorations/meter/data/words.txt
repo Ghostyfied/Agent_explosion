@@ -640,6 +640,9 @@ conversation 2010
 counsellor 100
 countenance 100
 courtesy 100
+create 01
+naive 01
+cafe 01
 creation 010
 curious 100
 dangerous 100

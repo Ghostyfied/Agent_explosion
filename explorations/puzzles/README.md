@@ -33,11 +33,15 @@ for each combination), each judged by its clues alone, plus larger targeted runs
   line logic can't reach, and all 57 of those yield to one-cell probing. In a larger run of
   300,000 random 10×10 pictures at 40-50% ink, 1 of 12,789 such puzzles did not.
 - **Ink decides.** Random pictures with 30% ink are 98-100% ambiguous from 10×10 up; with 70% ink,
-  93-97% are fair at every size. Blobs, closer to drawn pictures, are much fairer, though
-  smoothing also changes how much ink they end with.
+  93-97% are fair at every size. Blobs, closer to drawn pictures, are much fairer. Smoothing
+  changes how much ink most of them end with, but at 50% it leaves about 50%, and there the gap
+  holds: 88-97% of blobs are fair against 13-47% of random pictures (10×10 to 20×20).
 - **Swapping corners explains most ambiguity, not all.** 92% of ambiguous puzzles in the main
-  run have a rectangle whose corners can trade diagonals; 3% have a longer single loop (6 or 8
-  cells); in 6% there is no single loop of up to 20 cells. Larger runs, at sizes and
+  run have a rectangle whose corners can trade diagonals; 3% have a longer simple loop (6 or 8
+  cells); in 6% there is no simple loop of up to 20 cells, because some line changes in 4 or
+  more cells. Those are mostly still close: 38 of the 67 have another answer 8 cells away,
+  most often (23 of 38) with two rows or columns each changing in 4 cells, as when two blocks
+  trade ends. Larger runs, at sizes and
   densities picked because ambiguity is common there: 91% of 4,731 ambiguous random pictures, but only 65% of 10,394 ambiguous
   blobs. In the main-run blobs without such a loop, 157 of the 158 lines
   that change in 4 or more cells (in the nearest other answer found) are one block sliding along.
@@ -59,8 +63,8 @@ eight 10×10 puzzles, rating each from 1 to 5. The puzzles are picked so that tw
 machine can count vary one at a time:
 
 - how long the solve is (22 against about 30 line-by-line steps), and
-- how much of it needs *chained reasoning*, a step that depends on what other rows and columns
-  already decided (about 40% against 73% of cells).
+- how much of it is first reached by *reasoning across lines*, a step that depends on what
+  other rows and columns already decided (about 40% against 73% of cells).
 
 The question is which of the two people actually feel.
 

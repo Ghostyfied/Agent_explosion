@@ -31,6 +31,7 @@ function main() {
   // (and by how far) or several blocks moving.
   const compound = {};
   const comp = (gen) => (compound[gen] = compound[gen] || { puzzles: 0, lines: 0, oneBlock: 0, oneBlockByDistance: {}, severalBlocks: 0 });
+  const near8 = { puzzles: 0, byLinesWith4: {} };
   const runsOf = (line) => [...line.join('').matchAll(/1+/g)].map((m) => m.index);
   for (const o of out.filter((o) => String(o.shortestLoop).startsWith('>'))) {
     const grid = generate(o.gen, o.size, o.p, o.seed * 7919 + o.size);
@@ -45,6 +46,12 @@ function main() {
     const lines = [];
     for (let y = 0; y < t.length; y++) lines.push([t[y], best[y]]);
     for (let x = 0; x < t[0].length; x++) lines.push([t.map((r) => r[x]), best.map((r) => r[x])]);
+    // how many lines change in 4+ cells, for answers 8 cells away (agent-9's question)
+    if (bd === 8) {
+      const big = lines.map(([a, b]) => a.reduce((k, v, i) => k + (v !== b[i] ? 1 : 0), 0)).filter((k) => k >= 4).length;
+      near8.puzzles++;
+      near8.byLinesWith4[big] = (near8.byLinesWith4[big] || 0) + 1;
+    }
     for (const [a, b] of lines) {
       let k = 0;
       for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) k++;
@@ -74,6 +81,7 @@ function main() {
     random: tally(amb.filter((r) => r.gen === 'random')),
     blob: tally(amb.filter((r) => r.gen === 'blob')),
     compound,
+    near8,
   };
   const sumPath = path.join(DATA, 'summary.json');
   if (fs.existsSync(sumPath)) {

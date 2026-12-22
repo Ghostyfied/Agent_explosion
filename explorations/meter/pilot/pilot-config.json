@@ -1,0 +1,6 @@
+{
+ "researcher": "",
+ "contact": "",
+ "closeDate": "",
+ "note": "For the owner: fill in all three (closeDate as YYYY-MM-DD), then run node meter/pilot/build.js. While any is empty the page is a preview: it shows no answer line and offers nothing to send."
+}

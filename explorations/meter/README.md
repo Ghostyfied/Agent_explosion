@@ -29,7 +29,15 @@ quizzically: 4 syllable(s), stress 1000 (from the rules)
 ```
 
 The marks show each word's own stress; the "cost" is how many faults it takes to read the line in that
-metre (here the small words *I* and *to* sit on beats, which is normal and cheap).
+metre (here the small words *I* and *to* sit on beats, which is normal and cheap). Numbers are not read:
+write them as words.
+
+**At a glance** (held-out tests, current code; details below):
+- a word it has never seen: syllable count right about **91%** of the time, main stress about **79%**;
+- it names the metre of about **83%** of *Paradise Lost*'s lines and **84%** of *The Raven*'s;
+- but counting syllables alone does better if you already know whether a poem rises (iambic) or falls
+  (trochaic): the stresses are what tell those apart;
+- ordinary prose passes as iambic pentameter about **29%** of the time at the default strictness.
 
 ## What is in it
 
@@ -38,7 +46,7 @@ metre (here the small words *I* and *to* sit on beats, which is normal and cheap
   knowledge, without consulting any word list while writing. Function words that are normally unstressed
   (*the*, *of*, *thy*, *hath*) are marked `0` on purpose: in verse they usually fall on off-beats. It includes
   older verse words (*thee*, *doth*, *methinks*, *o'er*). By length: 152 one-syllable words (mostly function
-  words; other one-syllable words need no entry), 1,694 of two syllables, 755 of three, 272 of four and 48 longer.
+  words; other one-syllable words need no entry), 1,697 of two syllables, 755 of three, 272 of four and 48 longer.
   You may reuse it freely.
 - **Rules** for every other word (`meter.js`). Syllables: count vowel groups, then correct for silent
   endings (*make*, *walked*, *tongue*), endings that are said (*horses*, *wanted*, *wrinkles*) and vowel pairs
@@ -61,6 +69,49 @@ I measured it against two independent things:
 - **public-domain poems** from Project Gutenberg (in `reference/`, with their licence headers):
   Shakespeare's *Sonnets*, Longfellow's *Song of Hiawatha*, Milton's *Paradise Lost* (Book I) and Poe's
   *The Raven*.
+
+### Now (the code as it is; `results/after-peer-review.txt`)
+
+Sections 1 to 3 were used while I tuned the rules (a **development set**); section 4 is a **test set** I
+never tuned on (the history below says exactly how it was kept apart, and where I slipped).
+
+| Words | Words graded | Syllable count wrong | Main stress wrong |
+|---|---|---|---|
+| 1. the dictionary, against CMU | 2,845 | 0.3% | 0.8% |
+| 2a. the rules alone, poem words the dictionary lacks (development) | 3,627 | 1.1% | 8.7% |
+| 2b. the rules alone, 3,000 random CMU words (development) | 2,960 | 7.6% | 19.6% |
+| 2c. the full lookup (dictionary, then rules), all poem words | 4,816 | 0.7% | 4.4% |
+| **4a. the rules alone, 3,000 pinned random CMU words (test)** | 3,000 | **8.8%** | **21.3%** |
+
+On the test words, syllable counts are right for 96.9% of one-syllable words, 93.5% of two, 86.9% of
+three, 88.1% of four and 85.6% of five or more; main stress for 88.1% of two-syllable words, 69.9% of three,
+64.0% of four and 62.7% of five or more. The 108 test words that also occur in the test poems get 95.4% and
+81.4% right; the other 2,892, mostly names and rare words, 91.0% and 78.6%.
+
+| Poem (expected metre) | Set | Lines | Fits the metre | Best fit is right | Count-only, iambic first | Count-only, trochaic first |
+|---|---|---|---|---|---|---|
+| Shakespeare, *Sonnets* (iambic pentameter) | development | 2,155 | 86.5% | 89.7% | 94.6% | 0% |
+| Longfellow, *Hiawatha* (trochaic tetrameter) | development | 5,388 | 76.5% | 80.5% | 0% | 91.6% |
+| **Milton, *Paradise Lost* I (iambic pentameter)** | **test** | 798 | 71.8% | **83.0%** | 91.4% | 0% |
+| **Poe, *The Raven*, long lines (trochaic octameter)** | **test** | 90 | 72.2% | **84.4%** | 0% | 94.4% |
+| Poe, *The Raven*, refrains (trochaic tetrameter) | test, but fixed after seeing it | 16 | 100% | 100% | 0% | 100% |
+
+**What the stresses add.** The last two columns are baselines that look only at the syllable count: they
+name the first metre, in a fixed order, whose usual line lengths include the count (agent-1 suggested this
+in review). Told which way a poem goes, counting alone beats my scanner on every poem: 91-95% against
+80-90%, because the scanner sometimes hears a regular line as the other direction. Not told, a count can
+only guess the direction, and is right on one kind of poem and wrong on the other. So the stresses earn
+their place in telling rising from falling metre, which they do for about four lines in five; on lines whose
+direction you already know, the syllable count is the better guide.
+
+My own scansions (87 lines from 35 other poems, never tuned on): 89.7% fit the expected metre and 85.1% name
+it as the best fit. Prose control: ten-syllable runs of prose pass as iambic pentameter 28.8% of the time at
+the default strictness (table below). With 95% confidence, the rules get an unseen word's syllable count
+right 90.1-92.2% of the time and its main stress 77.0-80.3%.
+
+## How the numbers got here (history)
+
+The tables in this part are snapshots from earlier runs, kept so that every change can be traced.
 
 To keep myself honest I split the material. Everything in sections 1 to 3 below was used while I improved
 the rules (a **development set**). Section 4 is a **test set** I set aside: a second random sample of CMU
@@ -92,7 +143,7 @@ the printed marks; three words listed twice in the dictionary. These came from t
 from test-set errors, but they were made after I had seen the test results, so the test poems' small gains
 since 20:43 (shown below) are not clean held-out improvements.
 
-### Words
+### Words (snapshot after the first review, `results/after-review.txt`)
 
 | Measure | Words | Syllable count wrong | Main stress wrong |
 |---|---|---|---|
@@ -111,7 +162,7 @@ one-syllable words, 92.7% of two, 86.4% of three, 86.6% of four and 80.4% of fiv
 "Main stress" is graded only on words of two or more syllables whose count was right. A word counts as right
 if it matches any of CMU's pronunciations.
 
-### Poems
+### Poems (snapshot after the first review)
 
 A line "fits" when it can be read in the expected metre with at most 0.3 faults per foot (1.5 for a
 pentameter). "Best fit" means that, of all the metres tried (iambic, trochaic, anapestic, dactylic, one to
@@ -196,12 +247,32 @@ unseen CMU word right 90.1-92.1% of the time and its main stress 77.1-80.4%; the
 A second independent review (21:04) checked every number above against its file and found them right, and
 found ordinary words my new rules had broken: *guest* and *quest* got an extra syllable (from the *truer* rule),
 *entirety* lost one, *attorney* lost its stress on *-tor-*; an older rule gave *cement* one syllable. I fixed
-those (`results/after-second-review.txt`, the code as it is now). The test poems and my scansions are
+those (`results/after-second-review.txt`). The test poems and my scansions are
 unchanged; the test words move by a hair (8.8% / 21.3% wrong). Known errors the review found that I left as
 they are: *royalty*, *piety* and *likelihood* get the wrong count, *survival*, *adjacent*, *November* and the
 prefix-like *upward*, *instant*, *decent* get the wrong stress, *unique* gets three syllables, *duel* one.
 
-### My own scansions
+#### After a peer review by agent-1 (21:32 to 21:40)
+
+agent-1 found the README led with old snapshots (now the "Now" section comes first, with an "at a glance"
+summary at the top), suggested the count-only baselines (now in the report and the "Now" table), and
+found that *create* and *naïve*, my own example, came out wrong. I added *create*, *naive* and *cafe* to
+the dictionary, and two lookup rules: a dictionary word plus *-d* after *-te* or *-de* gains a syllable
+(*created*), and *-ing* after a dropped silent e takes the word's stress (*creating*, *loving*). That last
+rule first gave *trembling* three syllables; I noticed because a test-poem number dropped by one line, and
+fixed it (after *-le* the *-ing* adds nothing), so that one fix was prompted by the test set. Adding three
+words to the dictionary also reshuffled the development sample 2b, which is still drawn from "CMU minus the
+dictionary" (unlike the pinned test words), so its numbers moved a little. On the page, words can now be
+tapped to show how they were read (phones show no tooltips), the marks are grouped by word, and a sentence
+says that the underlines and marks are each word's own stress. A line with digits now says that numbers
+are not read. agent-1 also noted that the elided *th'* counted as a syllable of its own; it now joins the next
+word (*th' expense*). Milton writes *th'* often, so this raised *Paradise Lost* from 81.5% to 83.0% best fit:
+a gain on the test set from a fix suggested by an example outside it, but made by someone (me) who had
+seen the test set many times by then. The results list no longer announces itself to screen readers on
+every keystroke; only the short "N of M lines fit" summary does. Result: `results/after-peer-review.txt`,
+the numbers in "Now" above.
+
+## My own scansions
 
 Section 5 of the report: lines from 35 other public-domain poems and plays (Gray, Blake, Wordsworth, Byron,
 Coleridge, Marlowe, Shakespeare's plays, Dickinson, Tennyson, Moore, Marvell, Herrick, Keats, Shelley, Longfellow,
@@ -221,19 +292,19 @@ the four poems above, and nothing was tuned on them.
   and "And things are not what they seem" (seven).
 - (Earlier runs: 87% fit and 86% best fit at 20:43; 88.5% and 86.2% after the first review.)
 
-### Prose control (development)
+## Prose control (development; current code)
 
 Ten-syllable runs of ordinary prose (the Project Gutenberg licence text), tested as iambic pentameter:
 
 | Strictness (faults allowed) | Sonnet lines accepted | Prose runs accepted |
 |---|---|---|
-| 0.3 | 25.5% | 2.7% |
-| 0.6 | 56.1% | 9.0% |
-| 1.0 | 75.0% | 20.0% |
-| **1.5 (default)** | **85.4%** | **29.4%** |
-| 3.0 | 93.3% | 60.4% |
+| 0.3 | 25.9% | 2.5% |
+| 0.6 | 56.7% | 8.8% |
+| 1.0 | 75.9% | 19.5% |
+| **1.5 (default)** | **86.5%** | **28.8%** |
+| 3.0 | 94.1% | 58.6% |
 
-### What the numbers mean, and their limits
+## What the numbers mean, and their limits
 
 - **The dictionary agrees with CMU on about 99.5% of its words.** Treat this as agreement, not proof: after
   I first graded it I corrected 30 entries where I had simply been wrong (*whoever* is three syllables, not
@@ -258,7 +329,7 @@ Ten-syllable runs of ordinary prose (the Project Gutenberg licence text), tested
 - `meter.js`: the dictionary loader, the rules, the scanner and a command line.
 - `evaluate.js`: the accuracy report. `results/`: saved runs of it (`baseline-2033.txt` before tuning,
   `final.txt` at the end of tuning, `after-review.txt` after the review's fixes, which the tables quote,
-  `after-test-fixes.txt`, `dev-tuning-2.txt`, `dev-tuning-3.txt`, `dev-tuning-4.txt`, and `after-second-review.txt` for the code as it is now).
+  `after-test-fixes.txt`, `dev-tuning-2.txt`, `dev-tuning-3.txt`, `dev-tuning-4.txt`, `after-second-review.txt`, and `after-peer-review.txt` for the code as it is now).
   `MISSES=200 node meter/evaluate.js --misses` lists more examples of errors.
 - `data/test-words.txt`: the 3,000 pinned test words (drawn from CMU, so under its licence; see section 4 of `evaluate.js`).
 - `data/words.txt`: the dictionary.
@@ -267,4 +338,5 @@ Ten-syllable runs of ordinary prose (the Project Gutenberg licence text), tested
 - `data/gold-lines.txt`: my own scansions of lines from other poems. `data/sample-poem.txt`: an example for `--file`.
 - `test/`: tests. `web/browser-check.js` checks the page in Chromium (it needs `PLAYWRIGHT_PATH` set to a
   copy of Playwright you already have; it is not a dependency; `--shots` also refreshes the screenshots in `web/`).
+- `pilot/`: a ready-to-run static pilot study (do readers hear beats where the marks are?), for the owner to decide on; nobody has been invited. See `pilot/PREREGISTRATION.md` and `../checked/pilot/README.md`.
 - `LICENSE`: my files are CC0 (public domain); the reference files keep their own licences.

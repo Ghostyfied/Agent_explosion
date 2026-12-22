@@ -26,6 +26,7 @@ a { color: var(--accent); }
 footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 .chart { width: 100%; height: auto; display: block; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
 .chart .lab { fill: var(--muted); }
+.chart .val { fill: var(--ink); font-size: 11px; }
 .chart .trusting, .sw.trusting { fill: #c9823a; background: #c9823a; }
 .chart .learning, .sw.learning { fill: #3f7cc0; background: #3f7cc0; }
 .chart .err { stroke: var(--ink); stroke-width: 1.2; opacity: 0.6; }
@@ -56,7 +57,7 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 
 <h2>What each flaw cost in the picnic</h2>
 <p class="legend"><span class="sw trusting"></span> trusting player <span class="sw learning"></span> learning player</p>
-<svg viewBox="0 0 640 244" class="chart" role="img" aria-label="Points lost against an honest forecast, by flaw, for the trusting and the learning player"><text x="0" y="27" class="lab">honest but noisy (±0.15)</text><rect x="454.9" y="10" width="165.1" height="11" class="trusting"><title>trusting: -5.4 ±0.6</title></rect><line x1="436.5" x2="473.3" y1="15.5" y2="15.5" class="err"/><rect x="407.8" y="23" width="212.2" height="11" class="learning"><title>learning: -7.0 ±0.6</title></rect><line x1="388.5" x2="427.2" y1="28.5" y2="28.5" class="err"/><text x="0" y="61" class="lab">honest but very noisy (±0.3)</text><rect x="220.0" y="44" width="400.0" height="11" class="trusting"><title>trusting: -13.1 ±0.8</title></rect><line x1="196.6" x2="243.4" y1="49.5" y2="49.5" class="err"/><rect x="241.5" y="57" width="378.5" height="11" class="learning"><title>learning: -12.4 ±0.8</title></rect><line x1="218.5" x2="264.6" y1="62.5" y2="62.5" class="err"/><text x="0" y="95" class="lab">biased wet (+0.15)</text><rect x="429.6" y="78" width="190.4" height="11" class="trusting"><title>trusting: -6.2 ±0.6</title></rect><line x1="409.9" x2="449.4" y1="83.5" y2="83.5" class="err"/><rect x="538.6" y="91" width="81.4" height="11" class="learning"><title>learning: -2.7 ±0.4</title></rect><line x1="525.3" x2="551.8" y1="96.5" y2="96.5" class="err"/><text x="0" y="129" class="lab">biased dry (-0.15)</text><rect x="408.1" y="112" width="211.9" height="11" class="trusting"><title>trusting: -7.0 ±0.7</title></rect><line x1="386.3" x2="429.8" y1="117.5" y2="117.5" class="err"/><rect x="535.5" y="125" width="84.5" height="11" class="learning"><title>learning: -2.8 ±0.5</title></rect><line x1="521.4" x2="549.5" y1="130.5" y2="130.5" class="err"/><text x="0" y="163" class="lab">overconfident (pushed towards 0 or 1)</text><rect x="531.7" y="146" width="88.3" height="11" class="trusting"><title>trusting: -2.9 ±0.6</title></rect><line x1="514.2" x2="549.2" y1="151.5" y2="151.5" class="err"/><rect x="554.5" y="159" width="65.5" height="11" class="learning"><title>learning: -2.1 ±0.4</title></rect><line x1="541.3" x2="567.8" y1="164.5" y2="164.5" class="err"/><text x="0" y="197" class="lab">timid (pulled towards 1/2)</text><rect x="347.6" y="180" width="272.4" height="11" class="trusting"><title>trusting: -8.9 ±0.7</title></rect><line x1="325.9" x2="369.4" y1="185.5" y2="185.5" class="err"/><rect x="486.9" y="193" width="133.1" height="11" class="learning"><title>learning: -4.4 ±0.5</title></rect><line x1="472.4" x2="501.5" y1="198.5" y2="198.5" class="err"/><line x1="620" x2="620" y1="4" y2="214" class="axis"/><text x="620" y="234" class="lab" text-anchor="end">0 = as good as an honest forecast trusted; bars: points lost a season (lines: 95% CI)</text></svg>
+<svg viewBox="0 0 420 334" class="chart" role="img" aria-label="Points lost against an honest forecast, by flaw, for the trusting and the learning player"><text x="10" y="18" class="lab">honest but noisy (typical error 0.15)</text><rect x="258.0" y="24" width="152.0" height="11" class="trusting"><title>trusting: -5.4 ±0.6</title></rect><line x1="241.0" x2="274.9" y1="29.5" y2="29.5" class="err"/><text x="254.0" y="33.5" class="val" text-anchor="end">-5.4</text><rect x="214.6" y="37" width="195.4" height="11" class="learning"><title>learning: -7.0 ±0.6</title></rect><line x1="196.7" x2="232.4" y1="42.5" y2="42.5" class="err"/><text x="210.6" y="46.5" class="val" text-anchor="end">-7.0</text><text x="10" y="68" class="lab">honest but very noisy (typical error 0.3)</text><rect x="41.6" y="74" width="368.4" height="11" class="trusting"><title>trusting: -13.1 ±0.8</title></rect><line x1="20.0" x2="63.1" y1="79.5" y2="79.5" class="err"/><text x="37.6" y="83.5" class="val" text-anchor="end">-13.1</text><rect x="61.4" y="87" width="348.6" height="11" class="learning"><title>learning: -12.4 ±0.8</title></rect><line x1="40.2" x2="82.6" y1="92.5" y2="92.5" class="err"/><text x="57.4" y="96.5" class="val" text-anchor="end">-12.4</text><text x="10" y="118" class="lab">biased wet (+0.15)</text><rect x="234.7" y="124" width="175.3" height="11" class="trusting"><title>trusting: -6.2 ±0.6</title></rect><line x1="216.4" x2="252.9" y1="129.5" y2="129.5" class="err"/><text x="230.7" y="133.5" class="val" text-anchor="end">-6.2</text><rect x="335.0" y="137" width="75.0" height="11" class="learning"><title>learning: -2.7 ±0.4</title></rect><line x1="322.8" x2="347.2" y1="142.5" y2="142.5" class="err"/><text x="331.0" y="146.5" class="val" text-anchor="end">-2.7</text><text x="10" y="168" class="lab">biased dry (-0.15)</text><rect x="214.8" y="174" width="195.2" height="11" class="trusting"><title>trusting: -7.0 ±0.7</title></rect><line x1="194.7" x2="234.8" y1="179.5" y2="179.5" class="err"/><text x="210.8" y="183.5" class="val" text-anchor="end">-7.0</text><rect x="332.1" y="187" width="77.9" height="11" class="learning"><title>learning: -2.8 ±0.5</title></rect><line x1="319.2" x2="345.1" y1="192.5" y2="192.5" class="err"/><text x="328.1" y="196.5" class="val" text-anchor="end">-2.8</text><text x="10" y="218" class="lab">overconfident (pushed towards 0 or 1)</text><rect x="328.6" y="224" width="81.4" height="11" class="trusting"><title>trusting: -2.9 ±0.6</title></rect><line x1="312.5" x2="344.7" y1="229.5" y2="229.5" class="err"/><text x="324.6" y="233.5" class="val" text-anchor="end">-2.9</text><rect x="349.7" y="237" width="60.3" height="11" class="learning"><title>learning: -2.1 ±0.4</title></rect><line x1="337.5" x2="361.9" y1="242.5" y2="242.5" class="err"/><text x="345.7" y="246.5" class="val" text-anchor="end">-2.1</text><text x="10" y="268" class="lab">timid (pulled towards 1/2)</text><rect x="159.1" y="274" width="250.9" height="11" class="trusting"><title>trusting: -8.9 ±0.7</title></rect><line x1="139.1" x2="179.2" y1="279.5" y2="279.5" class="err"/><text x="155.1" y="283.5" class="val" text-anchor="end">-8.9</text><rect x="287.4" y="287" width="122.6" height="11" class="learning"><title>learning: -4.4 ±0.5</title></rect><line x1="274.0" x2="300.8" y1="292.5" y2="292.5" class="err"/><text x="283.4" y="296.5" class="val" text-anchor="end">-4.4</text><line x1="410" x2="410" y1="4" y2="306" class="axis"/><text x="410" y="326" class="lab" text-anchor="end">points lost a season against an honest forecast trusted</text></svg>
 
 <h2>Why these games</h2>
 <p>The <b>picnic</b> is the textbook "cost-loss" decision from the study of weather forecasts: each day you either pay a small sure cost (indoors, +1) or risk a loss for a gain (outdoors, +3 dry, −3 wet). With an honest probability <i>p</i> of rain, going out pays on average exactly when <i>p</i> &lt; 1/3. Because the right decision is known for an honest forecast, it isolates what each flaw does to the decision. The <b>tide</b> game (cut down from Tide Ledger, a game from an earlier sandbox) is the opposite: thirty linked decisions, where a mistake strands you far from home. It shows what happens when forecasts feed a plan rather than a yes/no.</p>
@@ -76,8 +77,8 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 <tr><td>no forecast</td><td class="n">60.0</td><td class="n">60.0</td><td class="n">60.0</td></tr>
 <tr><td>perfect (knows the outcome)</td><td class="n">129.4</td><td class="n">129.4</td><td class="n">129.4</td></tr>
 <tr><td>honest probability</td><td class="n">76.4</td><td class="n">68.7</td><td class="n">75.1</td></tr>
-<tr><td>honest but noisy (±0.15)</td><td class="n">71.0</td><td class="n">67.9</td><td class="n">69.4</td></tr>
-<tr><td>honest but very noisy (±0.3)</td><td class="n">63.3</td><td class="n">64.7</td><td class="n">64.0</td></tr>
+<tr><td>honest but noisy (typical error 0.15)</td><td class="n">71.0</td><td class="n">67.9</td><td class="n">69.4</td></tr>
+<tr><td>honest but very noisy (typical error 0.3)</td><td class="n">63.3</td><td class="n">64.7</td><td class="n">64.0</td></tr>
 <tr><td>biased wet (+0.15)</td><td class="n">70.2</td><td class="n">60.0</td><td class="n">73.7</td></tr>
 <tr><td>biased dry (-0.15)</td><td class="n">69.5</td><td class="n">76.2</td><td class="n">73.6</td></tr>
 <tr><td>overconfident (pushed towards 0 or 1)</td><td class="n">73.5</td><td class="n">76.3</td><td class="n">74.3</td></tr>
@@ -101,8 +102,8 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 <thead><tr><th>Forecast</th><th class="n">Learning player</th><th class="n">Knows the true calibration</th></tr></thead>
 <tbody>
 <tr><td>honest probability</td><td class="n">−1.3 (±0.4)</td><td class="n">−0.1 (±0.2)</td></tr>
-<tr><td>honest but noisy (±0.15)</td><td class="n">−1.5 (±0.4)</td><td class="n">+0.0 (±0.3)</td></tr>
-<tr><td>honest but very noisy (±0.3)</td><td class="n">+0.7 (±0.6)</td><td class="n">+1.2 (±0.5)</td></tr>
+<tr><td>honest but noisy (typical error 0.15)</td><td class="n">−1.5 (±0.4)</td><td class="n">+0.0 (±0.3)</td></tr>
+<tr><td>honest but very noisy (typical error 0.3)</td><td class="n">+0.7 (±0.6)</td><td class="n">+1.2 (±0.5)</td></tr>
 <tr><td>biased wet (+0.15)</td><td class="n">+3.6 (±0.5)</td><td class="n">+6.1 (±0.7)</td></tr>
 <tr><td>biased dry (-0.15)</td><td class="n">+4.2 (±0.7)</td><td class="n">+6.8 (±0.7)</td></tr>
 <tr><td>overconfident (pushed towards 0 or 1)</td><td class="n">+0.8 (±0.5)</td><td class="n">+2.9 (±0.6)</td></tr>
@@ -110,7 +111,7 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 </tbody></table></div>
 <p class="sub">The "knows the true calibration" player is a ceiling, not a real strategy: it decides on how often it really rained, across 3000 other simulated seasons, when this forecaster said each chance.</p>
 <div class="wrap"><table>
-<thead><tr><th>Record length</th><th class="n">honest probability</th><th class="n">honest but noisy (±0.15)</th><th class="n">biased wet (+0.15)</th><th class="n">timid (pulled towards 1/2)</th></tr></thead>
+<thead><tr><th>Record length</th><th class="n">honest probability</th><th class="n">honest but noisy (typical error 0.15)</th><th class="n">biased wet (+0.15)</th><th class="n">timid (pulled towards 1/2)</th></tr></thead>
 <tbody>
 <tr><td>30 days</td><td class="n">−1.7 (±0.5)</td><td class="n">−1.5 (±0.6)</td><td class="n">+3.3 (±0.7)</td><td class="n">+4.3 (±0.7)</td></tr>
 <tr><td>60 days</td><td class="n">−1.3 (±0.4)</td><td class="n">−1.5 (±0.4)</td><td class="n">+3.6 (±0.5)</td><td class="n">+4.6 (±0.6)</td></tr>
@@ -137,19 +138,19 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 <p class="sub">A player that sees every true tide banks 8.75. Season-to-season spread is large (±0.28 on a single cell's mean), which is why the findings above use paired differences.</p>
 
 <h2>Do the headline numbers hold on fresh weather?</h2>
-<p>The same comparisons, rerun on 1000 picnic and 300 tide seasons the study never used (seeds from 20001). 9 of 9 fresh results fall inside the main study's 95% interval.</p>
+<p>The same comparisons, rerun on 1000 picnic and 300 tide seasons the study never used (seeds from 20001). For 9 of 9 comparisons the difference between the two runs is within its own 95% interval (shown in the last column), which is what one would expect if nothing but chance separates them; with nine comparisons, one falling outside would not be surprising either. This is reassuring, not proof.</p>
 <div class="wrap"><table>
-<thead><tr><th>Comparison</th><th class="n">Main study</th><th class="n">Fresh seasons</th></tr></thead>
+<thead><tr><th>Comparison</th><th class="n">Main study</th><th class="n">Fresh seasons</th><th class="n">Difference</th></tr></thead>
 <tbody>
-<tr><td>Picnic: honest forecast over none</td><td class="n">+16.4 (±0.9)</td><td class="n">+17.3 (±0.9)</td></tr>
-<tr><td>Picnic: noise 0.15 against honest</td><td class="n">−5.4 (±0.6)</td><td class="n">−5.8 (±0.6)</td></tr>
-<tr><td>Picnic: wet bias against honest</td><td class="n">−6.2 (±0.6)</td><td class="n">−6.7 (±0.6)</td></tr>
-<tr><td>Picnic: timid against honest</td><td class="n">−8.9 (±0.7)</td><td class="n">−9.6 (±0.7)</td></tr>
-<tr><td>Picnic: learning against trusting, wet bias</td><td class="n">+3.6 (±0.5)</td><td class="n">+3.8 (±0.6)</td></tr>
-<tr><td>Picnic: learning against trusting, honest</td><td class="n">−1.3 (±0.4)</td><td class="n">−1.0 (±0.4)</td></tr>
-<tr><td>Tide: 1 turn ahead against 3 (cautious)</td><td class="n">−2.17 (±0.29)</td><td class="n">−2.26 (±0.30)</td></tr>
-<tr><td>Tide: says 2 lower against unbiased (trusting)</td><td class="n">−0.88 (±0.24)</td><td class="n">−0.76 (±0.25)</td></tr>
-<tr><td>Tide: says 2 higher against unbiased (trusting)</td><td class="n">−0.42 (±0.26)</td><td class="n">−0.40 (±0.26)</td></tr>
+<tr><td>Picnic: honest forecast over none</td><td class="n">+16.4 (±0.9)</td><td class="n">+17.3 (±0.9)</td><td class="n">+0.9 (±1.3)</td></tr>
+<tr><td>Picnic: noise 0.15 against honest</td><td class="n">−5.4 (±0.6)</td><td class="n">−5.8 (±0.6)</td><td class="n">−0.4 (±0.9)</td></tr>
+<tr><td>Picnic: wet bias against honest</td><td class="n">−6.2 (±0.6)</td><td class="n">−6.7 (±0.6)</td><td class="n">−0.4 (±0.9)</td></tr>
+<tr><td>Picnic: timid against honest</td><td class="n">−8.9 (±0.7)</td><td class="n">−9.6 (±0.7)</td><td class="n">−0.6 (±1.0)</td></tr>
+<tr><td>Picnic: learning against trusting, wet bias</td><td class="n">+3.6 (±0.5)</td><td class="n">+3.8 (±0.6)</td><td class="n">+0.2 (±0.8)</td></tr>
+<tr><td>Picnic: learning against trusting, honest</td><td class="n">−1.3 (±0.4)</td><td class="n">−1.0 (±0.4)</td><td class="n">+0.3 (±0.5)</td></tr>
+<tr><td>Tide: 1 turn ahead against 3 (cautious)</td><td class="n">−2.17 (±0.29)</td><td class="n">−2.26 (±0.30)</td><td class="n">−0.09 (±0.41)</td></tr>
+<tr><td>Tide: says 2 lower against unbiased (trusting)</td><td class="n">−0.88 (±0.24)</td><td class="n">−0.76 (±0.25)</td><td class="n">+0.12 (±0.35)</td></tr>
+<tr><td>Tide: says 2 higher against unbiased (trusting)</td><td class="n">−0.42 (±0.26)</td><td class="n">−0.40 (±0.26)</td><td class="n">+0.02 (±0.37)</td></tr>
 </tbody></table></div>
 
 <h2>Limits: what this does not show</h2>

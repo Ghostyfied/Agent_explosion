@@ -22,6 +22,8 @@
   .marks { font: 14px/1.3 ui-monospace, Menlo, Consolas, monospace; color: var(--accent); white-space: pre-wrap; }
   .verdict { color: var(--muted); font-size: .92rem; }
   .ok { color: inherit; }
+  .info { font-size: 14px; color: var(--muted, inherit); min-height: 1.2em; }
+  [data-info] { cursor: pointer; }
   .stress { font-weight: bold; text-decoration: underline; text-decoration-color: var(--accent); }
   footer { color: var(--muted); font-size: .88rem; margin-top: 18px; }
   code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
@@ -31,7 +33,7 @@
 <main>
   <h1>Meter</h1>
   <p>Paste some verse. Each line is broken into syllables (shown as x and /), words that carry a stress are underlined, and the metre the
-  line fits best is named. Pick the metre you meant to see how close each line comes. Point at a word to see how it was read.</p>
+  line fits best is named. Pick the metre you meant to see how close each line comes. Tap or point at a word to see how it was read. The underlines and the marks show each word&#39;s own stress, as the dictionary or the rules give it; the verdict says how well the line, read with the licences verse allows, fits a metre.</p>
   <textarea id="verse" aria-label="Your verse">Shall I compare thee to a summer's day?
 Thou art more lovely and more temperate:
 Rough winds do shake the darling buds of May,
@@ -45,9 +47,9 @@ And summer's lease hath all too short a date;</textarea>
       <option value="anapestic 4">anapestic tetrameter</option>
       <option value="dactylic 6">dactylic hexameter</option>
     </select></label>
-    <span id="summary"></span>
+    <span id="summary" aria-live="polite"></span>
   </div>
-  <ol id="lines" aria-live="polite"></ol>
+  <ol id="lines"></ol>
   <footer>
     It knows /*SIZE*/ words by heart (a dictionary written for it) and guesses the rest by rule; on held-out
     words the rules get about 9 syllable counts in 10 right and the stress nearly 4 times in 5, so it can be wrong:

@@ -36,9 +36,13 @@ function loadPlaywright() {
   const cvp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   cvp.on('pageerror', (e) => errors.push(`curve: ${e.message}`));
   await cvp.goto('file://' + path.join(__dirname, 'index.html'));
+  assert.strictEqual(await cvp.evaluate(() => getComputedStyle(document.getElementById('c-flock-curve')).display), 'none', 'no empty chart box before measuring');
   await cvp.click('#flock-curve');
+  assert.ok(await cvp.evaluate(() => document.getElementById('flock-curve').disabled), 'the button waits while it measures');
+  await cvp.click('#flock-curve', { force: true }); // a second press is ignored
   await cvp.waitForFunction(() => window.flockCurve && window.flockCurve.length === 13, null, { timeout: 60000 });
   const curve = await cvp.evaluate(() => window.flockCurve);
+  assert.ok(!(await cvp.evaluate(() => document.getElementById('flock-curve').disabled)), 'and is ready again afterwards');
   assert.ok(curve[0][1] > 0.85 && curve[12][1] < 0.2, JSON.stringify(curve));
   await cvp.locator('#flock figure').screenshot({ path: path.join(__dirname, 'shots', 'flock-curve.png') });
   await cvp.close();

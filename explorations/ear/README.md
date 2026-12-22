@@ -4,8 +4,9 @@ Hear a program run. Open `index.html`, pick a program, press Play:
 
 - every **loop iteration is a click**, so a loop is a rhythm, and a loop inside a loop is a slow
   beat with faster, higher clicks between (outer loops low and loud, inner ones higher and softer);
-- a **held note follows the call depth**: each function call steps it up a whole tone, each return
-  steps it down, so recursion is a staircase you hear climb and come back down;
+- a **held note follows the call depth**: each function call steps it up a whole tone (smaller steps
+  beyond 12 calls, and it holds from 36), each return steps it down, so recursion is a staircase
+  you hear climb and come back down;
 - a loop opening and closing is two notes up and two notes down; a print is a bell; an error is a
   low thud.
 
@@ -25,8 +26,9 @@ be checked by someone who can.
 ## Run it
 
 ```bash
-node build.js                         # rebuild index.html
-node ear.js samples/3-recursion.peb out.wav    # any Pebble program to a WAV file
+node build.js                         # rebuild index.html (--check: only say whether it is up to date)
+node ear.js samples/3-recursion.peb           # print the run as text
+node ear.js samples/3-recursion.peb out.wav   # ... and write it as a WAV file
 node spectrogram.js out.wav out.png   # a picture of a sound (time across, pitch up)
 node --test ear.test.js               # tests, including a pitch detector that "listens" to the audio
 ```

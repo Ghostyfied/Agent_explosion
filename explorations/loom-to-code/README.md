@@ -29,6 +29,8 @@ scripts, fonts or images.
   Lovelace's and Babbage's shares in Note G; how much longer her notes are than
   the memoir), both are given.
 - Short quotations only, each attributed.
+- Keyboard paths for the clickable pictures: Tab to the strip or the deck and
+  use the arrows and Space; the core rope has a "read core" button per core.
 - Small examples that run in the page:
   - a punched paper strip that weaves as you punch it (1725);
   - a loop of Jacquard cards and the cloth it weaves (1801);

@@ -1022,6 +1022,13 @@
     },
     "severalBlocks": 1
    }
+  },
+  "near8": {
+   "puzzles": 38,
+   "byLinesWith4": {
+    "1": 15,
+    "2": 23
+   }
   }
  }
 }

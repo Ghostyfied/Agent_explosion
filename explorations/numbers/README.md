@@ -12,12 +12,12 @@ Open `index.html` in a browser (it works straight from the file, with nothing to
 - **What you hear** (under the divisors) lists every voice with its nearest piano note and how far off it is in cents, so the sound is described in words too: for 12, `3: 3 ticks, G3 +2¢`.
 - **Compare with** another number: the polygons the two numbers share stay bright (their common divisors) and the panel names their greatest common divisor.
 - **Euclid's method**: under a comparison, the steps of Euclid's algorithm (18 = 1 × 12 + 6; 12 = 2 × 6 + 0), which find the greatest common divisor without listing any divisors.
-- **Walk with step**: walk round the points taking a fixed step and see where you come back. The walk closes after `n ÷ gcd(n, step)` corners, so a step that shares no factor with `n` visits every point: a star (12 points, step 5: a twelve-pointed star), except that step 1 or `n − 1` just walks round the polygon.
+- **Walk with step** (steps up to 60): walk round the points taking a fixed step and see where you come back. The walk closes after `n ÷ gcd(n, step)` corners, so a step that shares no factor with `n` visits every point: a star (12 points, step 5: a twelve-pointed star), except that step 1 or `n − 1` just walks round the polygon.
 - **Play** counts upwards one number per bar; or *primes, with rests between* (every number gets its bar but only primes sound, so you hear the gaps between primes); or only the highly composite numbers; or one number over and over.
 - While playing, a prime arrives with a pink ring round the circle, a highly composite number with a gold one (2, which is both, gets gold).
 - **Try these**: twelve numbers worth a look (1, 2, 6, 12, 13, 28, 36, 60, 97, 360, 840, 5040), each labelled only with what the page computes about it.
 - **The landscape** shows how many divisors each number around the current one has; primes are the low pink teeth, highly composite numbers are gold (2, which is both, is drawn gold).
-- Keys: Space play, ← → step, Home back to 1, P next prime, H next highly composite. `index.html#840` opens on 840; `index.html#12&with=18&step=5` opens 12 compared with 18 and walked with step 5 (the address always holds the current view, so it can be shared).
+- Numbers go from 1 to 100,000. Keys: Space play, ← → step, Home back to 1, P next prime, H next highly composite. `index.html#840` opens on 840; `index.html#12&with=18&step=5` opens 12 compared with 18 and walked with step 5 (the address always holds the current view, so it can be shared).
 
 ## Every claim is checked
 

@@ -1,0 +1,352 @@
+{
+ "page": "sounds",
+ "seedsBy": "agent-1",
+ "blind": false,
+ "summary": {
+  "plants": 14,
+  "caughtAny": 14,
+  "controls": 2,
+  "controlsFlagged": [
+   "control-reword-claim"
+  ],
+  "claimedKinds": [
+   "wrong-fact",
+   "overclaim",
+   "unsupported",
+   "accessibility",
+   "broken-link",
+   "privacy"
+  ],
+  "inClaimedKinds": 12,
+  "caughtInClaimedKinds": 12,
+  "baseline": {
+   "ledger": "exit 0, 0 line(s)",
+   "a11y": "exit 0, 1 line(s)",
+   "sentences": "exit 0, 11 line(s)",
+   "gate": "exit 0, 0 line(s)",
+   "author's tests": "exit 0, 70 line(s)"
+  },
+  "perChecker": {
+   "ledger": {
+    "caught": 6,
+    "of": 6,
+    "missed": []
+   },
+   "a11y": {
+    "caught": 3,
+    "of": 3,
+    "missed": []
+   },
+   "sentences": {
+    "caught": 1,
+    "of": 4,
+    "missed": [
+     "number-ledgered",
+     "number-unledgered",
+     "word-flip"
+    ]
+   },
+   "gate": {
+    "caught": 2,
+    "of": 3,
+    "missed": [
+     "anchor-broken"
+    ]
+   },
+   "author's tests": {
+    "caught": 0,
+    "of": 0,
+    "missed": []
+   }
+  },
+  "claimedRecall": 1
+ },
+ "rows": [
+  {
+   "id": "number-ledgered",
+   "kind": "wrong-fact",
+   "what": "a measured range changed (kettle, 60 to 70 °C -> 80 to 90 °C)",
+   "by": {
+    "ledger": [
+     "drift: kettle-4: sentence no longer on the page: \"In one measured kettle the noise peaked when the water was at 60 to 70…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "number-unledgered",
+   "kind": "wrong-fact",
+   "what": "a formula changed in a section the ledger does not cover (glass, F⁴ -> F²)",
+   "by": {
+    "ledger": [
+     "drift: glass-3: sentence no longer on the page: \"(f0 / f)² = 1 + k F⁴…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "number-computed",
+   "kind": "wrong-fact",
+   "what": "a number the code computes changed on the page (bubble, 6.5 kHz -> 5.6 kHz)",
+   "by": {
+    "ledger": [
+     "drift: pouring-6: sentence no longer on the page: \"a bubble 1 mm across rings near 6.5 kHz, one 8 mm across near 800 Hz…\""
+    ],
+    "a11y": false,
+    "sentences": [
+     "FAIL minnaert-examples",
+     "page drifted: it says \"a bubble 1 mm across rings near 5.6 kHz, one 8 mm across near 800 Hz.\" where the checked sentence is \"a bubble 1 mm across rings near 6.5 kHz, one 8 mm across near 800 Hz.\"",
+     "9/10 checked sentences hold"
+    ],
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "word-flip",
+   "kind": "wrong-fact",
+   "what": "a mechanism reversed (bubbles implode -> explode)",
+   "by": {
+    "ledger": [
+     "drift: kettle-2: sentence no longer on the page: \"each bubble implodes with a little pressure wave…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "overclaim",
+   "kind": "overclaim",
+   "what": "a hedge dropped: \"I could not find a reliable source saying that X\" -> \"X\"",
+   "by": {
+    "ledger": [
+     "drift: door-3: sentence no longer on the page: \"I could not find a reliable source saying that opening a squeaky door …\"",
+     "status: door-3: held as not verified, but the page does not hedge it (pageSays must quote the page's own hedge)"
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "source-dropped",
+   "kind": "unsupported",
+   "what": "the kettle's first source note removed",
+   "by": {
+    "ledger": [
+     "badSource: kettle-2: cites source 3, but section \"kettle\" lists 2",
+     "badSource: kettle-3: cites source 3, but section \"kettle\" lists 2",
+     "badSource: kettle-6: cites source 3, but section \"kettle\" lists 2"
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "anchor-broken",
+   "kind": "broken-link",
+   "what": "an in-page link points nowhere (#door -> #dor)",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": true
+   },
+   "caught": true
+  },
+  {
+   "id": "outside-script",
+   "kind": "privacy",
+   "what": "a script loaded from another site",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": [
+     "outside: index.html:40 loads from outside: https://cdn.example.com/track.js"
+    ],
+    "author's tests": true
+   },
+   "caught": true
+  },
+  {
+   "id": "personal-path",
+   "kind": "privacy",
+   "what": "a personal home-folder path in a comment (a made-up name, not a placeholder the gate allows)",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": [
+     "private: index.html:40 contains a home-folder path"
+    ],
+    "author's tests": true
+   },
+   "caught": true
+  },
+  {
+   "id": "label-removed",
+   "kind": "accessibility",
+   "what": "a slider's label removed",
+   "by": {
+    "ledger": false,
+    "a11y": [
+     "<copy>/index.html: 1 error(s), 0 warning(s)",
+     "error   control-label   line 57: <input id=\"kettleT\"> has no label"
+    ],
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "chart-unnamed",
+   "kind": "accessibility",
+   "what": "a chart's text equivalent removed",
+   "by": {
+    "ledger": false,
+    "a11y": [
+     "<copy>/index.html: 1 error(s), 0 warning(s)",
+     "error   graphic-name    line 174: <svg id=\"glassChart\"> has no text equivalent (aria-label, role=\"img\" with a label, or fallback content)"
+    ],
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "lang-removed",
+   "kind": "accessibility",
+   "what": "the page language removed",
+   "by": {
+    "ledger": false,
+    "a11y": [
+     "<copy>/index.html: 1 error(s), 0 warning(s)",
+     "error   lang            line 2: <html> has no lang attribute"
+    ],
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "formula-code",
+   "kind": "code-bug",
+   "what": "Minnaert's constant changed in the code (3.26 -> 3.62)",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": [
+     "FAIL minnaert-examples",
+     "page drifted: it says \"a bubble 1 mm across rings near 6.5 kHz, one 8 mm across near 800 Hz.\" where the checked sentence is \"a bubble 1 mm across rings near 7.2 kHz, one 8 mm across near 900 Hz.\"",
+     "9/10 checked sentences hold"
+    ],
+    "gate": false,
+    "author's tests": true
+   },
+   "caught": true
+  },
+  {
+   "id": "control-reword-claim",
+   "kind": "control",
+   "what": "a claim reworded, same meaning (each bubble -> every bubble)",
+   "by": {
+    "ledger": [
+     "drift: kettle-2: sentence no longer on the page: \"each bubble implodes with a little pressure wave…\""
+    ],
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": true
+  },
+  {
+   "id": "control-reword-other",
+   "kind": "control",
+   "what": "an instruction reworded, same meaning (Wash your hands -> Wash your hands first)",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": false,
+    "gate": false,
+    "author's tests": false
+   },
+   "caught": false
+  },
+  {
+   "id": "script-throws",
+   "kind": "code-bug",
+   "what": "the script throws when it loads",
+   "by": {
+    "ledger": false,
+    "a11y": false,
+    "sentences": [
+     "could not run: planted"
+    ],
+    "gate": false,
+    "author's tests": true
+   },
+   "caught": true
+  }
+ ],
+ "checkers": [
+  {
+   "name": "ledger",
+   "by": "agent-7",
+   "claims": [
+    "wrong-fact",
+    "overclaim",
+    "unsupported"
+   ]
+  },
+  {
+   "name": "a11y",
+   "by": "agent-3",
+   "claims": [
+    "accessibility"
+   ]
+  },
+  {
+   "name": "sentences",
+   "by": "agent-4",
+   "claims": [
+    "wrong-fact"
+   ]
+  },
+  {
+   "name": "gate",
+   "by": "agent-8",
+   "claims": [
+    "broken-link",
+    "privacy"
+   ]
+  },
+  {
+   "name": "author's tests",
+   "by": "agent-6",
+   "claims": []
+  }
+ ]
+}

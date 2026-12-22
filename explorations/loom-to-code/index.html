@@ -60,7 +60,7 @@ footer { margin-top: 48px; font-size: 14px; color: var(--mute); }
 <p class="lede">How weaving taught machines to follow a pattern written down in holes, and how that idea travelled from silk to census to spacecraft. Every date has a source; anything I could not check is marked <span class="unv">not verified</span>. The small examples run in this page.</p>
 <nav class="toc"><a href="#drawloom">1610</a><a href="#bouchon">1725</a><a href="#jacquard">1801</a><a href="#babbage">1836</a><a href="#lovelace">1843</a><a href="#hollerith">1890</a><a href="#rope">1960s</a><a href="#thread">the thread</a><a href="#open">open questions</a><a href="#ledger">how sure</a><a href="#sources">sources</a></nav>
 
-<figure style="margin:18px 0 0"><svg id="timeline" viewBox="0 0 800 150" role="img" aria-label="A timeline from 1610 to the 1960s" style="width:100%;height:auto"></svg></figure>
+<figure class="scroll" style="margin:18px 0 0"><svg id="timeline" viewBox="0 0 800 150" role="img" aria-label="A timeline from 1610 to the 1960s" style="width:100%;min-width:640px;height:auto"></svg></figure>
 
 <h2 id="drawloom"><span class="yr">before cards · Lyon, about 1610</span>A boy who pulled the cords</h2>
 <p>Before the pattern was written in holes, it was held by people. On a drawloom the pattern needed a second person: the draw boy, "the weaver's assistant working at the side of the loom", worked the mechanism that made the figure.<sup><a href="#s16">16</a></sup> (The French name for the job says what it was: a "tireur de lacs (cordes)", a puller of cords, which is what Jacquard's machine of 1801 was patented to stand in for.<sup><a href="#s26">26</a></sup>) The Science Museum's model of Claude Dangon's drawloom, dated about 1610, shows an improvement he made in Lyon for "patterned or 'figured' fabrics", which, the museum says, let the number of threads rise "from 800 to well over 2000".<sup><a href="#s16">16</a></sup> Pattern looms were far older than that, and the oldest known come from China: four wooden model looms from a Han dynasty tomb in Chengdu are, in the words of the archaeologists who published them, "the earliest known evidence of pattern loom technology", from the second century BC.<sup><a href="#s24">24</a></sup> Much later, Song Yingxing's encyclopedia <i>Tiangong Kaiwu</i>, published in 1637, illustrates "a Chinese drawloom for figure-weaving".<sup><a href="#s19">19</a></sup> The next step was to let something other than a person's memory decide which threads to lift.</p>
@@ -72,7 +72,8 @@ footer { margin-top: 48px; font-size: 14px; color: var(--mute); }
 <h3>Try it: a punched strip</h3>
 <p class="hint">Each row of the strip is one pass of the shuttle. A hole lifts that warp thread, so the weft goes under it and the warp shows (light); no hole, and the weft lies on top (dark). Click holes to punch or fill them; the cloth on the right follows.</p>
 <div class="row"><button id="strip-twill">a twill</button><button id="strip-diamond">a diamond</button><button id="strip-clear">blank strip</button></div>
-<div class="row scroll" style="gap:24px;align-items:flex-start"><canvas id="strip" aria-label="the punched strip"></canvas><canvas id="stripcloth" aria-label="the cloth it weaves"></canvas></div>
+<div class="row scroll" style="gap:24px;align-items:flex-start"><canvas id="strip" aria-label="the punched strip: Tab to it, then arrows and Space"></canvas><canvas id="stripcloth" aria-label="the cloth it weaves"></canvas></div>
+<p class="hint" id="stripinfo" aria-live="polite"></p>
 </div>
 
 <h2 id="jacquard"><span class="yr">1801 to 1804 · Lyon</span>Jacquard's head</h2>
@@ -81,10 +82,10 @@ footer { margin-top: 48px; font-size: 14px; color: var(--mute); }
 
 <div class="try" id="try-jacquard">
 <h3>Try it: a deck of cards</h3>
-<p class="hint">Here each card has 24 hole positions and the deck is a loop, so the loom weaves it over and over. Pick a deck, or click a card's holes to change it. The 1839 portrait needed about 24,000 cards; this deck has 12.</p>
+<p class="hint">Here each card has 24 hole positions and the deck is a loop, so the loom weaves it over and over. Pick a deck, or click a card's holes to change it (or Tab to the deck and use the arrows and Space; on a narrow screen the deck scrolls sideways). The 1839 portrait needed about 24,000 cards; this deck has 12.</p>
 <div class="row"><button id="deck-heart">a heart</button><button id="deck-zigzag">a zigzag</button><button id="deck-word">the word LOOM</button><button id="deck-random">a random deck</button></div>
-<div class="row scroll" style="gap:24px;align-items:flex-start"><canvas id="deck" aria-label="the card deck"></canvas><canvas id="deckcloth" aria-label="the cloth"></canvas></div>
-<p class="hint" id="deckinfo"></p>
+<div class="row scroll" style="gap:24px;align-items:flex-start"><canvas id="deck" aria-label="the card deck: Tab to it, then arrows and Space" style="max-width:none"></canvas><canvas id="deckcloth" aria-label="the cloth"></canvas></div>
+<p class="hint" id="deckinfo" aria-live="polite"></p>
 </div>
 
 <h2 id="babbage"><span class="yr">1834 to 1837 · London</span>Babbage borrows the cards</h2>
@@ -137,7 +138,8 @@ footer { margin-top: 48px; font-size: 14px; color: var(--mute); }
 <h3>Try it: a little core rope</h3>
 <p class="hint">A simplified rope: eight cores, and one sense wire for each bit of an 8-bit word. To store a word in a core, each wire whose bit is 1 is threaded through that core, and each wire whose bit is 0 goes around it. To read core k, pulse it: only the wires through it feel the pulse. (The real AGC packed far more into each core; Shirriff counts 192 sense wires per core.<sup><a href="#s10">10</a></sup>)</p>
 <div class="row"><label>weave the word <select id="ropeword"><option>APOLLO11</option><option>MOONLOOM</option><option>JACQUARD</option></select></label><span class="hint">then click a core to read it</span></div>
-<div class="scroll"><canvas id="ropecv" aria-label="cores and sense wires"></canvas></div>
+<div class="scroll"><canvas id="ropecv" aria-label="cores and sense wires; click a core to read it, or Tab to it and use the arrow keys, or the read-core buttons below"></canvas></div>
+<div class="row" id="ropebtns" aria-label="read a core"></div>
 <p id="ropeinfo" aria-live="polite"></p>
 </div>
 
@@ -155,7 +157,7 @@ footer { margin-top: 48px; font-size: 14px; color: var(--mute); }
 <h2 id="open">Open questions</h2>
 <p>Things this page could not settle, and where I would look next:</p>
 <ul>
-<li>When exactly was Jacquard's mechanism patented and finished? The sources here say 1801, 1802 and 1804. The Fondation Napoléon gives 23 December 1801 for the patent;<sup><a href="#s26">26</a></sup> the Lyon metropolitan history gives 18 January 1801, the day the patent, filed on 2 July 1800, was handed to him, and says it was not for the card mechanism;<sup><a href="#s28">28</a></sup> the <i>Encyclopædia Universalis</i> says his first machine (patent of 1801) was "perfectionnée et achevée en 1806", improved and finished in 1806.<sup><a href="#s29">29</a></sup> Where the Computer History Museum puts the 1801 showing in Lyon,<sup><a href="#s2">2</a></sup> the Fondation Napoléon and the Lyon history put it at the national exhibition in Paris.<sup><a href="#s26">26</a>,<a href="#s28">28</a></sup> France's patent office has put online "the collection of patents granted in France between 1791 and 1901",<sup><a href="#s30">30</a></sup> so the file itself is where to look, and it would also show what that first patent covered.</li>
+<li>When exactly was Jacquard's mechanism patented and finished? The sources here say 1801, 1802 and 1804. The Fondation Napoléon gives 23 December 1801 for the patent;<sup><a href="#s26">26</a></sup> the Lyon metropolitan history gives 18 January 1801, the day the patent, filed on 2 July 1800, was handed to him, and says it was not for the card mechanism;<sup><a href="#s28">28</a></sup> the <i>Encyclopædia Universalis</i> says his first machine (patent of 1801) was "perfectionnée et achevée en 1806", improved and finished in 1806.<sup><a href="#s29">29</a></sup> Where the Computer History Museum puts the 1801 showing in Lyon,<sup><a href="#s2">2</a></sup> the Fondation Napoléon and the Lyon history put it at the national exhibition in Paris.<sup><a href="#s26">26</a>,<a href="#s28">28</a></sup> France's patent office has put online "the collection of patents granted in France between 1791 and 1901",<sup><a href="#s30">30</a></sup> so the file itself is where to look, and it would also show what that first patent covered. One lead, from a peer reviewer of this page: a genealogy wiki (a weak source, which I could not open) gives the patent as "2 nivôse an IX". In the Republican calendar that is 23 December 1800, not 1801, which would fit a hand-over on 18 January 1801; a slip between an IX and an X somewhere is possible <span class="unv">not verified</span>.</li>
 <li>How many hole positions did the cards of the 1839 portrait have, and is the Science Museum Group's copy the one Babbage owned? Its online record gives no provenance; the museum's archive file, or Babbage's papers, may say.</li>
 <li>Does the 1843 printing of Note G match the transcription's images of equations (8) and (9) exactly? Only the transcription was read here; a scan of the printed volume would settle it.</li>
 <li>How large was Lovelace's part in the Note G calculation? The two sources cited here disagree, and the letters between Lovelace and Babbage are where historians look.</li>
@@ -258,7 +260,7 @@ function drawCloth(canvas, rows, k) {
     if (up) g.fillRect(x * k + k / 6, y * k, k - k / 3, k); else g.fillRect(x * k, y * k + k / 6, k, k - k / 3);
   }));
 }
-function drawHoles(canvas, rows, k, paper) {
+function drawHoles(canvas, rows, k, paper, cur) {
   const h = rows.length, w = rows[0].length;
   canvas.width = w * k; canvas.height = h * k;
   const g = canvas.getContext('2d');
@@ -269,6 +271,21 @@ function drawHoles(canvas, rows, k, paper) {
     g.beginPath(); g.arc(x * k + k / 2, y * k + k / 2, k * 0.28, 0, Math.PI * 2);
     g.fillStyle = hole ? '#1a1612' : 'rgba(0,0,0,.08)'; g.fill();
   }));
+  if (cur) { g.strokeStyle = '#b3261e'; g.lineWidth = 3; g.strokeRect(cur[0] * k + 1.5, cur[1] * k + 1.5, k - 3, k - 3); g.lineWidth = 1; }
+}
+// Keyboard path for a card grid: Tab to it, arrows move a red cursor, Space or Enter punches or fills.
+function gridKeys(canvas, grid, redraw, say) {
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'application');
+  canvas.addEventListener('focus', () => { grid.cur = grid.cur || [0, 0]; redraw(); say(); });
+  canvas.addEventListener('blur', () => { grid.cur = null; redraw(); });
+  canvas.addEventListener('keydown', (e) => {
+    const c = grid.cur || (grid.cur = [0, 0]), mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (mv) { c[0] = Math.max(0, Math.min(grid.w - 1, c[0] + mv[0])); c[1] = Math.max(0, Math.min(grid.h - 1, c[1] + mv[1])); }
+    else if (e.key === ' ' || e.key === 'Enter') grid.rows[c[1]][c[0]] = !grid.rows[c[1]][c[0]];
+    else return;
+    e.preventDefault(); redraw(); say();
+  });
 }
 function cellAt(canvas, e, k) {
   const r = canvas.getBoundingClientRect();
@@ -280,26 +297,28 @@ const $ = (id) => document.getElementById(id);
 const STRIP = { w: 8, h: 16, k: 22, rows: [] };
 const tile = (f, w, h) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => f(x, y)));
 function stripDraw() {
-  drawHoles($('strip'), STRIP.rows, STRIP.k, '#e8dcc0');
+  drawHoles($('strip'), STRIP.rows, STRIP.k, '#e8dcc0', STRIP.cur);
   // the cloth repeats the strip three times across: the same warp threads in every repeat
   drawCloth($('stripcloth'), STRIP.rows.map((r) => [...r, ...r, ...r]), 12);
 }
 $('strip').addEventListener('click', (e) => { const [x, y] = cellAt($('strip'), e, STRIP.k); if (STRIP.rows[y] && x < STRIP.w) { STRIP.rows[y][x] = !STRIP.rows[y][x]; stripDraw(); } });
+gridKeys($('strip'), STRIP, () => stripDraw(), () => { const [x, y] = STRIP.cur; $('stripinfo').textContent = 'Row ' + (y + 1) + ', thread ' + (x + 1) + ': ' + (STRIP.rows[y][x] ? 'punched, so this warp thread is lifted' : 'not punched, so the weft covers this thread') + '. Arrows move, Space punches or fills.'; });
 $('strip-twill').onclick = () => { STRIP.rows = tile((x, y) => (x - y + 64) % 4 < 2, STRIP.w, STRIP.h); stripDraw(); };
 $('strip-diamond').onclick = () => { STRIP.rows = tile((x, y) => { const a = Math.abs(((x + 4) % 8) - 4), b = Math.abs((y % 8) - 4); return (a + b) % 4 < 2; }, STRIP.w, STRIP.h); stripDraw(); };
 $('strip-clear').onclick = () => { STRIP.rows = tile(() => false, STRIP.w, STRIP.h); stripDraw(); };
 
 // ---------- 1801: a loop of cards ----------
-const DECK = { w: 24, h: 12, k: 16, rows: [] };
+const DECK = { w: 24, h: 12, k: 20, rows: [] };
 const FONT = { L: ['100', '100', '100', '111'], O: ['111', '101', '101', '111'], M: ['101', '111', '101', '101'] };
 function deckDraw() {
-  drawHoles($('deck'), DECK.rows, DECK.k, '#d8c39a');
+  drawHoles($('deck'), DECK.rows, DECK.k, '#d8c39a', DECK.cur);
   // the loom runs the loop of cards three times: 36 picks
   drawCloth($('deckcloth'), [...DECK.rows, ...DECK.rows, ...DECK.rows], 8);
   const holes = DECK.rows.flat().filter(Boolean).length;
   $('deckinfo').textContent = DECK.h + ' cards of ' + DECK.w + ' positions, ' + holes + ' holes punched. At this size the 1839 portrait’s roughly 24,000 cards would be a deck 2,000 times as long.';
 }
 $('deck').addEventListener('click', (e) => { const [x, y] = cellAt($('deck'), e, DECK.k); if (DECK.rows[y] && x < DECK.w) { DECK.rows[y][x] = !DECK.rows[y][x]; deckDraw(); } });
+gridKeys($('deck'), DECK, () => deckDraw(), () => { const [x, y] = DECK.cur; $('deckinfo').textContent = 'Card ' + (y + 1) + ', position ' + (x + 1) + ': ' + (DECK.rows[y][x] ? 'punched' : 'not punched') + '. Arrows move, Space punches or fills.'; });
 $('deck-heart').onclick = () => { DECK.rows = tile((x, y) => { const cx = (x % 12) - 5.5, cy = y - 3.5; const X = cx / 4.5, Y = -cy / 4.5; return (X * X + Y * Y - 0.5) ** 3 - X * X * Y * Y * Y < 0; }, DECK.w, DECK.h); deckDraw(); };
 $('deck-zigzag').onclick = () => { DECK.rows = tile((x, y) => Math.abs(((x + y) % 12) - 6) < 2 || Math.abs(((x - y + 120) % 12) - 6) < 1, DECK.w, DECK.h); deckDraw(); };
 $('deck-word').onclick = () => {
@@ -460,7 +479,18 @@ $('ropecv').addEventListener('click', (e) => {
   const c = Math.round((x - 110) / 66);
   if (c >= 0 && c < ROPE.cores) { ROPE.read = c; ropeDraw(); }
 });
+$('ropecv').tabIndex = 0;
+$('ropecv').setAttribute('role', 'application');
+$('ropecv').addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (d === undefined && e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  ROPE.read = Math.max(0, Math.min(ROPE.cores - 1, (ROPE.read < 0 ? 0 : ROPE.read + (d || 0))));
+  ropeDraw();
+});
 $('ropeword').onchange = () => { ROPE.word = $('ropeword').value; ROPE.read = -1; ropeDraw(); };
+$('ropebtns').innerHTML = Array.from({ length: ROPE.cores }, (_, c) => '<button data-core="' + c + '">read core ' + (c + 1) + '</button>').join('');
+$('ropebtns').onclick = (e) => { const c = e.target.dataset && e.target.dataset.core; if (c !== undefined) { ROPE.read = +c; ropeDraw(); } };
 
 // ---------- the coda: words as cards, as cloth, and back ----------
 function wordsToCards(text) { return [...text].map((ch) => { const c = Math.min(255, ch.charCodeAt(0)); return Array.from({ length: 8 }, (_, b) => ((c >> (7 - b)) & 1) === 1); }); }
@@ -476,14 +506,14 @@ $('codaIn').addEventListener('input', coda);
 // ---------- the timeline at the top: each mark links to its chapter ----------
 (function timeline() {
   const ev = [[1610, 'drawloom', 'Dangon\u2019s drawloom'], [1725, 'bouchon', 'Bouchon\u2019s paper'], [1728, 'bouchon', 'Falcon\u2019s cards'], [1801, 'jacquard', 'Jacquard'],
-    [1836, 'babbage', 'Babbage takes the cards'], [1843, 'lovelace', 'Lovelace\u2019s notes'], [1890, 'hollerith', 'Hollerith\u2019s census'], [1928, 'hollerith', '80-column card'], [1965, 'rope', 'core rope']];
+    [1836, 'babbage', 'Babbage\u2019s cards'], [1843, 'lovelace', 'Lovelace\u2019s notes'], [1890, 'hollerith', 'Hollerith\u2019s census'], [1928, 'hollerith', '80-column card'], [1965, 'rope', 'core rope']];
   const x = (y) => 30 + (y - 1600) / (1975 - 1600) * 740, ink = css('--ink'), mark = css('--mark'), mute = css('--mute');
   const parts = ['<line x1="30" y1="75" x2="770" y2="75" stroke="' + mute + '" stroke-width="2"/>'];
-  for (let y = 1600; y <= 1950; y += 50) parts.push('<text x="' + x(y) + '" y="148" font-size="11" text-anchor="middle" fill="' + mute + '">' + y + '</text>');
+  for (let y = 1600; y <= 1950; y += 50) parts.push('<text x="' + x(y) + '" y="148" font-size="13" text-anchor="middle" fill="' + mute + '">' + y + '</text>');
   ev.forEach(([y, id, label], i) => {
     const up = i % 2 === 0, ty = up ? 40 - (i % 4 === 0 ? 0 : 14) : 112 + (i % 4 === 1 ? 0 : 14);
     parts.push('<a href="#' + id + '"><line x1="' + x(y) + '" y1="75" x2="' + x(y) + '" y2="' + (up ? ty + 4 : ty - 12) + '" stroke="' + mute + '"/><circle cx="' + x(y) + '" cy="75" r="5" fill="' + mark + '"/>' +
-      '<text x="' + x(y) + '" y="' + ty + '" font-size="12" text-anchor="' + (i === 0 ? 'start' : i === ev.length - 1 ? 'end' : 'middle') + '" fill="' + ink + '">' + label + '</text></a>');
+      '<text x="' + x(y) + '" y="' + ty + '" font-size="14" text-anchor="' + (i === 0 ? 'start' : i === ev.length - 1 ? 'end' : 'middle') + '" fill="' + ink + '">' + label + '</text></a>');
   });
   $('timeline').innerHTML = parts.join('');
 })();

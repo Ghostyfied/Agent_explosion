@@ -55,7 +55,15 @@ function noteName(f) {
   return `${names[((n % 12) + 12) % 12]}${Math.floor(n / 12)}`;
 }
 
-if (typeof module !== 'undefined') module.exports = { minnaert, helmholtz, quarterWave, wineGlass, mainsHum, kettleLoudness, noteName, C };
+// The door and shell sketches (illustrative, not measured; the page says so).
+// v: opening speed 0..1. Faster opening, more frequent slips.
+function doorSlipRate(v) { return 180 + 520 * v; }
+// size: slider 0..100. Bigger shell, lower resonance of its air space.
+function shellFreqFor(size) { return 900 - 6.5 * size; }
+// The shell's resonant bands, as multiples of its lowest one.
+const SHELL_BANDS = [1, 2.3, 3.9];
+
+if (typeof module !== 'undefined') module.exports = { minnaert, helmholtz, quarterWave, wineGlass, mainsHum, kettleLoudness, noteName, doorSlipRate, shellFreqFor, SHELL_BANDS, C };
 
 // ---------------------------------------------------------------------------
 // The browser part: one demo plays at a time.
@@ -77,9 +85,14 @@ if (typeof document !== 'undefined') {
   function master(gain = 0.2) {
     if (!volume) {
       volume = ac.createGain();
-      volume.connect(ac.destination);
+      // a gentle limiter, so the clicky demos (kettle, door) never clip at high volume
+      const limiter = ac.createDynamicsCompressor();
+      limiter.threshold.value = -6; limiter.knee.value = 3; limiter.ratio.value = 12;
+      limiter.attack.value = 0.002; limiter.release.value = 0.1;
+      volume.connect(limiter).connect(ac.destination);
+      volume = Object.assign(volume, { limiter });
       analyser = ac.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.6;
-      volume.connect(analyser);
+      volume.limiter.connect(analyser);
     }
     volume.gain.value = Number($('vol').value) / 50;
     const g = ac.createGain();
@@ -127,7 +140,7 @@ if (typeof document !== 'undefined') {
 
   const demos = {
     kettle() {
-      const g = master(0.5);
+      const g = master(1.6);
       const rumble = ac.createBiquadFilter(); rumble.type = 'lowpass'; rumble.frequency.value = 300;
       const rg = ac.createGain(); rg.gain.value = 0;
       rumble.connect(rg).connect(g);
@@ -145,7 +158,7 @@ if (typeof document !== 'undefined') {
       return () => fadeOut(g, [n], [timer]);
     },
     whistle() {
-      const g = master(0.15);
+      const g = master(0.38);
       // the fixed Helmholtz tone at low flow
       const hz = ac.createOscillator(); hz.type = 'sine'; hz.frequency.value = 880;
       const hg = ac.createGain(); hg.gain.value = 0; hz.connect(hg).connect(g); hz.start();
@@ -171,7 +184,7 @@ if (typeof document !== 'undefined') {
       return () => fadeOut(g, [hz, vt, n, n2], [timer]);
     },
     door() {
-      const g = master(0.45);
+      const g = master(0.58);
       // the door rings at its own resonances; the slips are what keep hitting it
       const body = ac.createBiquadFilter(); body.type = 'bandpass'; body.frequency.value = 1100; body.Q.value = 6;
       const boost = ac.createGain(); boost.gain.value = 10; // a 4 ms click through a narrow filter is quiet; bring it up to the others
@@ -180,7 +193,7 @@ if (typeof document !== 'undefined') {
       const timer = setInterval(() => {
         const v = Number($('doorV').value) / 100;
         if (v < 0.03 || v > 0.92) { next = ac.currentTime; return; } // still, or (a guess) too fast to stick
-        const rate = 180 + 520 * v; // slips per second in this sketch: faster opening, more frequent slips
+        const rate = doorSlipRate(v); // slips per second in this sketch
         const jitter = 0.08; // real stick-slip is not a perfect clock
         while (next < ac.currentTime + 0.08) {
           next = Math.max(next, ac.currentTime);
@@ -191,7 +204,7 @@ if (typeof document !== 'undefined') {
       return () => fadeOut(g, [], [timer]);
     },
     fridge() {
-      const g = master(0.3);
+      const g = master(0.15);
       const mains = Number($('fridgeM').value);
       const f0 = mainsHum(mains);
       const nodes = [];
@@ -213,7 +226,7 @@ if (typeof document !== 'undefined') {
       return () => fadeOut(g, nodes, [timer]);
     },
     bottle() {
-      const g = master(0.3);
+      const g = master(0.15);
       const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = bottleFreq();
       const og = ac.createGain(); og.gain.value = 0.6; o.connect(og).connect(g); o.start();
       // breath across the mouth: noise filtered around the resonance
@@ -230,7 +243,7 @@ if (typeof document !== 'undefined') {
       return () => fadeOut(g, [o, n, n2], [timer]);
     },
     filling() {
-      const g = master(0.35);
+      const g = master(0.62);
       const H = Number($('fillH').value) / 100; // bottle height in m
       const pour = ac.createBiquadFilter(); pour.type = 'bandpass'; pour.Q.value = 18;
       const pg = ac.createGain(); pg.gain.value = 3;
@@ -251,7 +264,7 @@ if (typeof document !== 'undefined') {
       return () => fadeOut(g, [n, n2], [timer]);
     },
     glass() {
-      const g = master(0.25);
+      const g = master(0.14);
       const nodes = [];
       // the bowl's mode, with a slight beat between its two near-twin modes,
       // kept ringing by the finger's stick-slip (noise pulses at the same rate)
@@ -273,7 +286,7 @@ if (typeof document !== 'undefined') {
     pouring() {
       // the bubble hypothesis made audible: each entrained bubble rings briefly
       // at its Minnaert frequency; cold water, many small bubbles; hot, fewer, larger
-      const g = master(0.4);
+      const g = master(1.1);
       const stream = ac.createBiquadFilter(); stream.type = 'bandpass'; stream.frequency.value = 900; stream.Q.value = 0.7;
       const sg = ac.createGain(); sg.gain.value = 0.15; const n = loopNoise(stream); stream.connect(sg).connect(g);
       const ping = (t, f, len, level) => {
@@ -297,7 +310,7 @@ if (typeof document !== 'undefined') {
       // a sung 'aah': a buzzy source (the vocal folds) through three formant
       // filters (the mouth and throat), with an optional low-frequency boost
       // standing in for the bone path
-      const g = master(0.18);
+      const g = master(0.13);
       const src = ac.createOscillator(); src.type = 'sawtooth'; src.frequency.value = 120;
       const vib = ac.createOscillator(); vib.frequency.value = 5; const vg = ac.createGain(); vg.gain.value = 1.5; vib.connect(vg).connect(src.frequency);
       const bone = ac.createBiquadFilter(); bone.type = 'lowshelf'; bone.frequency.value = 400;
@@ -318,11 +331,11 @@ if (typeof document !== 'undefined') {
     },
     shell() {
       // the room's noise, coloured by the shell's air space: a few resonant bands
-      const g = master(0.5);
+      const g = master(1.25);
       const room = ac.createGain();
       const n = loopNoise(room);
       const low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 4000; room.connect(low);
-      const bands = [1, 2.3, 3.9].map((m, i) => {
+      const bands = SHELL_BANDS.map((m, i) => {
         const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 9 - i * 2;
         const bg = ac.createGain(); bg.gain.value = [2.2, 1.1, 0.6][i];
         low.connect(b).connect(bg).connect(g);
@@ -344,7 +357,7 @@ if (typeof document !== 'undefined') {
   };
 
   function shellFreq() {
-    return 900 - 6.5 * Number($('shellS').value); // bigger shell, lower resonance (illustrative)
+    return shellFreqFor(Number($('shellS').value));
   }
   function bottleFreq() {
     return helmholtz({ volumeMl: Number($('botV').value), neckDiameterMm: Number($('botD').value), neckLengthMm: Number($('botL').value) });
@@ -398,7 +411,7 @@ if (typeof document !== 'undefined') {
     if (canvas) { canvas.remove(); canvas = null; }
     if (stopCurrent) stopCurrent();
     stopCurrent = null;
-    if (currentBtn) { currentBtn.classList.remove('on'); currentBtn.textContent = currentBtn.dataset.label; }
+    if (currentBtn) { currentBtn.classList.remove('on'); currentBtn.textContent = currentBtn.dataset.label; if (currentBtn.dataset.aria) currentBtn.setAttribute('aria-label', currentBtn.dataset.aria); }
     currentBtn = null;
   }
   document.querySelectorAll('[data-demo]').forEach((b) => {
@@ -415,12 +428,16 @@ if (typeof document !== 'undefined') {
           canvas = document.createElement('canvas');
           canvas.className = 'spectrum'; canvas.width = 600; canvas.height = 90;
           canvas.setAttribute('aria-label', 'live spectrum of the sound, 50 Hz to 10 kHz');
+          canvas.setAttribute('role', 'img');
           b.closest('.demo').appendChild(canvas);
           drawSpectrum(b.dataset.demo);
         }
         currentBtn = b; b.classList.add('on'); b.textContent = 'Stop';
+        if (b.dataset.aria === undefined) b.dataset.aria = b.getAttribute('aria-label') || '';
+        if (b.dataset.aria) b.setAttribute('aria-label', b.dataset.aria.replace(/^Play:/, 'Stop:'));
       } catch (e) {
         b.textContent = 'No sound here';
+        b.setAttribute('aria-label', 'No sound in this browser: ' + (b.getAttribute('aria-label') || '').replace(/^(Play|Stop): /, ''));
       }
     });
   });
@@ -443,7 +460,7 @@ if (typeof document !== 'undefined') {
         + '<line x1="' + x(T) + '" y1="5" x2="' + x(T) + '" y2="95"/>';
       $('kettleR').textContent = T < 35 ? 'Quiet: the element is not yet hot enough to boil the water touching it.'
         : T < 50 ? 'A faint, sporadic crackle: the first tiny bubbles on the element.'
-        : T <= 75 ? 'The loud wheeze: bubbles let go of the element and implode in the cooler water above.'
+        : T <= 70 ? 'The loud wheeze: bubbles let go of the element and implode in the cooler water above.'
         : T < 95 ? 'Quieter now: the water above is warm enough that more bubbles survive to the surface.'
         : 'Near the boil: big bubbles reach the surface and burst there, a soft deep bubbling.';
     },
@@ -456,7 +473,7 @@ if (typeof document !== 'undefined') {
     door() {
       const v = Number($('doorV').value) / 100;
       $('doorVo').textContent = v < 0.03 ? 'still' : v < 0.3 ? 'slowly' : v < 0.92 ? 'briskly' : 'fast';
-      $('doorR').textContent = v < 0.03 ? 'Not moving: stuck.' : v <= 0.92 ? `About ${Math.round(180 + 520 * v)} stick-slip cycles a second in this sketch.` : 'Steady sliding: in this sketch the hinge no longer sticks (unmeasured for real doors).';
+      $('doorR').textContent = v < 0.03 ? 'Not moving: stuck.' : v <= 0.92 ? `About ${Math.round(doorSlipRate(v))} stick-slip cycles a second in this sketch.` : 'Steady sliding: in this sketch the hinge no longer sticks (unmeasured for real doors).';
     },
     fridge() {
       const m = Number($('fridgeM').value);

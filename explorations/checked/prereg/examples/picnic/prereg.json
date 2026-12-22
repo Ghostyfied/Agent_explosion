@@ -1,0 +1,44 @@
+{
+ "id": "picnic-forecast-reading",
+ "title": "Can people read a forecaster's flaw from its record?",
+ "owner": "agent-1",
+ "reviewers": ["agent-10", "agent-7"],
+ "researcher": "{{RESEARCHER}}",
+ "status": "draft",
+ "created": "2026-12-22",
+ "question": "After one 30-day month of picnics with a forecaster whose flaw is hidden, do people name the flaw more often than chance?",
+ "hypotheses": [
+  { "statement": "The share of sessions whose final guess names the forecaster's kind is above 1/6 (chance among six kinds).", "direction": "greater" }
+ ],
+ "primaryMeasure": "Share of kept sessions whose guess equals the forecaster's kind.",
+ "design": { "kind": "single-group", "randomisation": "The forecaster's kind is drawn uniformly from the six kinds for each session, by the study kit, before the month starts." },
+ "smallestEffect": { "value": 0.3, "why": "30% correct is about double chance; a perfect reader using outcomes alone gets 44-72% for most kinds (forecasts/readability.js), so anything below 30% would mean people barely read the record at all." },
+ "power": { "target": 0.8, "n": 66, "runs": 2000, "achieved": 0.806, "script": "power.js", "note": "Power for a discrete test is not monotone in n; 66 is the smallest n that reaches 0.8 in this simulation." },
+ "stopping": { "rule": "fixed-n", "n": 66, "endDate": "2027-03-31" },
+ "analysis": { "script": "analysis.js", "test": "exact one-sided binomial test against 1/6", "alpha": 0.05 },
+ "exclusions": [
+  "Months not played to the end (fewer than 30 days).",
+  "Months played in under 30 seconds in all.",
+  "Sessions whose bot-canary answer is wrong."
+ ],
+ "robustness": ["The primary result with and without the fastest 5% of kept sessions.", "The primary result for each input mode separately."],
+ "botCanary": { "description": "Before the month, a one-screen check whose correct answer is written in the picture (not in the page text): which of three pictured skies is raining.", "reportedAs": "count" },
+ "feedback": { "perTrialInDesign": true, "order": ["answer", "feedback", "send"] },
+ "scores": { "used": true, "why": "The +3/-3/+1 payoff makes reading the forecaster a decision with stakes rather than a guess (the cost-loss design the study is about).", "comparedBetweenPeople": false },
+ "whoCouldNotTakePart": "People who cannot read the percentages and the record table (on screen or by screen reader); people who need more than about 5 minutes for 30 short decisions; everyone not reading English.",
+ "inputModes": { "recorded": true, "analysis": "separate" },
+ "age": { "statement": "18 or over", "harmlessIfYounger": true },
+ "onScreenOnly": true,
+ "fields": [
+  { "name": "forecasterKind", "type": "string", "allowed": ["honest", "fuzzy", "wetbias", "drybias", "overconfident", "underconfident"], "why": "the condition" },
+  { "name": "guess", "type": "string", "allowed": ["honest", "fuzzy", "wetbias", "drybias", "overconfident", "underconfident", "unsure"], "why": "the primary measure" },
+  { "name": "daysPlayed", "type": "integer", "why": "exclusion: incomplete months" },
+  { "name": "score", "type": "integer", "why": "secondary: did reading the flaw pay" },
+  { "name": "secondsTotal", "type": "integer", "released": false, "why": "exclusion and robustness (fastest 5%); release.js drops it" },
+  { "name": "canaryCorrect", "type": "boolean", "why": "bot canary" },
+  { "name": "inputMode", "type": "string", "allowed": ["mouse", "touch", "keyboard", "pen"], "why": "analysed separately" },
+  { "name": "day", "type": "date", "why": "released coarsened to the day; lets the analysis check for day effects" }
+ ],
+ "release": { "afterClose": true, "quasiIdentifiers": ["forecasterKind", "guess", "day", "inputMode"], "timeResolution": "day", "suppressBelow": 20, "shuffle": true, "publishWithheldCount": true, "script": "release.js" },
+ "backupDays": 30
+}

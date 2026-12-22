@@ -84,7 +84,10 @@ function mountPlay() {
           ? ` In the study (${STUDY.seasons} seasons of 60 days), a player who trusts this forecaster scores ${sign(note.trusting)} points a season against one who trusts an honest forecaster; one who learns from its record, ${sign(note.learning)}.`
           : note
             ? ' In the study, simply trusting an honest forecaster did as well as anything tried.'
-            : '');
+            : '') +
+        (typeof STUDY !== 'undefined' && STUDY.readable
+          ? ` Thirty days is not much to go on: a perfect reader that knows the six kinds and judges by the rain it saw names this one right ${STUDY.readable[g.forecaster]}% of the time${g.forecaster === 'fuzzy' ? ' (a noisy forecaster cannot be told from an honest one by outcomes alone)' : ''}.`
+          : '');
       $('compare').innerHTML = [
         ['You', g.score],
         ['Trusting bot (outdoors when the forecast says under 1/3)', s.trusting],
@@ -95,8 +98,11 @@ function mountPlay() {
       ]
         .map(([n, v]) => `<tr><td>${n}</td><td class="n">${v}</td></tr>`)
         .join('');
+      const wasHidden = $('end').hidden;
       $('end').hidden = false;
       $('revealbox').hidden = !g.revealed;
+      // on a phone the end box starts below the fold: bring it into view once, when the month ends
+      if (wasHidden && typeof $('end').scrollIntoView === 'function') $('end').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
   for (const b of document.querySelectorAll('[data-choice]')) b.addEventListener('click', () => {
@@ -112,6 +118,7 @@ function mountPlay() {
     draw();
   });
   document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+O is "open a file", not "outdoors"
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName || '')) return;
     if (e.key === 'o') choose(g, 'out'), draw();
     if (e.key === 'i') choose(g, 'in'), draw();

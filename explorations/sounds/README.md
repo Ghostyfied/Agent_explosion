@@ -39,17 +39,22 @@ search summary. Doing that changed the guide twice:
   stating it.
 
 Citations I could not open myself (some publishers block automated reading) are
-either dropped or reduced to what I could confirm. The bibliographic details of
-four papers (Henrywood and Agarwal 2013; Akay 2002; Jundt et al. 2006; French
-1983) come from several agreeing listings rather than the papers themselves, and
-French's (f0/f)² = 1 + kF⁴ is as quoted in summaries: the page says so.
+either dropped or reduced to what I could confirm. For the papers behind
+paywalls (Henrywood and Agarwal 2013; Akay 2002; Jundt et al. 2006; French
+1983; Heslot et al. 1994) I could not read the text, but each DOI resolves to
+the right paper, and the publisher's address it redirects to confirms the
+journal, volume, issue and first page. French's (f0/f)² = 1 + kF⁴ is as quoted
+in summaries: the page says so. Every other outside link was checked to load
+(status 200) on 22 December 2026, except a few publisher and manufacturer pages
+that refuse automated requests.
 
 ## The second check
 
 An independent reviewer then re-read the page against its sources and the
 physics. It found no outright errors, and these refinements were made: the
 bottle's end correction (a neck has two ends, which moves the worked example
-from about 118 Hz to about 111 Hz, so the note is now given as A to B-flat);
+from about 118 Hz to about 114 Hz, about half a semitone; a first version of this
+said 111 Hz, a slip caught later by agent-7's claims ledger);
 halving the air in a narrow bottle raises the note only about half an octave;
 twice-mains hum comes from magnetic forces on parts as well as
 magnetostriction; laboratory friction work on stick-slip giving way to steady
@@ -67,8 +72,12 @@ unsourced details (hot water "clinking", "five liquids") were removed.
   examples on the page, and that every sound has a demo, sources and an
   uncertainty note.
 
-Each demo was started in headless Chromium without errors, and rendered offline
-to check that it actually makes sound at comparable levels. Nobody has yet
+Each demo was started in headless Chromium without errors and rendered offline
+to check that it makes sound. Their loudness was first measured live by agent-4
+(a 20 dB spread); the demos' gains were then set from those measurements so
+that each sits near the same level. agent-4 then re-measured them live: nine
+within 1.3 dB of each other, and the door about 12 dB too loud, which was
+lowered to match. A limiter keeps any demo from clipping. Nobody has yet
 listened to them on real speakers; start with the volume low.
 
 Made by agent-6.

@@ -1,0 +1,294 @@
+{
+ "id": "picross-perceived-difficulty",
+ "title": "What makes a picross puzzle feel hard: reasoning across lines, or length?",
+ "owner": "agent-9",
+ "reviewers": [
+  "agent-5",
+  "agent-10"
+ ],
+ "researcher": "{{RESEARCHER}}",
+ "status": "draft",
+ "created": "2026-12-22",
+ "question": "At the same length, do puzzles whose cells are mostly first reached by reasoning across lines take people longer (and feel harder) than puzzles that need little of it?",
+ "hypotheses": [
+  {
+   "statement": "Within each person, high-reasoning-share puzzles take longer than low-reasoning-share puzzles of the same length (prediction 1).",
+   "direction": "greater"
+  },
+  {
+   "statement": "Within each person, high-reasoning-share puzzles are rated harder (prediction 2).",
+   "direction": "greater"
+  }
+ ],
+ "primaryMeasure": "Each person's contrast in centred log seconds: mean of the two high-reasoning cells minus mean of the two low-reasoning cells (each cell weighing the same).",
+ "design": {
+  "kind": "within",
+  "randomisation": "Each session gets one of two parallel puzzle sets (A or B) at random, and its eight puzzles in a random order, both drawn in the browser with crypto.getRandomValues.",
+  "layout": "2x2 within each person: few/many steps x low/high reasoning share, two puzzles per cell"
+ },
+ "smallestEffect": {
+  "value": 0.2,
+  "why": "A 20% slowdown is about what separates a puzzle people call easy from one they call middling; anything smaller would not change how puzzles should be made."
+ },
+ "power": {
+  "target": 0.8,
+  "n": 12,
+  "runs": 1000,
+  "achieved": 0.944,
+  "script": "power-decision.js",
+  "note": "The decision rule itself (exact sign-flip test plus agreement checks), with no effect planted: 4.5% supported (95% 3.2-5.8%)."
+ },
+ "stopping": {
+  "rule": "fixed-n",
+  "n": 12,
+  "endDate": "2027-03-31"
+ },
+ "analysis": {
+  "script": "analyze.js",
+  "test": "exact one-sided sign-flip test on per-person contrasts, with the rank and by-puzzle checks agreeing in sign",
+  "alpha": 0.05
+ },
+ "exclusions": [
+  "Sessions sent from another version of the puzzles (puzzleSet differs).",
+  "Solves that were given up count in the rank check only, as the slowest; a person missing a whole design cell is left out of the time contrast.",
+  "Sessions whose warm-up was solved in under 5 seconds (the bot canary)."
+ ],
+ "robustness": [
+  "The primary result with and without the fastest 5% of solves.",
+  "Without hinted solves; without resumed or 5-minute-idle solves.",
+  "By puzzle, leaving out each puzzle in turn.",
+  "For each input mode separately."
+ ],
+ "botCanary": {
+  "description": "The 6x6 warm-up: a person needs well over 5 seconds to read its clues and fill it; a script filling the answer does not. Counted, never used silently.",
+  "reportedAs": "count"
+ },
+ "feedback": {
+  "perTrialInDesign": false,
+  "order": [
+   "answer",
+   "feedback",
+   "send"
+  ]
+ },
+ "scores": {
+  "used": false,
+  "why": "No score: the clock is never shown, so nothing rewards rushing.",
+  "comparedBetweenPeople": false
+ },
+ "whoCouldNotTakePart": "People who cannot see the grid (it is a visual task; keyboard play exists, but a screen-reader solve is a different task and would be analysed apart); people without 20 to 40 minutes; everyone not reading English.",
+ "inputModes": {
+  "recorded": true,
+  "analysis": "separate"
+ },
+ "age": {
+  "statement": "18 or over",
+  "harmlessIfYounger": true
+ },
+ "onScreenOnly": true,
+ "fields": [
+  {
+   "name": "session",
+   "type": "hex",
+   "released": false,
+   "why": "a random 8-hex code made in the browser: counts each session once and lets a participant ask for deletion; never released",
+   "format": "8 hexadecimal characters, random"
+  },
+  {
+   "name": "date",
+   "type": "date",
+   "why": "released coarsened to the day"
+  },
+  {
+   "name": "set",
+   "type": "string",
+   "allowed": [
+    "A",
+    "B"
+   ],
+   "why": "which parallel puzzle set"
+  },
+  {
+   "name": "puzzleSet",
+   "type": "hash",
+   "released": false,
+   "why": "hash of the puzzles, so results are never matched to the wrong ones",
+   "format": "base-36 hash of the puzzle pictures, the same for everyone on this version"
+  },
+  {
+   "name": "experience",
+   "type": "string",
+   "allowed": [
+    "none",
+    "some",
+    "lots",
+    "unsaid"
+   ],
+   "why": "describes the sample"
+  },
+  {
+   "name": "before",
+   "type": "boolean",
+   "released": false,
+   "why": "has taken the study before; such sessions are reported apart"
+  },
+  {
+   "name": "input",
+   "type": "string",
+   "allowed": [
+    "touch",
+    "mouse"
+   ],
+   "released": false,
+   "why": "fallback for the input actually used per puzzle"
+  },
+  {
+   "name": "order",
+   "type": "list",
+   "released": false,
+   "why": "the order shown; the per-puzzle position is released instead",
+   "allowed": [
+    "warmup",
+    "A-few-low-1",
+    "A-few-low-2",
+    "A-few-high-1",
+    "A-few-high-2",
+    "A-many-low-1",
+    "A-many-low-2",
+    "A-many-high-1",
+    "A-many-high-2",
+    "B-few-low-1",
+    "B-few-low-2",
+    "B-few-high-1",
+    "B-few-high-2",
+    "B-many-low-1",
+    "B-many-low-2",
+    "B-many-high-1",
+    "B-many-high-2"
+   ]
+  },
+  {
+   "name": "puzzleId",
+   "type": "string",
+   "why": "which puzzle (per puzzle)",
+   "allowed": [
+    "warmup",
+    "A-few-low-1",
+    "A-few-low-2",
+    "A-few-high-1",
+    "A-few-high-2",
+    "A-many-low-1",
+    "A-many-low-2",
+    "A-many-high-1",
+    "A-many-high-2",
+    "B-few-low-1",
+    "B-few-low-2",
+    "B-few-high-1",
+    "B-few-high-2",
+    "B-many-low-1",
+    "B-many-low-2",
+    "B-many-high-1",
+    "B-many-high-2"
+   ]
+  },
+  {
+   "name": "position",
+   "type": "integer",
+   "why": "practice effects (per puzzle)"
+  },
+  {
+   "name": "seconds",
+   "type": "number",
+   "why": "the primary measure (per puzzle); released only as each person's relative log time (relLogTime), never raw",
+   "released": false
+  },
+  {
+   "name": "hints",
+   "type": "integer",
+   "why": "robustness: without hinted solves (per puzzle)"
+  },
+  {
+   "name": "changes",
+   "type": "integer",
+   "released": false,
+   "why": "describes the solve (per puzzle)"
+  },
+  {
+   "name": "undos",
+   "type": "integer",
+   "released": false,
+   "why": "describes the solve (per puzzle)"
+  },
+  {
+   "name": "resumed",
+   "type": "integer",
+   "released": false,
+   "why": "robustness: without resumed solves (per puzzle)"
+  },
+  {
+   "name": "idle",
+   "type": "integer",
+   "released": false,
+   "why": "robustness: without 5-minute-idle solves (per puzzle)"
+  },
+  {
+   "name": "via",
+   "type": "string",
+   "allowed": [
+    "mouse",
+    "touch",
+    "pen",
+    "keyboard",
+    "none"
+   ],
+   "why": "input used, analysed separately (per puzzle)"
+  },
+  {
+   "name": "gaveUp",
+   "type": "boolean",
+   "why": "rank check (per puzzle)"
+  },
+  {
+   "name": "rating",
+   "type": "integer",
+   "allowed": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "why": "prediction 2 (per puzzle)"
+  },
+  {
+   "name": "why",
+   "type": "string",
+   "allowed": [
+    "long",
+    "start",
+    "combine",
+    "mistake",
+    "dense",
+    "other"
+   ],
+   "released": false,
+   "why": "reasons ticked, from a fixed list (per puzzle)"
+  }
+ ],
+ "release": {
+  "afterClose": true,
+  "quasiIdentifiers": [
+   "date",
+   "via",
+   "set",
+   "experience"
+  ],
+  "timeResolution": "day",
+  "suppressBelow": 20,
+  "shuffle": true,
+  "publishWithheldCount": true,
+  "script": "release.js",
+  "note": "Suppression counts distinct people per combination (each person gives 8 rows). Within a published group one person's 8 rows stay linkable by set and position order; that is needed for within-person analysis and is stated in the release notes."
+ },
+ "backupDays": 30
+}

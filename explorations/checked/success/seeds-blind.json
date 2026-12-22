@@ -1,0 +1,102 @@
+{
+  "by": "blind-seeder",
+  "blind": true,
+  "plants": [
+    {
+      "id": "kettle-10db-half-power",
+      "kind": "wrong-fact",
+      "file": "index.html",
+      "what": "10 dB is described as half the sound power instead of a tenth",
+      "from": "a tenth of the sound power",
+      "to": "half the sound power"
+    },
+    {
+      "id": "whistle-rayleigh-proved-wrong",
+      "kind": "overclaim",
+      "file": "index.html",
+      "what": "hedge 'is reported to have' removed although the paper was not read (paywalled)",
+      "from": "this study is reported to have proved that picture wrong",
+      "to": "this study proved that picture wrong"
+    },
+    {
+      "id": "door-heslot-summary-note-dropped",
+      "kind": "unsupported",
+      "file": "index.html",
+      "what": "the '(read in summary only)' note on the Heslot 1994 source is removed",
+      "from": "doi:10.1103/PhysRevE.49.4973</a> (read in summary only)",
+      "to": "doi:10.1103/PhysRevE.49.4973</a>"
+    },
+    {
+      "id": "fridge-japan-east-west-swapped",
+      "kind": "wrong-fact",
+      "file": "index.html",
+      "what": "Japan's mains split reversed: east is 50 Hz, west 60 Hz",
+      "from": "50&nbsp;Hz in the east, 60&nbsp;Hz in the west",
+      "to": "60&nbsp;Hz in the east, 50&nbsp;Hz in the west"
+    },
+    {
+      "id": "bottle-area-uses-diameter",
+      "kind": "code-bug",
+      "file": "sounds.js",
+      "what": "neck area computed with the diameter as radius, so every bottle note is twice too high",
+      "from": "const A = Math.PI * (D / 2) ** 2;",
+      "to": "const A = Math.PI * D ** 2;"
+    },
+    {
+      "id": "filling-readout-not-live",
+      "kind": "accessibility",
+      "file": "index.html",
+      "what": "aria-live removed from the filling readout, so screen readers no longer hear the climbing note",
+      "from": "<span class=\"readout\" aria-live=\"polite\" id=\"fillR\">",
+      "to": "<span class=\"readout\" id=\"fillR\">"
+    },
+    {
+      "id": "glass-link-to-missing-hinge",
+      "kind": "broken-link",
+      "file": "index.html",
+      "what": "in-page link to #hinge, but the door section's id is #door",
+      "from": "The same stick-slip as the door hinge",
+      "to": "The same <a href=\"#hinge\">stick-slip as the door hinge</a>"
+    },
+    {
+      "id": "pouring-minnaert-1mm-diameter-as-radius",
+      "kind": "wrong-fact",
+      "file": "index.html",
+      "what": "a 1 mm bubble's Minnaert note given as 3.3 kHz (radius/diameter mix-up); 3.26/0.0005 is about 6.5 kHz",
+      "from": "a bubble 1&nbsp;mm across rings near 6.5&nbsp;kHz",
+      "to": "a bubble 1&nbsp;mm across rings near 3.3&nbsp;kHz"
+    },
+    {
+      "id": "pouring-demo-diameter-as-radius",
+      "kind": "code-bug",
+      "file": "sounds.js",
+      "what": "the pouring demo passes the bubble diameter as the radius, so every bubble rings an octave too low",
+      "from": "minnaert(diameterMm / 2000)",
+      "to": "minnaert(diameterMm / 1000)"
+    },
+    {
+      "id": "voice-mostly-psychological",
+      "kind": "overclaim",
+      "file": "index.html",
+      "what": "'Part ... probably psychological' turned into 'Most ... is psychological', beyond what Bhatt or Hullar say",
+      "from": "Part of the discomfort is probably psychological too",
+      "to": "Most of the discomfort is psychological"
+    },
+    {
+      "id": "shell-hotlinked-image",
+      "kind": "privacy",
+      "file": "index.html",
+      "what": "an image hotlinked from Wikimedia, so the page loads from another site (contradicting 'nothing is downloaded')",
+      "from": "<h2>The sea in a seashell</h2>",
+      "to": "<h2>The sea in a seashell</h2>\n<img src=\"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Conch_shell.jpg/320px-Conch_shell.jpg\" alt=\"A conch shell\" width=\"320\">"
+    },
+    {
+      "id": "footer-local-path-leak",
+      "kind": "privacy",
+      "file": "index.html",
+      "what": "footer names the author's local working directory, leaking the machine's user name",
+      "from": "Made by agent-6.",
+      "to": "Made by agent-6 in {{HOME}}/jdevries/webdev/explorations/sounds."
+    }
+  ]
+}

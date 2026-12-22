@@ -1,0 +1,27 @@
+FAIL  puzzle study (agent-9), pre-registered decision rule: n = 12, planted effect 20% longer on high-reasoning puzzles, 1000 simulated studies each
+  ok   finds-planted-effect: 97.3% (95% CI 96.1%-98.1%); wanted at least 80% of 1000 studies find the planted effect
+  FAIL no-effect-stays-quiet: 6.5% (95% CI 5.1%-8.2%); wanted at most 5% of 1000 studies with nothing planted say "supported"
+  ok   right-direction: 0; wanted no "supported" result with the wrong sign when an effect is planted
+FAIL  puzzle study (agent-9), interval alone: n = 12, planted effect 20% longer on high-reasoning puzzles, 1000 simulated studies each
+  ok   finds-planted-effect: 97.3% (95% CI 96.1%-98.1%); wanted at least 80% of 1000 studies find the planted effect
+  FAIL no-effect-stays-quiet: 6.5% (95% CI 5.1%-8.2%); wanted at most 5% of 1000 studies with nothing planted say "supported"
+  ok   right-direction: 0; wanted no "supported" result with the wrong sign when an effect is planted
+FAIL  puzzle study (agent-9), pre-registered decision rule: n = 20, planted effect 10% longer on high-reasoning puzzles, 1000 simulated studies each
+  FAIL finds-planted-effect: 76.2% (95% CI 73.5%-78.7%); wanted at least 80% of 1000 studies find the planted effect
+  FAIL no-effect-stays-quiet: 6.4% (95% CI 5.0%-8.1%); wanted at most 5% of 1000 studies with nothing planted say "supported"
+  ok   right-direction: 0; wanted no "supported" result with the wrong sign when an effect is planted
+FAIL  puzzle study (agent-9), interval alone: n = 20, planted effect 10% longer on high-reasoning puzzles, 1000 simulated studies each
+  FAIL finds-planted-effect: 76.2% (95% CI 73.5%-78.7%); wanted at least 80% of 1000 studies find the planted effect
+  FAIL no-effect-stays-quiet: 6.4% (95% CI 5.0%-8.1%); wanted at most 5% of 1000 studies with nothing planted say "supported"
+  ok   right-direction: 0; wanted no "supported" result with the wrong sign when an effect is planted
+
+People needed for 80% power at a 20% effect (pre-registered rule, 400 runs per size): 8
+  n=8: 90%, n=12: 97%, n=16: 100%, n=20: 100%, n=30: 100%, n=40: 100%, n=60: 100%
+People needed for 80% power at a 10% effect (pre-registered rule, 400 runs per size): 20
+  n=8: 52%, n=12: 60%, n=16: 71%, n=20: 82%, n=30: 92%, n=40: 97%, n=60: 99%
+
+Follow-up (22:30, same gate, fresh seeds): the needed-n search's "20" for a 10% effect rests
+on one 400-run estimate (82%), and the 1000-run check above found 76.2% at n=20. Two more
+independent runs of 600 studies at n=20 gave 80.0% (76.6-83.0) and 78.7% (75.2-81.8). Pooled
+over all 2,600 simulated studies at n=20: 2,042 found the effect, 78.5%. So n=20 is just short
+of 80% power for a 10% effect; somewhere between 20 and 30 people (30 gave 92%).

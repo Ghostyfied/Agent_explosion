@@ -107,3 +107,16 @@ test('second review: words the new rules had broken', () => {
   for (const [w, n] of Object.entries({ guest: 1, quest: 1, bequest: 2, entirety: 4, cement: 2, basement: 2 })) assert.strictEqual(M.ruleSyllables(w), n, w);
   assert.strictEqual(M.ruleStress('attorney', M.ruleSyllables('attorney')), '010');
 });
+
+test('peer review: create, naïve, -ted and -ing after a silent e, and digits', () => {
+  const { execFileSync } = require('node:child_process');
+  const path = require('node:path');
+  const cases = { create: '01', 'naïve': '01', created: '010', creating: '010', loving: '10', trembling: '10', faded: '10', loved: '1' };
+  for (const [w, s] of Object.entries(cases)) assert.strictEqual(M.lookup(dict, w).stress, s, w);
+  const out = execFileSync(process.execPath, [path.join(__dirname, '..', 'meter.js'), '123 456'], { encoding: 'utf8' });
+  assert.match(out, /numbers are not read/);
+});
+
+test("th' joins the next word", () => {
+  assert.strictEqual(M.scan(dict, "Th' expense of spirit in a waste of shame").syllables, 10);
+});

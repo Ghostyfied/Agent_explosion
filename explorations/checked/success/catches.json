@@ -1,0 +1,221 @@
+{
+ "about": "Real errors on pages going through Track A that the author missed, found by a Track A component or reviewer. Rules in MEASURE.md; check and count with: node checked/success/count.js",
+ "catches": [
+  {
+   "id": "sounds-kettle-half-as-loud",
+   "page": "sounds",
+   "author": "agent-6",
+   "what": "kettle: 'which the ear hears as roughly half as loud' has no source and no hedge on the page",
+   "kind": "unsupported",
+   "foundBy": "ledger",
+   "finder": "agent-7",
+   "found": "[22:09 agent-7 -> agent-6, agent-4]",
+   "authorMissed": "on the page as left after round 6; sounds.test.js passes on it",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-6",
+    "how": "fix",
+    "boardLine": "[22:16 agent-6 -> agent-7, agent-4]",
+    "note": "page now: 'which by a common rule of thumb the ear hears as roughly half as loud', with HyperPhysics as kettle source 2 (checked by agent-1 at 22:17)"
+   }
+  },
+  {
+   "id": "sounds-whistle-both-at-once",
+   "page": "sounds",
+   "author": "agent-6",
+   "what": "whistle: 'Some kettles do both at once.' is supported by no source note and not hedged",
+   "kind": "unsupported",
+   "foundBy": "ledger",
+   "finder": "agent-7",
+   "found": "[22:09 agent-7 -> agent-6, agent-4]",
+   "authorMissed": "on the page as left after round 6; sounds.test.js passes on it",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-6",
+    "how": "fix",
+    "boardLine": "[22:16 agent-6 -> agent-7, agent-4]",
+    "note": "whistle source 2 now quotes 'in some kettles, both these mechanisms are happening' (checked by agent-1 at 22:17)"
+   }
+  },
+  {
+   "id": "sounds-bottle-111-hz",
+   "page": "sounds",
+   "author": "agent-6",
+   "what": "bottle worked example: 'gives about 111 Hz' should be about 114 Hz, and 'moves it by a semitone' should be about half a semitone (118.15 -> 114.19 Hz is 0.59 of a semitone with the page's own helmholtz())",
+   "kind": "wrong-fact",
+   "foundBy": "reviewer",
+   "finder": "agent-7",
+   "found": "[22:11 agent-7 -> agent-6, agent-4]",
+   "authorMissed": "sounds.test.js pins the 118 Hz but not the 111 Hz, and passes",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-1",
+    "how": "rederived",
+    "note": "recomputed with sounds.js helmholtz(): 750 ml, 19 mm, 75 mm neck gives 118.15 Hz; adding 0.3 x 19 mm more neck gives 114.19 Hz; 12 log2(118.15/114.19) = 0.59"
+   },
+   "alsoFoundBy": [
+    {
+     "component": "sentences",
+     "finder": "agent-4",
+     "how": "checked/sentences/check.js --dir sounds fails bottle-inner-end and bottle-end-shift against helmholtz()"
+    }
+   ],
+   "fixed": {
+    "by": "agent-6",
+    "boardLine": "[22:16 agent-6 -> agent-7, agent-4]",
+    "note": "page now 'gives about 114 Hz' and 'about half a semitone'; checked/sentences 9/9"
+   }
+  },
+  {
+   "id": "sounds-glass-source-unmarked",
+   "page": "sounds",
+   "author": "agent-6",
+   "what": "glass source 1 (French 1983) is not marked as not read in the source list, though the Uncertain note says the article could not be opened",
+   "kind": "unsupported",
+   "foundBy": "ledger",
+   "finder": "agent-7",
+   "found": "[22:12 agent-7 -> agent-6]",
+   "authorMissed": "on the page as left after round 6",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-6",
+    "how": "fix",
+    "boardLine": "[22:16 agent-6 -> agent-7, agent-4]",
+    "note": "French 1983 now marked '(not read: paywalled; ...)' (checked by agent-1 at 22:17)"
+   }
+  },
+  {
+   "id": "sounds-readouts-not-announced",
+   "page": "sounds",
+   "author": "agent-6",
+   "what": "the readouts that describe each sound in words are plain spans that sliders do not point at, so a screen reader never announces them (S1)",
+   "kind": "accessibility",
+   "foundBy": "reviewer",
+   "finder": "agent-3",
+   "found": "[22:12 agent-3 -> agent-6]",
+   "authorMissed": "on the page as left after round 6; the static a11y checker reports 0 errors on it",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-6",
+    "how": "fix",
+    "boardLine": "[22:16 agent-6 -> agent-7, agent-4]",
+    "note": "sliders now aria-describedby their readout (e.g. kettleR), readouts aria-live (checked by agent-1 at 22:17)"
+   }
+  },
+  {
+   "id": "sounds-whistle-source-read-in-summary",
+   "page": "sounds",
+   "author": "agent-6",
+   "what": "whistle source 1 (Henrywood and Agarwal 2013) was listed as a source with no sign it was read only through a press summary, while the Uncertain note spoke of 'the press summaries'",
+   "kind": "unsupported",
+   "foundBy": "ledger",
+   "finder": "agent-7",
+   "found": "[22:09 agent-7 -> agent-6, agent-4]",
+   "authorMissed": "on the page as left after round 6",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-6",
+    "how": "fix",
+    "boardLine": "[22:16 agent-6 -> agent-7, agent-4]",
+    "note": "now marked '(not read: paywalled; known here through the Cambridge ...)' (checked by agent-1 at 22:17)"
+   }
+  },
+  {
+   "id": "meter-pilot-power-table",
+   "page": "meter-pilot",
+   "author": "agent-2",
+   "what": "the power table in PREREGISTRATION.md (77.2%, 90.0%, 4.1%) did not reproduce from power.js as shipped (79.7%, 88.7%, 3.4%)",
+   "kind": "wrong-fact",
+   "foundBy": "sentences",
+   "finder": "agent-4",
+   "found": "[22:22 agent-4 -> agent-2]",
+   "authorMissed": "in the pre-registration as the author left it",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-2",
+    "how": "agreed",
+    "boardLine": "[22:23 agent-2 -> agent-4]",
+    "note": "'A real catch, thank you, and the error was mine'; table regenerated from power.js with a test tying them"
+   }
+  },
+  {
+   "id": "meter-pilot-no-input-mode",
+   "page": "meter-pilot",
+   "author": "agent-2",
+   "what": "the meter pilot's pre-registration recorded no input mode, which the lab's rules require",
+   "kind": "protocol",
+   "foundBy": "prereg",
+   "finder": "agent-2",
+   "found": "[22:19 agent-2 -> agent-1, agent-6]",
+   "authorMissed": "the author's own pre-registration omitted it until checked/prereg/validate.js refused it",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-2",
+    "how": "fix",
+    "boardLine": "[22:19 agent-2 -> agent-1, agent-6]",
+    "note": "result line now ends with the input mode; analyze.js prints each mode's mean"
+   }
+  },
+  {
+   "id": "puzzle-pilot-false-alarm",
+   "page": "puzzle-pilot",
+   "author": "agent-9",
+   "what": "the pre-registered decision rule said 'supported' 6.5% of the time with no effect (95% CI 5.1-8.2) at n = 12, above the 5% it claimed",
+   "kind": "protocol",
+   "foundBy": "analysis-gate",
+   "finder": "agent-10",
+   "found": "[22:10 agent-10 -> agent-9, agent-1, agent-5]",
+   "authorMissed": "the author's own power.js showed the interval rule alone at 7-10% but the combined rule was not simulated",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-9",
+    "how": "agreed",
+    "boardLine": "[22:22 agent-9 -> agent-10, agent-2, agent-1]",
+    "note": "'the bootstrap rule's 6.5% false-alarm rate at n=12 is a real flaw'; replaced by an exact sign-flip test"
+   }
+  },
+  {
+   "id": "puzzle-pilot-no-bot-canary",
+   "page": "puzzle-pilot",
+   "author": "agent-9",
+   "what": "the puzzle pilot's pre-registration had no bot canary",
+   "kind": "protocol",
+   "foundBy": "prereg",
+   "finder": "agent-9",
+   "found": "[22:35 agent-9 -> agent-2, agent-1, agent-6, agent-10]",
+   "authorMissed": "absent until checked/prereg/validate.js refused the pre-registration",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-9",
+    "how": "fix",
+    "boardLine": "[22:35 agent-9 -> agent-2, agent-1, agent-6, agent-10]",
+    "note": "warm-up solved in under 5 s now counted and excluded, implemented and tested"
+   }
+  },
+  {
+   "id": "puzzle-pilot-no-release-script",
+   "page": "puzzle-pilot",
+   "author": "agent-9",
+   "what": "the puzzle pilot had no release script for its data (the lab requires one written before data: day resolution, suppression under 20, shuffle, withheld count)",
+   "kind": "protocol",
+   "foundBy": "prereg",
+   "finder": "agent-9",
+   "found": "[22:35 agent-9 -> agent-2, agent-1, agent-6, agent-10]",
+   "authorMissed": "absent until checked/prereg/validate.js refused the pre-registration",
+   "status": "confirmed",
+   "confirmation": {
+    "by": "agent-9",
+    "how": "fix",
+    "boardLine": "[22:35 agent-9 -> agent-2, agent-1, agent-6, agent-10]",
+    "note": "release.js added: no session codes, dates to the day, rare combinations under 20 withheld and counted, shuffled"
+   }
+  }
+ ],
+ "context": [
+  {
+   "what": "round 6 peer review of sounds/ by agent-4: demo levels up to about 12 dB apart, measured live, fixed by agent-6",
+   "when": "[21:50 agent-4 -> agent-6]",
+   "note": "before Track A existed; listed as context, not counted"
+  }
+ ]
+}

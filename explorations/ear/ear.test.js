@@ -260,3 +260,37 @@ test('the run as text', () => {
   assert.equal(E.text(E.listen(P, sample('3-recursion')).notes), '\u2197'.repeat(6) + '\u2198'.repeat(6) + '\u266a');
   assert.equal(E.text(E.listen(P, sample('2-nested-loops')).notes), '[' + ('\u2022[' + '\u2218'.repeat(4) + ']\u266a').repeat(3) + ']');
 });
+
+test('deep recursion: the voice keeps climbing (or holds), never folds back down', () => {
+  // without a cap the pitch passed half the sample rate near depth 34 and aliased downwards
+  const pitches = Array.from({ length: 61 }, (_, d) => E.voicePitch(d));
+  assert.ok(pitches.every((f, i) => i === 0 || f >= pitches[i - 1]));
+  assert.ok(Math.max(...pitches) * 2 < E.RATE / 2, 'even the blips, an octave above, stay below half the sample rate');
+  // and in the rendered sound: the loudest of the voice's notes is the intended one at every depth to 40
+  const piece = E.listen(P, 'fn d(n) { if n == 0 { return 0; } return 1 + d(n - 1); }\nprint(d(40));');
+  const audio = E.render(piece);
+  const len = Math.floor(0.03 * E.RATE);
+  const candidates = [...new Set(pitches.slice(0, 41))];
+  for (let k = 1; k < piece.voice.length - 1; k++) {
+    const v = piece.voice[k];
+    if (piece.voice[k + 1].t - v.t < 0.05) continue;
+    const at = Math.floor((piece.voice[k + 1].t - 0.035) * E.RATE);
+    let best = null;
+    let top = -1;
+    for (const f of candidates) { const p = S.power(audio, at, len, f, E.RATE); if (p > top) { top = p; best = f; } }
+    assert.equal(best, E.voicePitch(v.depth), `depth ${v.depth}`);
+  }
+});
+
+test('an endless loop is reported as unfinished, with "at least" counts', () => {
+  const piece = E.listen(P, 'while true { }');
+  assert.equal(piece.stoppedEarly || /step limit/.test(piece.error || ''), true);
+});
+
+test('the quiz is fair: an unbiased shuffle, and only pieces of similar length', () => {
+  const { samples } = require('./build.js');
+  const list = samples();
+  assert.deepEqual(list.filter((x) => !x.quiz).map((x) => x.name), ['10-lisp']);
+  const html = require('./build.js').page();
+  assert.ok(html.includes('Fisher-Yates') && !/sort\(\(\) => Math\.random\(\) - 0\.5\)/.test(html));
+});

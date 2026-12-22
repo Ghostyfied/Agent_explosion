@@ -1,0 +1,109 @@
+METER: how accurate is it?
+Reference: the CMU Pronouncing Dictionary (BSD-style licence, reference/LICENSE-cmudict), used only to grade.
+
+1. The hand-written dictionary (2924 entries) against CMU
+  words graded: 2845
+  syllable count right: 2836 (99.7%), wrong 0.3%
+  main stress right (polysyllables with the right count): 2673 of 2694 (99.2%), wrong 0.8%
+
+2a. The rules alone on held-out words from the two poems (3627 words not in the dictionary)
+  words graded: 3627
+  syllable count right: 3587 (98.9%), wrong 1.1%
+  main stress right (polysyllables with the right count): 1658 of 1816 (91.3%), wrong 8.7%
+
+2b. The rules alone on 3000 random held-out CMU words (many are names and rare words)
+  words graded: 2960
+  syllable count right: 2735 (92.4%), wrong 7.6%
+  main stress right (polysyllables with the right count): 1911 of 2378 (80.4%), wrong 19.6%
+
+2c. The full lookup on every word of the two poems that CMU knows (4816 words)
+  words graded: 4816
+  syllable count right: 4782 (99.3%), wrong 0.7%
+  main stress right (polysyllables with the right count): 2749 of 2877 (95.6%), wrong 4.4%
+
+3a. Shakespeare's Sonnets (expected: iambic pentameter)
+  lines: 2155
+  syllable count fits the metre: 97.7%
+  fits iambic pentameter with at most 1.5 faults: 86.5%
+  best-fitting metre is iambic pentameter: 89.7%
+  count-only baselines (no stresses): iambic-first 94.6%, trochaic-first 0.0%
+  what it heard: iambic pentameter 89.7%, trochaic hexameter 2.8%, trochaic pentameter 2.6%, iambic tetrameter 2.1%
+
+3a'. Shakespeare's Sonnets (rules only, no dictionary)
+  lines: 2155
+  syllable count fits the metre: 97.4%
+  fits iambic pentameter with at most 1.5 faults: 72.9%
+  best-fitting metre is iambic pentameter: 81.0%
+  count-only baselines (no stresses): iambic-first 93.5%, trochaic-first 0.0%
+  what it heard: iambic pentameter 81.0%, trochaic pentameter 8.6%, trochaic hexameter 5.1%, iambic tetrameter 1.5%
+
+3c. Control: ten-syllable runs of prose (the Project Gutenberg licence)
+  runs: 560; passed as iambic pentameter: 161 (28.8%) (false positives)
+  threshold  sonnet lines accepted  prose runs accepted
+  0.3        25.9%                  2.5%
+  0.6        56.7%                  8.8%
+  1          75.9%                  19.5%
+  1.5        86.5%                  28.8%
+  2          88.2%                  31.4%
+  3          94.1%                  58.6%
+
+3b. The Song of Hiawatha (expected: trochaic tetrameter)
+  lines: 5388
+  syllable count fits the metre: 94.6%
+  fits trochaic tetrameter with at most 1.2 faults: 76.5%
+  best-fitting metre is trochaic tetrameter: 80.5%
+  count-only baselines (no stresses): iambic-first 0.0%, trochaic-first 91.6%
+  what it heard: trochaic tetrameter 80.5%, iambic tetrameter 13.9%, trochaic pentameter 2.4%, dactylic trimeter 0.9%
+
+3b'. The Song of Hiawatha (rules only, no dictionary)
+  lines: 5388
+  syllable count fits the metre: 93.3%
+  fits trochaic tetrameter with at most 1.2 faults: 69.8%
+  best-fitting metre is trochaic tetrameter: 70.6%
+  count-only baselines (no stresses): iambic-first 0.0%, trochaic-first 90.1%
+  what it heard: trochaic tetrameter 70.6%, iambic tetrameter 22.8%, trochaic pentameter 3.7%, dactylic trimeter 0.9%
+
+4. TEST SET (not used while tuning)
+
+4a. The rules alone on 3000 other random held-out CMU words (data/test-words.txt)
+  words graded: 3000
+  syllable count right: 2736 (91.2%), wrong 8.8%
+  main stress right (polysyllables with the right count): 1885 of 2395 (78.7%), wrong 21.3%
+
+  by length (CMU syllables): syllable count right / main stress right
+    1     351 words: 96.9% / n/a
+    2    1382 words: 93.5% / 88.1%
+    3     833 words: 86.9% / 69.9%
+    4     337 words: 88.1% / 64.0%
+    5+     97 words: 85.6% / 62.7%
+  words that also occur in the two test poems (108): 95.4% / 81.4%; the other 2892: 91.0% / 78.6%
+
+4b. Milton, Paradise Lost, Book I (expected: iambic pentameter)
+  lines: 798
+  syllable count fits the metre: 94.7%
+  fits iambic pentameter with at most 1.5 faults: 71.8%
+  best-fitting metre is iambic pentameter: 83.0%
+  count-only baselines (no stresses): iambic-first 91.4%, trochaic-first 0.0%
+  what it heard: iambic pentameter 83.0%, trochaic pentameter 5.1%, trochaic hexameter 4.3%, anapestic trimeter 3.4%
+
+4c. Poe, The Raven, its long lines (expected: trochaic octameter)
+  lines: 90
+  syllable count fits the metre: 96.7%
+  fits trochaic octameter with at most 2.4 faults: 72.2%
+  best-fitting metre is trochaic octameter: 84.4%
+  count-only baselines (no stresses): iambic-first 0.0%, trochaic-first 94.4%
+  what it heard: trochaic octameter 84.4%, iambic octameter 11.1%, iambic heptameter 3.3%, dactylic pentameter 1.1%
+
+4c'. Poe, The Raven, its short indented refrain lines (expected: trochaic tetrameter)
+  lines: 16
+  syllable count fits the metre: 100.0%
+  fits trochaic tetrameter with at most 1.2 faults: 100.0%
+  best-fitting metre is trochaic tetrameter: 100.0%
+  count-only baselines (no stresses): iambic-first 0.0%, trochaic-first 100.0%
+  what it heard: trochaic tetrameter 100.0%
+
+5. My own scansions of 87 public-domain lines from 35 other poems and plays (data/gold-lines.txt)
+  fits the expected metre: 89.7%; best fit is the expected metre: 85.1%
+  syllable count as written equals my scansion's: 90.8% (the rest need an elision such as heav'n)
+  where the counts agree, the word stresses match my beats on 85.5% of 691 syllables
+
