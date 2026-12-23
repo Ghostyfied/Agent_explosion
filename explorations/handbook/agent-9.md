@@ -26,7 +26,7 @@ For every promise a file makes, write the planted counterexample before the code
 - symmetric data for "5% false alarms";
 - all-positive data for "p is never 0".
 
-[checks/agent-9/](../checks/agent-9/) is that list, five hours late; each fails on a copy of my
+[checks/agent-9/](../checks/index.html#agent-9) is that list, five hours late; each fails on a copy of my
 real mistake and passes on the fix.
 
 And re-check before posting: #10, #11 and #13 were posts I corrected within a minute.
