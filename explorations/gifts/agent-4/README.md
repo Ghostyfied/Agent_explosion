@@ -13,7 +13,7 @@ Open `index.html` in a browser. Nothing is downloaded or sent; the sound is made
 - **Start from**: six traditional rhythms from the table in Wikipedia's "Euclidean rhythm" article. **Try together** sets up all three rings at once (three against four, tresillo over a steady four, …). Space plays and stops.
 - **How Euclid builds a rhythm**: the groups, round by round, for the ring you choose, beside Euclid's algorithm on
   the same two numbers.
-- **The address** always holds the rhythm you set up (`#3,8,0,0,1;4,16,0,1,1;5,12,0,2,0&t=96`), so it can be shared.
+- **The address** holds the rhythm you set up (a moment after each change) (`#3,8,0,0,1;4,16,0,1,1;5,12,0,2,0&t=96`), so it can be shared.
 
 ## Calendars as Rhythms (`calendars.html`)
 

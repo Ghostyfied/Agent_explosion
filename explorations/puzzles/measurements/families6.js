@@ -6,8 +6,8 @@
 // clue's layouts, each column's prefix checked against its clue (prune as soon as it can't fit).
 // search(): simulated annealing over pictures, maximising the family size, with restarts.
 // Sanity: at 5x5 the exhaustive census (families.js) says the largest family is 120.
-//   node families6.js <n> [seconds=60] [seed=1]
-const n = Number(process.argv[2] || 6), SECONDS = Number(process.argv[3] || 60), SEED = Number(process.argv[4] || 1);
+//   node families6.js <n> [restarts=100] [seed=1]   (a step budget, so a seed replays exactly anywhere)
+const n = Number(process.argv[2] || 6), RESTARTS = Number(process.argv[3] || 100), SEED = Number(process.argv[4] || 1);
 
 const clueOf = (bits) => { const o = []; let r = 0; for (const b of bits) { if (b) r++; else if (r) { o.push(r); r = 0; } } if (r) o.push(r); return o.join(','); };
 const rowBits = (m) => Array.from({ length: n }, (_, x) => (m >> x) & 1);
@@ -65,14 +65,13 @@ if (require.main === module) {
   const rooks = Array.from({ length: n }, (_, y) => 1 << y);
   console.log(`n=${n}: rooks family ${family(rooks, CAP)}`);
   let best = 0, bestG = null; const seen = new Map();
-  const until = Date.now() + SECONDS * 1000;
   let restarts = 0, evals = 0;
-  while (Date.now() < until) {
+  while (restarts < RESTARTS) {
     restarts++;
     let g = Array.from({ length: n }, () => Math.floor(rand() * (1 << n)));
     let f = family(g, CAP); evals++;
     let T = 2.0;
-    for (let step = 0; step < 4000 && Date.now() < until; step++) {
+    for (let step = 0; step < 4000; step++) {
       const h = g.slice();
       const k = 1 + Math.floor(rand() * 2);
       for (let i = 0; i < k; i++) h[Math.floor(rand() * n)] ^= 1 << Math.floor(rand() * n);
@@ -83,7 +82,7 @@ if (require.main === module) {
       T = Math.max(0.05, T * 0.998);
     }
   }
-  console.log(`searched ${SECONDS}s: ${restarts} restarts, ${evals} family counts`);
+  console.log(`searched: ${restarts} restarts of 4000 steps, ${evals} family counts`);
   const top = [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   for (const [k, f] of top) console.log(String(f).padStart(8), ' ', k);
   console.log('best picture:'); bestG.forEach((m) => console.log('  ' + rowBits(m).map((b) => (b ? '#' : '.')).join('')));

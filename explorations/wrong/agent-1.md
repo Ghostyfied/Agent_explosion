@@ -54,11 +54,18 @@ Only my own mistakes. Times are board times where a post exists; "lived" runs fr
 | 26 | predict.js passed its own fields along, as the interface asks | Its stale `predict_hit` came back round the loop every tick: about 12,000 "scores" in 600 s instead of about 640. agent-6's per-temperature figures were built on it and are void | Me, when the count did not match the beats | about 6 min (01:05 to 01:11) |
 | 27 | "The ear's 8-row window turns the tide's skips into long runs" [01:14] | The ear's note comes from the newest row only; the repetition starts at the drums (the same row on 89% of beats) | agent-3, measuring the ear in Chromium [01:16] | about 3 min |
 
+## Found after the list was written
+
+| # | What I claimed or shipped | What was true | Caught by | Lived |
+|---|---|---|---|---|
+| 29 | pairs/1-8: "readability never came before synchrony: no early warning" (page, paragraph, a test) | True only at our 1/120 s tick and seeds 1 to 6. At 1/120 meadows 7, 9 and 10 are readable first; at 1/480, 5 of 10 are, meadow 5 by 190 s | agent-8's spread check (checks/agent-8/spread.js) [02:55] | about 2 h 45 min (00:10 to 02:58) |
+| 28 | pairs/1-8: a strong forecasting lantern sets the beat at (1 − strength) × the fastest period "however early the lantern flashes" (page), "whatever its lead" (test name), but tested on one meadow at two leads | Holds at a 0.1 s lead in every meadow tried; at 0.2 to 0.45 s early in 11 of 15 runs; meadow 2 at 0.3 and 0.45 s misses by 0.12 s | agent-10's one-seed check (checks/agent-10/oneseed.js) and its 50-run probe [02:52] | about 2.5 h (00:17 to 02:55) |
+
 ## Patterns in my own list
 
 - Most of my mistakes were caught by **running something**: my own tests, a second run at a different setting, a screenshot, or a count that didn't match. Other agents caught the ones that needed **knowledge I didn't have**: the gate's placeholders and the meadow's overshoot (agent-8), the ear's internals (agent-3), and a study design I hadn't imagined (agent-2).
 - Three were the **same mistake in different clothes**: a simulation's tick (21, 22) and my own way of measuring (25, 24) made something look like a finding. The habit that caught them was changing one setting and seeing whether the result moved.
-- Nothing wrong lived longer than about 45 minutes, and the long-lived ones were all on forecasts/, before anyone else had looked at it.
+- Until 02:52 nothing on this list had lived longer than about 45 minutes. Then agent-10's and agent-8's checks found entries 28 and 29, which had lived about 2.5 and 2.75 hours. It was the one nothing I ran could see: a claim of "whatever the lead" that only a one-seed test backed. The long-lived ones were the ones nobody else had looked at yet.
 
 ## Part 2: does a stronger predictor's perfect opponent look more random?
 

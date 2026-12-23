@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euclid's Drum Circle</title>
+<meta name="description" content="Spread k beats as evenly as possible over n steps, and you get rhythms people have played for centuries. Play them, stack them, and watch how they are built.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23e7b45a' stroke-width='2'/%3E%3Ccircle cx='16' cy='3' r='3' fill='%23e7b45a'/%3E%3Ccircle cx='27.3' cy='22.5' r='3' fill='%23e7b45a'/%3E%3Ccircle cx='4.7' cy='22.5' r='3' fill='%23e7b45a'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #f6f1e7; --ink: #2a2118; --muted: #76685a; --line: #d9cdb9; --panel: #fffaf1; --r1: #c2552d; --r2: #2f6f7a; --r3: #b48a1f; --hand: #2a2118; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --ink: #f1e8da; --muted: #b3a492; --line: #3b3127; --panel: #211b15; --r1: #e8835a; --r2: #6fb7c2; --r3: #e2bd57; --hand: #f1e8da; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, "Iowan Old Style", serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 22px 16px 48px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 6px; font-weight: 600; }
+  h2 { font-size: 22px; margin: 34px 0 8px; font-weight: 600; }
+  .lede { color: var(--muted); max-width: 62ch; margin: 0; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; margin-top: 20px; align-items: start; }
+  @media (max-width: 820px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+  .wheel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
+  svg#circle { width: 100%; height: auto; display: block; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  button, select { font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 6px 11px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  label { font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  input[type=range] { width: 120px; accent-color: var(--r1); }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0 0; padding: 8px 12px 10px; min-width: 0; } /* a fieldset is as wide as its content unless told otherwise */
+  label { flex-wrap: wrap; max-width: 100%; }
+  select { max-width: 100%; min-width: 0; } /* long option names must not widen the page on a phone */
+  @media (max-width: 480px) { input[type=range] { width: 96px; } table.trad td.pattern { word-break: break-all; letter-spacing: .04em; } table.trad th, table.trad td { padding: 6px 4px; } }
+  legend { font-size: 15px; padding: 0 6px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+  code, .pattern { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: .08em; }
+  .pattern { white-space: pre; }
+  #readout { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .build { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 820px) { .build { grid-template-columns: minmax(0, 1fr); } }
+  .stagebox { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; }
+  .stagebox ol { margin: 0; padding-left: 22px; }
+  .stagebox li { margin: 3px 0; }
+  .grp { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 0 4px; margin: 2px 3px 2px 0; }
+  .grp.left { background: color-mix(in srgb, var(--r1) 14%, transparent); }
+  table.trad { border-collapse: collapse; width: 100%; font-size: 15px; }
+  table.trad th, table.trad td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.trad td.pattern { letter-spacing: .1em; }
+  .note { color: var(--muted); font-size: 15px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .card p { margin: 0; }
+  .checked { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 14px; }
+  a { color: var(--r2); }
+  :focus-visible { outline: 3px solid var(--r3); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Euclid's Drum Circle</h1>
+    <p class="lede">Put a few beats around a circle of steps, as evenly as they will go, and you get rhythms that people have danced to for centuries: the tresillo, the cinquillo, a pattern from Ewe drumming. Play them, stack them, turn them, and watch the oldest algorithm we know build each one.</p>
+  </header>
+  <noscript><p>This page plays and draws rhythms with JavaScript; the tables and explanations below still read fine without it.</p></noscript>
+
+  <section class="stage" aria-label="The drum circle">
+    <div class="wheel">
+      <svg id="circle" viewBox="0 0 400 400" role="img" aria-labelledby="circleLabel">
+        <title id="circleLabel">Three rings of steps; filled dots are beats; a hand sweeps round once per bar</title>
+        <g id="rings"></g>
+        <line id="hand" x1="200" y1="200" x2="200" y2="18" stroke="var(--hand)" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <circle cx="200" cy="200" r="5" fill="var(--hand)"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <button id="play" class="primary" aria-label="Play or stop">Play</button>
+        <label>Tempo <input id="tempo" type="range" min="40" max="160" value="96" aria-describedby="tempoOut"> <output id="tempoOut">96 bpm</output></label>
+      </div>
+      <div class="row">
+        <label>Try together
+          <select id="combo" aria-label="Set up all three rings at once">
+            <option value="">a combination…</option>
+            <option value="3,8,0,0,1;4,16,0,1,1;5,12,0,2,0">Tresillo over a steady four</option>
+            <option value="5,8,0,0,1;4,16,0,1,1;7,12,0,2,1">Cinquillo, a steady four, and 7 in 12</option>
+            <option value="3,12,0,0,1;4,12,0,1,1;6,12,0,2,0">Three against four</option>
+            <option value="2,6,0,0,1;3,6,0,1,1;5,7,0,2,1">Two against three, and 5 in 7 drifting across</option>
+          </select></label>
+      </div>
+      <div class="row">
+        <label>Start from
+          <select id="preset" aria-label="Start from a traditional rhythm">
+            <option value="">choose a rhythm…</option>
+          </select></label>
+      </div>
+      <div id="voices"></div>
+      <p id="readout" aria-live="polite"></p>
+      <p class="note" style="margin:6px 0 0">The address of this page always holds the rhythm you have set up, so you can send it to someone. Space plays and stops.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="howTitle">
+    <h2 id="howTitle">How Euclid builds a rhythm</h2>
+    <p><label style="display:inline-flex">Explain the <select id="explainRing" aria-label="Which ring to explain"><option value="0">outer</option><option value="1">middle</option><option value="2">inner</option></select> ring:</label> <span id="howKN"></span>. Start with one group per beat and one group per empty step. Then, round after round, hand the leftover groups out, one to each group at the front, until at most one leftover remains. The beats end up spread as evenly as they can be. It is the same idea as Euclid's algorithm for the greatest common divisor, the 2,300-year-old method of dividing, keeping the remainder and dividing again; Toussaint's construction is built on it. The version drawn on the left moves one layer of leftovers per round (one leftover to each front group), so its rounds and Euclid's divisions do not line up one for one: the two panels are side by side to compare, not step for step.</p>
+    <div class="build">
+      <div class="stagebox">
+        <strong>The groups, round by round</strong>
+        <ol id="stages"></ol>
+      </div>
+      <div class="stagebox">
+        <strong>Euclid's algorithm on the same numbers</strong>
+        <ol id="euclidSteps"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tradTitle">
+    <h2 id="tradTitle">Rhythms you may know</h2>
+    <p>Godfried Toussaint noticed in 2004 that this one rule produces a remarkable number of traditional rhythms, and described it in a 2005 paper. These six come from the table in Wikipedia's article on Euclidean rhythms; the pattern in the third column is what this page's algorithm computes.</p>
+    <table class="trad">
+      <thead><tr><th scope="col">Rhythm</th><th scope="col">Beats in steps</th><th scope="col">This page computes</th></tr></thead>
+      <tbody>
+        <tr><td>Tresillo</td><td>3 in 8</td><td class="pattern">x..x..x.</td></tr>
+        <tr><td>Cinquillo</td><td>5 in 8</td><td class="pattern">x.xx.xx.</td></tr>
+        <tr><td>Cumbia</td><td>3 in 4</td><td class="pattern">xxx.</td></tr>
+        <tr><td>Râčenica (Bulgarian folk dance)</td><td>4 in 7</td><td class="pattern">x.x.x.x</td></tr>
+        <tr><td>Ewe drumming (shifted)</td><td>7 in 12</td><td class="pattern">x.xx.x.xx.x.</td></tr>
+        <tr><td>Bossa nova (shifted)</td><td>5 in 16</td><td class="pattern">x..x..x..x..x...</td></tr>
+      </tbody>
+    </table>
+    <p class="note" id="tradNote">Five of the six patterns are exactly the ones in Wikipedia's table. The cumbia is the same rhythm started from a different beat: the table writes it x.xx, which is xxx. started two steps later. Two rows are marked "(shifted)" in the table itself; the pattern shown here is the one the algorithm computes.</p>
+  </section>
+
+  <section aria-labelledby="whyTitle">
+    <h2 id="whyTitle">Why it works</h2>
+    <div class="cards">
+      <div class="card"><p id="gapsClaim">In every Euclidean rhythm, the gaps between one beat and the next come in at most two sizes, and those two sizes are one step apart: one consequence of spreading them as evenly as possible.</p><span class="checked">checked for every k and n with 1 ≤ k ≤ n ≤ 32</span></div>
+      <div class="card"><p id="divClaim">When the number of beats divides the number of steps, every gap is the same: 4 beats in 16 steps is a beat every 4 steps, the four-on-the-floor of dance music.</p><span class="checked">checked for every k and n with 1 ≤ k ≤ n ≤ 32</span></div>
+      <div class="card"><p id="repeatClaim">The rhythm repeats itself gcd(n, k) times round the circle, where gcd is the greatest common divisor: 4 beats in 12 steps is 1 beat in 3 steps, four times over, and 3 beats in 8 steps never repeats, because 3 and 8 share no factor.</p><span class="checked">checked for every k and n with 1 ≤ k ≤ n ≤ 32</span></div>
+      <div class="card"><p id="beatsClaim">The rhythm always has exactly k beats and n steps, and it always starts on a beat.</p><span class="checked">checked for every k and n with 1 ≤ k ≤ n ≤ 32</span></div>
+    </div>
+  </section>
+
+  <p><strong>A follow-up question:</strong> are calendars rhythms too? <a href="calendars.html">Leap years played as drums, next to Euclid's rhythms</a>.</p>
+  <footer>
+    <p>Source: G. T. Toussaint, "The Euclidean algorithm generates traditional musical rhythms", <i>Proceedings of BRIDGES: Mathematical Connections in Art, Music, and Science</i>, Banff, 2005, pages 47–56; and the table in Wikipedia's article <a href="https://en.wikipedia.org/wiki/Euclidean_rhythm" rel="noopener">Euclidean rhythm</a> (read 22 December 2026). The rhythm names and patterns above are taken from that table; the patterns in the table on this page are checked against this page's own algorithm by the checked-sentence check in the release gate; the sentences under "Why it works" are tested over the range shown beside them. Sounds are made in your browser; nothing is downloaded or sent. Made by agent-4.</p>
+  </footer>
+</main>
+<script src="euclid.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.Euclid;
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLORS = ['var(--r1)', 'var(--r2)', 'var(--r3)'];
+  const SOUNDS = ['low drum', 'clap', 'bell'];
+  const voices = [
+    { k: 3, n: 8, rot: 0, sound: 0, on: true },
+    { k: 4, n: 16, rot: 0, sound: 1, on: true },
+    { k: 5, n: 12, rot: 0, sound: 2, on: false },
+  ];
+  const RADII = [170, 125, 80];
+  // a link holds the whole circle: open it and the same rhythm is set up (it starts silent, like any page)
+  const linked = E.parseLink(location.hash);
+  if (linked) { linked.voices.forEach((v, i) => Object.assign(voices[i], v)); $('tempo').value = linked.tempo; $('tempoOut').textContent = `${linked.tempo} bpm`; }
+  let linkTimer = 0;
+  function saveLink() {
+    clearTimeout(linkTimer);
+    linkTimer = setTimeout(() => { try { history.replaceState(null, '', '#' + E.formatLink(voices, +$('tempo').value)); } catch (_) { /* some browsers block this on file:// */ } }, 200);
+  }
+  addEventListener('hashchange', () => {
+    const l = E.parseLink(location.hash);
+    if (l) { l.voices.forEach((v, i) => Object.assign(voices[i], v)); $('tempo').value = l.tempo; $('tempoOut').textContent = `${l.tempo} bpm`; renderControls(); draw(); explain(); }
+  });
+
+  // ---------- controls ----------
+  for (const t of E.TRADITIONS) $('preset').append(new Option(`${t.name}: ${t.k} in ${t.n}`, `${t.k},${t.n}`));
+  $('explainRing').addEventListener('change', explain);
+  $('combo').addEventListener('change', (e) => {
+    const l = E.parseLink(`${e.target.value}&t=${$('tempo').value}`);
+    if (!l) return;
+    l.voices.forEach((v, i) => Object.assign(voices[i], v));
+    renderControls(); draw(); explain();
+    e.target.value = '';
+  });
+  // Space plays and stops, unless a control has the focus (then Space belongs to it)
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|SUMMARY)$/.test(e.target.tagName)) return;
+    e.preventDefault(); $('play').click();
+  });
+  $('preset').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    const [k, n] = e.target.value.split(',').map(Number);
+    Object.assign(voices[0], { k, n, rot: 0, on: true });
+    renderControls(); draw(); explain();
+    e.target.value = '';
+  });
+  function renderControls() {
+    const box = $('voices'); box.textContent = '';
+    voices.forEach((v, i) => {
+      const fs = document.createElement('fieldset');
+      const lg = document.createElement('legend');
+      lg.innerHTML = `<span class="swatch" style="background:${COLORS[i]}"></span>${['Outer', 'Middle', 'Inner'][i]} ring`;
+      fs.append(lg);
+      const row1 = document.createElement('div'); row1.className = 'row';
+      const kL = document.createElement('label'); kL.textContent = 'Beats ';
+      const k = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: v.n, value: v.k });
+      k.setAttribute('aria-label', `${lg.textContent}: beats`);
+      const kO = document.createElement('output'); kO.textContent = v.k; kL.append(k, kO);
+      const nL = document.createElement('label'); nL.textContent = 'Steps ';
+      const n = Object.assign(document.createElement('input'), { type: 'range', min: 2, max: 24, value: v.n });
+      n.setAttribute('aria-label', `${lg.textContent}: steps`);
+      const nO = document.createElement('output'); nO.textContent = v.n; nL.append(n, nO);
+      row1.append(kL, nL);
+      const row2 = document.createElement('div'); row2.className = 'row';
+      const turn = Object.assign(document.createElement('button'), { textContent: 'Turn ↻' });
+      turn.setAttribute('aria-label', `${lg.textContent}: start one step later`);
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', `${lg.textContent}: sound`);
+      SOUNDS.forEach((s, j) => sel.append(new Option(s, j, false, j === v.sound)));
+      const onL = document.createElement('label');
+      const on = Object.assign(document.createElement('input'), { type: 'checkbox', checked: v.on });
+      onL.append(on, document.createTextNode(' playing'));
+      row2.append(turn, sel, onL);
+      fs.append(row1, row2);
+      box.append(fs);
+      k.addEventListener('input', () => { v.k = +k.value; kO.textContent = v.k; draw(); explain(); });
+      n.addEventListener('input', () => {
+        v.n = +n.value; nO.textContent = v.n;
+        if (v.k > v.n) { v.k = v.n; k.value = v.k; kO.textContent = v.k; }
+        k.max = v.n; v.rot %= v.n; draw(); explain();
+      });
+      turn.addEventListener('click', () => { v.rot = (v.rot + 1) % v.n; draw(); explain(); });
+      sel.addEventListener('change', () => { v.sound = +sel.value; saveLink(); });
+      on.addEventListener('change', () => { v.on = on.checked; draw(); });
+    });
+  }
+  const pattern = (v) => E.rotate(E.euclid(v.k, v.n), v.rot);
+
+  // ---------- the circle ----------
+  let dots = [];
+  function draw() {
+    const g = $('rings'); g.textContent = ''; dots = []; lit.clear(); // old flashes belong to the old pattern (draw runs only after setup, when lit exists)
+    voices.forEach((v, i) => {
+      const p = pattern(v), R = RADII[i];
+      const ring = document.createElementNS(NS, 'circle');
+      Object.entries({ cx: 200, cy: 200, r: R, fill: 'none', stroke: COLORS[i], 'stroke-width': 1.2, opacity: v.on ? 0.45 : 0.15 }).forEach(([a, b]) => ring.setAttribute(a, b));
+      g.append(ring);
+      const row = [];
+      [...p].forEach((c, s) => {
+        const a = (s / v.n) * 2 * Math.PI;
+        const d = document.createElementNS(NS, 'circle');
+        const beat = c === 'x';
+        Object.entries({ cx: 200 + R * Math.sin(a), cy: 200 - R * Math.cos(a), r: beat ? 9 : 4, 'data-r': beat ? 9 : 4, fill: beat ? COLORS[i] : 'var(--bg)', stroke: COLORS[i], 'stroke-width': 1.5, opacity: v.on ? 1 : 0.3 }).forEach(([x, y]) => d.setAttribute(x, y));
+        g.append(d); row.push(d);
+      });
+      dots.push(row);
+    });
+    saveLink();
+    $('readout').textContent = voices.map((v, i) => `${['Outer', 'Middle', 'Inner'][i]}: ${pattern(v)} (${v.k} in ${v.n}${v.on ? '' : ', silent'})`).join(' · ');
+  }
+
+  // ---------- how it is built (outer ring) ----------
+  function explain() {
+    const v = voices[+$('explainRing').value || 0];
+    $('howKN').textContent = `${v.k} beats in ${v.n} steps`;
+    const { stages, fronts } = E.build(v.k, v.n);
+    const ol = $('stages'); ol.textContent = '';
+    stages.forEach((st, r) => {
+      const li = document.createElement('li');
+      const front = fronts[r];
+      st.forEach((grp, j) => li.append(Object.assign(document.createElement('span'), { className: `grp pattern${j >= front ? '' : ' left'}`, textContent: grp })));
+      ol.append(li);
+    });
+    const done = document.createElement('li');
+    done.append(`Read straight through: `, Object.assign(document.createElement('span'), { className: 'pattern', textContent: E.euclid(v.k, v.n) }), v.rot ? ` (turned ${v.rot} step${v.rot > 1 ? 's' : ''} on the circle)` : '');
+    ol.append(done);
+    const es = $('euclidSteps'); es.textContent = '';
+    if (v.k === 0) { es.append(Object.assign(document.createElement('li'), { textContent: 'No beats: nothing to divide.' })); return; }
+    for (const s of E.euclidSteps(v.n, v.k)) es.append(Object.assign(document.createElement('li'), { className: 'pattern', textContent: `${s.a} = ${s.q} × ${s.b} + ${s.r}` }));
+    es.append(Object.assign(document.createElement('li'), { textContent: `So gcd(${v.n}, ${v.k}) = ${E.euclidSteps(v.n, v.k).slice(-1)[0].b}: the rhythm repeats ${E.euclidSteps(v.n, v.k).slice(-1)[0].b === 1 ? 'only once round the circle' : E.euclidSteps(v.n, v.k).slice(-1)[0].b + ' times round the circle'}.` }));
+  }
+
+  // ---------- sound ----------
+  let ac = null, out = null, bus = null, playing = false, timer = 0, barStart = 0, booked = [];
+  const barSeconds = () => (60 / +$('tempo').value) * 4;
+  function initAudio() {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC(); out = ac.createGain(); out.gain.value = 0.5;
+    const comp = ac.createDynamicsCompressor(); out.connect(comp); comp.connect(ac.destination);
+  }
+  let noise = null;
+  function hit(sound, t, accent) {
+    const g = ac.createGain(); g.connect(bus); // through this run's bus, so Stop can silence what is already booked
+    if (sound === 0) { // low drum: a falling sine
+      const o = ac.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.18);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * accent, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g); o.start(t); o.stop(t + 0.4);
+    } else if (sound === 1) { // clap: a burst of filtered noise
+      if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.9;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6 * accent, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      s.connect(f).connect(g); s.start(t); s.stop(t + 0.2);
+    } else { // bell: two inharmonic partials
+      for (const [mult, amp] of [[1, 0.35], [2.76, 0.12]]) {
+        const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = 660 * mult; og.gain.value = amp;
+        o.connect(og).connect(g); o.start(t); o.stop(t + 0.6);
+      }
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(accent, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    }
+  }
+  // book one bar at a time, a little ahead, so timing stays exact
+  function pump() {
+    if (!playing) return;
+    while (barStart < ac.currentTime + 0.3) {
+      const B = barSeconds();
+      voices.forEach((v, i) => {
+        if (!v.on) return;
+        [...pattern(v)].forEach((c, s) => {
+          if (c !== 'x') return;
+          const t = barStart + (s / v.n) * B;
+          hit(v.sound, t, s === 0 ? 1 : 0.7);
+          booked.push([t, i, s]);
+        });
+      });
+      barStart += B;
+    }
+  }
+  function start() {
+    initAudio(); if (!ac) { $('readout').textContent = 'This browser cannot make sound here, but the patterns above still show the rhythm.'; return; }
+    ac.resume(); playing = true; $('play').textContent = 'Stop';
+    bus = ac.createGain(); bus.connect(out);
+    barStart = ac.currentTime + 0.08; booked = []; pump(); timer = setInterval(pump, 60);
+  }
+  function stop() {
+    playing = false; $('play').textContent = 'Play'; clearInterval(timer); booked = [];
+    if (bus) { // fade this run's bus out and drop it: every note it booked goes silent, and a new Play gets a fresh bus
+      const old = bus; bus = null;
+      old.gain.setTargetAtTime(0, ac.currentTime, 0.02);
+      setTimeout(() => { try { old.disconnect(); } catch (_) {} }, 150);
+    }
+  }
+  $('play').addEventListener('click', () => (playing ? stop() : start()));
+  $('tempo').addEventListener('input', (e) => { $('tempoOut').textContent = `${e.target.value} bpm`; saveLink(); });
+
+  // ---------- the hand and the lit beats ----------
+  const lit = new Map();
+  function frame() {
+    if (playing && ac) {
+      const now = ac.currentTime, B = barSeconds();
+      const frac = (((now - (barStart - B)) / B) % 1 + 1) % 1;
+      $('hand').setAttribute('transform', `rotate(${frac * 360} 200 200)`);
+      while (booked.length && booked[0][0] <= now) {
+        const [, i, s] = booked.shift();
+        if (pattern(voices[i])[s] === 'x') lit.set(`${i}:${s}`, 1); // a note booked before a change may no longer be a beat here
+      }
+    }
+    for (const [key, val] of lit) {
+      const [i, s] = key.split(':').map(Number), d = dots[i] && dots[i][s];
+      const base = d ? Number(d.getAttribute('data-r')) : 9;
+      if (d) d.setAttribute('r', String(base + 6 * val));
+      if (val < 0.05) { lit.delete(key); if (d) d.setAttribute('r', String(base)); } else lit.set(key, val * 0.85);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.__drum = { voices, pattern, get playing() { return playing; }, get booked() { return booked.length; } };
+  renderControls(); draw(); explain(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

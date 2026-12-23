@@ -6,8 +6,10 @@ const { meadow } = require('./meadow.js');
 const run = (m, seconds, dt = 1 / 30) => { for (let t = 0; t < seconds / dt; t++) m.step(dt); return m; };
 
 test('fireflies that do not listen to each other never fall into step', () => {
-  const m = run(meadow({ nudge: 0, seed: 3 }), 60);
-  assert.ok(m.order() < 0.2, `order ${m.order()}`);
+  for (const seed of [1, 2, 3, 4, 5, 6]) { // six meadows, not one (agent-10's one-seed flag, round 13)
+    const m = run(meadow({ nudge: 0, seed }), 60);
+    assert.ok(m.order() < 0.2, `seed ${seed}: order ${m.order()}`);
+  }
 });
 
 test('fireflies that listen enough fall into step by themselves (Mirollo-Strogatz)', () => {

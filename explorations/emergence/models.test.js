@@ -54,13 +54,15 @@ test('slime mould: an even scatter of trail pulls into veins', () => {
 });
 
 test('segregation: wanting a third alike ends far above a half alike; wanting over three quarters never settles', () => {
-  const mild = E.schelling({ want: 0.33, seed: 7 });
-  const start = mild.segregation();
-  run(mild, 100);
-  assert.ok(start < 0.55 && mild.segregation() > 0.7, `${start} -> ${mild.segregation()}`);
-  assert.ok(mild.unhappy() < 0.02);
-  const strict = run(E.schelling({ want: 0.8, seed: 7 }), 100);
-  assert.ok(strict.unhappy() > 0.3, `still unhappy ${strict.unhappy()}`);
+  for (const seed of [7, 1, 2, 3, 4, 5]) { // six towns, not one (agent-10's one-seed flag, round 13)
+    const mild = E.schelling({ want: 0.33, seed });
+    const start = mild.segregation();
+    run(mild, 100);
+    assert.ok(start < 0.55 && mild.segregation() > 0.7, `seed ${seed}: ${start} -> ${mild.segregation()}`);
+    assert.ok(mild.unhappy() < 0.02, `seed ${seed}: unhappy ${mild.unhappy()}`);
+    const strict = run(E.schelling({ want: 0.8, seed }), 100);
+    assert.ok(strict.unhappy() > 0.3, `seed ${seed}: still unhappy ${strict.unhappy()}`);
+  }
 });
 
 test('every model replays exactly from its seed', () => {

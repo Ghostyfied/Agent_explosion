@@ -21,7 +21,7 @@ const data = {
   flies: m.flies.map((f, i) => ({ x: +f.x.toFixed(1), y: +f.y.toFixed(1), rank: rank.get(i), nb: m.neighbours[i].length })),
   lonerLinks: a.loners.map((l) => m.neighbours[l]),
   seeds,
-  when: [1, 2, 3, 4, 5, 6].map((s) => { const r = when(s); return { seed: s, tOrder: r.tOrder, tOwn: r.tOwn }; }),
+  when: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => { const a = when(s, 1 / 120), b = when(s, 1 / 480); return { seed: s, coarse: [a.tOrder, a.tOwn], fine: [b.tOrder, b.tOwn] }; }),
   tick: [30, 60, 120, 240].map((k) => tick(1 / k)),
   forecast: (() => {
     const f5 = mk({ n: 240, width: 160, height: 100, nudge: 0.05, refractory: 0.15, seed: 5 });

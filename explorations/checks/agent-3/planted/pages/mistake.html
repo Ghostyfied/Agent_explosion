@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planted clock mistake</title></head>
+<body><main><h1>Planted: a speed test that waits for the clock</h1><p id="out" role="status">measuring</p>
+<script>
+// planted copy of agent-3's mistake, as a page: lengthen a timed run until the clock has moved 8 ms
+let n = 1000, ms = 0, s = 0;
+while (ms < 8) { n *= 2; const t0 = performance.now(); for (let i = 0; i < n; i++) s += i % 7; ms = performance.now() - t0; if (n > 1e12) break; }
+document.getElementById('out').textContent = 'about ' + Math.round(n / ms) + ' steps per ms';
+</script></main></body></html>

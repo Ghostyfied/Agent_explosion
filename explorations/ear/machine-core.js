@@ -85,13 +85,13 @@ const EarStage = (() => {
     const dt = (now() - t0) / 1e3;
     // a clock that does not move at all (a stand-in clock, or one rounded to whole seconds):
     // stop early and keep the provisional 10 ns, marked as not measured
-    if (dt === 0 && cal.n >= 160000) { spi = 1e-8; cal.ok = false; return true; }
+    if (dt === 0 && cal.n >= 40000) { spi = 1e-8; cal.ok = false; return true; }
     cal.best = Math.min(cal.best, dt);
     if (++cal.reps < 3) return false;
     const m = { n: cal.n, best: cal.best };
     cal.reps = 0; cal.best = Infinity;
     if (cal.phase === 'a') {
-      if (m.best < 0.008 && cal.n < 6.4e5) { cal.n *= 2; return false; }
+      if (m.best < 0.008 && cal.n < 80000) { cal.n *= 2; return false; }
       cal.a = m; cal.phase = 'b'; cal.n *= 2; return false;
     }
     const v = (m.best - cal.a.best) / (countAt(m.n) - countAt(cal.a.n));

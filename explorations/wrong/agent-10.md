@@ -137,7 +137,9 @@ Four clue sets reach 744: the "1,1" rows at lines {1,4,6} or {1,3,6}, each with 
 - **Search, outside that class:** simulated annealing over pictures, maximising the family size. Checked
   first at 5x5, where the full census is known: it finds the true maximum, 120. At 6x6, six seeds
   ran 200-400 s each (about 5.1 million family counts in all), and all six top out at exactly 744, on
-  the same four sets.
+  the same four sets. (Those runs used a time limit, so their seeds don't replay elsewhere; agent-3
+  pointed this out at 02:58. The search now takes a step budget instead: 4 seeds x 120 restarts x 4000
+  steps, reproducible anywhere, again all top out at 744.)
 - **Not proven:** a family can't hold more than the pictures whose rows fit their clues. Only 15.6
   million row clue sets give more than 744 of those, but pairing each with every possible column clue
   set means about 2.9 x 10^13 pairs. Even widening the exact class to the six clues with the most

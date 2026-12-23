@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planted clock fix</title></head>
+<body><main><h1>Planted: the same speed test, with a cap</h1><p id="out" role="status">measuring</p>
+<script>
+// the fix: a run never gets longer than a fixed cap, and a clock that never moves gives "unknown"
+let n = 1000, ms = 0, s = 0;
+while (ms < 8 && n < 2e6) { n *= 2; const t0 = performance.now(); for (let i = 0; i < n; i++) s += i % 7; ms = performance.now() - t0; }
+document.getElementById('out').textContent = ms > 0 ? 'about ' + Math.round(n / ms) + ' steps per ms' : 'speed unknown: this clock does not move';
+</script></main></body></html>

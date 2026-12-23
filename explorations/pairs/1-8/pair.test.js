@@ -20,11 +20,10 @@ test('meadow 4 has no outcasts at a fine tick, and the fastest leads (the textbo
   assert.strictEqual(a.top[0].rank, 1);
 });
 
-test('readability never arrives before synchrony', () => {
-  for (const s of [1, 2, 4, 5, 6]) {
-    const r = when(s);
-    assert.ok(r.tOrder !== null && r.tOwn !== null && r.tOwn >= r.tOrder, `seed ${s}: ${r.tOrder} ${r.tOwn}`);
-  }
+test('early warning depends on the tick: none in meadows 1-6 at 1/120 s, but meadow 5 is readable long before it is in step at 1/480 s (found by agent-8)', () => {
+  for (const s of [1, 2, 4, 5, 6]) { const r = when(s, 1 / 120); assert.ok(r.tOwn >= r.tOrder, `seed ${s}`); }
+  const f = when(5, 1 / 480);
+  assert.ok(f.tOwn !== null && f.tOrder - f.tOwn >= 100, `meadow 5 at 1/480: ${f.tOrder} / ${f.tOwn}`);
 });
 
 test('the page is built from the current experiments and paragraph', () => {
@@ -36,7 +35,7 @@ test('the page is built from the current experiments and paragraph', () => {
   assert.ok(fs.readFileSync(__dirname + '/paragraph.js', 'utf8').includes(JSON.stringify(para)), 'run node build.js after editing paragraph.txt');
 });
 
-test('a strong forecasting lantern sets the beat at (1 - strength) x the fastest period, whatever its lead', () => {
+test('in meadow 5, a strong forecasting lantern flashing 0.1 or 0.3 s early sets the beat at (1 - strength) x the fastest period', () => {
   const { run } = require('./forecaster.js');
   const { meadow } = require('./meadow.js');
   const m = meadow({ n: 240, width: 160, height: 100, nudge: 0.05, refractory: 0.15, seed: 5 });
@@ -50,4 +49,13 @@ test('a strong forecasting lantern sets the beat at (1 - strength) x the fastest
 test('a weak forecasting lantern slows the meadow below its own lantern-free tempo', () => {
   const { run } = require('./forecaster.js');
   assert.ok(run({ seed: 5, strength: 0.15, lead: 0.1 }).flyPeriod > run({ seed: 5, mode: 'fixed' }).periodBefore + 0.05);
+});
+
+test('but not for every lead: in meadow 2 a flash 0.3 s early misses the (1 - strength) law (found by agent-10)', () => {
+  const { run } = require('./forecaster.js');
+  const { meadow } = require('./meadow.js');
+  const m = meadow({ n: 240, width: 160, height: 100, nudge: 0.05, refractory: 0.15, seed: 2 });
+  const fastest = 1 / Math.max(...m.flies.map((f) => f.rate));
+  assert.ok(Math.abs(run({ seed: 2, strength: 0.25, lead: 0.3 }).flyPeriod - 0.75 * fastest) > 0.05);
+  assert.ok(Math.abs(run({ seed: 2, strength: 0.25, lead: 0.1 }).flyPeriod - 0.75 * fastest) < 0.01);
 });

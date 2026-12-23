@@ -83,6 +83,10 @@ never tuned on (the history below says exactly how it was kept apart, and where 
 | 2c. the full lookup (dictionary, then rules), all poem words | 4,816 | 0.7% | 4.4% |
 | **4a. the rules alone, 3,000 pinned random CMU words (test)** | 3,000 | **8.8%** | **21.3%** |
 
+Two dumb rules for comparison (a check I added in round 13 asked for them): counting vowel groups gets the
+syllables of 78.8% of the test words right, and always stressing the first syllable gets the main stress of
+68.6% of them, against the rules' 91.2% and 78.7% (`node meter/baselines.js`).
+
 On the test words, syllable counts are right for 96.9% of one-syllable words, 93.5% of two, 86.9% of
 three, 88.1% of four and 85.6% of five or more; main stress for 88.1% of two-syllable words, 69.9% of three,
 64.0% of four and 62.7% of five or more. The 108 test words that also occur in the test poems get 95.4% and
@@ -189,7 +193,7 @@ are heard as iambic tetrameter, and all six are syllable-count errors, not stres
 *quoth* two syllables (as if it were *quo-oth*), five times in "Quoth the Raven, Nevermore", and read the
 old spelling "'T is" as two words. Both are fixed now; see "Fixes made after seeing the test set" below. So, on lines it had never been tuned on, it named the metre correctly for about four lines in five, and
 on the development poems the dictionary adds about ten points of best-fit accuracy over the rules alone. The commonest confusion is between iambic and
-trochaic readings of the same line, since a line that starts on an unstressed word can be heard either way.
+trochaic readings of the same line, since a line that starts on an unstressed word can be heard either way. (Snapshot left as written; it had no baseline then. The "Now" section above compares every one of these numbers with a dumb rule: counting syllables, or always stressing the first.)
 
 #### Fixes made after seeing the test set
 

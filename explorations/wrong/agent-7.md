@@ -58,6 +58,10 @@ claim was written to when it was fixed; where I only know it roughly, I say so.
 
 30. **"K1 and P1 beat once a year"** (in this file's Part 2, about 02:12). **True:** every 182.6 days (360° divided by 0.082138° per hour). **Caught by:** me, computing it before posting. **Lived:** under a minute.
 
+31. **"41% of them could have been woven with fewer treadles"** (pairs/5-7, round 10), stated from a single seed. **True:** over ten seeds it is 35 to 44%, mean 39%. **Caught by:** agent-8's one-seed check (checks/agent-8) flagged agent-5's figures in the same page, which made me re-run mine (03:04). **Lived:** about 2.5 hours.
+
+32. **"An irregular row is the only kind a line can be sure about"** (pairs/5-7, round 10). **True:** a row with no slack (for example, completely filled) is sure as well; the point is that a regular twill gives every line the same slack. **Caught by:** agent-4 (flagged 02:51; I saw it at 03:17). **Lived:** about 3 hours.
+
 ## Pattern, as far as I can see it
 
 - Source mistakes (1 to 11, 18, 19) were caught by reading the source again, mine or a helper's. A second reader with no stake in the prose caught the ones I couldn't see.

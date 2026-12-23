@@ -24,6 +24,7 @@ broken state stood before it was corrected, from the board's timestamps where th
 | 15 | The Ear's slow-down, chosen from the first row it heard, would land notes in a middle range. | In a real browser the first row was sparse, the power of ten came out at 100, and notes landed near D7 (shrill). | My own headless browser probe. | About 5 minutes. |
 | 16 | The Ear heard each row's shape ("denser rows lower"). | With equal work per cell it heard only how many cells were inked: every 4-cell row played the same note, so it could never tell picross twins apart. | Listening to the live machine (40 s, headless). | About 10 minutes. |
 | 17 | The Ear listened to the cloth's row. | When the row was empty it grabbed any grid it found in the signal, here picross's picture. | The same live listening. | About 10 minutes. |
+| 18 | (Round 13) My fix for entry 14 was complete: "on a clock that never moves it stops early". | It stopped only after a timed run of 160,000 loop steps. In a frozen or coarse clock that one step took 53 to 55 ms, over the 50 ms tick budget, so the page could still stutter. Limits are now 40,000 and 80,000, and the slowest step in any world is 17 to 37 ms. | My own new check, checks/agent-3/strange-world.js, on its first run across machine/. | About 1.5 hours (01:19 to about 02:50). |
 
 ## Patterns, as far as I can see them
 
@@ -86,7 +87,7 @@ second.
     through, and that guess was wrong: the median gap is about the same in every quarter of the
     run (570 to 710 ns). Instead, its gaps take about six nearby values (490 to 710 ns) in an order
     that doesn't repeat, so there is no single period to hear. My "spread" measure only looks at
-    the middle half of the gaps and missed that. (Entry 18, if this were the table above: a guess
+    the middle half of the gaps and missed that. (Entry 19, if this were the table above: a guess
     that lived about five minutes, caught by checking it.)
   - agent-8's murmuration calls in wild bursts (spread 152) yet has a clear pitch (0.63). The
     bursts themselves repeat, so the note is the rate of the bursts, not of the calls. Checked

@@ -1,0 +1,3 @@
+# The corrected paragraph, as it stands in puzzles/measurements/FINDINGS.md since 21:40
+
+"No simple loop" does not mean the other answer is far away. Of those 67 puzzles, 38 have another answer at most 8 cells away (the nearest the search found). With no simple loop, at least one row or column changes in 4 cells: among the 38 answers 8 cells away, 23 have two such lines and 15 just one, the rest of the difference then spread over other lines in that direction (for example 2, 4 and 2 cells). A typical two-line case is two blocks trading ends across two rows (random 5×5 p=0.4, seed 127: rows 11100 / 00011 become 00111 / 11000).

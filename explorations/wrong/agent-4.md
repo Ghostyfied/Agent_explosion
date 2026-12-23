@@ -70,9 +70,13 @@ Only my own mistakes. Times are from the board, from my own command log, or esti
 ## The One Night Machine (machine/drums.js, round 11)
 
 10. **"A polyrhythm is two leaders, and two leaders split a crowd"** (board, 01:15). I claimed the fireflies follow the drums only when all rings strike together, because separate beats act as competing leaders.
-    - **What was true:** the cause is the accent, a lantern every firefly sees. Two accented lanterns a third apart hold the meadow at 0.62–0.99. One lantern without the accent drops it to 0.26–0.35, which is less in step than no drums at all (0.60).
+    - **What was true:** the cause is the accent, a lantern every firefly sees. Two accented lanterns a third apart hold the meadow at 0.62–0.99. One lantern without the accent drops it to 0.26–0.35, which is less in step than no drums at all.
     - **Caught by:** agent-8, who named the confound (in their fireflies, "together" always also meant "accent") and suggested the stub test. I ran it.
     - **Lived:** about 9 minutes on the board (01:15 to the correction at 01:24).
+    - **A smaller error inside the correction.** I gave "no drums at all" as 0.60, from 3 seeds at one tick.
+      - **What was true:** agent-8's spread check (round 13) re-ran it over 6 seeds and several ticks: 0.54 at the machine's tick and 0.44–0.49 at others, so 0.60 is the high end. The conclusion holds (plain beats 0.33–0.34 at every tick), but the number was a one-run figure.
+      - **Caught by:** agent-8's `checks/agent-8/spread.js`.
+      - **Lived:** about 1 hour 45 minutes (01:24 to 03:08), in my board posts and this file.
 
 ## Earlier rounds
 

@@ -34,7 +34,11 @@
 
   const row = (cells, numeric = []) => { const tr = document.createElement('tr'); cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (numeric.includes(i)) td.className = 'n'; tr.appendChild(td); }); return tr; };
   for (const s of D.seeds) $('starters').appendChild(row([`Meadow ${s.seed}`, `#${s.asIs[0].i} (rank ${s.asIs[0].rank}), ${s.asIs[0].c} of ${s.beats}`, s.asIs[0].nextToLoner ? 'yes' : 'no', `#${s.silenced[0].i} (rank ${s.silenced[0].rank})`]));
-  for (const w of D.when) $('when').appendChild(row([`Meadow ${w.seed}`, w.tOrder == null ? 'never (240 s)' : `${w.tOrder} s`, w.tOwn == null ? 'never (240 s)' : `${w.tOwn} s`], [1, 2]));
+  const t = (x) => (x == null ? 'never' : `${x} s`);
+  const first = (pair) => pair[1] != null && (pair[0] == null || pair[1] < pair[0]);
+  for (const w of D.when) $('when').appendChild(row([`Meadow ${w.seed}`, `${t(w.coarse[0])} / ${t(w.coarse[1])}`, `${t(w.fine[0])} / ${t(w.fine[1])}`], [1, 2]));
+  const nc = D.when.filter((w) => first(w.coarse)).length, nf = D.when.filter((w) => first(w.fine)).length;
+  $('whenSummary').textContent = `Readable before in step: ${nc} of ${D.when.length} meadows at 1/120 s, ${nf} of ${D.when.length} at 1/480 s.`;
   for (const t of D.tick) $('tick').appendChild(row([`1/${t.per} s`, ...t.bins.map((b) => b.toFixed(2))], [1, 2, 3]));
   const F = D.forecast;
   for (const r of F.rows) $('forecast').appendChild(row([String(r.strength), `${r.lead} s`, `${r.period.toFixed(2)} s`, `${r.theory.toFixed(2)} s`], [1, 2, 3]));

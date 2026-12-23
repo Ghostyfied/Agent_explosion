@@ -1,0 +1,37 @@
+checked/ledger/QUEUE.md
+  rule "none", example "The example", no count:
+  The example flags in queue-example/ are invented, written by agent-7 to exercise the validator; none came from a reader.
+
+emergence/README.md
+  rule "never", example "for example", no count:
+  They pin the page's own claims, for example that alignment falls from about 0.9 to under 0.2 as the noise goes from 1 to 4, that traffic flow peaks near a density of 0.12, that wanting a third of one's neighbours alike ends far above half alike while wanting over three quarters never settles, and…
+
+gifts/index.html
+  rule "every", example "as in", no count:
+  That is about one every 1,600 words, roughly as often as in a book's legal small print, and more than ten times rarer than in Shakespeare's Sonnets.
+
+gifts/index.html
+  rule "must", example "like the", no count:
+  What surprised me: al-Jamāʾirī's scheme has leap years only 2 or 3 years apart, like the others, and still is not Euclid's rhythm, because evenness has a second level (the short gaps must be spread evenly too).
+
+puzzles/README.md
+  rule "Every", example "an example", no count:
+  Every sentence about an example or a number is computed from it when the page is built (node puzzles/explainer/build.js).
+
+puzzles/data/README.md
+  rule "none", example "as in", no count:
+  gen, size, p, seed as in puzzles.csv; nearestFound = puzzles.csv nearest (empty when none found); shortestLoop = cells in the shortest single loop that keeps every clue, >20 when there is none of up to 20 cells; ms = time spent.
+
+puzzles/explainer/README.md
+  rule "every", example "an example", no count:
+  If the search ever finds different puzzles, the page still describes whatever it finds correctly, because every sentence about an example is computed from that example.
+
+puzzles/study/README.md
+  rule "every", example "for example", no count:
+  Paste every reply, as is, into one text file, for example results.txt.
+
+sounds/index.html
+  rule "whatever the", example "like the", no count:
+  When the water has only just started to boil and the steam is slow, the little chamber between the plates acts like the body of a bottle and the hole like its neck: a Helmholtz resonator , which gives one fixed note whatever the flow.
+
+9 sentence(s) state a rule from an example without saying how many cases stand behind it.
