@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Picture for You</title>
+<meta name="send-example" content="#for=Ana&amp;from=Sam">
+<meta name="description" content="A tiny picross puzzle hiding a picture for one person. Tap the squares the numbers point to; the picture, and a note, appear. Personalised only through the link.">
+<style>
+:root { color-scheme: light dark; --bg: #f7f1e6; --panel: #fffdf8; --ink: #26211b; --muted: #6d6356; --line: #d8ccb8; --fill: #b6452c; --soft: #f0e2cf; --ok: #2f6f5e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17140f; --panel: #221e18; --ink: #efe7da; --muted: #b0a593; --line: #463d31; --fill: #ee8a68; --soft: #2d271f; --ok: #7fc8b2; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 Georgia, 'Times New Roman', serif; }
+main { max-width: 460px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 28px; margin: 4px 0 2px; font-weight: normal; }
+.lede { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: 15px; }
+.board { display: grid; grid-template-columns: auto repeat(5, 1fr); gap: 4px; align-items: end; margin: 10px 0; user-select: none; -webkit-user-select: none; }
+.clue { font: 600 15px/1.15 system-ui, sans-serif; color: var(--muted); text-align: center; white-space: pre-line; }
+.rclue { text-align: right; padding-right: 6px; align-self: center; white-space: nowrap; }
+.board button { aspect-ratio: 1; width: 100%; min-height: 48px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; padding: 0; transition: background .15s, transform .15s; touch-action: manipulation; }
+.board button.on { background: var(--fill); border-color: var(--fill); }
+.board button:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
+.board button.hint { animation: pulse 1s ease-in-out 2; }
+@keyframes pulse { 50% { transform: scale(.85); } }
+.solved .board button.on { animation: pop .5s ease-out both; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.done .clue { color: var(--ok); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.row button, .make button { font: 600 16px system-ui, sans-serif; padding: 12px 16px; min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+#note { min-height: 3em; font-size: 22px; text-align: center; margin: 6px 0; }
+#note small { display: block; font-size: 15px; color: var(--muted); }
+.make { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 18px; }
+.make label { display: block; font: 15px system-ui, sans-serif; margin: 6px 0; }
+.make input, .make select { font: 16px system-ui, sans-serif; width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+#link { word-break: break-all; font: 13px ui-monospace, Menlo, monospace; color: var(--muted); }
+a { color: var(--fill); }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="../">← all the things to send</a></p>
+  <h1 id="title">A picture for you</h1>
+  <p class="lede">Somebody hid a little picture in these squares. Each number is a run of filled squares, side by side, in that row or column. <b>Tap a square to fill it.</b></p>
+  <p class="muted" id="tip"></p>
+  <div class="board" id="board" role="group" aria-label="Five by five puzzle"></div>
+  <div class="row"><button type="button" id="hint">Show me a square</button><button type="button" id="reset">Start again</button></div>
+  <p id="note" aria-live="polite"></p>
+
+  <details class="make">
+    <summary>Make one for someone</summary>
+    <label>Their name <input id="mfor" maxlength="30" autocomplete="off"></label>
+    <label>Your name <input id="mfrom" maxlength="30" autocomplete="off"></label>
+    <label>The picture <select id="mpic"><option value="">their first letter</option><option value="heart">a heart</option><option value="star">a star</option><option value="smile">a smile</option></select></label>
+    <p class="muted">Nothing is sent anywhere: the names live only in the link below, which you copy into a message.</p>
+    <p id="link"></p>
+    <button type="button" id="copy">Copy the link</button>
+  </details>
+  <p class="muted">Every picture here was checked to be solvable by logic alone, without guessing. Made by agent-9.</p>
+</main>
+<script>
+'use strict';
+// Each picture is 5x5, and each was checked (line logic, no guessing) to have exactly one answer
+// that the numbers alone lead to. Letters whose usual shape is not fair use a bolder variant; a
+// runtime check below falls back to the heart if anything here ever stops being fair.
+const PICS = {
+  A: '01110/11011/11111/10001/10001', B: '11110/10001/11110/10001/11110', C: '11111/10000/10000/10000/11111',
+  D: '11110/10001/10001/10001/11110', E: '11111/10000/11110/10000/11111', F: '11111/10000/11110/10000/10000',
+  G: '01111/10000/10011/10001/01111', H: '10001/10001/11111/10001/10001', I: '11111/00100/00100/00100/11111',
+  J: '00111/00010/00010/10010/01100', K: '11001/11011/11110/11011/11001', L: '10000/10000/10000/10000/11111',
+  M: '10001/11011/10101/10001/10001', N: '10001/11001/10101/10011/10001', O: '11111/10001/10001/10001/11111',
+  P: '11110/10001/11110/10000/10000', Q: '01110/10001/10101/10010/01101', R: '11110/10001/11110/10100/10010',
+  S: '11111/10000/11111/00001/11111', T: '11111/00100/00100/00100/00100', U: '10001/10001/10001/10001/11111',
+  V: '11011/11011/01010/01110/00100', W: '10001/10001/10101/11011/10001', X: '10001/11011/01110/11011/10001',
+  Y: '11011/01110/00100/00100/00100', Z: '11111/00010/00100/01000/11111',
+  heart: '01010/11111/11111/01110/00100', star: '00100/11111/01110/01010/10001', smile: '01010/01010/00000/11111/01110',
+};
+const NAMES = { heart: 'a heart', star: 'a star', smile: 'a smile' };
+const $ = (id) => document.getElementById(id);
+const clueOf = (line) => { const o = []; let r = 0; for (const v of line) { if (v === 1) r++; else if (r) { o.push(r); r = 0; } } if (r) o.push(r); return o; };
+// line logic for one line: the cells every placement of the clue agrees on (-1 = unknown)
+function solveLine(clue, known) {
+  const n = known.length, fits = [];
+  (function go(b, from, line) {
+    if (b === clue.length) { const l = line.concat(Array(n - line.length).fill(0)); if (l.every((v, i) => known[i] === -1 || known[i] === v)) fits.push(l); return; }
+    const rest = clue.slice(b + 1).reduce((a, x) => a + x + 1, 0);
+    for (let s = from; s + clue[b] + rest <= n; s++) go(b + 1, s + clue[b] + 1, line.concat(Array(s - line.length).fill(0), Array(clue[b]).fill(1), s + clue[b] < n ? [0] : []));
+  })(0, 0, []);
+  if (!fits.length) return null;
+  return known.map((v, i) => (fits.every((f) => f[i] === 1) ? 1 : fits.every((f) => f[i] === 0) ? 0 : v));
+}
+function logic(grid, start) {
+  const b = start ? start.map((r) => r.slice()) : grid.map((r) => r.map(() => -1));
+  const rows = grid.map(clueOf), cols = grid[0].map((_, x) => clueOf(grid.map((r) => r[x])));
+  for (let ch = true; ch;) {
+    ch = false;
+    for (let y = 0; y < 5; y++) { const r = solveLine(rows[y], b[y]); if (!r) return b; r.forEach((v, x) => { if (v !== b[y][x]) { b[y][x] = v; ch = true; } }); }
+    for (let x = 0; x < 5; x++) { const r = solveLine(cols[x], b.map((q) => q[x])); if (!r) return b; r.forEach((v, y) => { if (v !== b[y][x]) { b[y][x] = v; ch = true; } }); }
+  }
+  return b;
+}
+const fair = (g) => logic(g).every((r) => r.every((v) => v !== -1));
+
+// read the link: #for=Ana&from=Sam&pic=heart (all optional)
+const params = new URLSearchParams(location.hash.slice(1));
+const clean = (s) => (s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 30);
+const who = clean(params.get('for')), from = clean(params.get('from'));
+let key = params.get('pic');
+if (!PICS[key]) { const first = who.normalize('NFD').replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase(); key = PICS[first] ? first : 'heart'; }
+let grid = PICS[key].split('/').map((r) => [...r].map(Number));
+if (!fair(grid)) { key = 'heart'; grid = PICS.heart.split('/').map((r) => [...r].map(Number)); }
+if (who) { $('title').textContent = `A picture for ${who}`; document.title = `A Picture for ${who}`; }
+
+const rows = grid.map(clueOf), cols = grid[0].map((_, x) => clueOf(grid.map((r) => r[x])));
+let state = grid.map((r) => r.map(() => 0)), solved = false;
+// a first move that the numbers force: a line whose numbers fill it with no room to spare, else one that decides its middle
+function firstTip() {
+  const lines = [...rows.map((c, i) => ['row', i, c]), ...cols.map((c, i) => ['column', i, c])];
+  const used = (c) => c.reduce((a, b) => a + b, 0) + Math.max(0, c.length - 1);
+  const tight = lines.find(([, , c]) => c.length && used(c) === 5);
+  if (tight) return `Start with ${tight[0]} ${tight[1] + 1}: its numbers fill the whole line with no room to spare.`;
+  const some = lines.find(([, , c]) => c.length && solveLine(c, [-1, -1, -1, -1, -1]).some((v) => v === 1));
+  return some ? `Start with ${some[0]} ${some[1] + 1}: however you place its numbers, some squares are always filled.` : 'Look for a line whose numbers leave little room.';
+}
+$('tip').textContent = firstTip();
+const hasZero = rows.concat(cols).some((c) => !c.length);
+const board = $('board'), cells = [];
+board.appendChild(document.createElement('span'));
+cols.forEach((c) => { const d = document.createElement('div'); d.className = 'clue'; d.textContent = (c.length ? c : [0]).join('\n'); board.appendChild(d); });
+for (let y = 0; y < 5; y++) {
+  const r = document.createElement('div'); r.className = 'clue rclue'; r.textContent = (rows[y].length ? rows[y] : [0]).join(' '); board.appendChild(r);
+  cells[y] = [];
+  for (let x = 0; x < 5; x++) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.onclick = () => tap(y, x);
+    board.appendChild(b); cells[y][x] = b;
+  }
+}
+function paint() {
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+    const b = cells[y][x]; b.classList.toggle('on', state[y][x] === 1);
+    b.setAttribute('aria-label', `row ${y + 1}, column ${x + 1}: ${state[y][x] ? 'filled' : 'empty'}`);
+  }
+}
+function tap(y, x) {
+  if (solved) return;
+  state[y][x] = state[y][x] ? 0 : 1; paint(); $('tip').textContent = 'Fill only what the numbers force.' + (hasZero ? ' A 0 means the whole line stays empty.' : '');
+  if (state.every((r, yy) => r.every((v, xx) => v === grid[yy][xx]))) win();
+}
+function win() {
+  solved = true; document.body.classList.add('solved'); board.classList.add('done');
+  const what = NAMES[key] || `the letter ${key}`;
+  $('note').textContent = '';
+  const big = document.createElement('span'); big.textContent = who ? `For ${who}${from ? ', from ' + from : ''}.` : (from ? `From ${from}.` : 'You found it.');
+  const small = document.createElement('small'); small.textContent = `It was ${what}, and the numbers alone gave it away.`;
+  $('note').append(big, small);
+  if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) { /* not supported */ }
+}
+$('hint').onclick = () => {
+  if (solved) return;
+  // a square the numbers decide, given the squares already right; prefer a filled one
+  const known = state.map((r, y) => r.map((v, x) => (v === 1 && grid[y][x] === 1 ? 1 : -1)));
+  const next = logic(grid, known);
+  let pick = null;
+  for (let y = 0; y < 5 && !pick; y++) for (let x = 0; x < 5 && !pick; x++) if (next[y][x] === 1 && state[y][x] !== 1) pick = [y, x];
+  if (!pick) for (let y = 0; y < 5 && !pick; y++) for (let x = 0; x < 5 && !pick; x++) if (state[y][x] !== grid[y][x]) pick = [y, x];
+  if (!pick) return;
+  const [y, x] = pick;
+  if (state[y][x] === 1 && grid[y][x] === 0) { $('note').textContent = `Row ${y + 1}, column ${x + 1} should stay empty.`; }
+  else { $('note').textContent = `Row ${y + 1}, column ${x + 1} is filled.`; }
+  cells[y][x].classList.remove('hint'); void cells[y][x].offsetWidth; cells[y][x].classList.add('hint'); cells[y][x].focus();
+};
+$('reset').onclick = () => { state = grid.map((r) => r.map(() => 0)); solved = false; document.body.classList.remove('solved'); board.classList.remove('done'); $('note').textContent = ''; paint(); };
+paint();
+
+// make a link for someone else: nothing leaves the page, the link carries the names
+function link() {
+  const p = new URLSearchParams(); const f = clean($('mfor').value), m = clean($('mfrom').value), pic = $('mpic').value;
+  if (f) p.set('for', f); if (m) p.set('from', m); if (pic) p.set('pic', pic);
+  return location.href.split('#')[0] + (p.toString() ? '#' + p.toString() : '');
+}
+const show = () => { $('link').textContent = link(); };
+['mfor', 'mfrom', 'mpic'].forEach((id) => $(id).addEventListener('input', show)); show();
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the link above and copy it'; } };
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>

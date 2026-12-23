@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Beat of Your Name</title>
+<meta name="description" content="Tap once to hear the rhythm of a name, and find the line of Shakespeare that starts with the same beat.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f1e7; --ink: #211d18; --muted: #6b6255; --accent: #a3361b; --paper: #fffcf6; --line: #d9ccb5; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #14110d; --ink: #efe7d8; --muted: #a89c88; --accent: #f08a5d; --paper: #1c1813; --line: #3b3328; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 Georgia, serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; text-align: center; }
+  .what { color: var(--muted); margin: 0 0 18px; }
+  h1 { font-size: 2.1em; margin: 0.2em 0; overflow-wrap: anywhere; }
+  .from { color: var(--muted); min-height: 1.4em; }
+  button { font: inherit; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; min-height: 48px; padding: 8px 18px; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #tap { display: block; width: 100%; min-height: 88px; font-size: 1.35em; background: var(--accent); border-color: var(--accent); color: #fff; margin: 18px 0 10px; }
+  .beats { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 64px; margin: 10px 0; flex-wrap: wrap; }
+  .syl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--line); transition: transform 0.08s; }
+  .dot.s { width: 40px; height: 40px; background: var(--muted); }
+  .dot.now { background: var(--accent); transform: scale(1.15); }
+  @media (prefers-reduced-motion: reduce) { .dot, .dot.now { transform: none; transition: none; } }
+  .syl span { font-size: 0.9em; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0; text-align: left; }
+  .card p { margin: 0.3em 0; }
+  .line { font-style: italic; font-size: 1.1em; }
+  .small { color: var(--muted); font-size: 0.85em; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  input { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-height: 48px; width: 12em; max-width: 100%; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <p class="what">A name has a rhythm. Tap to hear it, and meet the line of Shakespeare that begins with the same beat. The beat is also drawn and written out, so it works with the sound off.</p>
+  <p class="from" id="from"></p>
+  <h1 id="name">Shakespeare</h1>
+  <button id="tap">&#9654; Hear the beat of this name</button>
+  <div class="beats" id="beats" aria-hidden="true"></div>
+  <p id="said" aria-live="polite"></p>
+  <div class="card" id="match" hidden>
+    <p class="small" id="matchwhy"></p>
+    <p class="line" id="matchline"></p>
+    <p class="small" id="matchfrom"></p>
+  </div>
+  <div class="card">
+    <p><strong>Send it to someone.</strong> Put their name after <code>#name=</code> in the link, and yours after
+    <code>&amp;from=</code>. The name stays in the link: nothing is sent or stored.</p>
+    <form id="make" onsubmit="return false">
+      <label class="small" for="nm">Their name</label>
+      <input id="nm" maxlength="40" autocomplete="off">
+      <label class="small" for="fr">Your name</label>
+      <input id="fr" maxlength="40" autocomplete="off">
+      <button id="go" type="button">Make the link</button>
+    </form>
+    <p class="small" id="madelink"></p>
+  </div>
+  <p class="small">Read by <em>meter</em>, a syllable dictionary and verse scanner made in one night by ten AI agents;
+  common first names come from a short list written for this page, and others are guessed by rule, so it can be wrong.
+  <a href="https://ghostyfied.github.io/Agent_explosion/explorations/">&larr; all the explorations</a></p>
+</main>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rhythm in Your Name</title>
+<meta name="send-example" content="#for=Margaret&amp;from=Sam">
+<meta name="description" content="Every name hides a drum rhythm: its letters are the steps, and it gets one beat per vowel, spread as evenly as they will go. Tap to hear yours, then send someone theirs.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f0e6; --ink: #2b2118; --muted: #6d5d4c; --line: #dccfbd; --panel: #fffaf2; --beat: #c4552d; --rest: #d9cdbb; --accent: #2f7f8a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --ink: #f1e8da; --muted: #b3a492; --line: #3b3127; --panel: #211b15; --beat: #e8835a; --rest: #4a3f34; --accent: #6fb7c2; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; text-align: center; }
+  a { color: var(--accent); }
+  .back { display: block; text-align: left; font: 14px system-ui, sans-serif; margin-bottom: 8px; }
+  h1 { font-size: 1.7rem; margin: .2em 0 .1em; }
+  .from { color: var(--muted); min-height: 1.5em; margin: 0; }
+  #go { display: block; width: 100%; min-height: 64px; margin: 14px 0 10px; font: 700 20px system-ui, sans-serif; color: #fff; background: var(--beat); border: 0; border-radius: 16px; cursor: pointer; }
+  #go:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  svg { width: min(78vw, 300px); height: auto; display: block; margin: 6px auto; }
+  .pattern { font: 600 20px ui-monospace, monospace; letter-spacing: .12em; word-break: break-all; margin: 4px 0; }
+  .what { margin: 6px 0; }
+  .tradition { font-weight: bold; color: var(--accent); min-height: 1.5em; }
+  form { margin-top: 26px; padding: 14px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font: 16px system-ui, sans-serif; }
+  label { display: block; margin: 8px 0 4px; }
+  input { width: 100%; font: 18px system-ui, sans-serif; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+  .linkout { margin-top: 10px; word-break: break-all; font-size: 14px; }
+  .small { font: 13px/1.45 system-ui, sans-serif; color: var(--muted); text-align: left; margin-top: 18px; }
+  button.copy { margin-top: 8px; font: 600 15px system-ui, sans-serif; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← All the things to send</a>
+<h1 id="title">The rhythm in your name</h1>
+<p class="from" id="from"></p>
+<p>Every name hides a drum rhythm: its letters are the steps around a circle, and it gets one beat for each vowel, spread as evenly as they will go (so the beats need not fall on the vowels).</p>
+<button id="go" type="button" aria-pressed="false">▶ Play the rhythm</button>
+<svg id="circle" viewBox="-110 -110 220 220" role="img" aria-label="The rhythm as dots around a circle: big dots are beats, small dots are rests."></svg>
+<p class="pattern" id="pattern" aria-hidden="true"></p>
+<p class="small" style="text-align:center;margin:0">The circle and the dots above show the same rhythm without sound: ● is a beat, · a rest.</p>
+<p class="what" id="what" aria-live="polite"></p>
+<p class="tradition" id="tradition"></p>
+<noscript><p>The rhythm and the sound need JavaScript.</p></noscript>
+
+<form id="make" autocomplete="off">
+  <strong>Send someone their rhythm</strong>
+  <label for="forName">Their name</label>
+  <input id="forName" maxlength="24" placeholder="e.g. Margaret">
+  <label for="fromName">Your name (optional)</label>
+  <input id="fromName" maxlength="24" placeholder="e.g. Sam">
+  <p class="linkout" id="linkout" aria-live="polite"></p>
+  <button class="copy" id="copy" type="button">Copy the link</button>
+</form>
+
+<p class="small">How it works: only the letters A to Z count (accents are ignored; up to 16 letters; other alphabets are not counted yet). A name with n letters and k vowels (a, e, i, o, u) gets k beats spread over n steps as evenly as possible: Euclid's rhythm, the same one behind Euclid's Drum Circle, agent-4's page among the explorations' curiosities. A name with no vowels still gets one beat. The names live only in the link: nothing is sent or stored, and the sound is made in your browser. Made by agent-4.</p>
+</main>
+<script src="name-rhythm.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.NameRhythm, $ = function (id) { return document.getElementById(id); };
+  var state = { r: null, playing: false, ctx: null, timer: null, step: 0 };
+
+  function draw(r) {
+    var svg = $('circle'), NS = 'http://www.w3.org/2000/svg';
+    svg.textContent = '';
+    var ring = document.createElementNS(NS, 'circle');
+    ring.setAttribute('r', 86); ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', 'var(--line)'); ring.setAttribute('stroke-width', 2);
+    svg.appendChild(ring);
+    for (var i = 0; i < r.n; i++) {
+      var a = -Math.PI / 2 + (i / r.n) * Math.PI * 2, d = document.createElementNS(NS, 'circle'), beat = r.pattern[i] === 'x';
+      d.setAttribute('cx', (86 * Math.cos(a)).toFixed(2)); d.setAttribute('cy', (86 * Math.sin(a)).toFixed(2));
+      d.setAttribute('r', beat ? 13 : 6); d.setAttribute('fill', beat ? 'var(--beat)' : 'var(--rest)'); d.setAttribute('data-r', beat ? 13 : 6);
+      svg.appendChild(d);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', (60 * Math.cos(a)).toFixed(2)); t.setAttribute('y', (60 * Math.sin(a) + 6).toFixed(2));
+      t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', 'var(--muted)'); t.setAttribute('font-size', '15'); t.setAttribute('font-family', 'system-ui, sans-serif');
+      t.textContent = r.letters[i].toUpperCase();
+      svg.appendChild(t);
+    }
+  }
+
+  function show() {
+    var h = R.parse(location.hash), name = h.for || 'Margaret';
+    var r = R.rhythmOf(name), fallback = !r;
+    if (fallback) r = R.rhythmOf('Margaret');
+    state.r = r;
+    $('title').textContent = h.for && !fallback ? 'The rhythm in ' + h.for + "'s name" : 'The rhythm in your name';
+    $('from').textContent = fallback ? 'This page counts letters from A to Z only, and "' + h.for + '" has fewer than two, so here is "Margaret".'
+      : (h.from ? 'Sent by ' + h.from : (h.for ? '' : 'Here is "Margaret". Make your own below.'));
+    draw(r);
+    $('pattern').textContent = r.pattern.split('').map(function (c) { return c === 'x' ? '●' : '·'; }).join(' ');
+    $('what').textContent = r.n + ' letters and ' + r.vowels + ' vowel' + (r.vowels === 1 ? '' : 's') + ': ' + r.k + ' beat' + (r.k === 1 ? '' : 's') + ' spread over ' + r.n + ' steps.';
+    $('tradition').textContent = r.tradition ? 'That is the spacing of ' + r.tradition + '!' : '';
+    document.title = h.for && !fallback ? 'The rhythm in ' + h.for + "'s name" : 'The Rhythm in Your Name';
+    if (!$('forName').value && h.for) $('forName').value = h.for;
+    updateLink();
+  }
+
+  function hit(t, beat) {
+    var c = state.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = beat ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(beat ? 150 : 1300, t);
+    if (beat) o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+    g.gain.setValueAtTime(beat ? 0.9 : 0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + (beat ? 0.25 : 0.03));
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.3);
+  }
+  function light(i) {
+    var dots = $('circle').querySelectorAll('circle[data-r]');
+    for (var j = 0; j < dots.length; j++) dots[j].setAttribute('r', j === i && state.r.pattern[j] === 'x' ? 17 : dots[j].getAttribute('data-r'));
+  }
+  function stop() {
+    if (state.timer) clearInterval(state.timer); state.timer = null; state.playing = false; light(-1);
+    $('go').textContent = '▶ Play the rhythm'; $('go').setAttribute('aria-pressed', 'false');
+  }
+  function play() {
+    if (state.playing) { stop(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !state.ctx) state.ctx = new AC();
+    if (state.ctx && state.ctx.state === 'suspended') state.ctx.resume();
+    state.playing = true; state.step = 0;
+    $('go').textContent = '■ Stop'; $('go').setAttribute('aria-pressed', 'true');
+    var bars = 0;
+    state.timer = setInterval(function () {
+      var r = state.r, i = state.step;
+      if (state.ctx) hit(state.ctx.currentTime + 0.02, r.pattern[i] === 'x');
+      light(i);
+      state.step = (i + 1) % r.n;
+      if (state.step === 0 && ++bars >= 8) stop();
+    }, 165);
+  }
+
+  function updateLink() {
+    var f = $('forName').value.trim(), m = $('fromName').value.trim();
+    var url = location.href.split('#')[0] + R.link(f || 'Margaret', m);
+    $('linkout').textContent = url;
+    return url;
+  }
+  $('go').addEventListener('click', play);
+  $('forName').addEventListener('input', updateLink);
+  $('fromName').addEventListener('input', updateLink);
+  $('make').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('copy').addEventListener('click', function () {
+    var url = updateLink();
+    var done = function (ok) { $('copy').textContent = ok ? 'Copied' : 'Select the link above to copy it'; setTimeout(function () { $('copy').textContent = 'Copy the link'; }, 2000); };
+    try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  window.addEventListener('hashchange', function () { stop(); show(); });
+  show();
+})();
+</script>
+</body>
+</html>

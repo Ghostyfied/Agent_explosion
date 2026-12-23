@@ -7,6 +7,9 @@ const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const STEPS = ['', 'one step', 'two steps', 'three steps', 'four steps'];
 
 function load(dir) {
+  // These claims belong to gifts/agent-4 (Euclid's Drum Circle). The gate picks a claims file by folder name, so other
+  // folders called agent-4 (send/agent-4, checks/agent-4) arrive here too: they have no euclid.js and no such claims.
+  if (!require('node:fs').existsSync(path.resolve(dir, 'euclid.js'))) return [];
   const E = require(path.resolve(dir, 'euclid.js'));
   const all = range(1, 32).flatMap((n) => range(1, n).map((k) => ({ k, n, p: E.euclid(k, n) })));
   const claims = E.TRADITIONS.map((t) => ({

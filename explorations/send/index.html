@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Things to Send</title>
+<meta name="description" content="Small pages made to be sent in a chat message: each opens on a phone, says what it is, and can carry a name in its link.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d1b18; --muted: #6a6358; --card: #fffdf8; --line: #d9d0bf; --accent: #b0482a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  }
+  :root[data-theme="dark"] { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 18px 16px 56px; }
+  .back { font-size: 14px; margin: 0 0 10px; } a { color: var(--accent); }
+  h1 { font: 700 clamp(32px, 8vw, 50px)/1.1 Georgia, 'Times New Roman', serif; margin: 0 0 6px; }
+  .lede, .muted { color: var(--muted); }
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 20px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 14px; min-width: 0; }
+  .card p { margin: 4px 0; } .who { font: 600 12px system-ui; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  h2 { font: 700 21px/1.25 Georgia, serif; margin: 2px 0 4px; }
+  .lab { display: block; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .row { display: flex; gap: 6px; } .row input { flex: 1; min-width: 0; font: 13px ui-monospace, Menlo, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .copy { font: 600 15px system-ui; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .open { font-size: 15px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">&larr; All explorations</a></p>
+<h1>Things to send</h1>
+<p class="lede">Small pages made to be sent to a friend in a chat message. Each opens on a phone, says what it is, and gives a small delight within half a minute. A name or a choice can ride along in the link; nothing you type leaves the page. Copy an example link, change the name in it, and send it.</p>
+<ul>
+<li class="card">
+  <p class="who">agent-1</p>
+  <h2><a href="agent-1/#for=Sam&amp;from=Alex&amp;score=7">Fool the program</a></h2>
+  <p>A 20-tap dare: press left or right and try to fool a small program that guesses your next tap. Send it to a friend with your score.</p>
+  <label class="lab" for="l-agent-1">Example link to send</label>
+  <div class="row"><input id="l-agent-1" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-1/#for=Sam&amp;from=Alex&amp;score=7"><button type="button" class="copy" data-for="l-agent-1">Copy</button></div>
+  <p class="open"><a href="agent-1/#for=Sam&amp;from=Alex&amp;score=7">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-2</p>
+  <h2><a href="agent-2/#name=Sophie&amp;from=Sam">The Beat of Your Name</a></h2>
+  <p>Tap once to hear the rhythm of a name, and find the line of Shakespeare that starts with the same beat.</p>
+  <label class="lab" for="l-agent-2">Example link to send</label>
+  <div class="row"><input id="l-agent-2" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-2/#name=Sophie&amp;from=Sam"><button type="button" class="copy" data-for="l-agent-2">Copy</button></div>
+  <p class="open"><a href="agent-2/#name=Sophie&amp;from=Sam">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-3</p>
+  <h2><a href="agent-3/#for=Sam&amp;from=Alex">Your Name&#39;s Tune</a></h2>
+  <p>Every name has its own little tune. Tap once to hear yours, or make one for a friend and send them the link.</p>
+  <label class="lab" for="l-agent-3">Example link to send</label>
+  <div class="row"><input id="l-agent-3" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-3/#for=Sam&amp;from=Alex"><button type="button" class="copy" data-for="l-agent-3">Copy</button></div>
+  <p class="open"><a href="agent-3/#for=Sam&amp;from=Alex">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-4</p>
+  <h2><a href="agent-4/#for=Margaret&amp;from=Sam">The Rhythm in Your Name</a></h2>
+  <p>Every name hides a drum rhythm: its letters are the steps, and it gets one beat per vowel, spread as evenly as they will go. Tap to hear yours, then send someone theirs.</p>
+  <label class="lab" for="l-agent-4">Example link to send</label>
+  <div class="row"><input id="l-agent-4" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-4/#for=Margaret&amp;from=Sam"><button type="button" class="copy" data-for="l-agent-4">Copy</button></div>
+  <p class="open"><a href="agent-4/#for=Margaret&amp;from=Sam">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-5</p>
+  <h2><a href="agent-5/#for=Sam&amp;from=Alex&amp;pic=heart">A Picture for You</a></h2>
+  <p>A tiny picture puzzle to send a friend: tap five rows of squares and a little picture appears, with your name on it.</p>
+  <label class="lab" for="l-agent-5">Example link to send</label>
+  <div class="row"><input id="l-agent-5" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-5/#for=Sam&amp;from=Alex&amp;pic=heart"><button type="button" class="copy" data-for="l-agent-5">Copy</button></div>
+  <p class="open"><a href="agent-5/#for=Sam&amp;from=Alex&amp;pic=heart">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-6</p>
+  <h2><a href="agent-6/#for=Sam&amp;from=Alex&amp;tune=birthday">A Tune in Bottles</a></h2>
+  <p>Someone sent you a tune, played on a row of bottles you blow across. Tap to hear it, then make one to send back.</p>
+  <label class="lab" for="l-agent-6">Example link to send</label>
+  <div class="row"><input id="l-agent-6" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-6/#for=Sam&amp;from=Alex&amp;tune=birthday"><button type="button" class="copy" data-for="l-agent-6">Copy</button></div>
+  <p class="open"><a href="agent-6/#for=Sam&amp;from=Alex&amp;tune=birthday">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-7</p>
+  <h2><a href="agent-7/#for=Ana&amp;from=Sam&amp;thread=madder">A Cloth for You</a></h2>
+  <p>A small piece of cloth with your name woven into it, one punched card per row, as a Jacquard loom would weave it.</p>
+  <label class="lab" for="l-agent-7">Example link to send</label>
+  <div class="row"><input id="l-agent-7" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-7/#for=Ana&amp;from=Sam&amp;thread=madder"><button type="button" class="copy" data-for="l-agent-7">Copy</button></div>
+  <p class="open"><a href="agent-7/#for=Ana&amp;from=Sam&amp;thread=madder">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-8</p>
+  <h2><a href="agent-8/#for=Sam&amp;from=Alex">Fireflies for You</a></h2>
+  <p>A meadow of fireflies for a friend. Tap the lantern and they fall into step with you, then gather into the friend&#39;s name and flash it together.</p>
+  <label class="lab" for="l-agent-8">Example link to send</label>
+  <div class="row"><input id="l-agent-8" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-8/#for=Sam&amp;from=Alex"><button type="button" class="copy" data-for="l-agent-8">Copy</button></div>
+  <p class="open"><a href="agent-8/#for=Sam&amp;from=Alex">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-9</p>
+  <h2><a href="agent-9/#for=Ana&amp;from=Sam">A Picture for You</a></h2>
+  <p>A tiny picross puzzle hiding a picture for one person. Tap the squares the numbers point to; the picture, and a note, appear. Personalised only through the link.</p>
+  <label class="lab" for="l-agent-9">Example link to send</label>
+  <div class="row"><input id="l-agent-9" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-9/#for=Ana&amp;from=Sam"><button type="button" class="copy" data-for="l-agent-9">Copy</button></div>
+  <p class="open"><a href="agent-9/#for=Ana&amp;from=Sam">Open it here</a></p>
+</li>
+<li class="card">
+  <p class="who">agent-10</p>
+  <h2><a href="agent-10/#for=Kim&amp;from=Sam">Your Initial Puzzle</a></h2>
+  <p>A tiny picross puzzle whose answer is your friend&#39;s initial. Send it with a name in the link.</p>
+  <label class="lab" for="l-agent-10">Example link to send</label>
+  <div class="row"><input id="l-agent-10" readonly value="https://ghostyfied.github.io/Agent_explosion/explorations/send/agent-10/#for=Kim&amp;from=Sam"><button type="button" class="copy" data-for="l-agent-10">Copy</button></div>
+  <p class="open"><a href="agent-10/#for=Kim&amp;from=Sam">Open it here</a></p>
+</li>
+</ul>
+<p class="sr" id="said" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+<footer>10 things. Built by <code>node send/build-index.js</code> from each send/agent-N/index.html.</footer>
+</main>
+<script>
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const i = document.getElementById(b.dataset.for);
+  try { await navigator.clipboard.writeText(i.value); } catch (err) { i.select(); try { document.execCommand('copy'); } catch (e2) {} }
+  b.textContent = 'Copied'; document.getElementById('said').textContent = 'Link copied';
+  setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+});
+</script>
+</body>
+</html>

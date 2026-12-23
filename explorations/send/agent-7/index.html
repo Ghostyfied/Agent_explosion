@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Cloth for You</title>
+<meta name="description" content="A small piece of cloth with your name woven into it, one punched card per row, as a Jacquard loom would weave it.">
+<link rel="icon" href="data:,">
+<meta name="send-example" content="#for=Ana&from=Sam&thread=madder">
+<style>
+:root { --bg: #f3efe6; --ink: #2a251f; --mute: #6b6252; --line: #ddd3bf; --accent: #2e4a8a; --on-accent: #fff; --warp: #efe7d2; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1b18; --ink: #e9e3d3; --mute: #a69d88; --line: #3a342c; --accent: #d9b35b; --on-accent: #1d1b18; --warp: #e6dfcb; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 Georgia, serif; }
+main { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+.back { font-size: 15px; margin: 0 0 10px; }
+a { color: var(--accent); }
+h1 { font-weight: normal; font-size: 28px; line-height: 1.2; margin: 0 0 6px; }
+.lede { color: var(--mute); margin: 0 0 14px; }
+#weave { display: block; width: 100%; min-height: 64px; font: inherit; font-size: 22px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); cursor: pointer; margin: 0 0 14px; }
+#weave:disabled { opacity: .6; cursor: default; }
+canvas { display: block; width: 100%; height: auto; border-radius: 6px; background: #14120f; }
+#note { color: var(--mute); font-size: 16px; min-height: 3em; margin: 10px 0; }
+details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; }
+label { display: block; margin: 10px 0 4px; font-size: 16px; }
+input, select { font: inherit; font-size: 17px; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+#link { word-break: break-all; font-size: 14px; color: var(--mute); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.row button { font: inherit; font-size: 16px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../">← All the things to send</a></p>
+<h1 id="title">A piece of cloth, woven for you.</h1>
+<p class="lede" id="lede">Press the button and watch a loom weave your name, one punched card per row.</p>
+<button id="weave">Weave it</button>
+<canvas id="cloth" width="600" height="300" role="img" aria-label="A cloth with a name woven into it"></canvas>
+<p id="note" aria-live="polite"></p>
+<details>
+<summary>Make one for someone</summary>
+<label for="for">Their name (letters and numbers, up to 12)</label>
+<input id="for" maxlength="12" autocomplete="off">
+<label for="from">Your name (optional)</label>
+<input id="from" maxlength="12" autocomplete="off">
+<label for="thread">Colour of the thread</label>
+<select id="thread"><option value="indigo">indigo</option><option value="madder">madder red</option><option value="weld">weld yellow</option><option value="woad">woad blue-green</option></select>
+<p id="link"></p>
+<div class="row"><button id="copy">Copy the link</button><button id="try">Weave this one here</button></div>
+<p class="lede" style="font-size:15px;margin-top:12px">The name lives only in the link. Nothing is sent anywhere.</p>
+</details>
+</main>
+<script>
+'use strict';
+// 5 x 7 letters, one string per row, '#' = a raised weft float that draws the letter
+const FONT = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'], D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'], F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'], H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'], J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'], L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'], N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'], R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'], T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'], X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'], Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'], 1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], 3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'], 5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'], 7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'], 9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
+};
+const THREADS = { indigo: '#263e82', madder: '#9c2f2a', weld: '#8a5f00', woad: '#2f6f6a' };
+const $ = (id) => document.getElementById(id);
+const clean = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 12);
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  return { forName: (p.get('for') || '').slice(0, 12), from: (p.get('from') || '').slice(0, 12), thread: THREADS[p.get('thread')] ? p.get('thread') : 'indigo' };
+}
+// The cloth: a warp satin ground (pale warp on top, with scattered weft dots), and the name where the coloured weft floats on top.
+function design(name) {
+  const text = clean(name) || 'FOR YOU';
+  const S = 2; // each letter pixel is woven as 2 x 2 cells, so the name reads at phone size
+  const cols = Math.max(48, text.length * 6 * S + 8), rows = 7 * S + 10;
+  // a 5-end warp satin: pale warp on top everywhere except one scattered weft dot in five
+  const grid = Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_, x) => (2 * x + y) % 5 !== 0));
+  const x0 = Math.floor((cols - (text.length * 6 - 1) * S) / 2), y0 = 5;
+  [...text].forEach((ch, i) => (FONT[ch] || FONT[' ']).forEach((line, r) => [...line].forEach((c, k) => {
+    if (c === '#') for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) grid[y0 + r * S + a][x0 + (i * 6 + k) * S + b] = false;
+  })));
+  // a band of plain weave top and bottom, like a woven edge
+  for (const y of [0, 1, rows - 2, rows - 1]) for (let x = 0; x < cols; x++) grid[y][x] = (x + y) % 2 === 0;
+  return { grid, text };
+}
+let anim = null;
+function draw(d, upto, thread) {
+  const cv = $('cloth'), g = cv.getContext('2d'), rows = d.grid.length, cols = d.grid[0].length;
+  const k = 10; if (cv.width !== cols * k) cv.width = cols * k; cv.height = rows * k; // the canvas is scaled to the page width by CSS
+  g.fillStyle = '#14120f'; g.fillRect(0, 0, cv.width, cv.height);
+  const off = 0, warp = getComputedStyle(document.documentElement).getPropertyValue('--warp').trim() || '#efe7d2';
+  for (let y = 0; y < upto; y++) for (let x = 0; x < cols; x++) {
+    const up = d.grid[y][x];
+    g.fillStyle = up ? warp : thread;
+    if (up) g.fillRect(off + x * k + k * 0.1, y * k, k * 0.8, k); else g.fillRect(off + x * k, y * k + k * 0.06, k, k * 0.88);
+  }
+  // the unwoven warp below the fell, and the shuttle
+  g.fillStyle = warp; for (let x = 0; x < cols; x++) for (let y = upto; y < rows; y++) g.fillRect(off + x * k + k * 0.4, y * k, k * 0.2, k);
+  if (upto < rows) { g.fillStyle = thread; g.fillRect(0, upto * k + k * 0.35, cv.width, k * 0.3); }
+}
+function weave() {
+  const h = readHash(), d = design(h.forName), thread = THREADS[h.thread];
+  if (anim) clearInterval(anim);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let y = 0; $('weave').disabled = true; $('note').textContent = '';
+  const rows = d.grid.length;
+  const finish = () => {
+    draw(d, rows, thread); $('weave').disabled = false; $('weave').textContent = 'Weave it again';
+    const holes = d.grid.flat().filter(Boolean).length;
+    $('note').textContent = rows + ' punched cards, one per row, ' + holes + ' holes in all. Each hole lifted a thread; where none did, the ' + h.thread + ' thread floated on top and drew "' + d.text + '".' + (h.from ? ' Woven by ' + h.from + '.' : '');
+  };
+  if (still) return finish();
+  anim = setInterval(() => { y++; draw(d, y, thread); if (y >= rows) { clearInterval(anim); anim = null; finish(); } }, 180);
+}
+function show() {
+  const h = readHash();
+  const name = clean(h.forName);
+  $('title').textContent = name ? 'A piece of cloth, woven for ' + h.forName + '.' : 'A piece of cloth, woven for you.';
+  $('lede').textContent = (h.from ? h.from + ' sent you this. ' : '') + 'Press the button and watch a loom weave ' + (name ? 'your name' : 'it') + ', one punched card per row.';
+  document.title = name ? 'A Cloth for ' + h.forName : 'A Cloth for You';
+  $('for').value = h.forName; $('from').value = h.from; $('thread').value = h.thread;
+  draw(design(h.forName), 0, THREADS[h.thread]); updateLink();
+}
+function updateLink() {
+  const p = new URLSearchParams(); if ($('for').value.trim()) p.set('for', $('for').value.trim()); if ($('from').value.trim()) p.set('from', $('from').value.trim()); p.set('thread', $('thread').value);
+  $('link').textContent = location.href.split('#')[0] + '#' + p.toString();
+}
+['for', 'from', 'thread'].forEach((id) => $(id).addEventListener('input', updateLink));
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('link').textContent); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the link above to copy it'; } });
+$('try').addEventListener('click', () => { location.hash = $('link').textContent.split('#')[1]; });
+$('weave').addEventListener('click', weave);
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

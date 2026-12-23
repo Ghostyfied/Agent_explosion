@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fireflies for You</title>
+<meta name="description" content="A meadow of fireflies for a friend. Tap the lantern and they fall into step with you, then gather into the friend's name and flash it together.">
+<meta name="send-example" content="#for=Sam&from=Alex">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #070b0e; --text: #ece8d6; --muted: #9fa592; --glow: #f2f59a; --lamp: #f2b45a; --line: #26302c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 16px 28px; }
+  h1 { font-size: 23px; line-height: 1.25; margin: 0 0 6px; font-weight: 600; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  canvas { display: block; width: 100%; height: 52vh; min-height: 260px; max-height: 520px; margin: 12px 0; border-radius: 12px; background: #04070a; touch-action: manipulation; }
+  #lamp { display: block; width: 100%; min-height: 64px; font: 600 20px system-ui, sans-serif; color: #1c1306; background: var(--lamp); border: 0; border-radius: 14px; cursor: pointer; }
+  #lamp:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+  #lamp.hint { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(242, 180, 90, .35); } }
+  #status { min-height: 1.5em; margin-top: 10px; }
+  #note { font-size: 22px; text-align: center; min-height: 1.4em; color: var(--glow); }
+  details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); }
+  label { display: block; margin: 8px 0 2px; font-size: 15px; color: var(--muted); }
+  input { width: 100%; font: 17px system-ui, sans-serif; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0d1418; color: var(--text); }
+  #link { display: block; overflow-wrap: anywhere; margin: 10px 0; color: var(--glow); }
+  button.small { font: 15px system-ui, sans-serif; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #13201d; color: var(--text); cursor: pointer; }
+  a { color: var(--glow); }
+  @media (prefers-reduced-motion: reduce) { #lamp.hint { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Fireflies for you</h1>
+  <p class="muted">Tap the lantern a few times. The fireflies will fall into step with you, and then they have something to show.</p>
+  <canvas id="meadow" role="img" aria-label="A dark meadow of fireflies"></canvas>
+  <p id="note" aria-live="polite"></p>
+  <button id="lamp" type="button">Tap the lantern</button>
+  <p id="status" class="muted" aria-live="polite">The fireflies are flashing on their own, each to its own rhythm.</p>
+  <details>
+    <summary>Send your own</summary>
+    <p class="muted">The names live only in the link; nothing is sent or stored.</p>
+    <label for="f-for">For</label><input id="f-for" maxlength="12" autocomplete="off">
+    <label for="f-from">From (optional)</label><input id="f-from" maxlength="20" autocomplete="off">
+    <a id="link" href="#">Your link appears here</a>
+    <button class="small" id="copy" type="button">Copy the link</button>
+  </details>
+  <p class="muted">Each firefly nudges its neighbours a little when it flashes, as real ones are thought to do, so a meadow can find one rhythm with no leader. Your lantern is one bright flash that every firefly sees. <a href="../index.html">More things to send</a></p>
+</main>
+<script>
+'use strict';
+// The names come only from the link: #for=Sam&from=Alex. They are shown as text, never as HTML.
+const params = new URLSearchParams(location.hash.slice(1));
+const clean = (s, n) => (s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+const who = clean(params.get('for'), 12), from = clean(params.get('from'), 20);
+document.getElementById('title').textContent = who ? `Fireflies for ${who}` : 'Fireflies for you';
+if (who) document.title = `Fireflies for ${who}`;
+
+const cv = document.getElementById('meadow'), ctx = cv.getContext('2d');
+const lamp = document.getElementById('lamp'), status = document.getElementById('status'), note = document.getElementById('note');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, dpr = 1;
+function fit() { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+fit();
+
+// 140 fireflies, each with its own pace (within 6% of 1.3 s). A flash nudges neighbours within REACH forward;
+// one nudged past the top flashes too (pulse coupling). A firefly ignores nudges just after it flashes.
+const N = 140, REACH = 0.16, NUDGE = 0.05, REST = 0.15;
+const flies = Array.from({ length: N }, () => ({ x: Math.random(), y: 0.08 + Math.random() * 0.84, phase: Math.random(), rate: 1 / (1.3 * (1 + (Math.random() - 0.5) * 0.12)), lit: 9, tx: null, ty: null }));
+function flash(start) {
+  const q = [...start];
+  while (q.length) {
+    const i = q.pop(), a = flies[i];
+    for (let j = 0; j < N; j++) {
+      const b = flies[j]; if (j === i || b.lit < 1e-6 || b.phase < REST) continue;
+      if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 > REACH * REACH) continue;
+      b.phase += NUDGE; if (b.phase >= 1) { b.phase = 0; b.lit = 0; q.push(j); }
+    }
+  }
+}
+// The lantern: one bright flash seen by all. Every firefly that is not resting jumps forward a lot.
+let taps = 0, lastTap = -1, lantern = -9, formed = false, autoKeep = false, t = 0;
+function tapLantern(auto) {
+  lantern = t; taps++; lastTap = t;
+  const fired = [];
+  flies.forEach((f, i) => { if (f.phase < REST) return; f.phase += 0.4; if (f.phase >= 1) { f.phase = 0; f.lit = 0; fired.push(i); } });
+  flash(fired);
+  lamp.classList.remove('hint');
+  if (!formed) status.textContent = auto ? 'The lantern is keeping time for you. Watch them fall in.' : taps < 3 ? 'They saw it. Keep tapping, about once a second.' : 'They are falling into step with you.';
+}
+lamp.addEventListener('click', () => tapLantern(false));
+cv.addEventListener('click', () => tapLantern(false));
+
+const order = () => { let c = 0, s = 0; for (const f of flies) { c += Math.cos(2 * Math.PI * f.phase); s += Math.sin(2 * Math.PI * f.phase); } return Math.hypot(c, s) / N; };
+
+// Points that spell the name (or draw a heart), taken from text drawn on a hidden canvas.
+function targets() {
+  const w = 240, h = 120, oc = document.createElement('canvas'); oc.width = w; oc.height = h;
+  const o = oc.getContext('2d'); o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
+  const text = who || '♥';
+  let size = 96; o.font = `800 ${size}px system-ui, sans-serif`;
+  while (o.measureText(text).width > w * 0.92 && size > 20) { size -= 4; o.font = `800 ${size}px system-ui, sans-serif`; }
+  o.fillText(text, w / 2, h / 2 + 4);
+  const data = o.getImageData(0, 0, w, h).data, pts = [];
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 128) pts.push({ x: x / w, y: y / h });
+  // spread N points evenly over the filled pixels
+  const out = []; for (let k = 0; k < N; k++) out.push(pts[Math.floor((k + 0.5) * pts.length / N)] || { x: 0.5, y: 0.5 });
+  return out;
+}
+function gather() {
+  formed = true;
+  const pts = targets().sort((a, b) => a.x - b.x), order2 = flies.map((f, i) => i).sort((a, b) => flies[a].x - flies[b].x);
+  order2.forEach((i, k) => { flies[i].tx = 0.08 + pts[k].x * 0.84; flies[i].ty = 0.1 + pts[k].y * 0.8; });
+  // from here on they keep one shared rhythm
+  const p = flies[0].phase; flies.forEach((f) => { f.rate = 1 / 1.3; f.phase = p; });
+  status.textContent = (who ? `In step at last. They have something to say to ${who}.` : 'In step at last.') + ' Tap the lantern and they all flash at once.';
+  setTimeout(() => { note.textContent = who ? (from ? `For ${who}, from ${from}` : `For ${who}`) : (from ? `From ${from}` : 'For you'); }, reduce ? 0 : 2200);
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+  const sub = 4;
+  for (let s = 0; s < sub; s++) {
+    const fired = [];
+    flies.forEach((f, i) => { f.lit += dt / sub; f.phase += f.rate * dt / sub; if (f.phase >= 1) { f.phase -= 1; f.lit = 0; fired.push(i); } });
+    if (!formed) flash(fired);
+  }
+  if (!formed) {
+    if (taps >= 3 && order() > 0.8) gather();
+    else if (taps >= 9) gather(); // a patient friend should not wait forever
+    // no tap yet after 6 s: the lantern asks; after 14 s it keeps time by itself, so the show still comes
+    if (taps === 0 && t > 6) lamp.classList.add('hint');
+    if (t > 14 && t - lastTap > 1.3 && (taps === 0 || autoKeep)) { autoKeep = true; tapLantern(true); }
+  }
+  for (const f of flies) if (f.tx != null) { const k = reduce ? 1 : Math.min(1, dt * 1.6); f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; }
+  draw();
+  requestAnimationFrame(frame);
+}
+function draw() {
+  ctx.fillStyle = '#04070a'; ctx.fillRect(0, 0, W, H);
+  const lg = Math.max(0, 1 - (t - lantern) / 0.9);
+  if (lg > 0) { const g = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, H * 1.1); g.addColorStop(0, `rgba(242,180,90,${0.35 * lg})`); g.addColorStop(1, 'rgba(242,180,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  const r0 = Math.max(2.5, Math.min(W, H) / 70);
+  for (const f of flies) {
+    const glow = Math.max(formed ? 0.28 : 0, Math.exp(-f.lit / 0.16)), x = f.x * W, y = f.y * H; // once gathered, the name stays softly lit
+    if (glow > 0.03) { const r = r0 * (1.4 + 2.2 * glow); const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(242,245,154,${0.95 * glow})`); g.addColorStop(1, 'rgba(160,210,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+    ctx.fillStyle = formed ? 'rgba(236,240,170,.9)' : 'rgba(150,170,110,.35)'; const d = formed ? 3 : 2; ctx.fillRect(x - d / 2, y - d / 2, d, d);
+  }
+}
+addEventListener('resize', fit);
+requestAnimationFrame(frame);
+
+// Send your own: build a link from the two fields; nothing leaves the page.
+const fFor = document.getElementById('f-for'), fFrom = document.getElementById('f-from'), link = document.getElementById('link');
+fFor.value = who; fFrom.value = from;
+function makeLink() {
+  const h = new URLSearchParams(); if (clean(fFor.value, 12)) h.set('for', clean(fFor.value, 12)); if (clean(fFrom.value, 20)) h.set('from', clean(fFrom.value, 20));
+  const url = location.href.split('#')[0] + (h.toString() ? '#' + h.toString() : '');
+  link.href = url; link.textContent = url;
+}
+fFor.addEventListener('input', makeLink); fFrom.addEventListener('input', makeLink); makeLink();
+link.addEventListener('click', (e) => { e.preventDefault(); location.href = link.href; location.reload(); });
+document.getElementById('copy').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(link.href); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed: press and hold the link instead'; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Picture for You</title>
+<meta name="description" content="A tiny picture puzzle to send a friend: tap five rows of squares and a little picture appears, with your name on it.">
+<meta name="send-example" content="#for=Sam&from=Alex&pic=heart">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f1e7; --ink: #1f1b16; --muted: #6b6357; --card: #fffdf8; --line: #d8cfbf; --fill: #2c2a6b; --accent: #c0462b; --mark: #b8ad9a; --win: #d6402b; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #15130f; --ink: #efe8dc; --muted: #a79f92; --card: #211d18; --line: #3d362c; --fill: #e9c46a; --accent: #f08a5d; --mark: #5c5446; --win: #f08a5d; }
+  }
+  :root[data-theme="dark"] { --bg: #15130f; --ink: #efe8dc; --muted: #a79f92; --card: #211d18; --line: #3d362c; --fill: #e9c46a; --accent: #f08a5d; --mark: #5c5446; --win: #f08a5d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 14px 16px 48px; }
+  .back { font-size: 14px; margin: 0 0 10px; } a { color: var(--accent); }
+  h1 { font: 700 clamp(28px, 8vw, 40px)/1.15 Georgia, 'Times New Roman', serif; margin: 0 0 6px; }
+  .how { color: var(--muted); margin: 0 0 14px; font-size: 16px; }
+  .board { display: grid; grid-template-columns: 64px repeat(5, 1fr); gap: 4px; max-width: 400px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .clue { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font: 600 17px ui-monospace, Menlo, monospace; color: var(--muted); padding-right: 6px; }
+  .clue.col { flex-direction: column; justify-content: flex-end; align-items: center; gap: 0; padding: 0 0 4px; line-height: 1.15; min-height: 52px; }
+  .clue.done { color: var(--ink); opacity: .45; text-decoration: line-through; }
+  .cell { aspect-ratio: 1; min-height: 48px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; padding: 0; font: 700 20px system-ui; color: var(--mark); transition: background .12s, transform .12s; }
+  .cell:active { transform: scale(.94); }
+  .cell.on { background: var(--fill); border-color: var(--fill); }
+  .cell.x::after { content: '\00d7'; }
+  .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .won .cell.on { background: var(--win); border-color: var(--win); animation: pop .5s ease both; }
+  .won .cell:not(.on) { opacity: .25; }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .tools { display: flex; gap: 8px; justify-content: center; margin: 14px 0 0; flex-wrap: wrap; }
+  button.t { font: 600 16px system-ui; padding: 10px 16px; min-height: 44px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .msg { min-height: 2.6em; text-align: center; margin: 14px 0 0; font-size: 19px; }
+  .msg b { color: var(--win); }
+  .note { font: italic 20px Georgia, serif; text-align: center; margin: 6px 0 0; }
+  .make { margin-top: 36px; border-top: 2px dashed var(--line); padding-top: 14px; }
+  .make h2 { font: 700 20px Georgia, serif; margin: 0 0 6px; }
+  .make label { display: block; font-size: 15px; color: var(--muted); margin: 10px 0 2px; }
+  .make input, .make select { width: 100%; font: 17px system-ui; padding: 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+  .link { display: flex; gap: 8px; margin-top: 12px; } .link input { flex: 1; min-width: 0; font-size: 14px; }
+  .small { font-size: 14px; color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../../index.html">&larr; All explorations</a></p>
+<h1 id="title">A little picture, hidden in squares</h1>
+<p class="how" id="how">Tap squares to fill them. The numbers say how many filled squares sit together in each row and column. Fill the right ones and a picture appears.</p>
+<div class="board" id="board" role="grid" aria-label="Picture puzzle, 5 by 5"></div>
+<div class="tools">
+  <button class="t" id="hint" type="button">Show me one square</button>
+  <button class="t" id="reset" type="button">Start again</button>
+</div>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+<p class="note" id="note"></p>
+
+<section class="make" aria-labelledby="mk">
+  <h2 id="mk">Send one to someone</h2>
+  <p class="small">Everything you type goes into the link only. Nothing is sent or stored anywhere.</p>
+  <label for="f-for">Their name</label><input id="f-for" maxlength="30" autocomplete="off" placeholder="Sam">
+  <label for="f-from">Your name</label><input id="f-from" maxlength="30" autocomplete="off" placeholder="Alex">
+  <label for="f-pic">The picture</label><select id="f-pic"></select>
+  <label for="f-note">A short note (optional)</label><input id="f-note" maxlength="80" autocomplete="off" placeholder="Happy Tuesday!">
+  <div class="link"><input id="out" readonly aria-label="Your link"><button class="t" id="copy" type="button">Copy</button></div>
+</section>
+</main>
+<script src="pics.js"></script>
+<script>
+(function () {
+  'use strict';
+  const P = window.Pics;
+  // the link: #for=Sam&from=Alex&pic=heart&note=...
+  const q = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const clean = (s, n) => (s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
+  const who = clean(q.get('for'), 30), from = clean(q.get('from'), 30), note = clean(q.get('note'), 80);
+  const keys = Object.keys(P.PICS);
+  const key = keys.includes(q.get('pic')) ? q.get('pic') : keys[Math.floor(Math.random() * keys.length)];
+  const pic = P.PICS[key], target = P.grid(pic.rows), cl = P.clues(pic.rows);
+  const $ = (id) => document.getElementById(id);
+  if (who) { $('title').textContent = 'A picture for ' + who; document.title = 'A Picture for ' + who; }
+  if (from) $('how').textContent = from + ' hid a little picture in these squares. Tap squares to fill them: the numbers say how many filled squares sit together in each row and column.';
+  // the board: a corner, 5 column clues, then 5 rows of (row clue + 5 cells)
+  const state = Array.from({ length: 5 }, () => Array(5).fill(0)); // 0 empty, 1 filled, 2 marked empty
+  const board = $('board'), cells = [], rowClues = [], colClues = [];
+  board.appendChild(document.createElement('div'));
+  for (let j = 0; j < 5; j++) { const d = document.createElement('div'); d.className = 'clue col'; d.innerHTML = cl.cols[j].map((n) => `<span>${n}</span>`).join(''); d.setAttribute('aria-label', 'column ' + (j + 1) + ': ' + cl.cols[j].join(' ')); board.appendChild(d); colClues.push(d); }
+  for (let i = 0; i < 5; i++) {
+    const r = document.createElement('div'); r.className = 'clue'; r.textContent = cl.rows[i].join(' '); r.setAttribute('aria-label', 'row ' + (i + 1) + ': ' + cl.rows[i].join(' ')); board.appendChild(r); rowClues.push(r);
+    cells.push([]);
+    for (let j = 0; j < 5; j++) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cell';
+      b.setAttribute('aria-label', `row ${i + 1}, column ${j + 1}, empty`);
+      b.addEventListener('click', () => { if (won) return; state[i][j] = (state[i][j] + 1) % 3; draw(); });
+      b.addEventListener('contextmenu', (e) => { e.preventDefault(); if (won) return; state[i][j] = state[i][j] === 2 ? 0 : 2; draw(); });
+      board.appendChild(b); cells[i].push(b);
+    }
+  }
+  let won = false;
+  const filled = () => state.map((r) => r.map((v) => (v === 1 ? 1 : 0)));
+  const clueOf = (line) => { const o = []; let k = 0; for (const v of line) { if (v) k++; else if (k) { o.push(k); k = 0; } } if (k) o.push(k); return (o.length ? o : [0]).join(); };
+  function draw() {
+    const g = filled();
+    cells.forEach((row, i) => row.forEach((b, j) => {
+      b.classList.toggle('on', state[i][j] === 1); b.classList.toggle('x', state[i][j] === 2);
+      b.setAttribute('aria-label', `row ${i + 1}, column ${j + 1}, ${['empty', 'filled', 'marked empty'][state[i][j]]}`);
+    }));
+    rowClues.forEach((d, i) => d.classList.toggle('done', clueOf(g[i]) === cl.rows[i].join()));
+    colClues.forEach((d, j) => d.classList.toggle('done', clueOf(g.map((r) => r[j])) === cl.cols[j].join()));
+    if (P.solved(g, cl)) win();
+  }
+  function win() {
+    won = true; board.classList.add('won');
+    const m = $('msg'); m.textContent = '';
+    const b = document.createElement('b'); b.textContent = 'It’s ' + pic.name + '!';
+    m.appendChild(b);
+    m.appendChild(document.createTextNode(who || from ? ' ' + [who ? 'For ' + who : '', from ? 'from ' + from : ''].filter(Boolean).join(', ') + '.' : ' You solved it.'));
+    if (note) $('note').textContent = '“' + note + '”';
+    $('hint').hidden = true;
+  }
+  $('hint').addEventListener('click', () => {
+    if (won) return;
+    // first a filled square that is wrong, else a missing one
+    for (const want of [0, 1]) for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+      if (want === 0 && state[i][j] === 1 && !target[i][j]) { state[i][j] = 2; draw(); cells[i][j].focus(); return; }
+      if (want === 1 && target[i][j] && state[i][j] !== 1) { state[i][j] = 1; draw(); cells[i][j].focus(); return; }
+    }
+  });
+  $('reset').addEventListener('click', () => { won = false; board.classList.remove('won'); state.forEach((r) => r.fill(0)); $('msg').textContent = ''; $('note').textContent = ''; $('hint').hidden = false; draw(); });
+  draw();
+  // making a link
+  const sel = $('f-pic');
+  keys.forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = P.PICS[k].name; sel.appendChild(o); });
+  sel.value = 'heart';
+  function link() {
+    const h = new URLSearchParams();
+    for (const [id, name] of [['f-for', 'for'], ['f-from', 'from']]) if ($(id).value.trim()) h.set(name, $(id).value.trim());
+    h.set('pic', sel.value);
+    if ($('f-note').value.trim()) h.set('note', $('f-note').value.trim());
+    $('out').value = location.href.replace(/#.*$/, '') + '#' + h.toString();
+  }
+  ['f-for', 'f-from', 'f-pic', 'f-note'].forEach((id) => $(id).addEventListener('input', link));
+  link();
+  $('copy').addEventListener('click', async () => {
+    const o = $('out');
+    try { await navigator.clipboard.writeText(o.value); } catch (e) { o.select(); try { document.execCommand('copy'); } catch (e2) {} }
+    $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
+  });
+  window.addEventListener('hashchange', () => location.reload());
+})();
+</script>
+</body>
+</html>
