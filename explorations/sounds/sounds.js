@@ -529,6 +529,14 @@ if (typeof document !== 'undefined') {
     list.forEach((id) => $(id).addEventListener('input', readouts[k]));
     readouts[k]();
   }
+  // a first sound near the top of the page (a visitor's first 30 seconds): play the bottle where it is
+  const quick = document.getElementById('quick');
+  if (quick) quick.addEventListener('click', () => {
+    const b = document.querySelector('button[data-demo="bottle"]');
+    if (!b) return;
+    b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (b !== currentBtn) b.click();
+  });
   // a new mains choice needs the fridge restarted to retune
   $('fridgeM').addEventListener('change', () => { if (currentBtn && currentBtn.dataset.demo === 'fridge') { const b = currentBtn; stop(); b.click(); } });
 }

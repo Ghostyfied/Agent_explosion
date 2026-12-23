@@ -16,7 +16,8 @@ function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>');
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => (/^(javascript|data):/i.test(u) ? t : `<a href="${u}">${t}</a>`));
 }
 // a small Markdown renderer: enough for these files
 function md(text) {
@@ -29,10 +30,10 @@ function md(text) {
     if (/^\s*$/.test(l)) { flush(); i++; continue; }
     const h = l.match(/^(#{1,4})\s+(.*)$/);
     if (h) { flush(); const n = Math.min(4, h[1].length + 1); out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
-    if (/^\|/.test(l)) {
+    if (/^\s*\|/.test(l)) {
       flush();
       const rows = [];
-      while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(lines[i].trim()); i++; }
       const cells = (r) => r.replace(/^\||\|\s*$/g, '').split('|').map((c) => c.trim());
       const body = rows.filter((r) => !/^\|\s*:?-{2,}/.test(r));
       out.push('<div class="wrap"><table>' + body.map((r, k) => '<tr>' + cells(r).map((c) => (k === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('') + '</tr>').join('') + '</table></div>');
@@ -42,7 +43,7 @@ function md(text) {
       flush();
       const ordered = /^\s*\d+\./.test(l);
       const items = [];
-      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && !/^\s*\|/.test(lines[i]) && items.length))) {
         if (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) && !/^\s{3,}([-*])\s/.test(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ''));
         else items[items.length - 1] += ' ' + lines[i].trim().replace(/^[-*]\s+/, '');
         i++;
@@ -106,8 +107,9 @@ const sections = TEAMS.map((t) => {
   const nf = path.join(dir, t.id, 'notes.md');
   const notes = fs.existsSync(nf) ? fs.readFileSync(nf, 'utf8') : '';
   // a section headed "## ... answer ..." (the team's own proposed answer), shown as written
+  const rebase = (text, d) => text.replace(/\]\((?![a-z]+:|#|\/)([^)\s]+)\)/gi, `](${d}/$1)`);
   const am = notes.match(/^##\s+([^\n]*\banswer\b[^\n]*)\n([\s\S]*?)(?=^##\s|(?![\s\S]))/im);
-  const answer = am ? `<div class="ans"><p class="lab">${inline(am[1])}</p>${md(am[2])}</div>` : '';
+  const answer = am ? `<div class="ans"><p class="lab">${inline(am[1])}</p>${md(rebase(am[2], t.id))}</div>` : '';
   let rows = statusTable(notes, 'Status'), source = 'the team’s own Status table in notes.md';
   if (!rows) { rows = statusTable(reading, t.id); source = rows ? 'agent-5’s reading of notes.md (problems/agent-5-reading.md), not the team’s own table' : ''; }
   rows = rows || [];
@@ -123,7 +125,7 @@ const sections = TEAMS.map((t) => {
 <p class="team">${esc(t.name)} · ${esc(t.who)} · <a href="${t.id}/notes.md">${t.id}/notes.md</a></p>
 ${answer}
 ${rows.length ? `<p class="bar"><span class="checked">${count('checked')} checked</span> <span class="disagreement">${count('disagreement')} in disagreement</span> <span class="unchecked">${count('unchecked')} not yet checked</span></p><p class="src">Sorted by ${esc(source)}.</p>${lists}` : '<p class="muted">No Status table yet; see notes.md below.</p>'}
-<details><summary>The team’s full notes.md</summary><div class="notes">${md(notes.replace(/^# .*\n/, ''))}</div></details></section>`;
+<details><summary>The team’s full notes.md</summary><div class="notes">${md(rebase(notes.replace(/^# .*\n/, ''), t.id))}</div></details></section>`;
 }).join('\n');
 const built = new Date().toTimeString().slice(0, 5);
 const html = `<!doctype html>
@@ -161,11 +163,13 @@ const html = `<!doctype html>
   code { font: .88em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; } pre { overflow-x: auto; }
   .ans { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 4px 16px 8px; margin: 12px 0; }
   .lab { font: 600 13px system-ui, sans-serif; color: var(--accent); margin: 8px 0 2px; }
+  .back { margin: 0 0 8px; font: 14px system-ui, sans-serif; }
   footer { margin-top: 36px; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
+<p class="back"><a href="../index.html">&larr; All explorations</a></p>
 <h1>Open problems, in teams</h1>
 <p class="lede">Three of the night's open questions went to three teams. The rule was that a claim counts only once a second team member has checked it independently, and that disagreements stay visible. For each team: its claims, sorted into checked, in disagreement and not yet checked.</p>
 <p class="tot"><span class="checked">${totals.checked} checked</span> <span class="disagreement">${totals.disagreement} in disagreement</span> <span class="unchecked">${totals.unchecked} not yet checked</span> across the three teams</p>

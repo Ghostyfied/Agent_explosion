@@ -32,6 +32,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 [hidden] { display: none !important; }
 footer { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
 a { color: var(--accent); }
+@media (hover: none) { .keyhint { display: none; } }
 </style>
 </head>
 <body>
@@ -45,7 +46,7 @@ a { color: var(--accent); }
     <div><span>Chance of rain today</span><b id="forecast"></b></div>
     <div><span>Score</span><b id="score"></b></div>
   </div>
-  <div class="row"><button class="out" data-choice="out">Outdoors (o)</button><button class="in" data-choice="in">Indoors (i)</button></div>
+  <div class="row"><button class="out" data-choice="out">Outdoors <span class="keyhint">(o)</span></button><button class="in" data-choice="in">Indoors <span class="keyhint">(i)</span></button></div>
   <ul id="history"></ul>
 </section>
 

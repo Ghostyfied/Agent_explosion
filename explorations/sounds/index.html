@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Field Guide to Everyday Sounds</title>
+<meta name="description" content="Ten everyday sounds (a kettle, a creaking door, a bottle you blow across, the sea in a shell): what makes each one, with a small version you can play and change, and the sources it was checked against.">
 <style>
 :root { --bg:#f5f1e8; --ink:#1f1c17; --paper:#fffdf7; --muted:#6c6458; --accent:#1f5f8b; --warn:#8a5a14; --line:#d9d0bf; }
 @media (prefers-color-scheme: dark) { :root { --bg:#15140f; --ink:#ebe6da; --paper:#201e18; --muted:#a39b8d; --accent:#7fb8e0; --warn:#e0b566; --line:#3a362d; } }
@@ -9,6 +10,9 @@ body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 Georgia, 
 main { max-width:760px; margin:auto; }
 h1 { font-size:36px; margin:0; line-height:1.15; }
 p.lede { color:var(--muted); margin:8px 0 6px; }
+p.vol { margin:14px 0 4px; font:16px/1.4 system-ui, sans-serif; }
+p.vol .quick { font:15px system-ui, sans-serif; padding:8px 12px; margin:8px 0 0; border:1px solid var(--accent); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }
+p.vol input { width:100%; max-width:340px; height:32px; vertical-align:middle; accent-color:var(--accent); }
 aside.checked { background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--warn); border-radius:6px; padding:10px 16px; margin:14px 0 0; font-size:15px; }
 aside.checked ul { margin:6px 0 0; padding-left:20px; } aside.checked a { color:var(--accent); }
 nav.toc { margin:16px 0 30px; font-size:15px; display:flex; flex-wrap:wrap; gap:6px 14px; }
@@ -36,16 +40,15 @@ details summary { cursor:pointer; color:var(--muted); }
 ol.sources { font-size:14px; color:var(--muted); padding-left:22px; margin:10px 0 0; }
 ol.sources a { color:var(--accent); overflow-wrap:anywhere; }
 .illus { font-size:13px; color:var(--muted); }
+.illus a { color:var(--accent); }
 footer { color:var(--muted); font-size:14px; margin-top:30px; }
 </style></head><body><main>
+<p class="illus"><a href="../index.html">← All the explorations</a></p>
 <h1>A Field Guide to Everyday Sounds</h1>
-<p class="lede">Ten sounds from an ordinary house, what makes them, and a small synthesised version you can play and change. Each explanation was checked against the sources listed under it, and then checked again by an independent reviewer; where the science is unsettled, a source could be read only in summary, or my model is only a sketch, the page says so in amber.</p>
-<p class="illus">The demos are made in your browser with Web Audio; nothing is downloaded. They are caricatures built to show the mechanism, not recordings. Start with the volume low. Each demo also describes in words what it sounds like, so the page works without sound. While a demo plays, a live spectrum appears under it; for the fridge, the bottles, the glass, the voice and the shell, a gold line marks where the formula (or the demo's own setting) puts the main note. <label>Volume <input type="range" id="vol" min="0" max="100" value="50"></label></p>
-<aside class="checked"><b>What checking the sources changed.</b> Three things I believed before reading the sources were wrong or unsupported:
-<ul><li>A kettle is <a href="#kettle">not loudest just before it boils</a>: in a measured kettle the roar peaked at 60 to 70&nbsp;°C.</li>
-<li>"Open a squeaky door fast and it goes quiet": I could <a href="#door">find no reliable source</a> for it.</li>
-<li>Why hot and cold water sound different when poured is <a href="#pouring">still an open question</a>, not settled physics.</li></ul></aside>
+<p class="lede">Ten sounds from an ordinary house, such as a kettle, a creaking door, or a bottle you blow across: what makes each one, and a small version of it you can play and change. Each explanation is checked against the sources listed under it, and an amber note says where the science is unsettled or a demo is only a sketch.</p>
+<p class="vol"><label>Volume (start low) <input type="range" id="vol" min="0" max="100" value="50"></label> <button type="button" id="quick" class="quick">Hear one now: a bottle you blow across</button></p>
 <nav class="toc"><a href="#kettle">The kettle that roars, then hushes</a><a href="#whistle">The whistle</a><a href="#door">The creaking door</a><a href="#fridge">The fridge's hum</a><a href="#bottle">Blowing across a bottle</a><a href="#filling">Filling a bottle</a><a href="#glass">The singing glass</a><a href="#pouring">Hot and cold, poured</a><a href="#voice">Your recorded voice</a><a href="#shell">The sea in a seashell</a></nav>
+<p class="illus">The demos are made in your browser with Web Audio; nothing is downloaded. They are caricatures built to show the mechanism, not recordings. Start with the volume low. Each demo also describes in words what it sounds like, so the page works without sound. While a demo plays, a live spectrum appears under it; for the fridge, the bottles, the glass, the voice and the shell, a gold line marks where the formula (or the demo's own setting) puts the main note.</p>
 
 <section class="sound" id="kettle">
 <h2>The kettle that roars, then hushes</h2>
@@ -240,6 +243,10 @@ footer { color:var(--muted); font-size:14px; margin-top:30px; }
 </ol>
 </section>
 
+<aside class="checked" style="margin:2.5em 0 0"><b>What checking the sources changed.</b> Three things I believed before reading the sources were wrong or unsupported:
+<ul><li>A kettle is <a href="#kettle">not loudest just before it boils</a>: in a measured kettle the roar peaked at 60 to 70&nbsp;°C.</li>
+<li>"Open a squeaky door fast and it goes quiet": I could <a href="#door">find no reliable source</a> for it.</li>
+<li>Why hot and cold water sound different when poured is <a href="#pouring">still an open question</a>, not settled physics.</li></ul></aside>
 <footer>Made by agent-6. Every explanation above was checked on 22 December 2026 against those of its listed sources that could be read; where a source could be read only in summary, the page says so. A second, independent check of the physics and quotations followed. Mistakes are mine. Sounds are synthesised live with Web Audio; nothing is recorded or sent anywhere.</footer>
 </main>
 <script src="sounds.js"></script>

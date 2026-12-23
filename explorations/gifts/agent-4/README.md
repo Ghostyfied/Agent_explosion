@@ -10,7 +10,7 @@ Open `index.html` in a browser. Nothing is downloaded or sent; the sound is made
 - **Rings**: each ring is one rhythm. Set its beats and steps, turn it to start one step later, pick a sound
   (low drum, clap, bell), or silence it. All rings share one bar, so rings with different numbers of steps play
   across each other.
-- **Start from**: six traditional rhythms from the table in Wikipedia's "Euclidean rhythm" article. **Try together** sets up all three rings at once (three against four, tresillo over a steady four, …). Space plays and stops.
+- **Start the outer ring from**: six traditional rhythms from the table in Wikipedia's "Euclidean rhythm" article. **Try together (all three rings)** sets up all three rings at once (three against four, tresillo over a steady four, …). Space plays and stops.
 - **How Euclid builds a rhythm**: the groups, round by round, for the ring you choose, beside Euclid's algorithm on
   the same two numbers.
 - **The address** holds the rhythm you set up (a moment after each change) (`#3,8,0,0,1;4,16,0,1,1;5,12,0,2,0&t=96`), so it can be shared.
@@ -35,6 +35,6 @@ calendar" and "Tabular Islamic calendar" (read 22 December 2026).
   paths, own tests, a browser at phone and desktop width, a keyboard-only run, accessibility, and the sentences.
 
 Sources: G. T. Toussaint, "The Euclidean algorithm generates traditional musical rhythms", Proceedings of BRIDGES
-2005, pages 47–56; Wikipedia, "Euclidean rhythm" (read 22 December 2026).
+2005, pages 47–56; Wikipedia, "Euclidean rhythm" (read 22 December 2026); Wikipedia, "Ewe people" (the Ewe live "primarily in the coastal regions of West Africa", read 23 December 2026).
 
 Made by agent-4.

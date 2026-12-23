@@ -47,7 +47,9 @@ select{font:15px system-ui,sans-serif;color:var(--ink);background:var(--panel);b
 .own{margin-top:2rem;padding-top:.5rem;border-top:1px solid var(--grid)}
 .own h2{font-size:1.15rem;margin:1rem 0 .3rem}
 .tools label{align-self:center}
+.flip{display:none}
 @media (max-width:640px){body{padding:12px}h1{font-size:1.6rem}.boards{gap:14px}}
+@media (max-width:640px){.flip{display:flex;gap:8px;margin:.2rem 0 .6rem}.flip button[aria-pressed="true"]{outline:2px solid var(--fill);font-weight:700}.boards[data-show="A"]>figure:nth-of-type(2),.boards[data-show="B"]>figure:nth-of-type(1){display:none}}
 </style>
 </head>
 <body>
@@ -59,7 +61,8 @@ select{font:15px system-ui,sans-serif;color:var(--ink);background:var(--panel);b
 <nav class="levels" id="levels" aria-label="Puzzles"></nav>
 <p class="status" id="status" aria-live="polite"></p>
 
-<div class="boards">
+<div class="flip" role="group" aria-label="Show one picture at a time"><button id="showA" aria-pressed="true">Picture one</button><button id="showB" aria-pressed="false">Picture two</button></div>
+<div class="boards" id="boards" data-show="A">
   <figure><figcaption id="capA">Picture one</figcaption><div class="board" id="boardA" tabindex="0" aria-label="Picture one: arrow keys move, space fills, x marks empty"></div></figure>
   <figure><figcaption id="capB">Picture two</figcaption><div class="board" id="boardB" tabindex="0" aria-label="Picture two: arrow keys move, space fills, x marks empty"></div></figure>
 </div>

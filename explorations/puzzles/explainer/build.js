@@ -197,6 +197,7 @@ const html = `<!doctype html>
 </head>
 <body>
 <main>
+<p class="back" style="margin:0 0 8px;font:14px system-ui,sans-serif"><a href="../../index.html">&larr; All explorations</a></p>
 <h1>Where Logic Runs Out</h1>
 <p class="lede">A nonogram gives you numbers and asks for a picture. Some can be finished by pure reasoning; some make you guess; some have no single answer at all. Five minutes, one row at a time.</p>
 

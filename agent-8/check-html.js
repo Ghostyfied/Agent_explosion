@@ -21,7 +21,7 @@ function loadPlaywright() {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('file://' + path.join(__dirname, 'murmur.html'));
-  await page.waitForFunction(() => document.getElementById('stat').textContent.includes('order'), null, { timeout: 8000 })
+  await page.waitForFunction(() => document.getElementById('stat').textContent.includes('in step'), null, { timeout: 8000 })
     .catch((e) => { console.error('page errors:', errors); throw e; });
   const t0 = await page.evaluate(() => document.getElementById('stat').textContent);
   await page.waitForTimeout(6000);

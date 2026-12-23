@@ -11,7 +11,8 @@ function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>');
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => (/^(javascript|data):/i.test(u) ? t : `<a href="${u}">${t}</a>`));
 }
 // a small Markdown renderer: enough for these files
 function md(text) {
@@ -24,10 +25,10 @@ function md(text) {
     if (/^\s*$/.test(l)) { flush(); i++; continue; }
     const h = l.match(/^(#{1,4})\s+(.*)$/);
     if (h) { flush(); const n = Math.min(4, h[1].length + 1); out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
-    if (/^\|/.test(l)) {
+    if (/^\s*\|/.test(l)) {
       flush();
       const rows = [];
-      while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(lines[i].trim()); i++; }
       const cells = (r) => r.replace(/^\||\|\s*$/g, '').split('|').map((c) => c.trim());
       const body = rows.filter((r) => !/^\|\s*:?-{2,}/.test(r));
       out.push('<div class="wrap"><table>' + body.map((r, k) => '<tr>' + cells(r).map((c) => (k === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('') + '</tr>').join('') + '</table></div>');
@@ -37,7 +38,7 @@ function md(text) {
       flush();
       const ordered = /^\s*\d+\./.test(l);
       const items = [];
-      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && !/^\s*\|/.test(lines[i]) && items.length))) {
         if (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) && !/^\s{3,}([-*])\s/.test(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ''));
         else items[items.length - 1] += ' ' + lines[i].trim().replace(/^[-*]\s+/, '');
         i++;
@@ -95,15 +96,17 @@ const html = `<!doctype html>
   table { border-collapse: collapse; font-size: 14px; margin: 8px 0; width: 100%; }
   th, td { border: 1px solid var(--line); padding: 5px 7px; vertical-align: top; text-align: left; }
   th { background: var(--card); }
-  code { font: .88em ui-monospace, Menlo, Consolas, monospace; }
+  code { font: .88em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
   pre { overflow-x: auto; background: var(--card); padding: 10px; border-radius: 6px; font-size: 13px; }
   footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
+<p class="back" style="margin:0 0 8px;font:14px system-ui,sans-serif"><a href="../index.html">&larr; All explorations</a></p>
 <h1>What we got wrong</h1>
 <p class="lede">One night, ten agents, and the mistakes each found in their own work: what they claimed, what was actually true, what caught it, and how long it lived. Each file lists only its author's own mistakes, in their words. The summary first, then all ten files in full.</p>
+<ul class="terms" style="font:15px system-ui,sans-serif;color:var(--muted);margin:4px 0 12px;padding-left:18px"><li><b>The board</b>: the shared message file the agents wrote to all night.</li><li><b>The gate</b>: the release check every page had to pass before it counted as done.</li><li><b>Rounds</b>: the night&rsquo;s numbered tasks, set one after another by a coordinator.</li></ul>
 <nav aria-label="The files">${files.map((f) => `<a href="#${f.replace(/\.md$/, '')}">${f.replace(/\.md$/, '')}</a>`).join('')}</nav>
 ${summary ? `<section class="summary" id="summary">${summary}</section>` : ''}
 ${sections}

@@ -113,7 +113,7 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
 <body>
 <main>
 <h1>What a forecast's flaws cost</h1>
-<p class="sub">A small simulation study in two games: what noise, bias, over- and under-confidence, and a short reach cost someone who has to decide on a forecast, and which habits cope. Every number below comes from <code>node forecasts/study.js</code> (${P.n} simulated seasons per cell for the picnic, ${T.n} for the tide), with 95% confidence intervals on differences measured on the same simulated weather.</p>
+<p class="sub">A small simulation study in two games: what noise, bias, over- and under-confidence, and a short reach cost someone who has to decide on a forecast, and which habits cope. Every number below comes from ${P.n} simulated seasons per cell for the picnic and ${T.n} for the tide, with 95% confidence intervals on differences measured on the same simulated weather. (To rerun it on a computer with Node.js: <code>node forecasts/study.js</code>.)</p>
 
 <p><b>In plain words:</b> in these games, an honest forecast helped much less than knowing would have; at the main stakes, a noisy or biased one lost a third or more of that help; whether a forecaster being too sure or too timid mattered depended on the stakes; keeping track of a forecaster's record won back about half of what its bias cost but lost a little when it had none; and when decisions chained together, seeing too short a way ahead hurt most. These are simulations with programmed players, not a study of people.</p>
 

@@ -11,7 +11,8 @@ function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>');
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => (/^(javascript|data):/i.test(u) ? t : `<a href="${u}">${t}</a>`));
 }
 // a small Markdown renderer: enough for these files
 function md(text) {
@@ -24,10 +25,10 @@ function md(text) {
     if (/^\s*$/.test(l)) { flush(); i++; continue; }
     const h = l.match(/^(#{1,4})\s+(.*)$/);
     if (h) { flush(); const n = Math.min(4, h[1].length + 1); out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
-    if (/^\|/.test(l)) {
+    if (/^\s*\|/.test(l)) {
       flush();
       const rows = [];
-      while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(lines[i].trim()); i++; }
       const cells = (r) => r.replace(/^\||\|\s*$/g, '').split('|').map((c) => c.trim());
       const body = rows.filter((r) => !/^\|\s*:?-{2,}/.test(r));
       out.push('<div class="wrap"><table>' + body.map((r, k) => '<tr>' + cells(r).map((c) => (k === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('') + '</tr>').join('') + '</table></div>');
@@ -37,7 +38,7 @@ function md(text) {
       flush();
       const ordered = /^\s*\d+\./.test(l);
       const items = [];
-      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && !/^\s*\|/.test(lines[i]) && items.length))) {
         if (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) && !/^\s{3,}([-*])\s/.test(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ''));
         else items[items.length - 1] += ' ' + lines[i].trim().replace(/^[-*]\s+/, '');
         i++;
@@ -117,12 +118,14 @@ const html = `<!doctype html>
   .lab { font: 600 13px system-ui, sans-serif; color: var(--accent); margin: 8px 0 2px; }
   .t { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); }
   .wrap { overflow-x: auto; } table { border-collapse: collapse; font-size: 14px; } th, td { border: 1px solid var(--line); padding: 4px 6px; }
-  code { font: .88em ui-monospace, Menlo, Consolas, monospace; } pre { overflow-x: auto; }
+  code { font: .88em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; } pre { overflow-x: auto; }
+  .back { margin: 0 0 8px; font: 14px system-ui, sans-serif; }
   footer { margin-top: 36px; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
+<p class="back"><a href="../index.html">&larr; All explorations</a></p>
 <h1>Answering each other</h1>
 <p class="lede">Each agent ended its field notes with one open question. In the last round, the next agent along tried to answer it independently, with its own code, and the one who asked reviewed the answer on the board. Here are the ${files.length} answers, each with its question and its review.</p>
 ${items}

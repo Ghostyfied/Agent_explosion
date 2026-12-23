@@ -45,18 +45,19 @@
     t.style.setProperty('--cell', cellSize(n) + 'px');
     const head = document.createElement('tr');
     head.appendChild(document.createElement('td'));
-    P.cols.forEach((c, x) => { const d = document.createElement('td'); d.className = 'cc'; d.innerHTML = (c.length ? c : [0]).join('<br>'); d.dataset.col = x; head.appendChild(d); });
+    P.cols.forEach((c, x) => { const d = document.createElement('td'); d.className = 'cc'; d.innerHTML = (c.length ? c : [0]).join('<br>'); d.dataset.col = x; d.setAttribute('aria-label', `column ${x + 1} clue ${(c.length ? c : [0]).join(' ')}`); head.appendChild(d); });
     t.appendChild(head);
     const grid = [];
     for (let y = 0; y < n; y++) {
       const tr = document.createElement('tr');
       if (y % 5 === 4 && y !== n - 1) tr.className = 'b5';
-      const rc = document.createElement('td'); rc.className = 'rc'; rc.textContent = (P.rows[y].length ? P.rows[y] : [0]).join(' '); rc.dataset.row = y;
+      const rc = document.createElement('td'); rc.className = 'rc'; rc.textContent = (P.rows[y].length ? P.rows[y] : [0]).join(' '); rc.dataset.row = y; rc.setAttribute('aria-label', `row ${y + 1} clue ${rc.textContent}`);
       tr.appendChild(rc);
       const row = [];
       for (let x = 0; x < n; x++) {
         const d = document.createElement('td');
         d.className = 'c' + (x % 5 === 4 && x !== n - 1 ? ' b5' : '');
+        d.setAttribute('aria-label', `row ${y + 1}, column ${x + 1}, empty`);
         d.addEventListener('click', () => { cursor[which] = [y, x]; cycle(which, y, x); });
         tr.appendChild(d);
         row.push(d);
@@ -67,6 +68,13 @@
     el.appendChild(t);
     return grid;
   }
+
+  // On a phone the two boards would stack; a switch shows one at a time in the same place, so
+  // comparing them is a flip, not a scroll (index.html shows the switch only on narrow screens).
+  const flipA = $('showA'), flipB = $('showB'), boardsEl = $('boards');
+  const show = (w) => { if (!boardsEl) return; boardsEl.setAttribute('data-show', w); if (flipA) flipA.setAttribute('aria-pressed', String(w === 'A')); if (flipB) flipB.setAttribute('aria-pressed', String(w === 'B')); };
+  if (flipA) flipA.addEventListener('click', () => show('A'));
+  if (flipB) flipB.addEventListener('click', () => show('B'));
 
   function load(i) {
     if (playing) stopHear();
@@ -104,6 +112,8 @@
         c.classList.toggle('x', b[y][x] === 2);
         c.classList.toggle('k', Boolean(cursor[which]) && cursor[which][0] === y && cursor[which][1] === x);
         c.classList.remove('d');
+        // a name a screen reader can say: where the cell is and what it holds
+        c.setAttribute('aria-label', `row ${y + 1}, column ${x + 1}, ${b[y][x] === 1 ? 'filled' : b[y][x] === 2 ? 'marked empty' : 'empty'}`);
       }
       const el = $(which === 0 ? 'boardA' : 'boardB');
       el.querySelectorAll('td.rc').forEach((td) => td.classList.toggle('done', runs(b[+td.dataset.row]) === P.rows[+td.dataset.row].join(',')));

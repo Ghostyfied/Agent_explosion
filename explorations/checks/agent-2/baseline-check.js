@@ -14,10 +14,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RATE = /\b\d{1,3}(?:\.\d+)?\s?%|\b\d+ (?:of|out of|in) (?:the )?\d+\b|\b(?:one|two|three|four|five|six|seven|eight|nine) (?:\w+ )?in (?:two|three|four|five|six|seven|eight|nine|ten)\b/i;
-const SUCCESS = /\b(?:right|correct(?:ly)?|accura(?:te|cy)|fits?|names?|(?:finds?|found)(?! (?:a|an|its|their|one|two)\b)|catch(?:es)?|caught|wins?|recover(?:s|ed)?|agree(?:s|d)?|scores?|solves?|detects?|predicts?|guess(?:es|ed)? right)\b/i;
+const RATE = /\b\d{1,3}(?:\.\d+)?\s?%|\b\d+ (?:of|out of|in) (?:the )?\d+\b|\b\d+ (?:[a-z]+ ){1,3}(?:in|out of) \d+\b|\b(?:one|two|three|four|five|six|seven|eight|nine) (?:\w+ )?in (?:two|three|four|five|six|seven|eight|nine|ten)\b/i;
+const SUCCESS = /\b(?:(?<!-)right(?!-)|correct(?:ly)?|accura(?:te|cy)|fits?|names?|(?:finds?|found)(?! (?:a|an|its|their|one|two)\b)|catch(?:es)?|caught(?! (?:my|a|the|its|our) (?:own )?(?:bug|error|mistake|slip))|wins?|recover(?:s|ed)?|agree(?:s|d)?|scores?|solves?|detects?|predicts?|guess(?:es|ed)? right)\b/i;
 const THRESHOLD = /\b(?:at least|at most|no more than|no less than|more than|less than|fewer than|under|over|above|below|up to)\s+(?:\*\*)?\d{1,3}(?:\.\d+)?\s?%/gi;
-const COMPARE =/\b(?:chance|baseline|random(?:ly)?|shuffled?|coin|null|by count|count(?:ing)?(?: \w+)? alone|only guess|compared? (?:with|to)|against|versus|vs\.?|no better than|better than|worse than|would (?:get|score|give)|expected|planted|power|false alarms?|false positives?|target|the same as|dumb(?:est)? rules?)\b|\bfrom \d+(?:\.\d+)?% to \d/i;
+const COMPARE =/\b(?:chance|baseline|random(?:ly)?|shuffled?|coin|null|by count|count(?:ing)?(?: \w+)? alone|only guess|compared? (?:with|to)|against|versus|vs\.?|no better than|better than|worse than|would (?:get|score|give)|expected|planted|power|false alarms?|false positives?|target|(?:pure )?noise|the same as|dumb(?:est)? rules?)\b|\bfrom \d+(?:\.\d+)?% to \d/i;
 
 function textOf(file) {
   const raw = fs.readFileSync(file, 'utf8');

@@ -56,7 +56,7 @@ function mountLab() {
   const update = () => {
     $('sizelabel').textContent = sizeLabel();
     const ind = Number($('stakes').value);
-    $('stakeslabel').textContent = `indoors is worth ${ind}: go out when the chance of rain is under ${((E.PICNIC.DRY - ind) / (E.PICNIC.DRY - E.PICNIC.WET)).toFixed(2)}`;
+    $('stakeslabel').textContent = `indoors pays ${ind} point${ind === 1 ? '' : 's'}, so go out below a ${((E.PICNIC.DRY - ind) / (E.PICNIC.DRY - E.PICNIC.WET)).toFixed(2)} chance of rain`;
   };
   const N = 150;
   $('run').addEventListener('click', () => {

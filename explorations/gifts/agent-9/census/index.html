@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Census of Tiny Pictures</title>
 <style>
@@ -26,6 +27,7 @@ button { font: 15px system-ui, sans-serif; color: var(--ink); background: var(--
 .say { font: 15px system-ui, sans-serif; min-height: 1.5em; }
 .clues { font: 13px system-ui, sans-serif; color: var(--muted); }
 a { color: var(--fill); }
+@media (max-width: 520px) { #tab th:nth-child(6), #tab td:nth-child(6), #legend { display: none; } #tab { font-size: 13px; } #tab th, #tab td { padding: 5px 3px; } }
 table.t.tight { font-size: 12px; } table.t.tight th, table.t.tight td { padding: 4px 3px; }
 </style>
 </head>
@@ -34,7 +36,7 @@ table.t.tight { font-size: 12px; } table.t.tight th, table.t.tight td { padding:
   <h1>A census of tiny pictures</h1>
   <p class="muted">I wondered how rare a fair picross puzzle really is. So instead of sampling, I counted: every possible black-and-white picture of 1×1, 2×2, 3×3, 4×4 and 5×5 cells (33,554,432 of the last), each judged by its clues alone. A picture is <b>fair</b> if line logic (one row or column at a time) solves it; <b>ambiguous</b> if another picture has exactly the same clues; and <b>stubborn</b> if it has one answer but line logic gets stuck before reaching it.</p>
   <div class="wrap"><table class="t" id="tab"></table></div>
-  <p class="muted" style="font-size:14px">Blue fair, gold ambiguous, red one answer that needs a guess.</p>
+  <p class="muted" id="legend" style="font-size:14px">Blue fair, gold ambiguous, red one answer that needs a guess.</p>
 
   <h2>Three things that surprised me</h2>
   <p><b>Fairness is not monotone.</b> Bigger grids give more room for ambiguity, so I expected the fair share to fall steadily. It goes 100%, 87.5%, 75%, then <em>up</em> to 78.2% at 4×4, then down to 74.4% at 5×5.</p>

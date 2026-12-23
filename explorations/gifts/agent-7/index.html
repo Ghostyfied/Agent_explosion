@@ -42,6 +42,7 @@ footer { margin-top: 40px; font-size: 14px; color: var(--mute); }
 </head>
 <body>
 <main>
+<p class="readout"><a href="../">← All the gifts</a></p>
 <h1>The Tide Machine</h1>
 <p class="lede">Before computers, the tide tables for a whole year were made by a machine of pulleys and a chain. Each pulley stood for one rhythm of the Moon or the Sun, a crank moved it up and down at its own pace, and the chain running over all of them added the motions together. A pen on the end of the chain drew the tide. This is a working model of that idea, fed with real numbers for three harbours.</p>
 
@@ -161,7 +162,7 @@ function draw() {
   g.fillStyle = pen; g.beginPath(); g.arc(penX, penY, 5, 0, Math.PI * 2); g.fill();
   g.fillStyle = mute; g.textAlign = 'left'; g.fillText('paper moves this way →', px0 + 8, H - 34);
   g.textAlign = 'right'; g.fillText('last 3 days', W - 14, 36);
-  const day = Math.floor(t / 24), hr = Math.floor(t % 24);
+  const tt = t + 1e-6, day = Math.floor(tt / 24), hr = Math.floor(tt % 24) // + 1e-6: ten steps of 0.1 h add up to 0.9999… h;
   $('readout').innerHTML = T.STATIONS[station].name + ': day <b>' + (day + 1) + '</b>, hour <b>' + String(hr).padStart(2, '0') + '</b>; the pen is at <b>' + (sum >= 0 ? '+' : '−') + Math.abs(sum).toFixed(2) + ' m</b> from the average level.';
 }
 
@@ -169,7 +170,7 @@ function drawMonth() {
   const cv = $('month'), g = cv.getContext('2d'), W = cv.width, H = cv.height, mid = H / 2 - 8, s = scale(H) * 1.2, days = 30;
   g.clearRect(0, 0, W, H);
   g.strokeStyle = css('--line'); g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
-  g.fillStyle = css('--mute'); g.font = '12px system-ui, sans-serif';
+  g.fillStyle = css('--mute'); g.font = '22px system-ui, sans-serif';
   for (let d = 0; d < days; d += 5) { const x = d / days * (W - 20) + 10; g.fillText('day ' + (d + 1), x, H - 4); }
   g.strokeStyle = css('--sea'); g.lineWidth = 1.2; g.beginPath();
   for (let i = 0; i <= days * 24 * 4; i++) { const tt = i / 4, x = tt / (days * 24) * (W - 20) + 10, y = mid - T.level(station, tt, [...on]) * s; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
@@ -177,7 +178,7 @@ function drawMonth() {
   let hi = -1e9, lo = 1e9, highs = 0;
   for (let tt = 0; tt < days * 24; tt += 0.1) { const v = T.level(station, tt, [...on]); hi = Math.max(hi, v); lo = Math.min(lo, v); }
   for (let d = 0; d < days; d++) highs += T.highs(station, d * 24, 24, [...on]);
-  $('monthinfo').textContent = 'Thirty days at ' + T.STATIONS[station].name + ' with these pulleys: ' + (highs / days).toFixed(1) + ' high tides a day on average, and the water ranges from ' + lo.toFixed(2) + ' m to +' + hi.toFixed(2) + ' m around the average level.';
+  $('monthinfo').textContent = 'Thirty days at ' + T.STATIONS[station].name + ' with these pulleys: ' + (highs / days).toFixed(1) + ' high tides a day on average, and the water ranges from ' + (lo < 0 ? '\u2212' : '+') + Math.abs(lo).toFixed(2) + ' m to +' + hi.toFixed(2) + ' m around the average level.';
 }
 
 function describeHarbours() {

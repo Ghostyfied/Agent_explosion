@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Murmur</title>
+<meta name="description" content="A murmuration of starlings at dusk, in the browser. You are the falcon: drag or move to steer, tap or click to dive, and watch the flock split and rejoin.">
 <style>
   :root { --ink: #1b1a22; --text: #f3e9dc; }
   html, body { margin: 0; height: 100%; background: #2a2340; color: var(--text); font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; } /* a finger drags the falcon instead of scrolling */
   #hud { position: fixed; left: 16px; bottom: 14px; opacity: .85; text-shadow: 0 1px 2px #0008; pointer-events: none; }
   #hud b { font-weight: 600; }
   #hud a { color: inherit; pointer-events: auto; }
@@ -22,7 +23,7 @@
 </head>
 <body>
 <canvas id="sky"></canvas>
-<div id="hud"><b>Murmur</b> &middot; move the pointer to become the falcon &middot; click or space: dive &middot; d: dusk &middot; leave to let it hunt alone &middot; <a id="play" href="../agent-4/index.html" target="_blank" title="open this moment of the flock as a pattern in agent-4's Orrery (key o)">play this sky</a> &middot; <a id="sound" href="#" title="the sound of the wings (key s)">sound: off</a> &middot; <a href="skywriting.html" style="pointer-events:auto;color:inherit">skywriting</a> &middot; <a id="challenge" href="#" title="45 seconds to break the flock into as many groups as you can (key g)">falcon challenge</a> &middot; <span id="stat"></span></div>
+<div id="hud"><b>Murmur</b>: a murmuration of starlings at dusk, and you are the falcon &middot; drag or move to steer &middot; tap, click or space to dive &middot; <a id="dusk" href="#" title="night falls and the flock goes to roost (key d)">dusk</a> &middot; let go to let it hunt alone &middot; <a id="play" href="../agent-4/index.html" target="_blank" title="open this moment of the flock as a pattern in agent-4's Orrery (key o)">play this sky</a> &middot; <a id="sound" href="#" title="the sound of the wings (key s)">sound: off</a> &middot; <a href="skywriting.html" style="pointer-events:auto;color:inherit">skywriting</a> &middot; <a id="challenge" href="#" title="45 seconds to break the flock into as many groups as you can (key g)">falcon challenge</a> &middot; <span id="stat"></span></div>
 <div id="game" hidden></div>
 <script src="murmur.js"></script>
 <script>
@@ -62,6 +63,7 @@ if (!document.documentElement.classList.contains('wallpaper')) {
   });
   fit();
   const toSim = (e) => ({ x: e.clientX / innerWidth * f.width, y: e.clientY / innerHeight * f.height });
+  cv.addEventListener('pointerdown', (e) => { pointer = toSim(e); }); // a finger steers from where it lands
   cv.addEventListener('pointermove', (e) => { pointer = toSim(e); });
   cv.addEventListener('pointerleave', () => { pointer = null; });
   // Click (or space) with the falcon on its own: it dives through the flock.
@@ -119,8 +121,10 @@ if (!document.documentElement.classList.contains('wallpaper')) {
     if (e.key === ' ') { e.preventDefault(); strike(); }
     if (e.key === 'o') open(playHref(), '_blank');
     if (e.key === 's') toggleSound();
-    if (e.key === 'd' && f.dusk == null) f.dusk = f.tick; // night falls: the flock goes to roost
+    if (e.key === 'd') dusk();
   });
+  function dusk() { if (f.dusk == null) f.dusk = f.tick; } // night falls: the flock goes to roost
+  document.getElementById('dusk').addEventListener('click', (e) => { e.preventDefault(); dusk(); });
   let restartAt = null;
 
   // Sound: the rush of many wings is filtered noise. A calm, aligned flock is a
@@ -200,7 +204,7 @@ if (!document.documentElement.classList.contains('wallpaper')) {
     cx.beginPath(); cx.moveTo(fx - r, fy - r * 0.4); cx.lineTo(fx, fy + r * 0.3); cx.lineTo(fx + r, fy - r * 0.4); cx.lineTo(fx, fy); cx.closePath(); cx.stroke(); cx.fill();
     if (f.tick % 15 === 0 && audio) wings(stats(f));
     if (game && f.tick % 5 === 0) gameTick(stats(f));
-    if (f.tick % 15 === 0) { const s = stats(f); statEl.textContent = `${flockLabel} · order ${s.order.toFixed(2)} · clumps ${s.clumps}`; }
+    if (f.tick % 15 === 0) { const s = stats(f); statEl.textContent = `${flockLabel.startsWith("today's") ? "today's flock · " : ''}in step ${Math.round(s.order * 100)}% · groups ${s.clumps}`; statEl.title = flockLabel; }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

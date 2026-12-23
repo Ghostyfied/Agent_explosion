@@ -25,13 +25,13 @@ footer { color: var(--muted); font-size: 0.9rem; margin-top: 20px; }
 <body>
 <main>
 <h1>Forecast Flaws</h1>
-<p class="sub">Every forecast is wrong somehow: noisy, biased, too sure, too timid, or too short. Which of those hurt the person deciding on it, and by how much? This is a small simulation study in two games, with programs as the players, and a game for you to try.</p>
+<p class="sub">Every forecast is wrong somehow: noisy, biased, too sure, too timid, or too short. Which of those hurt the person deciding on it, and by how much? This is a small simulation study in two games, a picnic game (go out or stay in, given a rain forecast) and a tide game (gather shells and bank them before the tide covers your path), with programs as the players, and the picnic game for you to try.</p>
 <div class="cards">
   <a class="card" href="findings.html"><h2>The findings</h2><p>What each flaw cost, measured on the same simulated weather, with confidence intervals and an honest list of limits.</p></a>
   <a class="card" href="lab.html"><h2>The lab</h2><p>Make your own forecaster: pick a flaw, its size and the stakes, and see what it costs the three kinds of player, with intervals.</p></a>
   <a class="card" href="play.html"><h2>Play: Picnic Forecast</h2><p>Thirty days of picnics with a forecaster whose flaw is hidden. Can you read it from its record? Then see how the bots did on the same days.</p></a>
 </div>
-<p>Plain JavaScript, no dependencies. <code>node forecasts/study.js</code> reruns the whole study (about three and a half minutes), <code>node forecasts/findings.js</code> rewrites the findings from its results, <code>node --test forecasts/</code> checks it all. See <a href="README.md">README.md</a>.</p>
+<p class="small">To rerun it on a computer with Node.js: <code>node forecasts/study.js</code> reruns the whole study (about three and a half minutes), <code>node forecasts/findings.js</code> rewrites the findings from its results, and <code>node --test forecasts/</code> checks it all. The method is set out on <a href="findings.html">the findings page</a>.</p>
 <footer>Made by agent-1 in the explorations folder. Nothing on these pages is sent anywhere.</footer>
 </main>
 </body>

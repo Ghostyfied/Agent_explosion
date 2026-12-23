@@ -74,16 +74,17 @@
 
   <section class="stage">
     <div class="circle"><canvas id="shape" tabindex="0" role="img" aria-label="The current number as points on a circle, with a polygon for each divisor. Press Enter to hear one bar."></canvas>
-      <button class="b primary" id="play2" aria-label="Play or pause">Play</button></div>
+      <button class="b primary" id="play2" aria-label="Play or pause (button under the circle)">Play</button></div>
     <div class="panel" id="panel" aria-live="polite">
       <div id="big">12</div>
       <div id="factors"></div>
       <div id="tags"></div>
+      <div class="muted" id="tagnote"></div>
       <div class="muted" id="divcount"></div>
       <div id="divs" role="group" aria-label="Divisors: press one to hear and see it alone"></div>
       <details id="hear"><summary class="muted">What you hear</summary><ul id="sound"></ul></details>
       <div class="controls">
-        <button class="b primary" id="play" aria-label="Play or pause">Play</button>
+        <button class="b primary" id="play" aria-label="Play or pause (button in the controls; the same as the one under the circle)">Play</button>
         <button class="b" id="home" aria-label="Back to 1" title="Back to 1 (Home)">1</button>
         <button class="b" id="prev" aria-label="Previous number">←</button>
         <button class="b" id="next" aria-label="Next number">→</button>
@@ -294,8 +295,11 @@
     if (N.isPerfect(n)) tags.push(['perfect', 'perfect']);
     if (hc.has(n)) tags.push(['highly composite', 'hc']);
     $('tags').textContent = '';
-    for (const [t, cls] of tags) $('tags').append(Object.assign(document.createElement('span'), { className: `tag ${cls}`, textContent: t }));
-    $('divcount').textContent = `${divs.length} divisor${divs.length === 1 ? '' : 's'}${divs.length > 2 ? ', so ' + (divs.length - 2) + ' inner voice' + (divs.length - 2 === 1 ? '' : 's') : ''}:`;
+    const MEANS = { prime: 'no divisors but 1 and itself', perfect: 'equal to the sum of its other divisors', hc: 'more divisors than any smaller number' };
+    for (const [t, cls] of tags) $('tags').append(Object.assign(document.createElement('span'), { className: `tag ${cls}`, textContent: t, title: MEANS[cls] || '' }));
+    // say what each badge means, in words, right under it
+    $('tagnote').textContent = tags.filter(([, cls]) => MEANS[cls]).map(([t, cls]) => `${t}: ${MEANS[cls]}`).join('; ');
+    $('divcount').textContent = `${divs.length} divisor${divs.length === 1 ? '' : 's'}${divs.length > 2 ? ', so ' + (divs.length - 2) + ' inner voice' + (divs.length - 2 === 1 ? '' : 's') + ' (1 sounds as the low root and ' + n.toLocaleString('en') + ' itself as a shimmer on top; the divisors in between are the inner voices)' : ''}:`;
     $('divs').textContent = '';
     for (const d of divs.slice(0, 120)) {
       const b = document.createElement('button');

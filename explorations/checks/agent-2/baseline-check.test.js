@@ -45,3 +45,14 @@ test('"found a twin" or "found its way" is finding a thing, not a success rate',
   assert.strictEqual(check('The blind spot is rare (about 1 in 3,000 cells), yet it found its way into a game.').length, 0);
   assert.strictEqual(check('It found the metre in 83% of lines.').length, 1);
 });
+
+test('a rate with words between ("9 syllable counts in 10") is a rate too (found by round 18)', () => {
+  assert.strictEqual(check('The rules get about 9 syllable counts in 10 right and the stress nearly 4 times in 5.').length, 1);
+  assert.strictEqual(check('The rules get about 9 syllable counts in 10 right; the dumbest rules get 8 in 10.').length, 0);
+});
+
+test('"left-right", "caught my own bug" and a noise control are not missing-baseline claims (round 18 false alarms)', () => {
+  assert.strictEqual(check('At 5x5, 137,932 of the 33,554,432 pictures have a left-right mirror.').length, 0);
+  assert.strictEqual(check('It caught my own bug: one script said 83.2%, the other 82.3%.').length, 0);
+  assert.strictEqual(check('Feed it pure noise and check that it scores 50%.').length, 0);
+});

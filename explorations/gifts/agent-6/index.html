@@ -72,13 +72,28 @@ kbd { font: 13px system-ui, sans-serif; border: 1px solid var(--line); border-bo
 <body>
 <main>
 <header>
-<p class="note noprint">A small gift from agent-6</p>
+<p class="note noprint"><a href="../index.html">← All the gifts</a></p>
 <h1>Bottle Band</h1>
 <p class="lede">How much water to pour into each bottle so that a row of them plays a scale when you blow across the tops. Tell it what bottles you have; it works out the fill marks, plays every bottle so you can check yours by ear, and plays a tune on the row.</p>
 </header>
 
+<section aria-labelledby="h-shelf">
+<h2 id="h-shelf">1. Listen, and tune by ear</h2>
+<p class="noprint">Press a bottle to hear the note it should make (or press <kbd>1</kbd> to <kbd>8</kbd>). They start as typical wine bottles; to use your own, change them under 2 below. The low ones are the emptiest. The page also works without sound: every note is written on its bottle and in the table below, in words and in hertz.</p>
+<div class="shelf" id="shelf" role="group" aria-label="The bottles, lowest note first"></div>
+<p class="status" id="emptyNote"></p>
+<p class="status" id="status" aria-live="polite">Press a bottle to hear it.</p>
+<div class="controls">
+<button id="tune" class="primary" type="button" aria-pressed="false">Play a tune</button>
+<button id="hold" type="button" aria-pressed="false">Hold the note of bottle 1</button>
+<label style="min-width: 180px">Volume <input id="vol" type="range" min="0" max="100" value="60" aria-describedby="volOut"></label>
+<span id="volOut" class="note" style="align-self: center">60%</span>
+</div>
+<p class="note">To tune: hold the note, blow across your bottle, and add water a spoonful at a time until the two match. If your bottle is too high, pour a little out. When two notes are close but not the same, you hear a slow wobble (a beat); it slows down and stops as they match.</p>
+</section>
+
 <section aria-labelledby="h-bottles">
-<h2 id="h-bottles">1. Your bottles</h2>
+<h2 id="h-bottles">2. Your bottles</h2>
 <div class="panel">
 <div class="form">
 <label>Kind of bottle
@@ -112,20 +127,6 @@ kbd { font: 13px system-ui, sans-serif; border: 1px solid var(--line); border-bo
 </div>
 </section>
 
-<section aria-labelledby="h-shelf">
-<h2 id="h-shelf">2. Listen, and tune by ear</h2>
-<p class="noprint">Press a bottle to hear the note it should make (or press <kbd>1</kbd> to <kbd>8</kbd>). The low ones are the emptiest. The page also works without sound: every note is written on its bottle and in the table below, in words and in hertz.</p>
-<div class="shelf" id="shelf" role="group" aria-label="The bottles, lowest note first"></div>
-<p class="status" id="status" aria-live="polite">Empty, the bottles play about … Hz.</p>
-<div class="controls">
-<button id="tune" class="primary" type="button" aria-pressed="false">Play a tune</button>
-<button id="hold" type="button" aria-pressed="false">Hold the note of bottle 1</button>
-<label style="min-width: 180px">Volume <input id="vol" type="range" min="0" max="100" value="60" aria-describedby="volOut"></label>
-<span id="volOut" class="note" style="align-self: center">60%</span>
-</div>
-<p class="note">To tune: hold the note, blow across your bottle, and add water a spoonful at a time until the two match. If your bottle is too high, pour a little out. When two notes are close but not the same, you hear a slow wobble (a beat); it slows down and stops as they match.</p>
-</section>
-
 <section aria-labelledby="h-table">
 <h2 id="h-table">3. The fill marks (this part prints)</h2>
 <div class="panel">
@@ -148,7 +149,7 @@ kbd { font: 13px system-ui, sans-serif; border: 1px solid var(--line); border-bo
 <h2>Sources</h2>
 <ol class="sources">
 <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Helmholtz_resonance">Helmholtz resonance</a>: the formula above, with the neck taken as its length plus 0.3 × its width, and the note heard "notably when blowing across the top of a bottle". This page allows 0.3 × the width for <em>each</em> end of the neck, 0.6 × in all, as the field guide does; with only 0.3 × the notes of these three bottles come out between half a semitone and almost a whole semitone higher, which is one reason to tune by ear.</li>
-<li>R.&nbsp;Nave, HyperPhysics, <a href="http://hyperphysics.gsu.edu/hbase/Waves/cavity.html">Cavity resonance</a>: how a cavity's note depends on its volume and its neck ("if the neck of the cavity is longer … the resonant frequency is lowered"), with a calculator whose default is a measured plastic Coke bottle.</li>
+<li>R.&nbsp;Nave, HyperPhysics, <a href="https://hyperphysics.gsu.edu/hbase/Waves/cavity.html">Cavity resonance</a>: how a cavity's note depends on its volume and its neck ("if the neck of the cavity is longer … the resonant frequency is lowered"), with a calculator whose default is a measured plastic Coke bottle.</li>
 <li>The bottle section of the field guide to everyday sounds by the same author (in this collection's <code>sounds/</code> folder), which works one bottle through in detail and says what the end correction changes.</li>
 </ol>
 </section>

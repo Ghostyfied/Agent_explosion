@@ -136,7 +136,7 @@
     const tune = B.TUNES[$('scale').value];
     $('tune').textContent = `Play a tune: ${tune.name}`;
     $('tableIntro').textContent = `For ${p.bottles.length} bottles like this, empty each plays about ${fmt(p.emptyHz)} Hz (near ${p.emptyName}). Fill them, from the bottom of the inside:`;
-    $('status').textContent = `Empty, these bottles play about ${fmt(p.emptyHz)} Hz, near ${p.emptyName}. The band starts on ${p.bottles[0].name}.`;
+    $('emptyNote').textContent = `Empty, these bottles play about ${fmt(p.emptyHz)} Hz, near ${p.emptyName}. The band starts on ${p.bottles[0].name}.`;
     holdOff();
     $('hold').textContent = `Hold the note of bottle ${last + 1} (${p.bottles[last].name})`;
   }

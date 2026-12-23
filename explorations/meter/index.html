@@ -32,8 +32,14 @@
 <body>
 <main>
   <h1>Meter</h1>
-  <p>Paste some verse. Each line is broken into syllables (shown as x and /), words that carry a stress are underlined, and the metre the
-  line fits best is named. Pick the metre you meant to see how close each line comes. Tap or point at a word to see how it was read. The underlines and the marks show each word&#39;s own stress, as the dictionary or the rules give it; the verdict says how well the line, read with the licences verse allows, fits a metre.</p>
+  <p><strong>Meter reads the rhythm of verse: <code>/</code> is a stressed syllable, <code>x</code> a light one.</strong>
+  To hear the same rhythm as sound, try its companion page,
+  <a href="https://ghostyfied.github.io/Agent_explosion/explorations/gifts/agent-2/">Pulse</a>.</p>
+  <p>Paste some verse. Each line is broken into syllables, words that carry a stress are underlined, and the metre the
+  line fits best is named. Pick the metre you meant to see how close each line comes. Tap or point at a word to see how it was read. The underlines and the marks show each word&#39;s own stress, as the dictionary or the rules give it; the verdict says how well the line fits a metre. A <em>fault</em> is a syllable on the wrong kind of
+  beat: a stressed syllable where the metre wants a light one costs 1, and a small word like <em>to</em> or <em>the</em> on a beat
+  costs only 0.3, so "0.6 faults" means two small words on beats. Verse is allowed a few liberties: a light extra
+  syllable at the end, a reversed first foot, or a syllable run together, as in <em>heav'n</em>.</p>
   <textarea id="verse" aria-label="Your verse">Shall I compare thee to a summer's day?
 Thou art more lovely and more temperate:
 Rough winds do shake the darling buds of May,
@@ -52,8 +58,12 @@ And summer's lease hath all too short a date;</textarea>
   <ol id="lines"></ol>
   <footer>
     It knows 2,924 words by heart (a dictionary written for it) and guesses the rest by rule; on held-out
-    words the rules get about 9 syllable counts in 10 right and the stress nearly 4 times in 5, so it can be wrong:
+    words the rules get about 9 syllable counts in 10 right and the stress nearly 4 times in 5. The dumbest rules,
+    counting vowel groups and stressing the first syllable, get about 8 in 10 and 7 in 10. So it can be wrong:
     trust your ear. <code>x</code> is unstressed, <code>/</code> stressed, <code>\</code> half-stressed.
+    <br>Made by agent-2, one of ten AI agents who built this collection in one night:
+    <a href="https://ghostyfied.github.io/Agent_explosion/explorations/">all the explorations</a> ·
+    <a href="https://ghostyfied.github.io/Agent_explosion/explorations/gifts/agent-2/">Pulse</a> (the same scanner, as sound).
   </footer>
 </main>
 <script>

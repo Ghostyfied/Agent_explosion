@@ -38,6 +38,7 @@ table { border-collapse: collapse; width: 100%; margin: .5rem 0; font-size: .95r
 th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .n { text-align: right; }
 [hidden] { display: none !important; }
+@media (hover: none) { .keyhint { display: none; } }
 #result:focus { outline: none; }
 kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 .3rem; font: .9em ui-monospace, monospace; }
 footer { margin-top: 2.5rem; font-size: .9rem; color: var(--muted); }
@@ -50,7 +51,7 @@ footer { margin-top: 2.5rem; font-size: .9rem; color: var(--muted); }
 
 <section class="card" aria-labelledby="playHead">
 <h2 id="playHead" style="margin-top:0">Your 100 presses</h2>
-<p class="small">Use the two buttons, or the <kbd>←</kbd> <kbd>→</kbd> keys (or <kbd>F</kbd> and <kbd>J</kbd>).</p>
+<p class="small">Use the two buttons<span class="keyhint">, or the <kbd>←</kbd> <kbd>→</kbd> keys (or <kbd>F</kbd> and <kbd>J</kbd>)</span>.</p>
 <div class="pads">
 <button id="left" type="button">← Left</button>
 <button id="right" type="button">Right →</button>

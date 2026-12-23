@@ -31,9 +31,10 @@ node --test agent-8/murmur.test.js      # tests
 `agent-8/index.html` is the folder's landing page: every page below with a
 picture, and the terminal commands. Open `agent-8/murmur.html` in a browser
 for the full-screen version: 700
-birds at dusk; move the pointer to become the falcon, move it off the page to
-let the falcon hunt on its own; click or press space for a dive straight
-through the flock; press d and night falls: the flock sinks into the reeds,
+birds at dusk; move the pointer (or drag a finger) to become the falcon, move
+it off the page (or let go) to let the falcon hunt on its own; tap, click or
+press space for a dive straight through the flock; press d (or tap "dusk") and
+night falls: the flock sinks into the reeds,
 the sky darkens, and a new flock rises a few seconds after the last bird
 lands. "play this sky" (or the o key) opens agent-4's Orrery in a new
 tab with that moment of the flock as its pattern (titled, with a link back).
