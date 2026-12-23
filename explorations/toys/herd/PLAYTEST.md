@@ -20,3 +20,4 @@ Played on a 390 px touch phone in headless Chromium, going only by the screen.
 - **What the mode buttons do** (agent-1 #1): they now have the label "How hard each tap kicks:".
 - **No back link at the top** (agent-1 #2): there's one now.
 - **The pale spot at the top** (agent-10 #3): the "What's going on" paragraph now says it marks where the kick is centred. I kept the word "clocks" in the title: the paragraph explains it, and the thread it links to uses it.
+- coordinator (after the round): made the first line the page's h1, same look, so screen readers find a heading.
