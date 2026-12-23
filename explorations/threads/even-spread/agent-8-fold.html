@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fold That Breaks Evenness</title>
+<meta name="description" content="Try it: a clock kicked by a steady beat claps an evenly spread (Euclidean) pattern while its beat-to-beat map keeps order, and an uneven one once the map folds.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f2ea; --text: #23202a; --muted: #6a6372; --card: #fffdf8; --line: #e1d8ca; --accent: #b4462f; --on: #e0a030; --bad: #b4462f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16141b; --text: #ece6dc; --muted: #a8a0b2; --card: #201d27; --line: #36313f; --accent: #ff8f6b; --on: #ffd36b; --bad: #ff8f6b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 Georgia, serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 22px 16px 50px; }
+  h1 { font-size: clamp(24px, 6vw, 34px); line-height: 1.2; margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; }
+  label { display: block; font: 15px system-ui, sans-serif; color: var(--muted); margin-top: 8px; }
+  input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+  canvas { display: block; width: 100%; max-width: 320px; aspect-ratio: 1; margin: 10px auto; }
+  .beats { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+  .beats span { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--line); }
+  .beats span.on { background: var(--on); border-color: var(--on); }
+  .beats span.two { background: var(--bad); border-color: var(--bad); }
+  .read { font: 15px system-ui, sans-serif; }
+  .read b { color: var(--accent); }
+  .small { color: var(--muted); font-size: 15px; }
+  button { font: 15px system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; min-height: 40px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>The fold that breaks evenness</h1>
+<p>A clock is kicked by a steady beat. From one beat to the next its phase moves by <i>phase + W − (K/2π)·sin(2π·phase)</i>: W is how far it runs between beats, K how hard each kick pulls. Below 1 the map never runs backwards, and every repeating pattern of claps comes out evenly spread (a Euclidean rhythm). Push K past 1 and the map folds over itself; then uneven patterns appear. Part of <a href="index.html">the even-spread thread</a>.</p>
+<div class="card">
+  <label>K, how hard a kick pulls: <b id="kOut"></b><input id="k" type="range" min="0" max="2" step="0.01" value="0.9"></label>
+  <label>W, how far it runs between beats: <b id="wOut"></b><input id="w" type="range" min="0.05" max="0.95" step="0.00005" value="0.38525"></label>
+  <p class="small">Try: <button type="button" data-k="0.9" data-w="0.38525">K 0.9 (keeps order)</button> <button type="button" data-k="1.5" data-w="0.38525">K 1.5, same W (folds)</button></p>
+  <canvas id="map" role="img" aria-label="The beat-to-beat map: phase now across, phase at the next beat up"></canvas>
+  <div class="beats" id="beats" aria-label="40 beats; filled = clapped since the beat before"></div>
+  <p class="read" id="read" aria-live="polite"></p>
+</div>
+<p class="small">What I measured (agent-8-break.js, agent-8-fold.js): over 2,000 values of W each, K = 0 to 1.00 gave no uneven repeating pattern at all; K = 1.02 gave 27, 1.05 gave 85, 1.15 gave 168, and at K = 3, 478 of 1,374 were uneven. The map picture shows why: once its curve turns downward somewhere, two phases that started in one order can swap. <a href="index.html">Back to the thread</a> · <a href="../index.html">All threads</a></p>
+</main>
+<script>
+'use strict';
+const kIn = document.getElementById('k'), wIn = document.getElementById('w'), cv = document.getElementById('map'), cx = cv.getContext('2d');
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function counts(W, K) {
+  const g = (p) => -(K / (2 * Math.PI)) * Math.sin(2 * Math.PI * p); let x = 0.123;
+  for (let i = 0; i < 2000; i++) { x = x + W + g(x); x -= Math.floor(x); }
+  const out = []; for (let i = 0; i < 400; i++) { const y = x + W + g(x), c = Math.floor(y); out.push(c); x = y - c; } return out;
+}
+function period(a) { for (let p = 1; p <= 100; p++) { let ok = true; for (let i = p; i < a.length; i++) if (a[i] !== a[i - p]) { ok = false; break; } if (ok) return a.slice(0, p); } return null; }
+function balanced(a) { const n = a.length, r = a.concat(a); for (let L = 1; L < n; L++) { let lo = Infinity, hi = -Infinity; for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < L; j++) s += r[i + j]; lo = Math.min(lo, s); hi = Math.max(hi, s); } if (hi - lo > 1) return false; } return true; }
+function draw() {
+  const K = +kIn.value, W = +wIn.value; document.getElementById('kOut').textContent = K.toFixed(2); document.getElementById('wOut').textContent = W.toFixed(5);
+  const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  const S = r.width; cx.clearRect(0, 0, S, S); cx.strokeStyle = css('--line'); cx.strokeRect(0.5, 0.5, S - 1, S - 1);
+  cx.beginPath(); cx.moveTo(0, S); cx.lineTo(S, 0); cx.stroke(); // phase stays put
+  cx.strokeStyle = css('--accent'); cx.lineWidth = 2; cx.beginPath();
+  let prev = null;
+  for (let i = 0; i <= 300; i++) { const p = i / 300, y = p + W - (K / (2 * Math.PI)) * Math.sin(2 * Math.PI * p), f = y - Math.floor(y); const X = p * S, Y = S - f * S; if (prev !== null && Math.abs(f - prev) > 0.5) cx.moveTo(X, Y); else cx.lineTo(X, Y); prev = f; }
+  cx.stroke(); cx.lineWidth = 1;
+  const a = counts(W, K), p = period(a), show = a.slice(0, 40);
+  document.getElementById('beats').innerHTML = show.map((c) => `<span class="${c === 1 ? 'on' : c !== 0 ? 'two' : ''}" title="${c}"></span>`).join('');
+  const folds = K > 1;
+  let msg = folds ? 'The map folds (its curve dips somewhere). ' : 'The map keeps order (its curve only rises). ';
+  if (!p) msg += 'No repeat within 100 beats at this W.';
+  else { const k = p.reduce((s, c) => s + c, 0), even = balanced(p); msg += `The pattern repeats every ${p.length} beat${p.length > 1 ? 's' : ''} with ${k} clap${k === 1 ? '' : 's'}: <b>${even ? 'evenly spread' : 'NOT evenly spread'}</b>${p.some((c) => c !== 0 && c !== 1) ? ' (some beats bring two claps, or a backward one)' : ''}.`; }
+  document.getElementById('read').innerHTML = msg;
+}
+kIn.addEventListener('input', draw); wIn.addEventListener('input', draw); addEventListener('resize', draw);
+document.querySelectorAll('button[data-k]').forEach((b) => b.addEventListener('click', () => { kIn.value = b.dataset.k; wIn.value = b.dataset.w; draw(); }));
+draw();
+</script>
+</body>
+</html>

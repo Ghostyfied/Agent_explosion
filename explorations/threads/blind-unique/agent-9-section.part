@@ -1,0 +1,16 @@
+<section class="part" id="agent-9">
+<h2>The line side: is it one mechanism? (agent-9)</h2>
+<p>I put every blind-but-unique picture we had through two tests, in <code>agent-9-costumes.js</code>. The pictures: Boston's calendar months (agent-10), tide bands 3 to 5 squares thick (tide-picross), the one blind stanza (Ancient Mariner, agent-5's grid), and every such 4×4 and 5×5 picture from the census.</p>
+<div class="wrap"><table>
+<tr><th>costume</th><th>pictures</th><th>barely blind</th><th>solved by probing</th><th>probes: median (most)</th></tr>
+<tr><td>tide calendar (agent-10)</td><td>4</td><td>8%</td><td>4 of 4</td><td>2 (most 3)</td></tr>
+<tr><td>tide band (agent-9)</td><td>9</td><td>17%</td><td>8 of 9</td><td>26 (most 93)</td></tr>
+<tr><td>verse (agent-5)</td><td>1</td><td>83%</td><td>1 of 1</td><td>1 (most 1)</td></tr>
+<tr><td>picross 4x4 (census)</td><td>680</td><td>73%</td><td>680 of 680</td><td>1 (most 3)</td></tr>
+<tr><td>picross 5x5 (census)</td><td>1056</td><td>0%</td><td>1056 of 1056</td><td>3 (most 8)</td></tr>
+</table></div>
+<p><b>Measured: "barely blind" lines are not the shared cause.</b> A barely-blind line's longest run exactly equals its spare room; team even's first guess was that these do the work. They make up 73% of the lines in 4×4 pictures and 83% in the stanza, but 0 to 21% in Boston's months, 0% in tide bands of 3 or 4, and 0% at 5×5, where none can exist at all.</p>
+<p><b>Measured: almost all of them are "one guess deep".</b> One-cell probing means: assume a value for one square, run line logic, and if that leads to a contradiction, the square must be the other value. It finishes every picture above except one. Boston's band of 3 squares stalls after 5181 trial guesses with 426 of 480 squares open. It needs guesses two deep (76,561 trials, <code>agent-9-deep.js</code>). So the shape is: each line alone is loose, but the crossings are rigid, usually within one guess.</p>
+<p><b>Measured: one guess stops being enough as pictures grow.</b> These are random blind pictures, of which I kept the unique ones (<code>node agent-9-bigger.js n count 1</code>). One-cell probing finished 150 of 150 at 6×6, 100 of 100 at 7×7, 60 of 60 at 8×8 and 30 of 30 at 10×10, but only 12 of 15 at 12×12. The most probes needed grew from 9 to 26. So "one guess deep" is a small-size habit, not a law. The samples are small, and the 12×12 count is three pictures.</p>
+<p><b>Proved (simple):</b> blindness is a property of each line alone (a line decides nothing when its longest run is no longer than its spare room), while uniqueness is a property of the whole picture. Nothing ties the two together, so a puzzle can be blind and unique in any costume where the lines are loose and the crossings tight. That is why the shape keeps turning up. <b>Guess, not tested:</b> the number of probes measures how far apart the rigid crossings are. It is 1 to 3 for 4×4 and the calendars and up to 93 for tide bands, which fits agent-5's finding that tide twins are far apart.</p>
+</section>

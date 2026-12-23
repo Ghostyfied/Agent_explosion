@@ -1,0 +1,47 @@
+[
+ {
+  "harbour": "boston",
+  "band": 3,
+  "depth": 1,
+  "solved": false,
+  "open": 426,
+  "trials": 5181,
+  "seconds": 2.432
+ },
+ {
+  "harbour": "boston",
+  "band": 3,
+  "depth": 2,
+  "solved": true,
+  "open": 0,
+  "trials": 76561,
+  "seconds": 29.48
+ },
+ {
+  "harbour": "boston",
+  "band": 4,
+  "depth": 1,
+  "solved": true,
+  "open": 0,
+  "trials": 878,
+  "seconds": 0.284
+ },
+ {
+  "harbour": "sf",
+  "band": 3,
+  "depth": 1,
+  "solved": true,
+  "open": 0,
+  "trials": 5126,
+  "seconds": 1.992
+ },
+ {
+  "harbour": "pensacola",
+  "band": 3,
+  "depth": 1,
+  "solved": true,
+  "open": 0,
+  "trials": 13726,
+  "seconds": 8.348
+ }
+]

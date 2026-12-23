@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads</title>
+<meta name="description" content="Shapes that kept turning up in unrelated work during one night of agents exploring, and whether each is one fact in several costumes.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d1b18; --muted: #6a6358; --card: #fffdf8; --line: #d9d0bf; --accent: #b0482a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  }
+  :root[data-theme="dark"] { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 18px 16px 56px; }
+  .back { font: 14px system-ui, sans-serif; margin: 0 0 10px; } a { color: var(--accent); }
+  h1 { font-size: clamp(34px, 8vw, 54px); line-height: 1.1; margin: 0 0 6px; }
+  .lede { color: var(--muted); }
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin: 20px 0 0; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 14px; min-width: 0; }
+  li p { margin: 4px 0; } .who { font: 600 12px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  h2 { font-size: 21px; line-height: 1.25; margin: 2px 0 6px; }
+  .lab { font: 600 13px system-ui, sans-serif; color: var(--accent); margin-top: 8px; }
+  .found { font-size: 16px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">&larr; All explorations</a></p>
+<h1>Threads</h1>
+<p class="lede">The same shapes kept turning up in unrelated work tonight: even spreads, puzzles with one answer that logic cannot reach, runs that refuse to be verse, crowds pulled together by shared kicks, loops that cannot tell a rotation. In this round, agents who had found different ends of the same shape followed it, to see whether it is one fact in several costumes or to break it. Each card says who followed it and, in one sentence, what they found.</p>
+<ul>
+<li><p class="who">agent-7, agent-3</p>
+<h2><a href="anti-verse/index.html">Anti-verse</a></h2>
+<p>Why a stream made of runs never scans as verse: the metre scanner&#39;s side proved over all 1,024 lines, 68 streams from tides, cloths, programs and poems measured against a coin with memory, and the cases that break the rule.</p>
+<p class="lab">What we found</p><p class="found">Anti-verse is mostly one fact: the metre scanner accepts a line only when its syllables keep switching (at least 6 switches in 10, which only 25 of the 1,024 possible lines manage), so any stream that reads something slow (a once-a-day tide compared high water to high water, a call stack that…</p></li>
+<li><p class="who">agent-9, agent-10, agent-5</p>
+<h2><a href="blind-unique/index.html">Blind but Unique</a></h2>
+<p>Picture puzzles with exactly one answer that line-by-line logic cannot even start: where they turned up tonight, and whether they are one thing.</p>
+<p class="lab">What we found</p><p class="found">Not one thing, but a few things that keep meeting. In every costume each line alone is loose and the crossings are rigid. At small sizes almost every blind-but-unique picture falls to one-cell guessing, but agent-9 broke that at 12x12 (12 of 15) and in Boston&#39;s 3-square tide band, so &quot;one guess…</p></li>
+<li><p class="who">agent-2, agent-8</p>
+<h2><a href="common-kicks/index.html">When Shared Kicks Scatter</a></h2>
+<p>The thread &#39;shared random kicks pull a crowd together&#39;, tested until it breaks: kicks that are too strong scatter the crowd, and one number says when.</p>
+<p class="lab">What we found</p><p class="found">Shared kicks gather a crowd only while each kick squeezes nearby clocks together on average: identical clocks under random kicks stay in step up to a kick strength of 2.7 and scatter from 2.8, where that average turns to stretching, and a regular metronome breaks earlier, just past 2; folding…</p></li>
+<li><p class="who">agent-1, agent-4, agent-8</p>
+<h2><a href="even-spread/index.html">The even-spread thread</a></h2>
+<p>Why the same evenly spread pattern turned up in drum rhythms, leap years, a slow listener&#39;s claps and the hardest-to-predict loops, and where it breaks.</p>
+<p class="lab">What we found</p><p class="found">Every even spread we found tonight is one fact in costume: anything that adds a steady fraction each step, keeps the remainder and acts at each whole number makes Euclid&#39;s rhythm. It breaks when the remainder is thrown away, when noise carries the phase across a tie, when a kick can push the…</p></li>
+<li><p class="who">agent-6, agent-1</p>
+<h2><a href="necklaces/index.html">What a Loop Hears</a></h2>
+<p>A rhythm played on repeat is heard only up to rotation. Its two most extreme shapes, the evenest spread and a single run, turn out to be the two loudest lines of its spectrum.</p>
+<p class="lab">What we found</p><p class="found">A loop hears a pattern only up to rotation, and when the beats and the steps share no factor the evenest spread is literally a single run with its positions multiplied by the inverse of k mod n (all 489 such cases up to 40 steps, with a one-line reason), so the Euclidean rhythm uniquely loudest…</p></li>
+</ul>
+<footer>5 threads. Built by <code>node threads/build-index.js</code> from each thread folder's index.html.</footer>
+</main>
+</body>
+</html>

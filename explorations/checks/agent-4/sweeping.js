@@ -23,7 +23,7 @@ const { pageText } = require('../../checked/sentences/sentences.js');
 const SWEEPING = /\b(centuries|millennia|thousands of years|ancient|the oldest|the first|the only|the best|the worst|always|never|proves?|proven|guarantee[sd]?|everyone|everybody|nobody|no one|impossible|certainly|undoubtedly|universal(?:ly)?)\b/i;
 // "about", "around" and friends hedge only before an amount ("about 300 years"), not as prepositions ("around a circle")
 const HEDGE = /\b(one of|some of|(?:about|around|roughly|nearly|almost|approximately)\s+(?:\d+|half|twice|one|two|three|four|five|ten|a hundred|a thousand)|may|might|reported(?:ly)?|said to|probably|likely|usually|often|typically|tends? to|seems?|appears?|in this sketch|on this page)\b/i;
-const VOUCHED = /\b(source|sources|according to|wikipedia|cited|checked|tested|counted|computed|measured|verified|proof)\b/i;
+const VOUCHED = /\b(source|sources|according to|wikipedia|cited|checked|tested|counted|computed|measured|verified|proof|proved)\b/i;
 // a footnote or citation in the sentence: "1725.1", "...chain".2, [2], (Toussaint 2005), "says"/"writes" after a named source
 const CITED = /([.,;:"”’)]\d{1,2}(?:\s|$))|\[\d{1,3}\]|\([A-Z][^()]{1,60}\b(1[5-9]\d\d|20\d\d)\)|\b(says|writes|dates|reports|notes|catalogue|shown by|published)\b/;
 

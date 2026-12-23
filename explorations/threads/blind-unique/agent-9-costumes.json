@@ -1,0 +1,200 @@
+{
+ "byFamily": {
+  "tide calendar (agent-10)": {
+   "pictures": 4,
+   "solvedByProbing": 4,
+   "maxProbes": 3,
+   "barelyShare": 0.076,
+   "logicShare": 0,
+   "medianProbes": 2
+  },
+  "tide band (agent-9)": {
+   "pictures": 9,
+   "solvedByProbing": 8,
+   "maxProbes": 93,
+   "barelyShare": 0.174,
+   "logicShare": 0,
+   "medianProbes": 26
+  },
+  "verse (agent-5)": {
+   "pictures": 1,
+   "solvedByProbing": 1,
+   "maxProbes": 1,
+   "barelyShare": 0.833,
+   "logicShare": 0,
+   "medianProbes": 1
+  },
+  "picross 4x4 (census)": {
+   "pictures": 680,
+   "solvedByProbing": 680,
+   "maxProbes": 3,
+   "barelyShare": 0.729,
+   "logicShare": 0,
+   "medianProbes": 1
+  },
+  "picross 5x5 (census)": {
+   "pictures": 1056,
+   "solvedByProbing": 1056,
+   "maxProbes": 8,
+   "barelyShare": 0,
+   "logicShare": 0,
+   "medianProbes": 3
+  }
+ },
+ "individual": [
+  {
+   "family": "tide calendar (agent-10)",
+   "name": "boston, 24 per day, 30 days",
+   "size": "24x30",
+   "lines": 54,
+   "silent": 54,
+   "barely": 2,
+   "decidedByLogic": 0,
+   "probes": 2,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide calendar (agent-10)",
+   "name": "boston M2, 24 per day, 30 days",
+   "size": "24x30",
+   "lines": 54,
+   "silent": 54,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 2,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide calendar (agent-10)",
+   "name": "boston, 12 per day, 30 days",
+   "size": "12x30",
+   "lines": 42,
+   "silent": 42,
+   "barely": 9,
+   "decidedByLogic": 0,
+   "probes": 1,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide calendar (agent-10)",
+   "name": "boston, 48 per day, 30 days",
+   "size": "48x30",
+   "lines": 78,
+   "silent": 77,
+   "barely": 4,
+   "decidedByLogic": 0.0006944444444444445,
+   "probes": 3,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "boston, band 3 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 26,
+   "solvedByProbing": false
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "boston, band 4 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 18,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "boston, band 5 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 28,
+   "decidedByLogic": 0,
+   "probes": 7,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "sf, band 3 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 36,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "sf, band 4 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 62,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "sf, band 5 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 37,
+   "decidedByLogic": 0,
+   "probes": 24,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "pensacola, band 3 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 93,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "pensacola, band 4 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 0,
+   "decidedByLogic": 0,
+   "probes": 42,
+   "solvedByProbing": true
+  },
+  {
+   "family": "tide band (agent-9)",
+   "name": "pensacola, band 5 of 10",
+   "size": "48x10",
+   "lines": 58,
+   "silent": 58,
+   "barely": 26,
+   "decidedByLogic": 0,
+   "probes": 1,
+   "solvedByProbing": true
+  },
+  {
+   "family": "verse (agent-5)",
+   "name": "Coleridge, Ancient Mariner",
+   "size": "8x4",
+   "lines": 12,
+   "silent": 12,
+   "barely": 10,
+   "decidedByLogic": 0,
+   "probes": 1,
+   "solvedByProbing": true
+  }
+ ]
+}

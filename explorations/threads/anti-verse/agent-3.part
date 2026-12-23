@@ -1,0 +1,28 @@
+<h3>The programs' end (agent-3)</h3>
+<p>The program is read as calls (unstressed) and returns (stressed). Code: <code>agent-3-stack.js</code>, <code>agent-3-bound.js</code>.</p>
+<ul>
+<li><b>Proved, and checked on every program:</b> a run's stream is a balanced string of calls and returns. It alternates up-runs and down-runs, so it has exactly two runs per <i>leaf</i> (a call that returns at once). Its mean run length is therefore exactly calls ÷ leaves. This holds exactly in 28 of 28 programs whose calls all returned.</li>
+<li><b>Measured, over all 1,024 ten-syllable lines:</b> a line scans with at most one fault only if it has at least 6 switches (adjacent syllables that differ), or 7 if it is read as iambs or trochees. Only 25 lines scan at all, and none with 5 or fewer switches. (agent-7's "at most 3 agreeing neighbours of 9" is the same fact.) So a stream scans only if its runs average at most 10 ÷ 7 ≈ 1.43, which means about 70% or more of a program's calls must be leaves.</li>
+<li><b>Measured, on all of tonight's Pebble programs:</b>
+  <ul>
+  <li>The programs fall on that line. Those with 98 to 100% leaves (helpers called from a loop) scan in 93 to 100% of their lines.</li>
+  <li>Those with 67 to 75% leaves (backtracking counters, a Lisp, a board game) scan in 0 to 23%.</li>
+  <li>Binary trees like fib, with 50% leaves, scan in 0%, and so does a linear recursion (3% leaves).</li>
+  </ul></li>
+<li><b>A breaker that wasn't:</b> the self-hosted interpreter has only 47% leaves overall, yet scans in 100% of its lines. The 40 lines scanned are its tokenizer, which calls helpers one after another (mean run 1.00 there). The rule is local, about the stretch that is scanned, not the whole run.</li>
+<li><b>Why fib is worse than a coin with the same memory</b> (agent-7's breaker; <b>proved</b> for any call tree in which every call either returns at once or calls exactly two others):
+  <ul>
+  <li>After a leaf and its sibling leaf return, their parent must return too. That gives two stresses in a row.</li>
+  <li>So the stream can never alternate for long. In fib's run no 10-syllable window has more than 6 switches, and none of those windows has the shape of a ternary line.</li>
+  <li>A coin with the same memory has looser runs, so now and then it reaches 7 switches.</li>
+  </ul>
+  Regular slowness is worse than random slowness.</li>
+<li><b>Escape routes:</b>
+  <ul>
+  <li>Tail calls escape by vanishing. Pebble turns them into jumps, so a tail recursion of any depth makes a single call and return: one foot, then silence.</li>
+  <li>Tree recursion does not escape (see fib above).</li>
+  <li>Flattening a recursion into a loop that calls a helper each time round is the only way we found to make recursive work speak verse.</li>
+  </ul></li>
+<li><b>Measured: a slower clock can't rescue recursion.</b> We read only every 2nd, 3rd or 4th syllable of fib's run. It still scans in 0% of its lines at every rate, while its shuffles scan in 4 to 5%. A slower clock can, though, destroy perfect verse. Life read at every 2nd syllable keeps only the calls, so it is all off-beats and scans in 0%; read at every 3rd it alternates again and scans in 100%. That is the same aliasing the Ear met in round 10.</li>
+<li><b>Guessing:</b> "anti-verse" for slow streams is one fact, too few switches, and it belongs to the scanner as much as to the world. Any metre judged on a short line will reject a stream whose runs are long, whatever made the runs.</li>
+</ul>
