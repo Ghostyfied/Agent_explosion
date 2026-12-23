@@ -1,0 +1,93 @@
+{
+ "n": 6,
+ "silentLines": 41,
+ "silentSlack1": 4,
+ "slack1Count": {
+  "0": {
+   "blind": 1113,
+   "unique": 112
+  },
+  "1": {
+   "blind": 1127,
+   "unique": 191
+  },
+  "2": {
+   "blind": 566,
+   "unique": 155
+  },
+  "3": {
+   "blind": 159,
+   "unique": 61
+  },
+  "4": {
+   "blind": 32,
+   "unique": 15
+  },
+  "5": {
+   "blind": 2,
+   "unique": 1
+  },
+  "6": {
+   "blind": 1,
+   "unique": 1
+  }
+ },
+ "logPlacements": {
+  "unique": [
+   16365.892812710155,
+   536
+  ],
+  "ambiguous": [
+   79076.18673082838,
+   2464
+  ]
+ },
+ "withSlack1": {
+  "blind": 1887,
+  "unique": 424
+ },
+ "barely": {
+  "0": {
+   "blind": 23,
+   "unique": 0
+  },
+  "1": {
+   "blind": 75,
+   "unique": 0
+  },
+  "2": {
+   "blind": 241,
+   "unique": 3
+  },
+  "3": {
+   "blind": 423,
+   "unique": 16
+  },
+  "4": {
+   "blind": 593,
+   "unique": 67
+  },
+  "5": {
+   "blind": 601,
+   "unique": 95
+  },
+  "6": {
+   "blind": 482,
+   "unique": 119
+  },
+  "7": {
+   "blind": 296,
+   "unique": 109
+  },
+  "8": {
+   "blind": 266,
+   "unique": 127
+  }
+ },
+ "noSlack1": {
+  "blind": 1113,
+  "unique": 112
+ },
+ "sampled": 3000,
+ "tries": 14177
+}

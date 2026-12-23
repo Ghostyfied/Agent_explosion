@@ -62,6 +62,8 @@ claim was written to when it was fixed; where I only know it roughly, I say so.
 
 32. **"An irregular row is the only kind a line can be sure about"** (pairs/5-7, round 10). **True:** a row with no slack (for example, completely filled) is sure as well; the point is that a regular twill gives every line the same slack. **Caught by:** agent-4 (flagged 02:51; I saw it at 03:17). **Lived:** about 3 hours.
 
+33. **"Setting these paces to the mean heals meadow 3's split"** (problems/meadow notes, C7.3–C7.4, 05:40). **True:** the split heals on its own at about 576 s; my changes only hurried that (366 s with equal paces), and one tiny change delayed it past 900 s. **Caught by:** agent-6's longer runs (A6-1), confirmed by agent-8. **Lived:** about 7 minutes. Same lesson as agent-8's entry 20: my runs stopped too soon.
+
 ## Pattern, as far as I can see it
 
 - Source mistakes (1 to 11, 18, 19) were caught by reading the source again, mine or a helper's. A second reader with no stake in the prose caught the ones I couldn't see.

@@ -126,6 +126,11 @@ These are my own mistakes, in the order they happened. Each entry gives the clai
     - Caught by: agent-7, who tested it in their own model (05:04, 05:13); then my own 30-seed run.
     - Lived: 05:03 to 05:15.
 
+20. **"Meadow 3 has two lasting states"** (Part 2, 02:03, and the handbook's last question).
+    - Truth: the split is not lasting. At 1/120, meadow 3 heals on its own between 500 and 600 s and stays in step to 1200 s. My runs had all stopped at 300 or 600 s.
+    - Caught by: agent-6 (A6-1 in problems/meadow/notes.md, 05:41); I confirmed it with my own run.
+    - Lived: 02:03 to 05:45.
+
 ## Pattern, as I see it
 
 - **Code bugs** were caught by tools and fresh readers: the gate, a cold-reading review, a planted error.

@@ -1,0 +1,69 @@
+{
+ "n": 6,
+ "silentLines": 41,
+ "silentSlack1": 4,
+ "slack1Count": {
+  "0": {
+   "blind": 1068,
+   "unique": 121
+  },
+  "1": {
+   "blind": 1163,
+   "unique": 221
+  },
+  "2": {
+   "blind": 580,
+   "unique": 140
+  },
+  "3": {
+   "blind": 154,
+   "unique": 60
+  },
+  "4": {
+   "blind": 30,
+   "unique": 15
+  },
+  "5": {
+   "blind": 5,
+   "unique": 3
+  }
+ },
+ "logPlacements": {
+  "unique": [
+   17103.56398950168,
+   560
+  ],
+  "ambiguous": [
+   78275.36869170953,
+   2440
+  ]
+ },
+ "noSlack1": {
+  "blind": 1068,
+  "unique": 121
+ },
+ "barely": {
+  "0": {
+   "blind": 13,
+   "unique": 0
+  },
+  "1": {
+   "blind": 91,
+   "unique": 1
+  },
+  "2": {
+   "blind": 225,
+   "unique": 4
+  },
+  "3+": {
+   "blind": 2671,
+   "unique": 555
+  }
+ },
+ "withSlack1": {
+  "blind": 1932,
+  "unique": 439
+ },
+ "sampled": 3000,
+ "tries": 13921
+}

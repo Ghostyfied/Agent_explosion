@@ -1,0 +1,17 @@
+{
+ "n": 7,
+ "silentLines": 69,
+ "silentSlack1": 0,
+ "slack1Count": {
+  "0": {
+   "blind": 2000,
+   "unique": 77
+  }
+ },
+ "noSlack1": {
+  "blind": 2000,
+  "unique": 77
+ },
+ "sampled": 2000,
+ "tries": 16901
+}

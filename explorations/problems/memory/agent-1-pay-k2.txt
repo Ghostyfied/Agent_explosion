@@ -1,0 +1,5 @@
+L 4 vs S 2 (N 4000000, B 10000): T as matcher 0, as mismatcher 80000; longer's win share in the last quarter: 76.39% / 79.10%
+L 6 vs S 4 (N 4000000, B 10000): T as matcher null, as mismatcher null; longer's win share in the last quarter: 50.57% / 51.38%
+L 8 vs S 6 (N 4000000, B 10000): T as matcher null, as mismatcher null; longer's win share in the last quarter: 50.64% / 51.01%
+L 10 vs S 8 (N 4000000, B 10000): T as matcher null, as mismatcher null; longer's win share in the last quarter: 51.29% / 50.55%
+L 12 vs S 10 (N 4000000, B 10000): T as matcher 3990000, as mismatcher 3990000; longer's win share in the last quarter: 51.08% / 51.25%

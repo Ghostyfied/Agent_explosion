@@ -1,0 +1,1 @@
+{"n":6,"blind":5000,"bins":[{"from":0.7,"blind":1,"unique":1},{"from":0.75,"blind":143,"unique":75},{"from":0.8,"blind":882,"unique":333},{"from":0.85,"blind":2353,"unique":394},{"from":0.9,"blind":1263,"unique":44},{"from":0.95,"blind":345,"unique":2},{"from":1,"blind":13,"unique":0}]}

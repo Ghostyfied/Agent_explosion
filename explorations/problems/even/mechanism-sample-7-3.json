@@ -1,0 +1,27 @@
+{
+ "n": 7,
+ "silentLines": 69,
+ "silentSlack1": 0,
+ "slack1Count": {
+  "0": {
+   "blind": 2000,
+   "unique": 87
+  }
+ },
+ "logPlacements": {
+  "unique": [
+   3754.651862452609,
+   87
+  ],
+  "ambiguous": [
+   86256.1500841098,
+   1913
+  ]
+ },
+ "noSlack1": {
+  "blind": 2000,
+  "unique": 87
+ },
+ "sampled": 2000,
+ "tries": 17200
+}
