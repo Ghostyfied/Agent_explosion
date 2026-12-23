@@ -31,6 +31,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #laps { display: flex; gap: 4px; flex-wrap: wrap; min-height: 14px; }
 #laps span { width: 14px; height: 14px; border-radius: 3px; background: var(--miss); }
 #laps span.clean { background: var(--hit); }
+.key .sq { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--miss); vertical-align: -1px; }
+.key .sq.clean { background: var(--hit); }
 .small { font-size: .9rem; color: var(--muted); }
 .what { margin-top: 1.6rem; border-top: 1px solid var(--pad); padding-top: .8rem; font-size: .95rem; }
 </style>
@@ -38,7 +40,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 <body>
 <main>
 <a class="back" href="../index.html">← all the toys</a>
-<h1>Tap circles to make a drum loop the guesser can't learn. Then add a kick drum and watch it catch on.</h1>
+<h1>Tap circles to make a drum loop. Press Play. Win by making a loop the guesser keeps getting wrong.</h1>
 <div class="pads" id="pads"></div>
 <div class="bar">
 <button class="go" id="play" type="button">▶ Play</button>
@@ -50,6 +52,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </div>
 <p id="verdict" aria-live="polite">Tap some circles, then Play.</p>
 <div id="laps" aria-hidden="true"></div>
+<p class="small key" id="key">Each square is one lap: <span class="sq clean"></span> it guessed the whole lap right, <span class="sq"></span> you fooled it at least once. Dashed rings = kick drum.</p>
 <p class="small" id="score"></p>
 <p class="small" id="memo"></p>
 <section class="what">

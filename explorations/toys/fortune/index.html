@@ -26,8 +26,10 @@
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #play { width: 100%; min-height: 60px; font-size: 21px; background: var(--beat); border-color: var(--beat); color: #1b1530; }
   .small { font-size: 14px; color: var(--muted); }
-  #say { font-size: 19px; font-weight: 700; min-height: 2.8em; margin: 8px 0; }
-  #loops { font: 15px/1.6 ui-monospace, monospace; min-height: 1.6em; }
+  #say { font-size: 19px; line-height: 1.4; font-weight: 700; height: 4.2em; overflow: hidden; margin: 8px 0; display: flex; align-items: center; justify-content: center; } /* fixed: up to 3 lines, so nothing below moves */
+  #loops { font: 15px/1.5 ui-monospace, monospace; height: 3em; overflow: hidden; } /* fixed height: the buttons below never move */
+  #loops span.one { white-space: nowrap; margin: 0 6px; }
+  .legend { margin: 6px 0 0; font-size: 15px; }
   .w { color: var(--miss); font-weight: 700; } .r { color: var(--hit); }
   .about { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 22px; font-size: 15px; }
 </style>
@@ -39,6 +41,7 @@
 <p class="line">Tap the dots to make a drum loop. Can you make one the fortune-teller never learns?</p>
 <svg id="circle" viewBox="-130 -130 260 260" role="group" aria-label="The drum loop: tap a dot to turn a beat on or off"></svg>
 <button id="play" type="button">▶ Play to the fortune-teller</button>
+<p class="legend"><span class="r">Green ring</span>: it guessed right. <span class="w">Red ring</span>: it guessed wrong, so you are winning!</p>
 <p id="say" aria-live="polite">Big dots are drum beats. Make a loop, then press Play.</p>
 <div id="loops" aria-live="polite"></div>
 <div class="bar" role="group" aria-label="How many steps the loop has">
@@ -48,12 +51,11 @@
   <button type="button" id="hint">Show me a winner</button>
 </div>
 <div class="bar" role="group" aria-label="How much the fortune-teller remembers">
-  <span class="small" style="align-self:center">Its memory:</span>
+  <span class="small" style="flex-basis:100%">It remembers the last … steps:</span>
   <button type="button" class="mem" data-m="2">2</button>
   <button type="button" class="mem" data-m="3">3</button>
   <button type="button" class="mem on" data-m="4">4</button>
   <button type="button" class="mem" data-m="5">5</button>
-  <span class="small" style="align-self:center">steps</span>
 </div>
 <p class="small">Each step the fortune-teller guesses "beat" or "rest", from what came after the same last few steps before. A green ring is a right guess, a red ring a wrong one. Silent? The rings and the score below tell the same story without sound.</p>
 
@@ -75,6 +77,13 @@
     for (i = 0; i < k; i++) a.push('x'); for (i = 0; i < n - k; i++) b.push('.');
     while (b.length > 1) { var m = Math.min(a.length, b.length), na = []; for (i = 0; i < m; i++) na.push(a[i] + b[i]); b = a.length > m ? a.slice(m) : b.slice(m); a = na; }
     return a.join('') + b.join('');
+  }
+
+  // the fewest past steps that always tell what comes next, round the loop (as in mash/even-surprise)
+  function memoryNeed(p) {
+    var n = p.length, loop = p + p + p;
+    for (var m = 0; m <= n; m++) { var next = {}, ok = true; for (var i = n; i < 2 * n && ok; i++) { var c = loop.slice(i - m, i); if (c in next && next[c] !== loop[i]) ok = false; else next[c] = loop[i]; } if (ok) return m; }
+    return n;
   }
 
   function draw() {
@@ -117,8 +126,8 @@
     if (AC && !state.ctx) { try { state.ctx = new AC(); } catch (e) { state.ctx = null; } }
     if (state.ctx && state.ctx.state === 'suspended') state.ctx.resume();
     state.playing = true; $('play').textContent = '■ Stop';
-    var LOOPS = 6, pat = state.beats.map(function (b) { return b ? 'x' : '.'; }).join(''), table = {}, hist = '', step = 0, loop = 0, wrong = 0, perLoop = [];
-    $('loops').textContent = ''; $('say').textContent = 'The fortune-teller is listening...';
+    var LOOPS = 4, need = memoryNeed(state.beats.map(function (b) { return b ? 'x' : '.'; }).join('')), pat = state.beats.map(function (b) { return b ? 'x' : '.'; }).join(''), table = {}, hist = '', step = 0, loop = 0, wrong = 0, perLoop = [];
+    $('loops').textContent = ''; $('say').textContent = 'The fortune-teller is listening... watch for red rings.';
     state.timer = setInterval(function () {
       var i = step % state.n, m = state.mem;
       var ctx = hist.length >= m ? hist.slice(-m) : null, guess = ctx !== null && ctx in table ? table[ctx] : '.';
@@ -130,8 +139,10 @@
       hist += pat[i]; step++;
       if (i === state.n - 1) {
         perLoop.push(wrong); loop++;
-        var span = document.createElement('div');
+        var span = document.createElement('span'); span.className = 'one';
         span.innerHTML = 'Loop ' + loop + ': ' + (wrong ? '<span class="w">' + wrong + ' wrong</span>' : '<span class="r">all right</span>');
+        // after two loops the answer is already certain: it can learn a loop only if its memory reaches the loop's memory need
+        if (loop === 2) $('say').textContent = need > state.mem ? 'You are winning! It keeps guessing wrong...' : 'Uh-oh, it is catching on...';
         $('loops').appendChild(span);
         wrong = 0;
         if (loop >= LOOPS) {

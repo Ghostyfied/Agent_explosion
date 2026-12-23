@@ -30,6 +30,7 @@
   .boxes span { flex: 1; height: 14px; border-radius: 3px; background: var(--box); }
   .boxes span.on { background: var(--hit); }
   .says { font-size: 14px; min-height: 3.9em; line-height: 1.3; }
+  .frog { transition: box-shadow .2s; } .frog.cheer { box-shadow: 0 0 0 3px var(--pad); }
   .about { color: var(--muted); font-size: 15px; margin-top: 18px; }
   a { color: var(--pad); }
 </style>
@@ -44,7 +45,7 @@
   <span id="tempo" aria-live="polite">Tap steadily, or let the drum do it.</span>
 </div>
 <div class="frogs" id="frogs"></div>
-<p class="about"><b>What's going on.</b> Each frog has its own slow pace and would rather croak less often than your beat. Every beat gives it a little push, so it can't ignore you, and it ends up croaking in some beats and skipping others. The boxes show the last 12 beats: green means it croaked since the beat before. Whatever your tempo, each frog spreads its croaks as evenly as it can, the same pattern as a drummer's Euclidean rhythm or a leap-year rule. Tap faster and the slow frogs skip more. Where this comes from: <a href="../../mash/clap/index.html">a room that claps along</a> and <a href="../../threads/even-spread/index.html">the even-spread thread</a>. <a href="../index.html">More toys</a></p>
+<p class="about"><b>What's going on.</b> Each frog has its own slow pace and would rather croak less often than your beat. Every beat gives it a little push, so it can't ignore you, and it ends up croaking in some beats and skipping others. The boxes show the last 12 beats: green means it croaked since the beat before. Whatever your tempo, each frog spreads its croaks as evenly as it can, the same pattern as a drummer's Euclidean rhythm or a leap-year rule. Tap faster and most frogs skip more beats, though a frog can suddenly lock onto every other beat and croak more than its neighbour. Where this comes from: <a href="../../mash/clap/index.html">a room that claps along</a> and <a href="../../threads/even-spread/index.html">the even-spread thread</a>. <a href="../index.html">More toys</a></p>
 </main>
 <script>
 'use strict';
@@ -59,7 +60,7 @@ const frogs = FROGS.map((f, i) => ({ ...f, phase: (i * 0.37) % 1, croaked: false
 const box = document.getElementById('frogs');
 frogs.forEach((f) => {
   const el = document.createElement('div'); el.className = 'frog';
-  el.innerHTML = `<div class="top"><svg class="face" viewBox="0 0 40 34" aria-hidden="true"><ellipse cx="20" cy="22" rx="18" ry="11" fill="${f.color}"/><circle cx="11" cy="10" r="7" fill="${f.color}"/><circle cx="29" cy="10" r="7" fill="${f.color}"/><circle cx="11" cy="10" r="3.2" fill="#fff"/><circle cx="29" cy="10" r="3.2" fill="#fff"/><circle cx="11.6" cy="10.5" r="1.6" fill="#111"/><circle cx="29.6" cy="10.5" r="1.6" fill="#111"/><path d="M10 25 Q20 31 30 25" stroke="#103010" stroke-width="2" fill="none"/></svg><div><div class="name">${f.name}</div><div class="lazy">alone: every ${f.period.toFixed(2)} s</div></div></div><div class="boxes">${'<span></span>'.repeat(12)}</div><div class="says" aria-live="polite">Waiting for a beat…</div>`;
+  el.innerHTML = `<div class="top"><svg class="face" viewBox="0 0 40 34" aria-hidden="true"><ellipse cx="20" cy="22" rx="18" ry="11" fill="${f.color}"/><circle cx="11" cy="10" r="7" fill="${f.color}"/><circle cx="29" cy="10" r="7" fill="${f.color}"/><circle cx="11" cy="10" r="3.2" fill="#fff"/><circle cx="29" cy="10" r="3.2" fill="#fff"/><circle cx="11.6" cy="10.5" r="1.6" fill="#111"/><circle cx="29.6" cy="10.5" r="1.6" fill="#111"/><path d="M10 25 Q20 31 30 25" stroke="#103010" stroke-width="2" fill="none"/></svg><div><div class="name">${f.name}</div><div class="lazy">likes to croak every ${f.period.toFixed(1)} s</div></div></div><div class="boxes">${'<span></span>'.repeat(12)}</div><div class="says" aria-live="polite">Waiting for a beat…</div>`;
   box.append(el); f.el = el; f.face = el.querySelector('.face'); f.boxes = [...el.querySelectorAll('.boxes span')]; f.says = el.querySelector('.says');
 });
 
@@ -75,29 +76,35 @@ function croak(f) { f.croaked = true; blip(f.pitch, 0.12, 0.12); f.face.classLis
 // A pattern: the shortest loop (up to 8 beats) that the last beats repeat at least three times; otherwise a plain count
 // of the last 24 beats, and whether those croaks are evenly spread (any two stretches of the same length differ by at most one).
 function loopOf(h) {
-  const s = h.slice(-30).join('');
-  for (let p = 1; p <= 8; p++) { if (s.length < 3 * p) break; let ok = true; for (let i = p; i < s.length; i++) if (s[i] !== s[i - p]) { ok = false; break; } if (ok) return s.slice(-p); }
+  // the shortest loop p (up to 8 beats) that the most recent max(3p, 12) beats repeat exactly
+  for (let p = 1; p <= 8; p++) {
+    const w = Math.max(3 * p, 12); if (h.length < w) continue;
+    const s = h.slice(-w); let ok = true;
+    for (let i = p; i < w; i++) if (s[i] !== s[i - p]) { ok = false; break; }
+    if (ok) return s.slice(-p).join('');
+  }
   return null;
 }
 function even(a) { for (let L = 1; L < a.length; L++) { let lo = Infinity, hi = -Infinity; for (let i = 0; i + L <= a.length; i++) { let c = 0; for (let j = 0; j < L; j++) c += a[i + j]; lo = Math.min(lo, c); hi = Math.max(hi, c); } if (hi - lo > 1) return false; } return true; }
 function describe(f) {
-  if (f.hist.length < 8) return 'Listening…';
+  if (f.hist.length < 4) return 'Listening…';
   const p = loopOf(f.hist);
   if (p) {
     const k = [...p].filter((c) => c === '1').length, n = p.length;
-    if (k === n) return 'Keeps up: croaks in every beat.';
+    if (k === n) return 'Keeps up: croaks on every beat!';
     if (k === 0) return 'Too lazy for this beat.';
-    return `Croaks in <b>${k} of every ${n}</b> beats, as evenly spread as ${k} in ${n} can be.`;
+    return `Found its groove: <b>${k} croak${k > 1 ? 's' : ''} in every ${n} beats</b>, spread out as evenly as it can.`;
   }
-  if (f.hist.length < 24) return 'Finding its groove…';
-  const last = f.hist.slice(-24), k = last.reduce((a, b) => a + b, 0);
-  return even(last) ? `Croaked in <b>${k} of the last 24</b> beats, spread as evenly as it can (a longer pattern).` : `Croaked in ${k} of the last 24 beats, still settling in.`;
+  const last = f.hist.slice(-12), k = last.reduce((a, b) => a + b, 0);
+  if (f.hist.length < 12) return 'Finding its groove…';
+  return `Croaked in <b>${k} of the last 12</b> beats${even(last) ? ', nicely spread out' : ''}. Its groove is a long one…`;
 }
 
-let lastBeat = null, interval = null, drumOn = false, nextDrum = 0;
+let lastBeat = null, interval = null, drumOn = false, nextDrum = 0, handTaps = 0;
 const tempo = document.getElementById('tempo'), pad = document.getElementById('pad'), drumBtn = document.getElementById('drum');
 function beat(now, byHand) {
   if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
+  if (byHand) handTaps++;
   if (byHand && lastBeat !== null) { const d = (now - lastBeat) / 1000; if (d > 0.2 && d < 1.5) interval = interval ? interval * 0.6 + d * 0.4 : d; }
   lastBeat = now;
   blip(140, 0.06, 0.2);
@@ -105,20 +112,20 @@ function beat(now, byHand) {
     f.hist.push(f.croaked ? 1 : 0); f.croaked = false;          // did it croak since the last beat?
     if (f.phase >= REST) { f.phase += PUSH; if (f.phase >= 1) { f.phase = 0; croak(f); } }
     const h = f.hist.slice(-12); f.boxes.forEach((b, i) => b.classList.toggle('on', h[i] === 1));
-    f.says.innerHTML = describe(f);
+    const said = describe(f);
+    if (said.startsWith('Found') || said.startsWith('Keeps')) { if (said !== f.lastSaid) { f.el.classList.add('cheer'); setTimeout(() => f.el.classList.remove('cheer'), 700); } }
+    f.lastSaid = said; f.says.innerHTML = said;
   }
   // every frog croaked since the last beat: the whole band!
   const bandEl = document.getElementById('band');
   if (frogs.every((f) => f.hist[f.hist.length - 1] === 1)) { bandEl.textContent = 'Whole band!'; clearTimeout(beat.t); beat.t = setTimeout(() => { bandEl.textContent = ''; }, 900); }
-  if (interval) tempo.textContent = `Your beat: ${Math.round(60 / interval)} a minute${drumOn ? ' (the drum is keeping it)' : ''}.`;
+  if (interval && !drumOn) tempo.textContent = `Your beat: ${Math.round(60 / interval)} a minute.`;
   pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 80);
 }
-pad.addEventListener('pointerdown', (e) => { e.preventDefault(); const t = performance.now(); advance(t); beat(t, true); });
-pad.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); const t = performance.now(); advance(t); beat(t, true); } });
+pad.addEventListener('pointerdown', (e) => { e.preventDefault(); const t = performance.now(); if (drumOn) { setDrum(false); lastBeat = null; } advance(t); beat(t, true); });
+pad.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); const t = performance.now(); if (drumOn) { setDrum(false); lastBeat = null; } advance(t); beat(t, true); } });
 drumBtn.addEventListener('click', () => {
-  drumOn = !drumOn; drumBtn.setAttribute('aria-pressed', String(drumOn));
-  drumBtn.textContent = drumOn ? 'Stop the drum' : 'Let the drum keep the beat';
-  if (drumOn) { if (!interval) interval = 0.5; nextDrum = performance.now() + 50; }
+  setDrum(!drumOn); handTaps = 0;
 });
 
 // The frogs' clocks run in simulated time, advanced to the exact moment of each beat, so the drum is perfectly steady
@@ -128,7 +135,15 @@ function advance(to) {
   if (to - simT > 500) simT = to - 500; // after a pause (hidden tab), don't replay minutes at once
   while (simT < to) { const dt = Math.min(5, to - simT) / 1000; simT += dt * 1000; for (const f of frogs) { f.phase += dt / f.period; if (f.phase >= 1) { f.phase -= 1; croak(f); } } }
 }
+function setDrum(on, why) {
+  drumOn = on; drumBtn.setAttribute('aria-pressed', String(on));
+  drumBtn.textContent = on ? 'Stop the drum' : 'Let the drum keep the beat';
+  if (on) { if (!interval) interval = 0.5; nextDrum = Math.max(performance.now() + 50, lastBeat !== null ? lastBeat + interval * 1000 : 0); }
+  tempo.textContent = on ? (why || 'The drum is keeping the beat.') : 'Tap the beat, or let the drum do it.';
+}
 function frame(now) {
+  // you stopped tapping: the drum carries on with your beat, so the frogs can find their groove
+  if (!drumOn && handTaps >= 3 && interval && lastBeat !== null && now - lastBeat > interval * 1000 * 1.8) setDrum(true, `You stopped, so the drum carries on at your ${Math.round(60 / interval)} a minute. Tap again to take over.`);
   while (drumOn && nextDrum <= now) { advance(nextDrum); beat(nextDrum, false); nextDrum += interval * 1000; }
   advance(now);
   requestAnimationFrame(frame);

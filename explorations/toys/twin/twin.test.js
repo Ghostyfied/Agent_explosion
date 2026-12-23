@@ -21,3 +21,12 @@ test('agrees with the shared solver on 300 random 6x6 pictures', () => {
     assert.strictEqual(mine, theirs);
   }
 });
+test('every drawing behind "Show me a super-rare one" has one answer and stumps line logic', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const heart = html.match(/const HEART = '([01/]+)'/)[1];
+  const rare = [...html.match(/const RARE = \[HEART, ([^\]]+)\]/)[1].matchAll(/'([01/]+)'/g)].map((m) => m[1]);
+  for (const code of [heart, ...rare]) {
+    const r = T.solve(code.split('/').map((row) => [...row].map(Number)));
+    assert.strictEqual(r.answers, 1, code); assert.ok(!r.logic, code);
+  }
+});

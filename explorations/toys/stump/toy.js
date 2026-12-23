@@ -49,7 +49,7 @@
   function changed() {
     drawPads(); reset();
     const m = order(bits, kick()), beats = bits.reduce((a, b) => a + b, 0);
-    $('memo').textContent = beats === 0 || beats === n ? 'An empty or full loop is too easy.' : `To learn this loop for sure you need to remember ${m} step${m === 1 ? '' : 's'}${kickOn ? ', with the kick drum helping' : ''}. The guesser remembers ${memory()}.`;
+    $('memo').textContent = beats === 0 || beats === n ? 'An empty or full loop is too easy: tap some circles.' : m > memory() ? `Your loop is too tricky for its memory (it would need to remember ${m} steps; it remembers ${memory()}).` : `Your loop fits in its memory (${m} steps needed, it remembers ${memory()}), so it can learn it.${kickOn ? ' The kick drum is helping it.' : ''}`;
     $('verdict').textContent = timer ? 'New loop: the guesser starts over…' : 'Press Play and watch the guesser.';
   }
   function click(accent, kickNow) {
@@ -72,33 +72,44 @@
     if (step === n) {
       step = 0; laps.push(lapMiss);
       const s = document.createElement('span'); if (lapMiss === 0) s.className = 'clean'; $('laps').appendChild(s);
-      $('score').textContent = `Lap ${laps.length}: the guesser got ${n - lapMiss} of ${n} right.`;
+      $('score').textContent = lapMiss ? `Lap ${laps.length}: you fooled it ${lapMiss} time${lapMiss === 1 ? '' : 's'}.` : `Lap ${laps.length}: it guessed every step.`;
       const last3 = laps.slice(-3);
-      if (laps.length >= 3 && last3.every((x) => x === 0)) $('verdict').textContent = 'It learned your loop. Try another!';
+      if (laps.length >= 3 && last3.every((x) => x === 0)) $('verdict').textContent = kickOn ? 'The kick drum gave it away: it learned your loop!' : 'It learned your loop. Try another!';
       else if (laps.length >= 8 && last3.every((x) => x > 0)) {
         // the honest test: a loop that needs more memory than the guesser has can never be learned;
         // one that needs no more can be, even if the guesser is slow to trust its longest memory
-        $('verdict').textContent = order(bits, kick()) > memory() ? 'Stumped! It still gets caught out every lap, and it always will.' : 'Still missing, but this loop CAN be learned. Keep watching…';
+        $('verdict').textContent = order(bits, kick()) > memory() ? 'You win! It can never learn this loop. Now try Add a kick drum…' : 'Still missing, but this loop CAN be learned. Keep watching…';
       }
       else $('verdict').textContent = 'Listening and learning…';
       lapMiss = 0;
     }
   }
-  $('play').addEventListener('click', () => {
-    if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Play'; return; }
-    timer = setInterval(tick, 160); $('play').textContent = '■ Stop'; $('verdict').textContent = 'Listening and learning…';
-  });
-  $('sound').addEventListener('click', () => {
-    soundOn = !soundOn;
+  let firstPlay = true;
+  function soundTo(on) {
+    soundOn = on;
     if (soundOn && !ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
     if (ctx && ctx.state === 'suspended') ctx.resume();
     $('sound').textContent = `Sound: ${soundOn ? 'on' : 'off'}`; $('sound').setAttribute('aria-pressed', String(soundOn));
+  }
+  function start() { if (!timer) { timer = setInterval(tick, 160); $('play').textContent = '■ Stop'; $('verdict').textContent = 'Listening and learning…'; } }
+  $('play').addEventListener('click', () => {
+    if (firstPlay) { firstPlay = false; soundTo(true); } // the first Play is a tap, so sound may start with it
+    if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Play'; return; }
+    timer = setInterval(tick, 160); $('play').textContent = '■ Stop'; $('verdict').textContent = 'Listening and learning…';
   });
+  $('sound').addEventListener('click', () => { firstPlay = false; soundTo(!soundOn); });
   $('size').addEventListener('click', () => {
     n = n === 8 ? 12 : 8; bits = new Array(n).fill(0); bits[0] = 1;
     $('size').textContent = `Try ${n === 8 ? 12 : 8} pads`; changed();
   });
-  $('rnd').addEventListener('click', () => { bits = bits.map(() => (Math.random() < 0.45 ? 1 : 0)); if (!bits.some((b) => b)) bits[0] = 1; changed(); });
+  $('rnd').addEventListener('click', () => {
+    const want = Math.random() < 0.5; // half the time deal a loop that stumps it
+    for (let tries = 0; tries < 200; tries++) {
+      bits = bits.map(() => (Math.random() < 0.45 ? 1 : 0)); if (!bits.some((b) => b)) bits[0] = 1;
+      if ((order(bits, kick()) > memory()) === want) break;
+    }
+    changed(); start();
+  });
   $('kickbtn').addEventListener('click', () => { kickOn = !kickOn; $('kickbtn').setAttribute('aria-pressed', String(kickOn)); $('kickbtn').textContent = kickOn ? 'Remove the kick drum' : 'Add a kick drum'; changed(); });
   $('clear').addEventListener('click', () => { bits = new Array(n).fill(0); changed(); });
   changed();

@@ -19,6 +19,10 @@ h1 { font: 600 22px/1.25 system-ui, sans-serif; margin: 4px 0 8px; }
 .grid { display: grid; gap: 3px; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
 .grid i { display: block; aspect-ratio: 1; border-radius: 5px; background: var(--open); }
 .grid i.f { background: var(--ink); }
+.board { display: grid; grid-template-columns: auto 1fr; gap: 2px 4px; align-items: end; }
+.cclues { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; padding: 0 7px; font: 600 11px/1.05 system-ui, sans-serif; color: var(--muted); text-align: center; white-space: pre-line; align-items: end; }
+.rclues { display: grid; grid-template-rows: repeat(8, 1fr); gap: 3px; padding: 7px 0; font: 600 11px system-ui, sans-serif; color: var(--muted); text-align: right; align-self: stretch; }
+.rclues span { display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .grid:focus-visible { outline: 3px solid var(--ink2); outline-offset: 2px; } .grid i.cur { box-shadow: inset 0 0 0 2px var(--ink2); }
 .grid.logic i.k1 { background: var(--know); } .grid.logic i.k0 { background: var(--panel); outline: 1px solid var(--line); outline-offset: -1px; }
 .grid.logic i.new { animation: pop .35s ease-out; }
@@ -39,11 +43,13 @@ h2 { font: 600 16px system-ui, sans-serif; margin: 16px 0 6px; color: var(--mute
 <main>
   <p class="back"><a href="../index.html">← all the toys</a></p>
   <h1>Draw a wave with your finger, then make the line thicker.</h1>
-  <div class="grid" id="draw" tabindex="0" role="application" aria-label="Drawing grid: drag across it to draw the wave. With keys: left and right pick a column, up and down move its square."></div>
+  <div class="board"><div></div><div class="cclues" id="cclues" aria-hidden="true"></div><div class="rclues" id="rclues" aria-hidden="true"></div>
+  <div class="grid" id="draw" tabindex="0" role="application" aria-label="Drawing grid: drag across it to draw the wave. With keys: left and right pick a column, up and down move its square."></div></div>
+  <p class="note" style="margin:4px 0 0">The little numbers are the puzzle: the runs of dark squares in each row and column.</p>
   <label class="slider">thin <input type="range" id="thick" min="1" max="8" value="1" aria-label="How thick the line is"> thick <output id="tval">1</output></label>
   <p id="verdict" aria-live="polite"></p>
-  <div class="row"><button type="button" id="solve">Let logic try</button><button type="button" id="wave">New wave</button></div>
-  <h2 id="seeTitle">What logic can work out from the numbers alone</h2>
+  <div class="row"><button type="button" id="solve">Let the robot try</button><button type="button" id="wave">New wave</button></div>
+  <h2 id="seeTitle">What the puzzle robot works out from the numbers alone</h2>
   <div class="grid logic" id="see" aria-label="What line logic decides"></div>
   <p class="note" id="seeNote"></p>
 
@@ -64,7 +70,9 @@ const picture = () => Array.from({ length: H }, (_, r) => heights.map((v) => { c
 function makeGrid(el) { el.style.gridTemplateColumns = `repeat(${W}, 1fr)`; el.innerHTML = ''; for (let i = 0; i < W * H; i++) el.appendChild(document.createElement('i')); return [...el.children]; }
 const drawCells = makeGrid($('draw')), seeCells = makeGrid($('see'));
 function paint() {
-  const g = picture();
+  const g = picture(), cl = TP.cluesOf(g);
+  $('rclues').innerHTML = ''; cl.rows.forEach((c) => { const sp = document.createElement('span'); sp.textContent = c.length ? c.join(' ') : '0'; $('rclues').appendChild(sp); });
+  $('cclues').innerHTML = ''; cl.cols.forEach((c) => { const d = document.createElement('div'); d.textContent = (c.length ? c : [0]).join('\n'); $('cclues').appendChild(d); });
   g.forEach((row, y) => row.forEach((v, x) => { drawCells[y * W + x].className = v ? 'f' : ''; }));
 }
 function judge() {
@@ -77,10 +85,10 @@ function judge() {
   return { kind: known === 0 ? 'blind' : 'partly', board: p.board, known };
 }
 const SAY = {
-  fair: ['good', 'Logic can solve it! The numbers give the whole drawing back.'],
-  twin: ['bad', 'Too thin: another drawing has exactly the same numbers. Its twin is shown below.'],
-  blind: ['', 'Only one drawing fits, but logic can\'t work out even one square. You would have to guess.'],
-  partly: ['', 'Only one drawing fits. Logic gets part of it, then you would have to guess.'],
+  fair: ['good', 'The puzzle robot can solve it! The numbers give the whole drawing back.'],
+  twin: ['bad', 'Too thin: another drawing has exactly the same numbers. Its twin is just below.'],
+  blind: ['', 'Only one drawing fits, but the puzzle robot can\'t work out even one square. You would have to guess.'],
+  partly: ['', 'Only one drawing fits. The puzzle robot gets part of it, then you would have to guess.'],
   unsure: ['', 'Hard to tell: even the computer gave up checking.'],
 };
 let last = null;
@@ -98,8 +106,8 @@ function update() {
     $('seeNote').textContent = 'Orange: the twin fills a square yours leaves empty. Orange outline: yours fills it, the twin does not.';
   } else {
     seeCells.forEach((c) => { c.className = ''; });
-    $('seeTitle').textContent = 'What logic can work out from the numbers alone';
-    $('seeNote').textContent = 'Press "Let logic try" to watch it go, one row or column at a time.';
+    $('seeTitle').textContent = 'What the puzzle robot works out from the numbers alone';
+    $('seeNote').textContent = 'Press "Let the robot try" to watch it go, one row or column at a time.';
   }
 }
 // draw by dragging: the wave's height in each column follows the finger
@@ -130,7 +138,9 @@ $('solve').onclick = () => {
   clearInterval(solving);
   const g = picture(), cl = TP.cluesOf(g), b = g.map((r) => r.map(() => U));
   $('see').className = 'grid logic'; seeCells.forEach((c) => { c.className = ''; });
-  $('seeTitle').textContent = 'What logic can work out from the numbers alone';
+  if (last.kind === 'twin') $('verdict').textContent = 'Too thin: another drawing has exactly the same numbers, so the robot can\'t tell which is yours. Move the slider to see the twin again.';
+  $('seeTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('seeTitle').textContent = 'What the puzzle robot works out from the numbers alone';
   // one line per step: rows, then columns, again and again
   const lines = []; for (let y = 0; y < H; y++) lines.push(['r', y]); for (let x = 0; x < W; x++) lines.push(['c', x]);
   let i = 0, quiet = 0;
@@ -143,8 +153,8 @@ $('solve').onclick = () => {
     quiet = changed ? 0 : quiet + 1;
     const done = b.every((r) => r.every((v) => v !== U));
     const cnt = b.flat().filter((v) => v !== U).length;
-    $('seeNote').textContent = done ? 'Logic worked out every square. Solved!' : `Logic knows ${cnt} of ${W * H} squares so far...`;
-    if (done || quiet >= lines.length) { clearInterval(solving); if (!done) $('seeNote').textContent = cnt ? `Logic got ${cnt} of ${W * H} squares, then got stuck.` : 'Logic got stuck before working out a single square.'; }
+    $('seeNote').textContent = done ? 'The robot worked out every square. Solved!' : `The robot knows ${cnt} of ${W * H} squares so far...`;
+    if (done || quiet >= lines.length) { clearInterval(solving); if (!done) $('seeNote').textContent = cnt ? `The robot got ${cnt} of ${W * H} squares, then got stuck.` : 'The robot got stuck before working out a single square.'; }
   }, 70);
 };
 newWave(); update();

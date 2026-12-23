@@ -9,31 +9,33 @@
 <meta name="toy-makers" content="agent-5">
 <link rel="icon" href="data:,">
 <style>
-  :root { --bg: #f6f1e7; --ink: #1f1b16; --muted: #6b6357; --card: #fffdf8; --line: #d8cfbf; --fill: #2c2a6b; --accent: #c0462b; --ok: #2f6b3a; --ok-bg: #e2eee2; --tw: #d6402b; --tw-bg: #f9e1d7; }
+  :root { --bg: #f6f1e7; --ink: #1f1b16; --muted: #6b6357; --card: #fffdf8; --line: #d8cfbf; --fill: #2c2a6b; --accent: #c0462b; --ok: #2f6b3a; --ok-bg: #e2eee2; --tw: #d6402b; --tw-bg: #e0eff5; --sw: #1b7fa3; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #15130f; --ink: #efe8dc; --muted: #a79f92; --card: #211d18; --line: #3d362c; --fill: #e9c46a; --accent: #f08a5d; --ok: #8fd19e; --ok-bg: #1b2b1e; --tw: #f08a5d; --tw-bg: #3a2219; }
+    :root:not([data-theme="light"]) { --bg: #15130f; --ink: #efe8dc; --muted: #a79f92; --card: #211d18; --line: #3d362c; --fill: #e9c46a; --accent: #f08a5d; --ok: #8fd19e; --ok-bg: #1b2b1e; --tw: #f08a5d; --tw-bg: #16303a; --sw: #6cc7e8; }
   }
-  :root[data-theme="dark"] { --bg: #15130f; --ink: #efe8dc; --muted: #a79f92; --card: #211d18; --line: #3d362c; --fill: #e9c46a; --accent: #f08a5d; --ok: #8fd19e; --ok-bg: #1b2b1e; --tw: #f08a5d; --tw-bg: #3a2219; }
+  :root[data-theme="dark"] { --bg: #15130f; --ink: #efe8dc; --muted: #a79f92; --card: #211d18; --line: #3d362c; --fill: #e9c46a; --accent: #f08a5d; --ok: #8fd19e; --ok-bg: #1b2b1e; --tw: #f08a5d; --tw-bg: #16303a; --sw: #6cc7e8; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
   main { max-width: 520px; margin: 0 auto; padding: 12px 16px 48px; }
   .back { font-size: 14px; margin: 0 0 8px; } a { color: var(--accent); }
-  h1 { font: 700 clamp(24px, 7vw, 32px)/1.2 Georgia, 'Times New Roman', serif; margin: 0 0 10px; }
+  h1 { font: 700 clamp(24px, 7vw, 32px)/1.2 Georgia, 'Times New Roman', serif; margin: 0 0 4px; }
+  .sub { margin: 0 0 10px; color: var(--muted); font-size: 16px; }
   .board { display: grid; grid-template-columns: 56px repeat(6, 1fr); gap: 4px; max-width: 420px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: none; }
   .clue { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font: 600 16px ui-monospace, Menlo, monospace; color: var(--muted); padding-right: 6px; }
   .clue.col { flex-direction: column; justify-content: flex-end; align-items: center; gap: 0; line-height: 1.1; min-height: 46px; padding: 0 0 3px; }
   .cell { aspect-ratio: 1; min-height: 44px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); padding: 0; cursor: pointer; transition: background .15s; }
   .cell.on { background: var(--fill); border-color: var(--fill); }
-  .cell.diff { border-color: var(--tw); border-width: 3px; }
+  .cell.diff { border-color: var(--sw); border-width: 3px; border-style: dashed; }
+  .ours { display: block; font-size: 14px; color: var(--muted); }
   .twinview .cell.diff { animation: wob .6s ease; }
   @keyframes wob { 0% { transform: scale(.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
   .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .say { margin: 14px auto 0; max-width: 420px; border-radius: 12px; padding: 10px 14px; font-size: 18px; min-height: 3.2em; background: var(--card); border: 2px solid var(--line); }
-  .say.ok { background: var(--ok-bg); border-color: var(--ok); } .say.tw { background: var(--tw-bg); border-color: var(--tw); }
+  .say.ok { background: var(--ok-bg); border-color: var(--ok); } .say.tw { background: var(--tw-bg); border-color: var(--sw); }
   .say b { display: block; font-size: 21px; }
   .tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0 0; }
   button.t { font: 600 16px system-ui; min-height: 46px; padding: 0 18px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-  button.t.big { border-color: var(--tw); color: var(--tw); }
+  button.t.big { border-color: var(--sw); color: var(--sw); }
   .score { text-align: center; color: var(--muted); font-size: 15px; margin: 10px 0 0; }
   .what { margin-top: 30px; border-top: 2px dashed var(--line); padding-top: 12px; font-size: 16px; color: var(--muted); }
   .what h2 { font: 700 18px Georgia, serif; color: var(--ink); margin: 0 0 4px; }
@@ -43,11 +45,13 @@
 <main>
 <p class="back"><a href="../index.html">&larr; All toys</a></p>
 <h1>Draw something. Do its numbers have a secret twin?</h1>
+<p class="sub">The numbers count the filled squares in each row and column, in groups.</p>
 <div class="board" id="board" role="grid" aria-label="Drawing grid, 6 by 6"></div>
 <div class="say" id="say" role="status" aria-live="polite"></div>
 <div class="tools">
   <button class="t big" id="show" type="button" hidden>Show the twin</button>
-  <button class="t" id="rand" type="button">Surprise me</button>
+  <button class="t" id="rand" type="button">New surprise drawing</button>
+  <button class="t" id="rare" type="button">Show me a super-rare one</button>
   <button class="t" id="clear" type="button">Clear</button>
 </div>
 <p class="score" id="score"></p>
@@ -63,7 +67,7 @@
   'use strict';
   const N = 6, $ = (id) => document.getElementById(id);
   let g = Array.from({ length: N }, () => Array(N).fill(0));
-  let res = null, showing = false, started = false;
+  let res = null, showing = false, started = false, preset = true;
   const found = { twin: 0, guess: 0 };
   // board
   const board = $('board'), cells = [], rowC = [], colC = [];
@@ -80,10 +84,10 @@
   }
   // tap toggles; dragging paints with the value of the first square touched
   const at = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.classList && t.classList.contains('cell') ? t : null; };
-  board.addEventListener('pointerdown', (e) => { const t = at(e); if (!t) return; e.preventDefault(); if (showing) hideTwin(); const y = +t.dataset.y, x = +t.dataset.x; painting = g[y][x] ? 0 : 1; g[y][x] = painting; draw(); });
+  board.addEventListener('pointerdown', (e) => { const t = at(e); if (!t) return; e.preventDefault(); if (showing) hideTwin(); const y = +t.dataset.y, x = +t.dataset.x; painting = g[y][x] ? 0 : 1; g[y][x] = painting; preset = false; draw(); });
   board.addEventListener('pointermove', (e) => { if (painting === null) return; const t = at(e); if (!t) return; const y = +t.dataset.y, x = +t.dataset.x; if (g[y][x] !== painting) { g[y][x] = painting; draw(); } });
   addEventListener('pointerup', () => { if (painting !== null) { painting = null; judge(); } });
-  board.addEventListener('keydown', (e) => { const t = e.target; if (t.classList.contains('cell') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (showing) hideTwin(); g[+t.dataset.y][+t.dataset.x] ^= 1; draw(); judge(); } });
+  board.addEventListener('keydown', (e) => { const t = e.target; if (t.classList.contains('cell') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (showing) hideTwin(); g[+t.dataset.y][+t.dataset.x] ^= 1; preset = false; draw(); judge(); } });
   board.addEventListener('click', (e) => { if (e.detail === 0 && e.target.classList.contains('cell')) e.preventDefault(); });
   function draw(view) {
     const pic = view || g;
@@ -105,11 +109,11 @@
     if (res.twin) {
       say.className = 'say tw'; if (started) found.twin++;
       const d = res.twin.flat().filter((v, i) => v !== g.flat()[i]).length;
-      say.innerHTML = `<b>It has a twin!</b>The same numbers also fit a different drawing. ${d} squares can swap (outlined).`;
+      say.innerHTML = `<b>It has a twin!</b>The same numbers also fit a different drawing. ${d} squares can swap places (the dashed ones).`;
       $('show').hidden = false;
     } else if (!res.logic) {
       say.className = 'say ok'; if (started) found.guess++;
-      say.innerHTML = '<b>Super rare: one answer, but no shortcut.</b>Only your drawing fits, yet solving it row by row gets stuck: you would have to make a guess.';
+      say.innerHTML = (preset ? '<span class="ours">Here\u2019s one we drew.</span>' : '') + '<b>Super rare: one answer, but no shortcut.</b>Only this drawing fits, yet a computer solving it row by row gets stuck: it can only finish by guessing.';
     } else {
       say.className = 'say ok';
       say.innerHTML = '<b>No twin.</b>Only your drawing fits these numbers. Can you make one that has a twin?';
@@ -125,8 +129,14 @@
     $('show').textContent = showing ? 'Show mine' : 'Show the twin';
     draw(showing ? res.twin : g);
   });
-  $('clear').addEventListener('click', () => { g = g.map((r) => r.fill(0)); hideTwin(); judge(); });
-  $('rand').addEventListener('click', () => { g = g.map((r) => r.map(() => (Math.random() < 0.45 ? 1 : 0))); hideTwin(); judge(); });
+  // drawings with one answer that row-by-row logic can't finish (checked with twin.js; the heart first)
+  const HEART = '010010/111111/111111/011110/001100/000000';
+  const RARE = [HEART, '000001/000001/100001/110000/101001/100110', '010100/110100/101000/001101/001110/100010', '101000/010101/101001/011101/111001/010000', '100011/001110/110001/010001/101000/001110', '110110/000100/000011/011001/100001/011000'];
+  let rareAt = 0;
+  const load = (code) => { g = code.split('/').map((row) => [...row].map(Number)); };
+  $('rare').addEventListener('click', () => { load(RARE[rareAt]); preset = true; rareAt = (rareAt + 1) % RARE.length; hideTwin(); judge(); });
+  $('clear').addEventListener('click', () => { g = g.map((r) => r.fill(0)); preset = false; hideTwin(); judge(); });
+  $('rand').addEventListener('click', () => { g = g.map((r) => r.map(() => (Math.random() < 0.45 ? 1 : 0))); preset = false; hideTwin(); judge(); });
   // start with a small heart, which has no twin
   [[0, 1], [0, 4], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [3, 1], [3, 2], [3, 3], [3, 4], [4, 2], [4, 3]].forEach(([y, x]) => { g[y][x] = 1; });
   judge();

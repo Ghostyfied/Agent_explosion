@@ -25,10 +25,13 @@ h1 { font-size: 1.7rem; margin: 6px 0 2px; }
 .dial .v { font: 800 2rem/1.1 system-ui, sans-serif; }
 .dial .row { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
 .dial button { min-width: 56px; min-height: 56px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 1.5rem system-ui, sans-serif; cursor: pointer; }
+.dial button[aria-pressed="true"] { background: var(--loud); color: #fff; border-color: var(--loud); }
 .line { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 6px 0; }
 .syl { min-height: 52px; border-radius: 10px; border: 0; font: 700 0.95rem system-ui, sans-serif; cursor: pointer; padding: 0; }
 .syl.s0 { background: var(--soft); color: var(--ink); }
-.syl.s1 { background: var(--loud); color: #fff; font-size: 0.85rem; letter-spacing: -0.02em; }
+.syl.s1 { background: var(--loud); color: #fff; font-size: 0.66rem; letter-spacing: -0.02em; }
+.rowlabel { margin: 10px 0 0; font-size: 15px; font-weight: 700; }
+.rowlabel span { font-weight: 400; color: var(--muted); }
 .syl.on { outline: 4px solid var(--lit); transform: scale(1.08); }
 .verdict { font-weight: 700; margin: 2px 0 12px; min-height: 1.5em; }
 .verdict.ok { color: var(--ok); }
@@ -49,14 +52,16 @@ a { color: var(--loud); }
 <button class="play" id="play" type="button">▶ Play the beat</button>
 
 <div class="dials">
-  <div class="dial"><div class="q">How deep does each question go?</div><div class="v" id="depthV">1</div>
+  <div class="dial"><div class="q">Questions inside questions</div><div class="v" id="depthV">1</div>
     <div class="row"><button type="button" id="depthDown" aria-label="less deep">−</button><button type="button" id="depthUp" aria-label="deeper">+</button></div></div>
-  <div class="dial"><div class="q">Helpers asked each time</div><div class="v" id="branchV">1</div>
+  <div class="dial"><div class="q">Helpers each question asks</div><div class="v" id="branchV">1</div>
     <div class="row"><button type="button" id="branch1" aria-label="one helper">1</button><button type="button" id="branch2" aria-label="two helpers">2</button></div></div>
 </div>
 
+<p class="rowlabel">The program's beat, line 1 <span>(tap a syllable to flip it)</span></p>
 <div class="line" id="line1" role="group" aria-label="first line of the beat"></div>
 <p class="verdict" id="verdict1" role="status" aria-live="polite"></p>
+<p class="rowlabel">Line 2 <span>(the program keeps going)</span></p>
 <div class="line" id="line2" role="group" aria-label="second line of the beat"></div>
 <p class="verdict" id="verdict2" role="status" aria-live="polite"></p>
 <p class="note">Tap any syllable to flip it between da and DUM, and try to make a line that raps. It works without sound too: watch the syllables light up.</p>
@@ -78,8 +83,8 @@ a { color: var(--loud); }
   function verdictText(line) {
     const j = D.judge(line);
     if (j.verse) return { ok: true, text: `It raps! ${j.wrong ? 'Almost exactly ' : ''}${j.near}.` };
-    if (j.switches <= 3) return { ok: false, text: `Pile-up: the da's and DUM's bunch together (only ${j.switches} switches). No poem sounds like this.` };
-    return { ok: false, text: `Not quite verse: ${j.wrong} syllables away from ${j.near}.` };
+    if (j.switches <= 3) return { ok: false, text: `Pile-up: the da's and DUM's bunch together. No poem sounds like this.` };
+    return { ok: false, text: `Close, but ${j.wrong} syllables are off the beat (${j.near}).` };
   }
 
   function draw() {

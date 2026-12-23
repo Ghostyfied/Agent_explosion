@@ -19,6 +19,12 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 48px; }
 .verdict { font-size: clamp(28px, 8vw, 44px); font-weight: 800; margin: 4px 0 0; line-height: 1.1; }
 .verdict.good { color: var(--good); } .verdict.mid { color: var(--dum); } .verdict.bad { color: var(--bad); }
 .score { color: var(--muted); margin: 2px 0 8px; font-size: 16px; }
+.why { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--line); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -15px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #fffbe6 0 30%, #f1e3a6 60%, #d8c477 100%); box-shadow: inset -7px -4px 0 rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.35); border: 0; }
+input[type=range]::-moz-range-thumb { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #fffbe6 0 30%, #f1e3a6 60%, #d8c477 100%); box-shadow: inset -7px -4px 0 rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.35); border: 0; }
 canvas { width: 100%; height: 170px; display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; touch-action: pan-y; }
 .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
 .tile { border-radius: 10px; text-align: center; padding: 10px 0; font-weight: 800; border: 2px solid var(--line); background: var(--card); transition: transform .08s; }
@@ -38,14 +44,15 @@ button[aria-pressed=true] { background: var(--sea); color: var(--on-accent); }
 </head>
 <body>
 <main>
-<h1 class="what">Can the sea write a poem? Drag the moon and see.</h1>
+<h1 class="what">Can the sea write a poem? Slide the Moon and see.</h1>
 <div class="slider">
-  <label for="moon">The moon's once-a-day pull</label>
+  <label for="moon">How hard the Moon tugs once a day</label>
   <input id="moon" type="range" min="0" max="100" value="0">
   <div class="ends"><span>none</span><span>huge</span></div>
 </div>
 <p class="verdict" id="verdict" aria-live="polite">...</p>
 <p class="score" id="score"></p>
+<p class="why" id="why"></p>
 <canvas id="sea" role="img" aria-label="The tide over a few days; dots mark the high waters, big for loud syllables and small for soft ones"></canvas>
 <div class="tiles" id="tiles" aria-label="The sea's line, one syllable per high water"></div>
 <div class="row">
@@ -84,8 +91,8 @@ button[aria-pressed=true] { background: var(--sea); color: var(--on-accent); }
   const NLINES = 40;
   const level = (C, t) => { let s = 0; for (const k in C) s += C[k][0] * Math.cos((SPEED[k] * t - C[k][1]) * Math.PI / 180); return s; };
   function highWaters(C, n) {
-    const out = []; const dt = 0.1; let a = level(C, -dt), b = level(C, 0);
-    for (let t = dt; out.length < n && t < 24 * 2000; t += dt) { const c = level(C, t); if (b > a && b >= c) out.push({ t: t - dt, h: b }); a = b; b = c; }
+    const out = []; const dt = 0.25; let a = level(C, -dt), b = level(C, 0);
+    for (let t = dt; out.length < n && t < 24 * 2000; t += dt) { const c = level(C, t); if (b > a && b >= c) { const d = a - 2 * b + c, k = d ? (a - c) / (2 * d) : 0; out.push({ t: t - dt + k * dt, h: b - ((a - c) * k) / 4 }); } a = b; b = c; }
     return out;
   }
   let C = null, hw = [], bits = '', offset = 0, lineIx = 0, good = [];
@@ -105,8 +112,12 @@ button[aria-pressed=true] { background: var(--sea); color: var(--on-accent); }
     v.className = 'verdict ' + (pct >= 50 ? 'good' : pct >= 12 ? 'mid' : 'bad');
     v.textContent = pct >= 50 ? 'It’s a poet!' : pct >= 12 ? 'A stumbling poet' : 'Not a poem';
     const F = (C.K1[0] + C.O1[0]) / (C.M2[0] + C.S2[0]);
-    const kind = F < 0.25 ? 'a twice-a-day sea' : F < 1.5 ? 'a mixed sea, mostly twice a day' : F < 3 ? 'a mixed sea, mostly once a day' : 'a once-a-day sea';
-    $('score').textContent = `${best.n} of ${best.ok.length} lines are verse (random noise manages about 2). This is ${kind}.`;
+    const kind = F < 0.25 ? 'a sea with two high tides a day' : F < 1.5 ? 'a sea with two high tides a day, one taller' : F < 3 ? 'a sea that often skips its second high tide' : 'a sea with one high tide a day';
+    $('why').textContent = F === 0 ? 'No tug: the two daily tides are twins, so the sea just grows for a week (DUM DUM DUM) and shrinks for a week (da da da). No rhythm!'
+      : pct >= 50 ? 'The tug makes each day\u2019s two tides take turns, tall then short: da-DUM da-DUM.'
+      : F >= 1.5 ? 'Too much tug: the smaller tide of the day fades away, and with it the da-DUM.'
+      : 'The tides only sometimes take turns.';
+    $('score').textContent = `${best.n} of ${best.ok.length} lines sound like a poem (a coin-flip sea gets about 2). This is ${kind}.`;
     show();
   }
   function lineBits() { return bits.slice(offset + 10 * lineIx, offset + 10 * lineIx + 10); }
@@ -133,11 +144,14 @@ button[aria-pressed=true] { background: var(--sea); color: var(--on-accent); }
     for (let j = 0; j < 10; j++) { const p = hw[i0 + j]; const loud = lb[j] === '1'; g.beginPath(); g.arc(X(p.t), Y(p.h), loud ? 9 : 5, 0, 2 * Math.PI); g.fillStyle = loud ? col('--dum') : col('--da'); g.fill(); }
     g.fillStyle = col('--muted'); g.font = '13px system-ui, sans-serif'; g.fillText(`${(span / 24).toFixed(1)} days of tide`, 10, Hh - 6);
   }
-  function setBoston() { const s = scaleOf(+slider.value); C = {}; for (const k in PORTS.Boston) C[k] = [PORTS.Boston[k][0] * (DAILY.includes(k) ? s : 1), PORTS.Boston[k][1]]; markPort(null); analyse(); }
+  let shown = null;
+  function setBoston() { const v = +slider.value; if (v === shown) return; shown = v; const s = scaleOf(v); C = {}; for (const k in PORTS.Boston) C[k] = [PORTS.Boston[k][0] * (DAILY.includes(k) ? s : 1), PORTS.Boston[k][1]]; markPort(null); analyse(); }
   function markPort(name) { document.querySelectorAll('[data-port]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.port === name))); }
   let pending = 0;
-  slider.addEventListener('input', () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(setBoston); });
-  document.querySelectorAll('[data-port]').forEach((b) => b.addEventListener('click', () => { C = PORTS[b.dataset.port]; markPort(b.dataset.port); analyse(); }));
+  // redraw on the next turn of the event loop, at most once per batch of slider events, and always at the end
+  slider.addEventListener('input', () => { if (!pending) pending = setTimeout(() => { pending = 0; setBoston(); }, 0); });
+  slider.addEventListener('change', () => { clearTimeout(pending); pending = 0; setBoston(); });
+  document.querySelectorAll('[data-port]').forEach((b) => b.addEventListener('click', () => { shown = null; C = PORTS[b.dataset.port]; markPort(b.dataset.port); analyse(); }));
   $('next').addEventListener('click', () => { lineIx = (lineIx + 1) % good.length; show(); });
   let ac = null;
   $('hear').addEventListener('click', () => {

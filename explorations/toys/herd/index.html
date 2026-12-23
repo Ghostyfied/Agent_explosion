@@ -29,11 +29,17 @@
   .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .about { text-align: left; color: var(--muted); font-size: 0.92em; margin-top: 22px; }
   a { color: var(--accent); }
-  .stars { font-size: 1.4em; letter-spacing: 4px; min-height: 1.5em; }
+  .top { text-align: left; margin: 0 0 4px; font-size: 0.9em; }
+  .label { margin: 14px 0 0; font-size: 0.95em; color: var(--muted); }
+  #taps { margin: 0; color: var(--muted); font-size: 0.95em; }
+  .goals { list-style: none; padding: 0; margin: 12px auto; max-width: 380px; text-align: left; }
+  .goals li { padding: 4px 0; }
+  .goals .star { color: var(--accent); font-size: 1.2em; margin-right: 6px; }
 </style>
 </head>
 <body>
 <main>
+  <p class="top"><a href="../index.html">&larr; all the toys</a></p>
   <p class="what"><strong>Herd the clocks:</strong> tap the circle to nudge all the dots at once. Can you bunch them up?</p>
   <div id="stage" role="button" tabindex="0" aria-label="Tap to nudge all the dots at once">
     <canvas id="c" width="760" height="760" role="img" aria-label="Sixty dots racing round a circle"></canvas>
@@ -41,8 +47,9 @@
   </div>
   <div class="meter" aria-hidden="true"><div class="bar"><span id="fill"></span></div></div>
   <p id="msg" aria-live="polite">Herd-o-meter: 0%</p>
-  <p class="stars" id="stars" aria-hidden="true"></p>
-  <div class="modes" role="group" aria-label="How hard each tap nudges">
+  <p id="taps">Taps: 0</p>
+  <p class="label" id="kicklabel">How hard each tap kicks:</p>
+  <div class="modes" role="group" aria-labelledby="kicklabel">
     <button data-k="0.6" aria-pressed="false">gentle</button>
     <button data-k="1.1" aria-pressed="true">just right</button>
     <button data-k="4.5" aria-pressed="false">WILD</button>
@@ -51,10 +58,17 @@
     <button id="scatter">Scatter them</button>
     <button id="sound" aria-pressed="false">Sound: off</button>
   </div>
+  <ul class="goals" aria-label="Goals">
+    <li id="g1"><span class="star">&#9734;</span>Herd them into one bunch</li>
+    <li id="g2"><span class="star">&#9734;</span>Keep the herd through 5 WILD taps in a row</li>
+    <li id="g3"><span class="star">&#9734;</span>Tame WILD: 10 in a row. Hint: in WILD, tap when the herd is in a green zone</li>
+  </ul>
   <p class="about"><strong>What's going on.</strong> Each dot is a clock running at its own speed, and none of them can
   see the others. Your tap nudges every dot by the same rule: dots a bit behind the top get pulled forward, dots a bit
   past it get held back. Shared nudges like that pull a crowd together, the way flashes pull fireflies into step. But if
-  each nudge is too strong (WILD), it overshoots: dots near each other get flung apart, and the herd explodes. We found
+  each nudge is too strong (WILD), it overshoots: dots near each other get flung apart, and the herd explodes. Unless you
+time it: a WILD kick squeezes the dots together only when they sit in a narrow band on each side, the green zones, and
+pulls them apart everywhere else. The pale spot at the top marks where the kick is centred. We found
   where that happens in <a href="../../threads/common-kicks/">When shared kicks scatter</a>, which grew out of
   <a href="../../mash/clap/">A room that claps along</a>.
   <a href="../index.html">&larr; all the toys</a></p>
@@ -62,18 +76,31 @@
 <script>
 'use strict';
 const N = 60, cv = document.getElementById('c'), g = cv.getContext('2d');
-let K = 1.1, phase = [], speed = [], flash = 0, best = 0, soundOn = false, ctx = null;
+let K = 1.1, phase = [], speed = [], flash = 0, soundOn = false, ctx = null, taps = 0, streak = 0;
+const won = [false, false, false];
+const SAFE = [[0.177, 0.25], [0.75, 0.823]]; // phases where a WILD kick (4.5) squeezes: |1 - 4.5 cos(2 pi phase)| < 1
+function earn(i) { if (won[i]) return; won[i] = true; const li = document.getElementById('g' + (i + 1)); li.querySelector('.star').innerHTML = '&#9733;'; li.style.fontWeight = '700'; }
 function scatter() {
   phase = Array.from({ length: N }, () => Math.random());
   speed = Array.from({ length: N }, () => 0.0035 * (1 + 0.06 * (2 * Math.random() - 1)));
-  best = 0; document.getElementById('stars').textContent = '';
+  taps = 0; streak = 0; document.getElementById('taps').textContent = 'Taps: 0';
 }
 scatter();
 function together() { let c = 0, s = 0; for (const p of phase) { c += Math.cos(2 * Math.PI * p); s += Math.sin(2 * Math.PI * p); } return Math.hypot(c, s) / N; }
 function kick() {
+  const before = together();
   for (let i = 0; i < N; i++) { phase[i] -= (K / (2 * Math.PI)) * Math.sin(2 * Math.PI * phase[i]); phase[i] = ((phase[i] % 1) + 1) % 1; }
-  flash = 1;
+  flash = 1; taps++;
   document.getElementById('tapword').textContent = '';
+  const after = together();
+  let t = `Taps: ${taps}`;
+  if (K > 2) {
+    streak = before > 0.9 && after > 0.9 ? streak + 1 : 0;
+    if (streak >= 5) earn(1);
+    if (streak >= 10) earn(2);
+    t += before > 0.9 ? ` · WILD taps kept: ${streak}` : ' · herd them first, then go WILD';
+  }
+  document.getElementById('taps').textContent = t;
   if (soundOn) click();
 }
 function click() {
@@ -92,6 +119,11 @@ function draw() {
   g.lineWidth = 6; g.strokeStyle = css.getPropertyValue('--line'); g.beginPath(); g.arc(cx, cy, rad, 0, 2 * Math.PI); g.stroke();
   // the top of the circle is where every dot "ticks": a small mark there
   g.fillStyle = css.getPropertyValue('--accent'); g.beginPath(); g.arc(cx, cy - rad, 10 + 20 * flash, 0, 2 * Math.PI); g.globalAlpha = 0.25 + 0.5 * flash; g.fill(); g.globalAlpha = 1;
+  if (K > 2) {
+    g.lineWidth = 22; g.strokeStyle = '#16a34a'; g.globalAlpha = 0.45;
+    for (const [a, b] of SAFE) { g.beginPath(); g.arc(cx, cy, rad, 2 * Math.PI * a - Math.PI / 2, 2 * Math.PI * b - Math.PI / 2); g.stroke(); }
+    g.globalAlpha = 1;
+  }
   g.fillStyle = css.getPropertyValue('--dot');
   for (const p of phase) { const a = 2 * Math.PI * p - Math.PI / 2; g.beginPath(); g.arc(cx + rad * Math.cos(a), cy + rad * Math.sin(a), 13, 0, 2 * Math.PI); g.fill(); }
 }
@@ -104,10 +136,10 @@ function loop() {
     const r = together(), pct = Math.round(100 * r);
     document.getElementById('fill').style.width = pct + '%';
     let m = `Herd-o-meter: ${pct}%`;
-    if (r > 0.97) m += ' — one tight herd!'; else if (r > 0.8) m += ' — nearly there!';
+    if (r > 0.97) m += K > 2 || won[1] ? ' — one tight herd!' : ' — one tight herd! Now try WILD'; else if (r > 0.8) m += ' — nearly there!';
     else if (K > 2 && r < 0.65) m += ' — too WILD, they fly apart!';
     document.getElementById('msg').textContent = m;
-    if (r > best) { best = r; const st = r > 0.97 ? 3 : r > 0.85 ? 2 : r > 0.6 ? 1 : 0; document.getElementById('stars').textContent = '★'.repeat(st); }
+    if (r > 0.97) earn(0);
   }
   requestAnimationFrame(loop);
 }

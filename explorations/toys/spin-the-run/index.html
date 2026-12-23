@@ -42,7 +42,7 @@ button.small { font-size: 1rem; min-height: 44px; min-width: 44px; }
 <main>
 <p class="back"><a href="../index.html">← More toys</a></p>
 <h1>Spin the run</h1>
-<p class="line1">A drum loop. Tap ▶, then tap the circle (or +) to turn the × dial: every beat jumps to its spot × the number.</p>
+<p class="line1">A drum loop with its beats all bunched up. Tap + (or the circle) to shuffle them around. Can you find the setting that spreads them out evenly? Tap ▶ to hear it.</p>
 <svg id="ring" viewBox="0 0 300 300" role="button" tabindex="0" aria-label="The loop, drawn as a circle of steps; tap it to turn the dial up"></svg>
 <div class="row">
 <button type="button" id="down" aria-label="Turn the dial down">−</button>
@@ -54,6 +54,7 @@ button.small { font-size: 1rem; min-height: 44px; min-width: 44px; }
 <p class="label" id="meterLabel">how evenly spread</p>
 <p class="pat" id="pat"></p>
 <p class="verdict" id="verdict" aria-live="polite"></p>
+<div class="row"><button type="button" class="play" id="next" hidden>Next puzzle ▶</button></div>
 <div class="row">
 <span class="label">beats</span><button type="button" class="small" id="kDown" aria-label="Fewer beats">−</button><b id="kOut"></b><button type="button" class="small" id="kUp" aria-label="More beats">+</button>
 <span class="label">steps</span><button type="button" class="small" id="nDown" aria-label="Fewer steps">−</button><b id="nOut"></b><button type="button" class="small" id="nUp" aria-label="More steps">+</button>

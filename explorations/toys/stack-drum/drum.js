@@ -20,10 +20,10 @@
     return s.slice(0, n);
   }
   const FEET = [
-    { name: 'da-DUM (iambs, like Shakespeare)', foot: '01' },
-    { name: 'DUM-da (trochees)', foot: '10' },
-    { name: 'da-da-DUM (anapests, like "\'Twas the night before Christmas")', foot: '001' },
-    { name: 'DUM-da-da (dactyls)', foot: '100' },
+    { name: 'da-DUM da-DUM, like Shakespeare', foot: '01' },
+    { name: 'DUM-da DUM-da, like a march', foot: '10' },
+    { name: 'da-da-DUM, like "\'Twas the night before Christmas"', foot: '001' },
+    { name: 'DUM-da-da, like a waltz', foot: '100' },
   ];
   // the verdict for one 10-syllable line
   function judge(line) {

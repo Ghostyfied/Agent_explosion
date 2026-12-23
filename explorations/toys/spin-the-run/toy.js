@@ -4,7 +4,10 @@
   const S = window.Spin;
   const $ = (id) => document.getElementById(id);
   const SVG = 'http://www.w3.org/2000/svg';
-  let k = 3, n = 8, u = 1;
+  // a short run of puzzles: the first needs a few tries, then the named rhythms
+  const PUZZLES = [[3, 11], [5, 8], [4, 7], [7, 12], [5, 16], [3, 8]];
+  let level = 0, wrapped = false;
+  let k = PUZZLES[0][0], n = PUZZLES[0][1], u = 1;
   let angles = []; // where each beat is drawn now (in steps, may be fractional while moving)
   let playing = false, step = -1, timer = null, ac = null;
 
@@ -48,9 +51,14 @@
     let v;
     if (d.isEven && d.isRun) v = 'With this few beats, bunched and spread are the same.';
     else if (d.isEven) v = `Perfectly even!${d.name ? ' That\'s ' + d.name + '.' : ''}`;
-    else if (d.isRun) v = m ? `All bunched up. Can you find the dial number that spreads them perfectly?` : `All bunched up. ${k} and ${n} share a factor, so no dial setting spreads them perfectly. Try other numbers of beats.`;
+    else if (d.isRun) v = m ? `All bunched up. Tap + to shuffle them. Which setting spreads them out evenly?` : `All bunched up. ${k} and ${n} are both in the ${S.gcd(k, n)} times table, so the beats keep landing on the same few spots: no setting can spread them. Try another number of beats.`;
     else v = 'In between: some gaps are bigger than others.';
+    if (wrapped && u === 1) v = `Back to the start (× 1): the dial goes round in a circle too. ${v}`;
+    wrapped = false;
     $('verdict').textContent = v;
+    const solved = d.isEven && !d.isRun;
+    $('next').hidden = !solved;
+    if (solved) $('next').textContent = level + 1 < PUZZLES.length ? `Next puzzle: ${PUZZLES[level + 1][0]} beats in ${PUZZLES[level + 1][1]} ▶` : 'Start the puzzles again ▶';
     if (animate) moveTo(targets()); else { angles = targets(); draw(); }
   }
 
@@ -58,6 +66,7 @@
   function turn(dir) {
     const us = S.units(n); let i = us.indexOf(u); if (i < 0) i = 0;
     u = us[(i + dir + us.length) % us.length];
+    wrapped = u === 1;
     update();
   }
   $('up').addEventListener('click', () => turn(1));
@@ -68,6 +77,7 @@
     const nn = Math.min(16, Math.max(3, n + dn)), kk = Math.min(nn - 1, Math.max(1, k + dk));
     n = nn; k = kk; u = 1; update(false);
   }
+  $('next').addEventListener('click', () => { level = (level + 1) % PUZZLES.length; [k, n] = PUZZLES[level]; u = 1; update(false); $('up').focus(); });
   $('kUp').addEventListener('click', () => resize(1, 0));
   $('kDown').addEventListener('click', () => resize(-1, 0));
   $('nUp').addEventListener('click', () => resize(0, 1));
