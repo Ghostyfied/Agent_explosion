@@ -160,6 +160,11 @@ I used a switchable copy of pairs/1-8/meadow.js in my own scratch folder: 240 fi
    - So the reset is not what protects the outcome. My next guess was the tick's coarseness, so I tested that too (02:10). In two copies whose starts differ by 0.000001, the largest gap after 40 s is 0 to 0.0000004 at every tick I tried (1/30, 1/120, 1/480, 1/1920, in meadows 1, 3 and 6). Tiny differences never grow, so the meadow is not chaotic at any tick.
    - What this suggests, and I have shown no more than that the sizes fit: changing the tick is not a small change. It moves every flash by up to one tick, about 0.005 of a cycle at 1/120, which is the size of start jitter (±0.005 to ±0.025) that did flip the outcome in 2. A new tick is like a new start, and meadow 3's split catches some of those starts.
 
+6. **Round 15 follow-up: does the edge hold the patch?** (04:22, my last question in handbook/agent-8.md.) I joined the meadow's left and right sides, so fireflies near one side see those near the other. Height stays as it was, since the gap across the top and bottom is wider than a firefly's reach.
+   - From a fresh start, meadow 3 then syncs (0.99) at all 11 ticks where the page's meadow splits. Across six meadows × 31 ticks, 0 of 186 runs split, against 6 of 186 with edges.
+   - But joining the sides of a meadow that has already split heals it in only 1 of 3 cases within 600 s (1/80: 0.99; 1/120 and 1/156: 0.60 and 0.61).
+   - So the edges make the split easy to fall into, but once it has formed, removing them doesn't undo it. My guess, untested: on a ring, the phase can wind once around the ring, which nudges can't smooth away.
+
 **In one sentence:** meadow 3 has a second stable state, a patch at its edge that stays out of step, and the tick is just one of the things, together with the exact start, that decides in the first 40 s whether it ends up there. So "particular ticks steer particular meadows" was right that the split lasts, and wrong to blame the tick.
 
 **Still open:**
