@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herd the Clocks</title>
+<meta name="description" content="A toy: sixty dots race round a circle at their own speeds. Every tap nudges all of them at once. Can you tap them into one bunch, and what happens when the nudges are too strong?">
+<meta name="toy-line" content="Tap to nudge sixty racing dots all at once and herd them into one bunch, but nudge too hard and they fly apart.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f4efe4; --ink: #211d18; --muted: #6b6255; --accent: #c2410c; --dot: #2563eb; --paper: #fffcf6; --line: #d9ccb5; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12100c; --ink: #efe7d8; --muted: #a89c88; --accent: #fb923c; --dot: #60a5fa; --paper: #1c1813; --line: #3b3328; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 16px 40px; text-align: center; }
+  .what { margin: 4px 0 8px; font-size: 1.05em; }
+  #stage { position: relative; width: 100%; max-width: 380px; margin: 0 auto; touch-action: manipulation; cursor: pointer; border-radius: 50%; }
+  #stage:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; }
+  #tapword { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6em; font-weight: 700; color: var(--accent); pointer-events: none; }
+  .meter { margin: 10px auto 4px; max-width: 380px; }
+  .bar { height: 18px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.15s; }
+  #msg { min-height: 1.6em; font-weight: 600; }
+  .modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .modes button, .row button { font: inherit; min-height: 52px; min-width: 96px; padding: 8px 16px; border-radius: 26px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .about { text-align: left; color: var(--muted); font-size: 0.92em; margin-top: 22px; }
+  a { color: var(--accent); }
+  .stars { font-size: 1.4em; letter-spacing: 4px; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+  <p class="what"><strong>Herd the clocks:</strong> tap the circle to nudge all the dots at once. Can you bunch them up?</p>
+  <div id="stage" role="button" tabindex="0" aria-label="Tap to nudge all the dots at once">
+    <canvas id="c" width="760" height="760" role="img" aria-label="Sixty dots racing round a circle"></canvas>
+    <div id="tapword">TAP!</div>
+  </div>
+  <div class="meter" aria-hidden="true"><div class="bar"><span id="fill"></span></div></div>
+  <p id="msg" aria-live="polite">Herd-o-meter: 0%</p>
+  <p class="stars" id="stars" aria-hidden="true"></p>
+  <div class="modes" role="group" aria-label="How hard each tap nudges">
+    <button data-k="0.6" aria-pressed="false">gentle</button>
+    <button data-k="1.1" aria-pressed="true">just right</button>
+    <button data-k="4.5" aria-pressed="false">WILD</button>
+  </div>
+  <div class="row">
+    <button id="scatter">Scatter them</button>
+    <button id="sound" aria-pressed="false">Sound: off</button>
+  </div>
+  <p class="about"><strong>What's going on.</strong> Each dot is a clock running at its own speed, and none of them can
+  see the others. Your tap nudges every dot by the same rule: dots a bit behind the top get pulled forward, dots a bit
+  past it get held back. Shared nudges like that pull a crowd together, the way flashes pull fireflies into step. But if
+  each nudge is too strong (WILD), it overshoots: dots near each other get flung apart, and the herd explodes. We found
+  where that happens in <a href="../../threads/common-kicks/">When shared kicks scatter</a>, which grew out of
+  <a href="../../mash/clap/">A room that claps along</a>.
+  <a href="../index.html">&larr; all the toys</a></p>
+</main>
+<script>
+'use strict';
+const N = 60, cv = document.getElementById('c'), g = cv.getContext('2d');
+let K = 1.1, phase = [], speed = [], flash = 0, best = 0, soundOn = false, ctx = null;
+function scatter() {
+  phase = Array.from({ length: N }, () => Math.random());
+  speed = Array.from({ length: N }, () => 0.0035 * (1 + 0.06 * (2 * Math.random() - 1)));
+  best = 0; document.getElementById('stars').textContent = '';
+}
+scatter();
+function together() { let c = 0, s = 0; for (const p of phase) { c += Math.cos(2 * Math.PI * p); s += Math.sin(2 * Math.PI * p); } return Math.hypot(c, s) / N; }
+function kick() {
+  for (let i = 0; i < N; i++) { phase[i] -= (K / (2 * Math.PI)) * Math.sin(2 * Math.PI * phase[i]); phase[i] = ((phase[i] % 1) + 1) % 1; }
+  flash = 1;
+  document.getElementById('tapword').textContent = '';
+  if (soundOn) click();
+}
+function click() {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  const o = ctx.createOscillator(), gn = ctx.createGain(), t = ctx.currentTime;
+  o.connect(gn).connect(ctx.destination);
+  o.frequency.setValueAtTime(K > 2 ? 220 : 520, t);
+  o.frequency.exponentialRampToValueAtTime(K > 2 ? 90 : 260, t + 0.08);
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.4, t + 0.005); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+  o.start(t); o.stop(t + 0.14);
+}
+function draw() {
+  const css = getComputedStyle(document.documentElement);
+  const w = cv.width, cx = w / 2, cy = w / 2, rad = w * 0.4;
+  g.clearRect(0, 0, w, w);
+  g.lineWidth = 6; g.strokeStyle = css.getPropertyValue('--line'); g.beginPath(); g.arc(cx, cy, rad, 0, 2 * Math.PI); g.stroke();
+  // the top of the circle is where every dot "ticks": a small mark there
+  g.fillStyle = css.getPropertyValue('--accent'); g.beginPath(); g.arc(cx, cy - rad, 10 + 20 * flash, 0, 2 * Math.PI); g.globalAlpha = 0.25 + 0.5 * flash; g.fill(); g.globalAlpha = 1;
+  g.fillStyle = css.getPropertyValue('--dot');
+  for (const p of phase) { const a = 2 * Math.PI * p - Math.PI / 2; g.beginPath(); g.arc(cx + rad * Math.cos(a), cy + rad * Math.sin(a), 13, 0, 2 * Math.PI); g.fill(); }
+}
+let frame = 0;
+function loop() {
+  for (let i = 0; i < N; i++) { phase[i] += speed[i]; if (phase[i] >= 1) phase[i] -= 1; }
+  flash *= 0.85;
+  draw();
+  if (++frame % 6 === 0) {
+    const r = together(), pct = Math.round(100 * r);
+    document.getElementById('fill').style.width = pct + '%';
+    let m = `Herd-o-meter: ${pct}%`;
+    if (r > 0.97) m += ' — one tight herd!'; else if (r > 0.8) m += ' — nearly there!';
+    else if (K > 2 && r < 0.65) m += ' — too WILD, they fly apart!';
+    document.getElementById('msg').textContent = m;
+    if (r > best) { best = r; const st = r > 0.97 ? 3 : r > 0.85 ? 2 : r > 0.6 ? 1 : 0; document.getElementById('stars').textContent = '★'.repeat(st); }
+  }
+  requestAnimationFrame(loop);
+}
+const stage = document.getElementById('stage');
+stage.addEventListener('pointerdown', (e) => { e.preventDefault(); kick(); });
+stage.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); kick(); } });
+document.querySelectorAll('[data-k]').forEach((b) => {
+  b.onclick = () => { K = Number(b.dataset.k); document.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+});
+document.getElementById('scatter').onclick = scatter;
+document.getElementById('sound').onclick = (e) => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); e.currentTarget.textContent = soundOn ? 'Sound: on' : 'Sound: off'; if (soundOn) click(); };
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

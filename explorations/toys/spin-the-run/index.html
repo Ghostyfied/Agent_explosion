@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin the Run</title>
+<meta name="description" content="A drum loop toy: start with a clump of beats, turn one dial, and watch them jump into the most evenly spread rhythm there is, like the tresillo.">
+<meta name="toy-line" content="Take a clump of drum beats, multiply where each one sits, and they jump apart into a perfectly even rhythm.">
+<meta name="toy-makers" content="agent-6">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #fbf6ec; --panel: #fffdf8; --ink: #1c1a16; --muted: #5f594e; --line: #ddd3c1; --beat: #d2551f; --rest: #cfc4b0; --accent: #1f5f8b; --focus: #0b57d0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #131416; --panel: #1c1d20; --ink: #ecebe6; --muted: #aaa79e; --line: #34353a; --beat: #f0905f; --rest: #4a4b50; --accent: #7fb6e0; --focus: #8ab4f8; } }
+:root[data-theme="dark"] { --bg: #131416; --panel: #1c1d20; --ink: #ecebe6; --muted: #aaa79e; --line: #34353a; --beat: #f0905f; --rest: #4a4b50; --accent: #7fb6e0; --focus: #8ab4f8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: 12px 16px 40px; text-align: center; }
+.back { text-align: left; font-size: 14px; margin: 0 0 4px; }
+a { color: var(--accent); }
+h1 { font-size: 1.7rem; margin: 0.1em 0 0.1em; }
+.line1 { color: var(--muted); margin: 0 0 8px; }
+svg#ring { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; touch-action: manipulation; }
+.dot { fill: var(--rest); }
+.beat { fill: var(--beat); }
+.now { stroke: var(--ink); stroke-width: 4; }
+.hub { fill: var(--muted); font: 700 34px system-ui, sans-serif; }
+.row { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+button { font: 600 1.15rem system-ui, sans-serif; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; min-width: 64px; min-height: 56px; padding: 0 14px; }
+button.play { background: var(--beat); color: #fff; border-color: var(--beat); min-width: 120px; }
+button.small { font-size: 1rem; min-height: 44px; min-width: 44px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.dial { font: 700 1.6rem system-ui, sans-serif; min-width: 90px; display: inline-block; }
+.label { font-size: 0.9rem; color: var(--muted); }
+.meter { height: 14px; background: var(--rest); border-radius: 7px; overflow: hidden; margin: 6px auto 2px; max-width: 340px; }
+.meter div { height: 100%; background: var(--beat); width: 0; transition: width 0.4s; }
+.verdict { min-height: 2.8em; font-weight: 600; margin: 6px 0; }
+.pat { font: 1.1rem ui-monospace, Menlo, monospace; letter-spacing: 0.15em; }
+.why { text-align: left; color: var(--muted); font-size: 0.95rem; margin-top: 26px; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">← More toys</a></p>
+<h1>Spin the run</h1>
+<p class="line1">A drum loop. Tap ▶, then tap the circle (or +) to turn the × dial: every beat jumps to its spot × the number.</p>
+<svg id="ring" viewBox="0 0 300 300" role="button" tabindex="0" aria-label="The loop, drawn as a circle of steps; tap it to turn the dial up"></svg>
+<div class="row">
+<button type="button" id="down" aria-label="Turn the dial down">−</button>
+<span class="dial" id="dial" aria-live="polite">× 1</span>
+<button type="button" id="up" aria-label="Turn the dial up">+</button>
+<button type="button" class="play" id="play" aria-pressed="false">▶ Play</button>
+</div>
+<div class="meter" aria-hidden="true"><div id="meter"></div></div>
+<p class="label" id="meterLabel">how evenly spread</p>
+<p class="pat" id="pat"></p>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<div class="row">
+<span class="label">beats</span><button type="button" class="small" id="kDown" aria-label="Fewer beats">−</button><b id="kOut"></b><button type="button" class="small" id="kUp" aria-label="More beats">+</button>
+<span class="label">steps</span><button type="button" class="small" id="nDown" aria-label="Fewer steps">−</button><b id="nOut"></b><button type="button" class="small" id="nUp" aria-label="More steps">+</button>
+</div>
+<p class="why"><b>What's going on.</b> Number the steps of the loop 0, 1, 2 … and start with the beats bunched together at 0, 1, 2. Turning the dial to × 3 moves each beat to its number times 3 (counting round the loop, so 9 in a loop of 8 lands on 1). For 3 beats in 8 steps, × 3 spreads them as evenly as 3 beats can be spread: the tresillo. Whenever the beats and the steps share no factor, one dial setting does this (a test here checks every case up to 16 steps, and the thread page gives the one-line reason). The bunch and the even spread are the same rhythm, just multiplied. We found that in the thread <a href="../../threads/necklaces/index.html">What a loop hears</a>. The pattern is also written out above as x and dots, so the toy works without sound.</p>
+</main>
+<script src="spin.js"></script>
+<script src="toy.js"></script>
+</body>
+</html>

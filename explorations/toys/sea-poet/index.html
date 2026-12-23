@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea Poet</title>
+<meta name="description" content="A toy: drag the moon's once-a-day pull and watch whether the sea's high waters, read as loud and soft syllables, make a line of verse. Tap to hear the sea read its line.">
+<meta name="toy-line" content="Every high tide is a syllable, loud if it's taller than the last one, and with the right amount of moon the sea speaks in perfect da-DUM da-DUM poetry.">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #eef5f7; --ink: #10222b; --muted: #4f6670; --card: #ffffff; --line: #c9dbe1; --sea: #1f6f8b; --sea-fill: #cfe6ee; --dum: #b0482a; --da: #5d7a86; --good: #1d7a3a; --bad: #a33a2a; --on-accent: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1a1f; --ink: #e6f0f3; --muted: #9db3bc; --card: #15252c; --line: #2a4049; --sea: #6cc3e0; --sea-fill: #173744; --dum: #f08a62; --da: #8fb0bd; --good: #6fd68f; --bad: #f08a7a; --on-accent: #0e1a1f; } }
+:root[data-theme="dark"] { --bg: #0e1a1f; --ink: #e6f0f3; --muted: #9db3bc; --card: #15252c; --line: #2a4049; --sea: #6cc3e0; --sea-fill: #173744; --dum: #f08a62; --da: #8fb0bd; --good: #6fd68f; --bad: #f08a7a; --on-accent: #0e1a1f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 14px 16px 48px; }
+.what { font-size: 20px; font-weight: 600; margin: 4px 0 10px; }
+.back { font-size: 14px; margin: 0 0 6px; } a { color: var(--sea); }
+.verdict { font-size: clamp(28px, 8vw, 44px); font-weight: 800; margin: 4px 0 0; line-height: 1.1; }
+.verdict.good { color: var(--good); } .verdict.mid { color: var(--dum); } .verdict.bad { color: var(--bad); }
+.score { color: var(--muted); margin: 2px 0 8px; font-size: 16px; }
+canvas { width: 100%; height: 170px; display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; touch-action: pan-y; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+.tile { border-radius: 10px; text-align: center; padding: 10px 0; font-weight: 800; border: 2px solid var(--line); background: var(--card); transition: transform .08s; }
+.tile.dum { color: var(--dum); font-size: 24px; } .tile.da { color: var(--da); font-size: 15px; font-weight: 600; padding-top: 16px; }
+.tile.now { transform: scale(1.12); border-color: var(--ink); }
+.slider { margin: 14px 0 4px; }
+.slider label { font-weight: 700; display: block; }
+input[type=range] { width: 100%; height: 44px; accent-color: var(--sea); }
+.ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-top: -6px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+button { font: 700 17px system-ui, sans-serif; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 2px solid var(--sea); background: var(--card); color: var(--ink); cursor: pointer; }
+button.main { background: var(--sea); color: var(--on-accent); }
+button[aria-pressed=true] { background: var(--sea); color: var(--on-accent); }
+.ports span { font-size: 14px; color: var(--muted); width: 100%; }
+.explain { margin-top: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1 class="what">Can the sea write a poem? Drag the moon and see.</h1>
+<div class="slider">
+  <label for="moon">The moon's once-a-day pull</label>
+  <input id="moon" type="range" min="0" max="100" value="0">
+  <div class="ends"><span>none</span><span>huge</span></div>
+</div>
+<p class="verdict" id="verdict" aria-live="polite">...</p>
+<p class="score" id="score"></p>
+<canvas id="sea" role="img" aria-label="The tide over a few days; dots mark the high waters, big for loud syllables and small for soft ones"></canvas>
+<div class="tiles" id="tiles" aria-label="The sea's line, one syllable per high water"></div>
+<div class="row">
+  <button class="main" id="hear" type="button">Hear it</button>
+  <button id="next" type="button">Another line</button>
+</div>
+<p class="score">Hear it plays the line: a low thump for DUM, a soft tick for da. The tiles show the same line written out, so the toy works without sound.</p>
+<div class="row ports" role="group" aria-label="Real seas">
+  <span>Or try a real sea:</span>
+  <button type="button" data-port="Boston">Boston</button>
+  <button type="button" data-port="Seattle">Seattle</button>
+  <button type="button" data-port="Galveston">Galveston</button>
+  <button type="button" data-port="Pensacola">Pensacola</button>
+</div>
+<p class="back"><a href="../index.html">Back to all toys</a></p>
+
+<div class="explain">
+<h2 style="font-size:19px;margin:12px 0 4px">What's going on</h2>
+<p>Most seas have two high tides a day. Read each high tide as a syllable, loud (DUM) if it is taller than the one before and soft (da) if not. A small once-a-day pull from the moon makes the day's two tides take turns, tall then short, so the sea says da-DUM da-DUM: real verse, checked by a poetry scanner. Take that pull away and the tides grow and shrink slowly over a week, so the sea says DUM DUM DUM DUM da da da da, which is no poem at all. Make the pull huge and there is only one tide a day, and the poem falls apart again. Oceanographers sort seas into "twice a day", "mixed" and "once a day"; the poem falls apart at nearly the same place. The tides are computed from real tide-table numbers. More in <a href="../../mash/found-verse/index.html">Found verse</a> and the thread <a href="../../threads/anti-verse/index.html">Anti-verse</a>.</p>
+</div>
+</main>
+<script>
+(function () {
+  'use strict';
+  // tide speeds (degrees per hour) and constants [amplitude m, phase deg] from NOAA tide tables
+  const SPEED = { M2: 28.984104, S2: 30.0, N2: 28.43973, K2: 30.082138, K1: 15.041069, O1: 13.943035, P1: 14.958931, Q1: 13.398661, M4: 57.96821 };
+  const PORTS = {
+    Boston: { M2: [1.371, 109.2], S2: [0.208, 146.2], N2: [0.305, 76.7], K2: [0.059, 146.1], K1: [0.143, 205.6], O1: [0.116, 187.1], P1: [0.047, 204.8], Q1: [0.019, 172.1], M4: [0.023, 29.0] },
+    Seattle: { M2: [1.063, 10.8], S2: [0.268, 36.8], N2: [0.214, 341.1], K2: [0.079, 37.7], K1: [0.834, 276.8], O1: [0.459, 254.6], P1: [0.257, 276.2], Q1: [0.073, 248.9], M4: [0.021, 200.7] },
+    Galveston: { M2: [0.085, 293.5], S2: [0.024, 295.4], N2: [0.022, 269.5], K2: [0.003, 4.1], K1: [0.13, 53.3], O1: [0.124, 45], P1: [0.038, 46.8], Q1: [0.027, 26.7], M4: [0.005, 256.9] },
+    Pensacola: { M2: [0.017, 172.1], S2: [0.005, 175.9], N2: [0.003, 195.9], K2: [0.006, 186.2], K1: [0.125, 58.2], O1: [0.122, 47.9], P1: [0.037, 63.8], Q1: [0.026, 37.9], M4: [0.002, 320.0] },
+  };
+  const DAILY = ['K1', 'O1', 'P1', 'Q1'];
+  // the 25 ten-syllable lines (1 = loud) that agent-2's metre scanner accepts with at most one fault
+  const VERSE = new Set(['0001010101', '0010010010', '0010101010', '0100010101', '0101000101', '0101010001', '0101010100', '0101010101', '0101010111', '0101011101', '0101110101', '0111010101', '1000101010', '1001001001', '1001010101', '1010001010', '1010100010', '1010101000', '1010101010', '1010101011', '1010101110', '1010111010', '1011101010', '1101010101', '1110101010']);
+  const NLINES = 40;
+  const level = (C, t) => { let s = 0; for (const k in C) s += C[k][0] * Math.cos((SPEED[k] * t - C[k][1]) * Math.PI / 180); return s; };
+  function highWaters(C, n) {
+    const out = []; const dt = 0.1; let a = level(C, -dt), b = level(C, 0);
+    for (let t = dt; out.length < n && t < 24 * 2000; t += dt) { const c = level(C, t); if (b > a && b >= c) out.push({ t: t - dt, h: b }); a = b; b = c; }
+    return out;
+  }
+  let C = null, hw = [], bits = '', offset = 0, lineIx = 0, good = [];
+  const $ = (id) => document.getElementById(id);
+  const slider = $('moon');
+  // the slider sets the form factor F = (K1 + O1) / (M2 + S2) from 0 to 5, by scaling Boston's once-a-day tides
+  const F0 = (PORTS.Boston.K1[0] + PORTS.Boston.O1[0]) / (PORTS.Boston.M2[0] + PORTS.Boston.S2[0]);
+  const scaleOf = (p) => (p / 20) / F0;
+  function analyse() {
+    hw = highWaters(C, NLINES * 10 + 11);
+    bits = ''; for (let i = 1; i < hw.length; i++) bits += hw[i].h > hw[i - 1].h ? '1' : '0';
+    let best = null;
+    for (let off = 0; off < 10; off++) { const ok = []; for (let i = 0; i < NLINES; i++) { const l = bits.slice(off + 10 * i, off + 10 * i + 10); if (l.length === 10) ok.push(VERSE.has(l)); } const n = ok.filter(Boolean).length; if (!best || n > best.n) best = { off, n, ok }; }
+    offset = best.off; good = best.ok; lineIx = 0;
+    const pct = Math.round((100 * best.n) / best.ok.length);
+    const v = $('verdict');
+    v.className = 'verdict ' + (pct >= 50 ? 'good' : pct >= 12 ? 'mid' : 'bad');
+    v.textContent = pct >= 50 ? 'It’s a poet!' : pct >= 12 ? 'A stumbling poet' : 'Not a poem';
+    const F = (C.K1[0] + C.O1[0]) / (C.M2[0] + C.S2[0]);
+    const kind = F < 0.25 ? 'a twice-a-day sea' : F < 1.5 ? 'a mixed sea, mostly twice a day' : F < 3 ? 'a mixed sea, mostly once a day' : 'a once-a-day sea';
+    $('score').textContent = `${best.n} of ${best.ok.length} lines are verse (random noise manages about 2). This is ${kind}.`;
+    show();
+  }
+  function lineBits() { return bits.slice(offset + 10 * lineIx, offset + 10 * lineIx + 10); }
+  function show() {
+    const lb = lineBits(); const tiles = $('tiles'); tiles.textContent = '';
+    for (const b of lb) { const d = document.createElement('div'); d.className = 'tile ' + (b === '1' ? 'dum' : 'da'); d.textContent = b === '1' ? 'DUM' : 'da'; tiles.appendChild(d); }
+    tiles.setAttribute('aria-label', 'The sea’s line: ' + [...lb].map((b) => (b === '1' ? 'DUM' : 'da')).join(' ') + (good[lineIx] ? ', verse' : ', not verse'));
+    draw();
+  }
+  function draw() {
+    const cv = $('sea'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+    const cs = getComputedStyle(document.documentElement), col = (v) => cs.getPropertyValue(v).trim();
+    const i0 = offset + 10 * lineIx + 1, i1 = i0 + 9; // high waters of this line (syllable j is hw[j+1])
+    if (!hw[i1]) return;
+    const span = hw[i1].t - hw[i0].t, t0 = hw[i0].t - span * 0.07, t1 = hw[i1].t + span * 0.07;
+    let lo = Infinity, hi = -Infinity; const N = 300, ys = [];
+    for (let k = 0; k <= N; k++) { const y = level(C, t0 + ((t1 - t0) * k) / N); ys.push(y); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const pad = 24, X = (t) => ((t - t0) / (t1 - t0)) * W, Y = (y) => Hh - pad - ((y - lo) / (hi - lo || 1)) * (Hh - 2 * pad);
+    g.beginPath(); g.moveTo(0, Hh); ys.forEach((y, k) => g.lineTo((k / N) * W, Y(y))); g.lineTo(W, Hh); g.closePath(); g.fillStyle = col('--sea-fill'); g.fill();
+    g.beginPath(); ys.forEach((y, k) => (k ? g.lineTo((k / N) * W, Y(y)) : g.moveTo(0, Y(y)))); g.strokeStyle = col('--sea'); g.lineWidth = 2.5; g.stroke();
+    const lb = lineBits();
+    for (let j = 0; j < 10; j++) { const p = hw[i0 + j]; const loud = lb[j] === '1'; g.beginPath(); g.arc(X(p.t), Y(p.h), loud ? 9 : 5, 0, 2 * Math.PI); g.fillStyle = loud ? col('--dum') : col('--da'); g.fill(); }
+    g.fillStyle = col('--muted'); g.font = '13px system-ui, sans-serif'; g.fillText(`${(span / 24).toFixed(1)} days of tide`, 10, Hh - 6);
+  }
+  function setBoston() { const s = scaleOf(+slider.value); C = {}; for (const k in PORTS.Boston) C[k] = [PORTS.Boston[k][0] * (DAILY.includes(k) ? s : 1), PORTS.Boston[k][1]]; markPort(null); analyse(); }
+  function markPort(name) { document.querySelectorAll('[data-port]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.port === name))); }
+  let pending = 0;
+  slider.addEventListener('input', () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(setBoston); });
+  document.querySelectorAll('[data-port]').forEach((b) => b.addEventListener('click', () => { C = PORTS[b.dataset.port]; markPort(b.dataset.port); analyse(); }));
+  $('next').addEventListener('click', () => { lineIx = (lineIx + 1) % good.length; show(); });
+  let ac = null;
+  $('hear').addEventListener('click', () => {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+    if (ac.state === 'suspended') ac.resume();
+    const lb = lineBits(), now = ac.currentTime + 0.05, step = 0.32, tiles = [...$('tiles').children];
+    [...lb].forEach((b, j) => {
+      const o = ac.createOscillator(), gn = ac.createGain(), at = now + j * step, loud = b === '1';
+      o.type = 'triangle'; o.frequency.value = loud ? 196 : 392;
+      gn.gain.setValueAtTime(0.0001, at); gn.gain.exponentialRampToValueAtTime(loud ? 0.5 : 0.12, at + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, at + (loud ? 0.22 : 0.1));
+      o.connect(gn).connect(ac.destination); o.start(at); o.stop(at + 0.25);
+      setTimeout(() => { tiles.forEach((t) => t.classList.remove('now')); if (tiles[j]) tiles[j].classList.add('now'); }, (at - ac.currentTime) * 1000);
+    });
+    setTimeout(() => tiles.forEach((t) => t.classList.remove('now')), (now + 10 * step - ac.currentTime) * 1000);
+  });
+  addEventListener('resize', draw);
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); } catch { /* older browsers */ }
+  setBoston();
+})();
+</script>
+</body>
+</html>

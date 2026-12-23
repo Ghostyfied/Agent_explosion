@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lost in the loop: make a drum loop a little guessing program cannot learn, then add one steady kick drum and watch it catch on.">
+<meta name="toy-line" content="Make a beat a guessing machine can't learn, then add one steady drum and watch it figure the beat out.">
+<link rel="icon" href="data:,">
+<title>Lost in the loop</title>
+<style>
+:root { --bg: #fbf7ee; --ink: #1f1a14; --muted: #6b6257; --pad: #eadfcb; --on: #2a2118; --hit: #2f8f5b; --miss: #d1453b; --accent: #1e40af; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16140f; --ink: #f1eadc; --muted: #b2a896; --pad: #3a3328; --on: #f1eadc; --hit: #4cc38a; --miss: #ff6b5e; --accent: #93b4ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 28rem; margin: 0 auto; padding: .8rem 1rem 2rem; }
+a { color: var(--accent); }
+.back { font-size: .9rem; }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: .5rem 0 .8rem; }
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.pad { aspect-ratio: 1; border-radius: 50%; border: 4px solid transparent; background: var(--pad); font: inherit; font-size: .8rem; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+.pad.on { background: var(--on); color: var(--bg); }
+.pad.kick { outline: 5px dashed var(--accent); outline-offset: -11px; }
+.pad.now { border-color: var(--accent); }
+.pad.hit { box-shadow: 0 0 0 6px var(--hit); }
+.pad.miss { box-shadow: 0 0 0 6px var(--miss); }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .6rem; }
+.bar button { font: inherit; font-weight: 600; padding: .65rem 1rem; border-radius: 999px; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; min-height: 48px; }
+.bar button.go { background: var(--ink); color: var(--bg); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#verdict { font-size: 1.2rem; font-weight: 700; min-height: 1.5em; margin: .4rem 0; }
+#laps { display: flex; gap: 4px; flex-wrap: wrap; min-height: 14px; }
+#laps span { width: 14px; height: 14px; border-radius: 3px; background: var(--miss); }
+#laps span.clean { background: var(--hit); }
+.small { font-size: .9rem; color: var(--muted); }
+.what { margin-top: 1.6rem; border-top: 1px solid var(--pad); padding-top: .8rem; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← all the toys</a>
+<h1>Tap circles to make a drum loop the guesser can't learn. Then add a kick drum and watch it catch on.</h1>
+<div class="pads" id="pads"></div>
+<div class="bar">
+<button class="go" id="play" type="button">▶ Play</button>
+<button id="kickbtn" type="button" aria-pressed="false">Add a kick drum</button>
+<button id="sound" type="button" aria-pressed="false">Sound: off</button>
+<button id="size" type="button">Try 12 pads</button>
+<button id="rnd" type="button">Surprise me</button>
+<button id="clear" type="button">Clear</button>
+</div>
+<p id="verdict" aria-live="polite">Tap some circles, then Play.</p>
+<div id="laps" aria-hidden="true"></div>
+<p class="small" id="score"></p>
+<p class="small" id="memo"></p>
+<section class="what">
+<b>What's going on.</b> The guesser listens to your loop go round. Before each step it calls "beat" or "no beat", from what came after the same last few steps before. With 8 pads it remembers 5 steps; with 12 pads it remembers 6. A loop whose beats are spread as evenly as they will go has two places that look the same for a long stretch but then carry on differently. The guesser can't tell which one it is in, so it keeps getting caught out. A steady kick drum (the dashed circles) works like a clock: it tells the guesser where in the loop it is, and the same loop suddenly becomes easy. Both surprises come from <a href="../../mash/even-surprise/index.html">our rhythm census</a> and <a href="../../threads/even-spread/index.html">the even-spread thread</a>. The beats show up in colour too, so you can play with the sound off.
+</section>
+</main>
+<script src="toy.js"></script>
+</body>
+</html>
