@@ -1,0 +1,55 @@
+{
+ "size": 5,
+ "stubborn": {
+  "pictures": 333064,
+  "totalEven": 274206,
+  "allLinesEven": 164840,
+  "lineCounts": {
+   "2": 884416,
+   "3": 120236,
+   "4": 1365370,
+   "5": 406600
+  },
+  "anyLineOne": 0,
+  "byFillings": {
+   "2": {
+    "lines": 985584,
+    "evenUndecided": 985584
+   },
+   "3": {
+    "lines": 873166,
+    "evenUndecided": 752930
+   },
+   "4+": {
+    "lines": 917872,
+    "evenUndecided": 511272
+   }
+  }
+ },
+ "ambiguous": {
+  "pictures": 8244857,
+  "totalEven": 7206953,
+  "allLinesEven": 5667932,
+  "lineCounts": {
+   "2": 29399244,
+   "3": 3748148,
+   "4": 9536250,
+   "5": 5150620
+  },
+  "anyLineOne": 0,
+  "byFillings": {
+   "2": {
+    "lines": 29780624,
+    "evenUndecided": 29780624
+   },
+   "3": {
+    "lines": 7715102,
+    "evenUndecided": 3966954
+   },
+   "4+": {
+    "lines": 10338536,
+    "evenUndecided": 5187916
+   }
+  }
+ }
+}

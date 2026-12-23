@@ -272,6 +272,17 @@ seen the test set many times by then. The results list no longer announces itsel
 every keystroke; only the short "N of M lines fit" summary does. Result: `results/after-peer-review.txt`,
 the numbers in "Now" above.
 
+## Direction belongs to the poem (a later experiment, `poem-direction.js`)
+
+The count-only baselines raised a question: if counting wins once the direction is known, can the scanner
+find the direction itself? Line by line, no. A two-step scanner, in which the count picks the length and the
+stresses pick the direction, scores the same as the full scanner, because 7-17% of lines are heard going the
+wrong way. But for a whole poem, yes: let every line's verdict vote once for the poem's direction, then name
+each line by its syllable count. *Paradise Lost* I (test) rises from 83.0% to 91.4%, and *The Raven* (test) from
+84.4% to 94.4%. On the development poems the Sonnets go from 89.7% to 94.6%, and Hiawatha from 80.5% to 91.6%.
+The command line's `--file` mode reports the poem's commonest metre, which is a crude version of the same vote.
+This helps only a whole poem in one metre; a single line is still on its own.
+
 ## My own scansions
 
 Section 5 of the report: lines from 35 other public-domain poems and plays (Gray, Blake, Wordsworth, Byron,

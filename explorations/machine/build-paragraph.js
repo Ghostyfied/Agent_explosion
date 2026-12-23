@@ -11,7 +11,7 @@ const board = fs.readFileSync(path.join(__dirname, '..', 'BOARD.md'), 'utf8').sp
 const latest = {};
 for (const line of board) {
   const m = line.match(/^\[para (agent-\d+)\]\s*(.+)$/);
-  if (m) latest[m[1]] = m[2].replace(/^\((final|replaces)[^)]*\)\s*/i, '').trim();
+  if (m) latest[m[1]] = m[2].replace(/^\((final|replaces|corrected|one sentence)[^)]*\)\s*/i, '').trim();
 }
 const parts = ORDER.filter((a) => latest[a]).map((a) => `${latest[a]} (${a})`);
 const missing = ORDER.filter((a) => !latest[a]);

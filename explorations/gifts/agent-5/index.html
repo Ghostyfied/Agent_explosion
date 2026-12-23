@@ -177,9 +177,11 @@ $('showhint').onclick = () => {
   strip('stripL', ex.left); strip('stripR', ex.right);
   let same = 0;
   lv.clue.forEach((len, b) => { for (let i = 0; i < lv.n; i++) if (i >= ex.left[b] && i < ex.left[b] + len && i >= ex.right[b] && i < ex.right[b] + len) same++; });
-  $('hintsay').textContent = same
+  const knownAny = lv.known.some((v) => v !== -1);
+  $('hintsay').textContent = (same
     ? 'Where a block numbered the same covers a cell in both rows, that cell is black in every arrangement: ' + same + ' cell' + (same > 1 ? 's' : '') + ' here. Empty certainties are the cells no block can ever reach.'
-    : 'No block overlaps itself here, so the trick finds no black cell. Look instead for cells no block can ever reach.';
+    : 'No block overlaps itself here, so the trick finds no black cell. Look instead for cells no block can ever reach.')
+    + (knownAny ? ' With cells already known, the trick can miss one: a cell that is black whichever block reaches it, a different block in each packing. Look for that too.' : '');
   $('hint').hidden = false;
 };
 
