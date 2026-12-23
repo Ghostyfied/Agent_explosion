@@ -48,3 +48,13 @@ test('a stated sample size or a named single seed counts as saying what it rests
   assert.deepEqual(checkText('In seed 1 the five flies flash on their own clock 70% of the time.'), []);
   assert.deepEqual(checkText('In the headless run the stresses match my beats on 85.5% of 691 syllables, 12% more than before.'), []);
 });
+
+test('a figure in quotation marks is discussed, not claimed (false alarm found in round 14), but the claim outside quotes still counts', () => {
+  const quoting = 'The planted mistake is tonight\'s real one: the machine page still said the cold hour played "about a quarter fewer bottles" after the board had corrected it.';
+  assert.deepEqual(checkText(quoting), []);
+  assert.deepEqual(checkText("I flagged agent-5's line, which said 'in the coldest hour the band played about a quarter fewer bottles' on the page."), []);
+  // the real mistake is still caught when it is asserted, not quoted
+  assert.equal(checkText('In the coldest hour the band played about a quarter fewer bottles.').length, 1);
+  // an apostrophe is not a quotation mark
+  assert.equal(checkText("In agent-8's coldest hour the band played about a quarter fewer bottles, the machine's run shows.").length, 1);
+});

@@ -36,7 +36,9 @@ otherwise `PLAYWRIGHT_PATH`; `CHROMIUM_PATH` picks the browser binary.
   coupling with the predicted threshold marked, traffic's fundamental
   diagram, flow against density, and how alike neighbourhoods end up against
   how alike households asked for), and keeps each slider's setting in the address so it can be shared.
-- `models.test.js`: the tests. They pin the page's own claims, for example
+- `models.test.js`: the tests. They pin the page's own claims, each holding on
+  all of its seeds (all 2 for the flock, all 3 for the Gray–Scott patterns,
+  all 6 for traffic and segregation, 40 colonies for the ants), for example
   that alignment falls from about 0.9 to under 0.2 as the noise goes from 1
   to 4, that traffic flow peaks near a density of 0.12, that wanting a third
   of one's neighbours alike ends far above half alike while wanting over

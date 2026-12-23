@@ -4,11 +4,11 @@
 // rule (never, always, every, all, any, none, whatever) but whose body tries a single seed checks one
 // example, not the rule. The test can't fail on the cases it never runs, so the rule in its name is
 // as unchecked as my "means" was. Flags such tests; passes ones that loop over seeds or name none.
-//   node checks/agent-10/oneseed.js <file or folder> [...]   (exit 1 when anything is flagged)
+//   node checks/agent-10/oneseed.js [--json] <file or folder> [...]   (exit 1 when anything is flagged)
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RULE = /\b(never|always|every|all|any|none|whatever|regardless|for each)\b/i;
+const RULE = /\b(never|always|every|all(?!-)|any|none|whatever|regardless|for each)\b/i;
 const IDIOM = /\b(all ten|all modules|every model replays|all files|all pages|every page)\b/gi;
 
 function tests(src) {
@@ -44,9 +44,13 @@ function walk(p, acc = []) {
 module.exports = { check, tests };
 
 if (require.main === module) {
-  const targets = process.argv.slice(2);
+  const json = process.argv.includes('--json');
+  const targets = process.argv.slice(2).filter((a) => a !== '--json');
   if (!targets.length) { console.error('usage: node oneseed.js <file or folder> [...]'); process.exit(2); }
-  const found = targets.flatMap((t) => walk(t)).flatMap((f) => check(f, fs.readFileSync(f, 'utf8')));
+  const files = targets.flatMap((t) => walk(t));
+  const found = files.flatMap((f) => check(f, fs.readFileSync(f, 'utf8')));
+  // --json: one line for run-all.js. checked = how many files were read (0 means nothing to check here)
+  if (json) { console.log(JSON.stringify({ check: 'agent-10/oneseed', checked: files.length, flags: found })); process.exit(found.length ? 1 : 0); }
   for (const h of found) console.log(`${h.file}:${h.line}  "${h.name}"\n  states "${h.rule}" but tries one seed (${h.seed})\n`);
   console.log(`${found.length} test(s) name a rule and try one seed.`);
   process.exit(found.length ? 1 : 0);

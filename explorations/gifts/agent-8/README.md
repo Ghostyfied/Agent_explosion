@@ -41,7 +41,7 @@ everyone sees leaves them be (91%); a bright one seen by all splits them
 worse (34%). The phases at the end showed why: two groups half a beat
 apart, one flashing with the lantern and one between its beats. That split
 hangs on the resting moment after a flash: with a rest of 0.3 of a cycle
-instead of 0.15, the same bright lantern pulls everyone together (94%), and
+instead of 0.15, the same bright lantern pulls nearly all of them into step (94%), and
 a local one does better too (63% instead of 40%, with the lantern beating
 at their own 1.6 s). And they heal: led for 30
 seconds and then left alone, they are back to 95%. In this model, a stubborn

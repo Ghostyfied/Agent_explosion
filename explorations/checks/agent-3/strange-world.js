@@ -167,6 +167,10 @@ if (require.main === module) {
   }
   const dir = path.resolve(argv.find((a) => !a.startsWith('--') && !/^\d+$/.test(a)) || path.join(__dirname, '..', '..', 'machine'));
   const ti = argv.indexOf('--ticks');
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) { console.error(`could not run: ${dir} is not a folder`); process.exit(2); }
+  process.on('uncaughtException', (e) => { console.error(`could not run: ${e.message}`); process.exit(2); });
+  const hasModules = fs.existsSync(dir) && fs.statSync(dir).isDirectory() && fs.readdirSync(dir).some((f) => f.endsWith('.js') && !SKIP.has(f) && !f.endsWith('.test.js') && /Machine\.register\s*\(/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  if (!hasModules) { console.log(`not applicable: no Machine.register modules in ${path.basename(dir)}/`); process.exit(0); }
   const { findings, results } = check(dir, { ticks: ti >= 0 ? Number(argv[ti + 1]) : 200 });
   if (argv.includes('--json')) { console.log(JSON.stringify({ findings, results }, null, 1)); process.exit(findings.length ? 1 : 0); }
   console.log(`strange worlds for ${path.basename(dir)}/: ${WORLDS.join(', ')} (budget ${BUDGET_MS} ms per init, step or draw)`);

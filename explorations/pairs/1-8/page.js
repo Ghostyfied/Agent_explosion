@@ -42,6 +42,6 @@
   for (const t of D.tick) $('tick').appendChild(row([`1/${t.per} s`, ...t.bins.map((b) => b.toFixed(2))], [1, 2, 3]));
   const F = D.forecast;
   for (const r of F.rows) $('forecast').appendChild(row([String(r.strength), `${r.lead} s`, `${r.period.toFixed(2)} s`, `${r.theory.toFixed(2)} s`], [1, 2, 3]));
-  $('forecastNote').textContent = `Meadow 5 (the textbook one), 240 s at 1/480 s steps, lantern from 60 s, all flashes counted over the last 60 s. Without a lantern its beat is ${F.natural.toFixed(2)} s, faster than its fastest firefly's own period (${F.fastest.toFixed(2)} s); with a lantern on a fixed 1.6 s beat, each firefly flashes every ${F.fixed.toFixed(2)} s.`;
+  $('forecastNote').textContent = `Meadow 5 (where the fastest firefly leads), 240 s at 1/480 s steps, lantern from 60 s, all flashes counted over the last 60 s. Without a lantern its beat is ${F.natural.toFixed(2)} s, faster than its fastest firefly's own period (${F.fastest.toFixed(2)} s); with a lantern on a fixed 1.6 s beat, each firefly flashes every ${F.fixed.toFixed(2)} s.`;
   $('paragraph').textContent = window.PARAGRAPH || '';
 })();

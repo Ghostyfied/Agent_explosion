@@ -47,3 +47,21 @@ test('oneseed lets a counterexample through: "not for every" needs only one case
   const cx = "test('but not for every lead: in meadow 2 a flash 0.3 s early misses', () => {\n  const p = run({ seed: 2, lead: 0.3 }).flyPeriod;\n  assert.ok(p > 1);\n});\n";
   assert.strictEqual(oneseed.check('cx.test.js', cx).length, 0);
 });
+
+test('a pointer ("as in puzzles.csv") and a condition ("when none found") are not a rule from an example', () => {
+  const doc = 'gen, size, p, seed as in puzzles.csv; nearestFound = puzzles.csv nearest (empty when none found); shortestLoop = cells in the shortest single loop that keeps every clue, >20 when there is none of up to 20 cells.';
+  assert.deepStrictEqual(check('README.md', doc), []);
+  // and the planted mistake still fails
+  assert.strictEqual(check('mistake.md', read('mistake.md')).length, 1);
+});
+
+test('"all-over" is a word, not a rule', () => {
+  const t = "test('turing: the kill rate moves the pattern from all-over, to a maze, to spots', () => {\n  const s = run(E.grayscott({ seed: 1 }), 10);\n});\n";
+  assert.strictEqual(oneseed.check('t.test.js', t).length, 0);
+});
+
+test('a rate ("one every 1,600 words") and a comparison ("like the others") are not a rule from an example', () => {
+  assert.deepStrictEqual(check('a.md', "That is about one every 1,600 words, roughly as often as in a book's legal small print."), []);
+  assert.deepStrictEqual(check('b.md', 'Its leap years are 2 or 3 years apart, like the others, and the short gaps must be spread evenly too.'), []);
+  assert.strictEqual(check('mistake.md', read('mistake.md')).length, 1);
+});

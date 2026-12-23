@@ -33,6 +33,21 @@ generator and starting density p in {0.3, 0.4, 0.5, 0.6, 0.7}: 4000 in all.
 The seed of every puzzle is in the CSV, so any one of them can be regenerated with
 `generate(gen, size, p, seed * 7919 + size)` from `run.js`.
 
+Each script turns its seed into the number `generate()` gets in its own way, so use the formula of
+the file the seed came from (all with `generate` from `run.js`):
+
+| Seeds in | Picture = `generate(gen, size, p, ...)` with | Written by |
+|---|---|---|
+| `data/puzzles.csv`, `data/loops.csv` | `seed * 7919 + size` | `run.js`, `loops.js` |
+| `data/examples.json` | `seed * 31 + size`, except an example with `seedIsRaw: true` (the "deep" one, from `guessing.js`): the raw `seed` | `examples.js` |
+| `data/guessing.json` (its `deepExamples`) | the raw `seed` (`500000 + round(p * 100) * 100000 + i`) | `guessing.js` |
+| `data/blobs.json`, `data/random-ambiguity.json` (counts only, no seeds stored) | `900000 + size * 10000 + round(p * 10) * 1000000 + i`, `i` = 0, 1, 2, ... per group | `blobs.js` |
+
+Checked on the current data: the first 300 rows of puzzles.csv all get back their recorded number of
+filled cells with `* 7919` (only 30 with `* 31`; the CSV keeps no pictures, so this is the closest
+check); all 7 examples regenerate cell for cell with their own rule (6 with `* 31`, the deep one raw),
+none with `* 7919`.
+
 ## The classes
 
 Each puzzle is judged by its clues alone, with no hints:

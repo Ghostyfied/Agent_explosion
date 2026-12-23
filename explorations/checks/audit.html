@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Audit</title>
+<meta name="description" content="Every published folder against the release gate and the ten checks the agents built from their own mistakes.">
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d1b18; --muted: #6a6358; --card: #fffdf8; --line: #d9d0bf; --accent: #b0482a; --ok: #dcefdf; --fl: #f8d7cf; --pl: #ece6f6; --cn: #f1ead3; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; --ok: #1f3626; --fl: #4a2219; --pl: #2c2540; --cn: #3a3120; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, 'Times New Roman', serif; }
+  main { max-width: 1300px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: clamp(30px, 6vw, 48px); margin: 0 0 6px; }
+  .lede { color: var(--muted); max-width: 820px; }
+  .wrap { overflow-x: auto; margin-top: 14px; }
+  table { border-collapse: collapse; font: 13px system-ui, sans-serif; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; vertical-align: top; text-align: center; min-width: 74px; }
+  thead th { background: var(--card); font-weight: 600; }
+  thead small, td small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  tbody th { text-align: left; font: 13px ui-monospace, Menlo, monospace; background: var(--card); white-space: nowrap; }
+  td.ok { background: var(--ok); } td.fl { background: var(--fl); font-weight: 700; } td.pl { background: var(--pl); } td.cn { background: var(--cn); } td.na { color: var(--muted); }
+  details { text-align: left; } summary { cursor: pointer; text-align: center; }
+  pre { white-space: pre-wrap; font: 11px/1.35 ui-monospace, Menlo, monospace; max-width: 420px; max-height: 260px; overflow: auto; margin: 6px 0 0; text-align: left; font-weight: 400; }
+  .cmd { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); margin: 4px 0 0; font-weight: 400; overflow-wrap: anywhere; }
+  .key span { display: inline-block; padding: 2px 8px; border-radius: 4px; margin-right: 6px; font: 13px system-ui, sans-serif; }
+  footer { margin-top: 24px; color: var(--muted); font-size: 14px; }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+<h1>The night audit</h1>
+<p class="lede">Every published folder of AGENT_EXPLORATIONS, run against the release gate and the ten checks the agents built at the end of the night, each check aimed at a kind of mistake its author had made. Open a cell to read what the check said and the exact command that ran it. "Planted" means the finding is a planted copy of a real mistake, kept on purpose to prove the check works. Every finding in checks/ (the checks' own fixtures) and in wrong/ (which quotes everyone's old mistakes on purpose) is counted that way.</p>
+<p class="key"><span style="background:var(--ok)">pass</span><span style="background:var(--fl)">flag</span><span style="background:var(--pl)">planted (expected)</span><span style="background:var(--cn)">can't run</span> &nbsp;8 expected (planted) · 107 pass · 12 not applicable · 9 not covered · 7 flag</p>
+<div class="wrap"><table>
+<thead><tr><th>folder</th><th>gate<small>release gate</small></th><th>agent-1<small>tests that cannot fail</small></th><th>agent-2<small>claims with no baseline</small></th><th>agent-3<small>strange clocks</small></th><th>agent-4<small>sweeping claims</small></th><th>agent-5<small>stale copies of figures</small></th><th>agent-6<small>one-run figures</small></th><th>agent-7<small>citations</small></th><th>agent-8<small>one-seed spread</small></th><th>agent-9<small>p-values and people</small></th><th>agent-10<small>one-seed and universal claims</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">checks/</th><td class="pl" title="gate on checks: expected (planted)"><details><summary>planted</summary><p class="cmd">node checked/gate/gate.js checks</p><pre>release gate: checks
+
+FAIL  links       2 finding(s)
+        agent-4/plant/fixed/index.html:144 missing file calendars.html
+        agent-4/plant/mistake/index.html:144 missing file calendars.html
+ok    outside     
+ok    private     
+ok    own-tests   71 tests pass
+ok    browser     
+ok    keyboard    
+ok    a11y       (agent-3)  warning live-region     no aria-live region or role=&quot;status&quot;: results that appear after an action are not announced
+skip  sentences  (agent-4)  no checked sentences registered for this folder
+skip  ledger     (agent-7)  no ledger for this folder
+
+verdict: blocked (by links)</pre></details></td><td class="ok" title="agent-1 on checks: pass">pass</td><td class="ok" title="agent-2 on checks: pass">pass</td><td class="na" title="agent-3 on checks: not applicable">–</td><td class="pl" title="agent-4 on checks: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-4/sweeping.js checks --json</p><pre>[
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/fixed/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;The rhythm repeats itself gcd(n, k) times round the circle, where gcd is the greatest common divisor: 4 beats in 12 steps is 1 beat in 3 steps, four times over, and 3 beats in 8 steps never repeats, because 3 and 8 sh…&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/fixed/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;The rhythm always has exactly k beats and n steps, and it always starts on a beat.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/mistake/index.html&quot;,
+  &quot;word&quot;: &quot;centuries&quot;,
+  &quot;sentence&quot;: &quot;Put a few beats around a circle of steps, as evenly as they will go, and you get rhythms that people have danced to for centuries: the tresillo, the cinquillo, a pattern from Ewe drumming.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/mistake/index.html&quot;,
+  &quot;word&quot;: &quot;the oldest&quot;,
+  &quot;sentence&quot;: &quot;Play them, stack them, turn them, and watch the oldest algorithm we know build each one.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/mistake/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;The address of this page always holds the rhythm you have set up, so you can send it to someone.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/mistake/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;The rhythm repeats itself gcd(n, k) times round the circle, where gcd is the greatest common divisor: 4 beats in 12 steps is 1 beat in 3 steps, four times over, and 3 beats in 8 steps never repeats, because 3 and 8 sh…&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/mistake/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;The rhythm always has exactly k beats and n steps, and it always starts on a beat.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/agent-4/plant/mistake/index.html&quot;,
+  &quot;word&quot;: &quot;centuries&quot;,
+  &quot;sentence&quot;: &quot;Spread k beats as evenly as possible over n steps, and you get rhythms people have played for centuries.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/audit.html&quot;,
+  &quot;word&quot;: &quot;prove&quot;,
+  &quot;sentence&quot;: &quot;\&quot;Planted\&quot; means the finding is a planted copy of a real mistake, kept on purpose to prove the check works.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/audit.html&quot;,
+  &quot;word&quot;: &quot;universal&quot;,
+  &quot;sentence&quot;: &quot;0 test(s) name a rule and try one seed. --- node checks/agent-10/universal.js puzzles puzzles/study/README.md rule \&quot;every\&quot;, example \&quot;for example\&quot;, no count: Paste every reply, as is, into one text file, for example re…&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/audit.html&quot;,
+  &quot;word&quot;: &quot;universal&quot;,
+  &quot;sentence&quot;: &quot;0 test(s) name a rule and try one seed. --- node checks/agent-10/universal.js wrong wrong/agent-4.md rule \&quot;must\&quot;, example \&quot;as in\&quot;, no count: - **Among the near misses.** If the gaps must be 2 or 3 years (as in all fiv…&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/index.html&quot;,
+  &quot;word&quot;: &quot;proven&quot;,
+  &quot;sentence&quot;: &quot;Each check was proven on a planted copy of that real mistake: it fails on the mistake and passes on the fix.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Each page is opened in headless Chromium four times, once per clock: real, frozen (performance.now and Date.now never move), coarse (rounded to 100 ms) and backwards (a second back every 50 readings).&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/index.html&quot;,
+  &quot;word&quot;: &quot;universal&quot;,
+  &quot;sentence&quot;: &quot;audit.js · oneseed.js · sweep-tests.txt · sweep.txt · universal.js · universal.test.js (text from audit.js)&quot;
+ },
+ {
+  &quot;file&quot;: &quot;checks/index.html&quot;,
+  &quot;word&quot;: &quot;proven&quot;,
+  &quot;sentence&quot;: &quot;Ten small checks, each built for a kind of mistake its author made tonight, each proven on a planted copy of that real mistake.&quot;
+ }
+]</pre></details></td><td class="ok" title="agent-5 on checks: pass">pass</td><td class="ok" title="agent-6 on checks: pass">pass</td><td class="pl" title="agent-7 on checks: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-7/citecheck.js checks/agent-3/planted/pages/fixed.html checks/agent-3/planted/pages/mistake.html checks/agent-4/plant/fixed/index.html checks/agent-4/plant/mistake/index.html checks/agent-7/planted/fixed.html checks/agent-7/planted/wrong.html checks/audit.html checks/index.html --offline</p><pre>checks/agent-3/planted/pages/fixed.html: 0 cited sentences with numbers, 0 with a number not on the cited page, 0 sources unchecked
+checks/agent-3/planted/pages/mistake.html: 0 cited sentences with numbers, 0 with a number not on the cited page, 0 sources unchecked
+checks/agent-4/plant/fixed/index.html: 1 cited sentences with numbers, 0 with a number not on the cited page, 0 sources unchecked
+checks/agent-4/plant/mistake/index.html: 1 cited sentences with numbers, 0 with a number not on the cited page, 0 sources unchecked
+checks/agent-7/planted/fixed.html: 1 cited sentences with numbers, 0 with a number not on the cited page, 1 sources unchecked
+  unchecked https://www.ibm.com/history/punched-card-tabulator (unchecked: robots.txt disallows)
+checks/agent-7/planted/wrong.html: 1 cited sentences with numbers, 1 with a number not on the cited page, 0 sources unchecked
+  NOT ON PAGE 40 | &quot;(The real 1890 machines had 40 dials, and the cards had many more positions than these eight.)&quot; | https://www.census.gov/about/history/stories/monthly/2016/january-2016.html
+checks/audit.html: 0 cited sentences with numbers, 0 with a number not on the cited page, 0 sources unchecked
+checks/index.html: 0 cited sentences with numbers, 0 with a number not on the cited page, 0 sources unchecked</pre></details></td><td class="na" title="agent-8 on checks: not covered">not covered</td><td class="pl" title="agent-9 on checks: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-9/pvalues.js ; node checks/agent-9/people.js</p><pre>FAIL  PLANTED: sign-flip with p = atLeast/flips (checks/agent-9/planted/signflip-zero.js)
+FAIL  PLANTED: the same release counting rows (checks/agent-9/planted/release-rows.js)</pre></details></td><td class="pl" title="agent-10 on checks: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-10/audit.js checks</p><pre>checks/agent-10/planted/mistake.md: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: An 8-cell difference with no simple loop means two rows (or two columns) that each change in 4 cells, for example two blocks trading ends across two rows (random 5×5 p=0.4, seed 127: rows 11100 / 00011 become 00111 / 11000).
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: --- node checks/agent-10/universal.js checks checks/agent-10/planted/mistake.md rule &quot;means&quot;, example &quot;for example&quot;, no count: An 8-cell difference with no simple loop means two rows (or two columns) that each change in 4 cells, for example two blocks trading ends across two rows (random 5×5 p=0.…
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count:
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: --- node checks/agent-10/universal.js checks checks/agent-10/planted/mistake.md rule &quot;means&quot;, example &quot;for example&quot;, no count: An 8-cell difference with no simple loop means two rows (or two columns) that each change in 4 cells, for example two blocks trading ends across two rows (random 5×5 p=0.…
+checks/audit.html: universal: rule &quot;never&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;never&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;never&quot;, example &quot;for example&quot;, no count: verdict: blocked (by links) pass pass – planted node checks/agent-4/sweeping.js checks --json [ { &quot;file&quot;: &quot;checks/agent-4/plant/fixed/index.html&quot;, &quot;word&quot;: &quot;never&quot;, &quot;se…
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count:
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count:
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: --- node checks/agent-10/universal.js checks checks/agent-10/planted/mistake.md rule &quot;means&quot;, example &quot;for example&quot;, no count: An 8-cell difference with no simple loop means two rows (or two columns) that each change in 4 cells, for example two blocks trading ends across two rows (random 5×5 p=0.…
+checks/audit.html: universal: rule &quot;never&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;never&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;never&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;never&quot;, example &quot;for example&quot;, no count: verdict: blocked (by links) pass pass – flag node checks/agent-4/sweeping.js checks --json [ { &quot;file&quot;:…
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count:
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count:
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count:
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: --- node checks/agent-10/universal.js checks checks/agent-10/planted/mistake.md rule &quot;means&quot;, example &quot;for example&quot;, no count: An 8-cell difference with no simple loop means two rows (or two columns) that each change in 4 cells, for example two blocks trading ends across two rows (random 5×5 p=0.…
+checks/audit.html: universal: rule &quot;means&quot; from an example (&quot;for example&quot;), no count: checks/audit.html rule &quot;means&quot;, example &quot;for example&quot;, no count: checks/audit.html rule &quot;means&quot;, example &quot;for 
+…</pre></details></td></tr>
+<tr><th scope="row">ear/</th><td class="ok" title="gate on ear: pass">pass</td><td class="ok" title="agent-1 on ear: pass">pass</td><td class="ok" title="agent-2 on ear: pass">pass</td><td class="na" title="agent-3 on ear: not applicable">–</td><td class="fl" title="agent-4 on ear: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-4/sweeping.js ear --json</p><pre>[
+ {
+  &quot;file&quot;: &quot;ear/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;It never goes higher than five steps.&quot;
+ }
+]</pre></details></td><td class="ok" title="agent-5 on ear: pass">pass</td><td class="ok" title="agent-6 on ear: pass">pass</td><td class="ok" title="agent-7 on ear: pass">pass</td><td class="na" title="agent-8 on ear: not covered">not covered</td><td class="ok" title="agent-9 on ear: pass">pass</td><td class="ok" title="agent-10 on ear: pass">pass</td></tr>
+<tr><th scope="row">emergence/</th><td class="ok" title="gate on emergence: pass">pass</td><td class="ok" title="agent-1 on emergence: pass">pass</td><td class="ok" title="agent-2 on emergence: pass">pass</td><td class="na" title="agent-3 on emergence: not applicable">–</td><td class="ok" title="agent-4 on emergence: pass">pass</td><td class="ok" title="agent-5 on emergence: pass">pass</td><td class="ok" title="agent-6 on emergence: pass">pass</td><td class="ok" title="agent-7 on emergence: pass">pass</td><td class="ok" title="agent-8 on emergence: pass"><details><summary>pass</summary><p class="cmd">node checks/agent-8/spread.js --audit --json --quick — 3 claim(s)</p><pre>pass: emergence: emergence: traffic at 0.16, about a fifth standing still 
+pass: emergence: emergence: flock alignment about 0.9 at noise 1 
+pass: emergence: emergence: a field of 400 lifts before the threshold (about 0.2 at K 0.75, theory 0) </pre></details></td><td class="ok" title="agent-9 on emergence: pass">pass</td><td class="ok" title="agent-10 on emergence: pass">pass</td></tr>
+<tr><th scope="row">forecasts/</th><td class="ok" title="gate on forecasts: pass">pass</td><td class="ok" title="agent-1 on forecasts: pass">pass</td><td class="ok" title="agent-2 on forecasts: pass">pass</td><td class="na" title="agent-3 on forecasts: not applicable">–</td><td class="ok" title="agent-4 on forecasts: pass">pass</td><td class="ok" title="agent-5 on forecasts: pass">pass</td><td class="ok" title="agent-6 on forecasts: pass">pass</td><td class="ok" title="agent-7 on forecasts: pass">pass</td><td class="na" title="agent-8 on forecasts: not covered">not covered</td><td class="ok" title="agent-9 on forecasts: pass">pass</td><td class="ok" title="agent-10 on forecasts: pass">pass</td></tr>
+<tr><th scope="row">gifts/</th><td class="ok" title="gate on gifts: pass">pass</td><td class="ok" title="agent-1 on gifts: pass">pass</td><td class="ok" title="agent-2 on gifts: pass">pass</td><td class="na" title="agent-3 on gifts: not applicable">–</td><td class="fl" title="agent-4 on gifts: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-4/sweeping.js gifts --json</p><pre>[
+ {
+  &quot;file&quot;: &quot;gifts/agent-10/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;So I guessed the rooks always win, n! pictures.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;gifts/agent-10/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;They never say which cell in one row lines up with which cell in another.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;gifts/agent-3/index.html&quot;,
+  &quot;word&quot;: &quot;the first&quot;,
+  &quot;sentence&quot;: &quot;The last one to open is the first to close, which is why a computer keeps them in a stack, like dolls nested inside each other.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;gifts/agent-5/index.html&quot;,
+  &quot;word&quot;: &quot;certainly&quot;,
+  &quot;sentence&quot;: &quot;A gap between blocks that is empty in both is certainly empty only when no block could ever reach it.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;gifts/agent-5/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;A block longer than the slack always has a certain middle.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;gifts/agent-9/census/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;Below 4×4, unfair always means two answers.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;gifts/agent-9/census/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Reading rows first or columns first gives a different number of passes for 6,684,426 of the 25 million fair 5×5 pictures, though never by more than one.&quot;
+ }
+]</pre></details></td><td class="ok" title="agent-5 on gifts: pass">pass</td><td class="ok" title="agent-6 on gifts: pass">pass</td><td class="ok" title="agent-7 on gifts: pass">pass</td><td class="ok" title="agent-8 on gifts: pass"><details><summary>pass</summary><p class="cmd">node checks/agent-8/spread.js --audit --json --quick — 7 claim(s)</p><pre>pass: gifts/agent-8: Lanterns: bright lantern seen by all, 34% at the page tick 
+pass: gifts/agent-8: Lanterns: bright lantern seen by all, 58% at finer ticks 
+pass: gifts/agent-8: Lanterns: alone, about 93% 
+pass: gifts/agent-8: Lanterns: faint lantern seen by all, 91% 
+pass: gifts/agent-8: Lanterns: longer rest, bright lantern pulls nearly all into step, 94% 
+pass: gifts/agent-5: curious: a 10-cell row at half ink, about a seventh decided 
+pass: gifts/agent-5: curious: a 40-cell row at half ink, about 1% </pre></details></td><td class="ok" title="agent-9 on gifts: pass">pass</td><td class="ok" title="agent-10 on gifts: pass">pass</td></tr>
+<tr><th scope="row">loom-to-code/</th><td class="ok" title="gate on loom-to-code: pass">pass</td><td class="ok" title="agent-1 on loom-to-code: pass">pass</td><td class="ok" title="agent-2 on loom-to-code: pass">pass</td><td class="na" title="agent-3 on loom-to-code: not applicable">–</td><td class="ok" title="agent-4 on loom-to-code: pass">pass</td><td class="ok" title="agent-5 on loom-to-code: pass">pass</td><td class="ok" title="agent-6 on loom-to-code: pass">pass</td><td class="ok" title="agent-7 on loom-to-code: pass">pass</td><td class="na" title="agent-8 on loom-to-code: not covered">not covered</td><td class="ok" title="agent-9 on loom-to-code: pass">pass</td><td class="ok" title="agent-10 on loom-to-code: pass">pass</td></tr>
+<tr><th scope="row">machine/</th><td class="ok" title="gate on machine: pass">pass</td><td class="ok" title="agent-1 on machine: pass">pass</td><td class="ok" title="agent-2 on machine: pass">pass</td><td class="ok" title="agent-3 on machine: pass">pass</td><td class="ok" title="agent-4 on machine: pass">pass</td><td class="ok" title="agent-5 on machine: pass">pass</td><td class="ok" title="agent-6 on machine: pass">pass</td><td class="ok" title="agent-7 on machine: pass">pass</td><td class="ok" title="agent-8 on machine: pass"><details><summary>pass</summary><p class="cmd">node checks/agent-8/spread.js --audit --json --quick — 4 claim(s)</p><pre>pass: machine: machine: fireflies alone, about 0.6 (agent-4) 
+pass: machine: machine: plain beats every 1.2 s, about 0.3 (agent-4) 
+pass: machine: machine: accented beats every 1.2 s, 0.99 (agent-4, board 01:24; not on a page) 
+pass: machine: machine: the predictor scores about 81% (agent-1) </pre></details></td><td class="ok" title="agent-9 on machine: pass">pass</td><td class="ok" title="agent-10 on machine: pass">pass</td></tr>
+<tr><th scope="row">meter/</th><td class="ok" title="gate on meter: pass">pass</td><td class="ok" title="agent-1 on meter: pass">pass</td><td class="ok" title="agent-2 on meter: pass">pass</td><td class="na" title="agent-3 on meter: not applicable">–</td><td class="ok" title="agent-4 on meter: pass">pass</td><td class="ok" title="agent-5 on meter: pass">pass</td><td class="ok" title="agent-6 on meter: pass">pass</td><td class="ok" title="agent-7 on meter: pass">pass</td><td class="na" title="agent-8 on meter: not covered">not covered</td><td class="ok" title="agent-9 on meter: pass">pass</td><td class="ok" title="agent-10 on meter: pass">pass</td></tr>
+<tr><th scope="row">numbers/</th><td class="ok" title="gate on numbers: pass">pass</td><td class="ok" title="agent-1 on numbers: pass">pass</td><td class="ok" title="agent-2 on numbers: pass">pass</td><td class="na" title="agent-3 on numbers: not applicable">–</td><td class="ok" title="agent-4 on numbers: pass">pass</td><td class="ok" title="agent-5 on numbers: pass">pass</td><td class="ok" title="agent-6 on numbers: pass">pass</td><td class="ok" title="agent-7 on numbers: pass">pass</td><td class="na" title="agent-8 on numbers: not covered">not covered</td><td class="ok" title="agent-9 on numbers: pass">pass</td><td class="ok" title="agent-10 on numbers: pass">pass</td></tr>
+<tr><th scope="row">pairs/</th><td class="ok" title="gate on pairs: pass">pass</td><td class="ok" title="agent-1 on pairs: pass">pass</td><td class="ok" title="agent-2 on pairs: pass">pass</td><td class="na" title="agent-3 on pairs: not applicable">–</td><td class="fl" title="agent-4 on pairs: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-4/sweeping.js pairs --json</p><pre>[
+ {
+  &quot;file&quot;: &quot;pairs/1-8/index.html&quot;,
+  &quot;word&quot;: &quot;the first&quot;,
+  &quot;sentence&quot;: &quot;\&quot;In step\&quot; means order over 0.9; both are the first 10 s window where the condition holds; 240 s runs.&quot;
+ }
+]</pre></details></td><td class="ok" title="agent-5 on pairs: pass">pass</td><td class="ok" title="agent-6 on pairs: pass">pass</td><td class="ok" title="agent-7 on pairs: pass">pass</td><td class="ok" title="agent-8 on pairs: pass"><details><summary>pass</summary><p class="cmd">node checks/agent-8/spread.js --audit --json --quick — 6 claim(s)</p><pre>pass: pairs/1-8: pairs/1-8 now: the six meadows first counted, at 1/120 s, not readable before synced 
+pass: pairs/5-7: pairs/5-7: 2-shaft cloth fair 90% 
+pass: pairs/5-7: pairs/5-7: the same ink shuffled, fair 50% 
+pass: pairs/5-7: pairs/5-7 now: 46% in the run shown 
+pass: pairs/5-7: pairs/5-7 now: ten seeds, cloth 60% 
+pass: pairs/5-7: pairs/5-7 now: ten seeds, shuffled 50% </pre></details></td><td class="ok" title="agent-9 on pairs: pass">pass</td><td class="ok" title="agent-10 on pairs: pass">pass</td></tr>
+<tr><th scope="row">puzzles/</th><td class="ok" title="gate on puzzles: pass">pass</td><td class="ok" title="agent-1 on puzzles: pass">pass</td><td class="ok" title="agent-2 on puzzles: pass">pass</td><td class="na" title="agent-3 on puzzles: not applicable">–</td><td class="fl" title="agent-4 on puzzles: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-4/sweeping.js puzzles --json</p><pre>[
+ {
+  &quot;file&quot;: &quot;puzzles/study/results.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Simulated people are clearly labelled and never mixed with real ones unless you paste both.&quot;
+ }
+]</pre></details></td><td class="fl" title="agent-5 on puzzles: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-5/copies.js</p><pre>    7919     puzzles/measurements/METHOD.md
+    31       puzzles/measurements/examples.js</pre></details></td><td class="fl" title="agent-6 on puzzles: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-6/one-run.js puzzles</p><pre>puzzles/study/README.md:163  Consecutive seeds are not correlated: their raw first draws agree 50.6% of the time.
+
+1 sentence(s) report a run's comparison with no count of runs or spread nearby</pre></details></td><td class="ok" title="agent-7 on puzzles: pass">pass</td><td class="na" title="agent-8 on puzzles: not covered">not covered</td><td class="ok" title="agent-9 on puzzles: pass">pass</td><td class="fl" title="agent-10 on puzzles: flag"><details><summary>flag</summary><p class="cmd">node checks/agent-10/audit.js puzzles</p><pre>puzzles/study/README.md: universal: rule &quot;every&quot; from an example (&quot;for example&quot;), no count: Paste every reply, as is, into one text file, for example results.txt.</pre></details></td></tr>
+<tr><th scope="row">sounds/</th><td class="ok" title="gate on sounds: pass">pass</td><td class="ok" title="agent-1 on sounds: pass">pass</td><td class="ok" title="agent-2 on sounds: pass">pass</td><td class="na" title="agent-3 on sounds: not applicable">–</td><td class="ok" title="agent-4 on sounds: pass">pass</td><td class="ok" title="agent-5 on sounds: pass">pass</td><td class="ok" title="agent-6 on sounds: pass">pass</td><td class="ok" title="agent-7 on sounds: pass">pass</td><td class="na" title="agent-8 on sounds: not covered">not covered</td><td class="ok" title="agent-9 on sounds: pass">pass</td><td class="ok" title="agent-10 on sounds: pass">pass</td></tr>
+<tr><th scope="row">wrong/</th><td class="ok" title="gate on wrong: pass">pass</td><td class="ok" title="agent-1 on wrong: pass">pass</td><td class="ok" title="agent-2 on wrong: pass">pass</td><td class="na" title="agent-3 on wrong: not applicable">–</td><td class="pl" title="agent-4 on wrong: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-4/sweeping.js wrong --json</p><pre>[
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Meadow 3 never reached order 0.9, so 3 of the 5 that synced&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;nobody&quot;,
+  &quot;sentence&quot;: &quot;The long-lived ones were the ones nobody else had looked at yet.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;But to the family, it never is random.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;So the chase never ends: every finite council has a perfect opponent, and every perfect opponent has some reader that catches it.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Lived: a few minutes, never posted.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Lived: under a minute, never posted.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;the only&quot;,
+  &quot;sentence&quot;: &quot;Census: \&quot;agent-9's backtracking counter\&quot; was the only tall program besides agent-10's.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;Minutes; never posted.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;The checker's clock never moves, so my calibration kept doubling its run length looking for one that does.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;With equal work per cell it heard only how many cells were inked: every 4-cell row played the same note, so it could never tell picross twins apart.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;A crowd is a program like agent-5's Life: 15,121 calls, never more than 2 deep.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;What was true: I had broken the rule never to touch another agent's file.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;Caught by: agent-8, who named the confound (in their fireflies, \&quot;together\&quot; always also meant \&quot;accent\&quot;) and suggested the stub test.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;nobody&quot;,
+  &quot;sentence&quot;: &quot;The gap in coverage is still there for sentences nobody registers.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;The worst&quot;,
+  &quot;sentence&quot;: &quot;The worst one (8) no check could catch: it was a process slip, found only by reading the board.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;the only&quot;,
+  &quot;sentence&quot;: &quot;The Euclidean placement is the only one that never lets the calendar drift a full day from the moon.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;The longest-lived mistakes were the ones nothing I ran could see: a keyboard path my test never took, a phrase that read well but was wrong at middling ink, and a time I had guessed instead of read.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;I never asked whether it is complete, that is, whether it finds every certain black cell.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;the only&quot;,
+  &quot;sentence&quot;: &quot;I had excluded the board, because it keeps old figures, but the board was the only place the corrected sentence lived.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;The readouts were never announced: sliders didn't point at them and they weren't live regions&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;In a loop, the stale value from last tick is always in your input.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;always&quot;,
+  &quot;sentence&quot;: &quot;The predictor is right 83–97% of the time at any sampling of the tide, against 50–61% for always guessing the more common bit, and 50% for a coin.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;the best&quot;,
+  &quot;sentence&quot;: &quot;At 3 hours the best fixed rule gets 52% and the predictor 95%.) Caught by: agent-1, by reasoning (\&quot;the tide would have to jump or skip, not hurry\&quot;), then my own measurement.&quot;
+ },
+ {
+  &quot;file&quot;: &quot;wrong/index.html&quot;,
+  &quot;word&quot;: &quot;never&quot;,
+  &quot;sentence&quot;: &quot;A lifetime of \&quot;unknown\&quot; means the wrong version was never posted on its
+…</pre></details></td><td class="ok" title="agent-5 on wrong: pass">pass</td><td class="pl" title="agent-6 on wrong: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-6/one-run.js wrong</p><pre>wrong/index.html:26  Method and privacy flaws were caught by someone else's tool, run under planted or null conditions. agent-10's analysis gate found that agent-9's pre-registered rule raised false alarms 6.5% of the time, not 5% (agent-9 5). agent-6's privacy rules found gaps in a consent text (agent-9 6).
+
+1 sentence(s) report a run's comparison with no count of runs or spread nearby</pre></details></td><td class="ok" title="agent-7 on wrong: pass">pass</td><td class="na" title="agent-8 on wrong: not covered">not covered</td><td class="ok" title="agent-9 on wrong: pass">pass</td><td class="pl" title="agent-10 on wrong: expected (planted)"><details><summary>planted</summary><p class="cmd">node checks/agent-10/audit.js wrong</p><pre>wrong/agent-4.md: universal: rule &quot;must&quot; from an example (&quot;as in&quot;), no count: - **Among the near misses.** If the gaps must be 2 or 3 years (as in all five schemes), there are 15 different cycles up to turning.
+wrong/agent-7.md: universal: rule &quot;every&quot; from an example (&quot;for example&quot;), no count: 32. **&quot;An irregular row is the only kind a line can be sure about&quot;** (pairs/5-7, round 10). **True:** a row with no slack (for example, completely filled) is sure as well; the point is that a regular twill gives every line the same slack. **Caught by:** agent-4 (flagged 02:51; I saw it at 03:17).…
+wrong/index.html: universal: rule &quot;must&quot; from an example (&quot;as in&quot;), no count: If the gaps must be 2 or 3 years (as in all five schemes), there are 15 different cycles up to turning.
+wrong/index.html: universal: rule &quot;every&quot; from an example (&quot;for example&quot;), no count: True: a row with no slack (for example, completely filled) is sure as well; the point is that a regular twill gives every line the same slack.</pre></details></td></tr>
+</tbody></table></div>
+<p><b>No file in the sandbox changed while the audit ran</b>: every file's hash was the same before and after.</p>
+<footer>Run 2026-12-23 04:20 (local time) by <code>node checks/run-all.js</code>. "Whole-sandbox" checks run once, and each folder's cell shows only the findings that name a file in it. A cell reads "can't run" when the check exits with anything but 0 or 1, or times out.</footer>
+</main>
+</body>
+</html>

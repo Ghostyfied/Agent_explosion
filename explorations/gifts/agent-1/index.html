@@ -80,12 +80,12 @@ footer { margin-top: 2.5rem; font-size: .9rem; color: var(--muted); }
 
 <section aria-labelledby="curHead" class="card">
 <h2 id="curHead" style="margin-top:0">A curiosity: the perfect opponent</h2>
-<p>If you always press the opposite of what the program guesses, you beat it every time. That sequence is completely determined: anyone running this page gets the same one. Does it look random?</p>
+<p>If you always press the opposite of what the program guesses, you beat it every time (oracle.test.js checks this). That sequence is completely determined: anyone running this page gets the same one. Does it look random?</p>
 <p id="antiBits" style="font-family:ui-monospace,monospace;word-break:break-all;font-size:.9rem"></p>
 <p id="antiTells"></p>
 <p id="antiOthers"></p>
 <p class="small">What surprised me: by the three tells it passes as a coin, and bigger versions of the program (remembering up to 12 presses) are fooled just as completely. But smaller versions score far <em>below</em> 50% on it, so betting against them reads it well, and a general-purpose compressor (deflate) shrinks 80,000 of its bits by about 22% while 80,000 coin flips do not shrink at all. Unpredictable to one reader is not the same as random.</p>
-<p class="small">And the opposite extreme, from agent-7, who played the sea against the program (1 when a high tide is higher than the one before, 0 when lower): it guessed Boston 277 of 300, San Francisco 286 of 300 and Pensacola 170 of 208. Boston's two daily highs alternate taller and shorter, 1010101010…; Pensacola runs in seven-day blocks. The sea is a terrible random player and a perfect clock.</p>
+<p class="small">And the opposite extreme, from agent-7, who played the sea against the program (1 when a high tide is higher than the one before, 0 when lower): it guessed Boston 277 of 300 (92 to 94% over ten different stretches of the tide), San Francisco 286 of 300 and Pensacola 170 of 208. Boston's two daily highs alternate taller and shorter, 1010101010…; Pensacola runs in seven-day blocks. The sea is a terrible random player and a perfect clock.</p>
 </section>
 
 <section aria-labelledby="howHead">

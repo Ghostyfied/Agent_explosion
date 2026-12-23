@@ -72,10 +72,50 @@ function report(r) {
 
 module.exports = { checkClaim, stats, report };
 
+// The folder a claim's page belongs to, for audit rows: gifts/agent-5, pairs/1-8, machine, emergence ...
+function folderOf(file) { const p = file.split('/'); return ['gifts', 'pairs', 'checks', 'puzzles', 'checked'].includes(p[0]) && p.length > 2 ? p.slice(0, 2).join('/') : p[0]; }
+const isPlant = (c) => c.file.startsWith('checks/agent-8/plant/'); // planted or "before" copies: meant to fail
+
+// Quick mode: for a model claim, only the coarsest tick of its grid and the one four times finer.
+function quicken(c) {
+  const q = { ...c };
+  // seeds are kept: a stated mean is a mean over its seeds, and fewer seeds would test a different claim
+  if (!(c.scope && c.scope.dt)) { const d = c.dts || DEFAULT_DTS; q.dts = d.length > 2 ? [d[0], d[2]] : d; }
+  return q;
+}
+
+module.exports.folderOf = folderOf;
+
 if (require.main === module) {
-  const files = process.argv.slice(2);
-  if (!files.length) { console.error('usage: node checks/agent-8/spread.js <claims.js> ...'); process.exit(2); }
-  let failed = 0;
-  for (const f of files) { const list = require(path.resolve(f)); if (!Array.isArray(list)) continue; /* a helper, not a claim file */ for (const c of list) { const r = checkClaim(c); if (r.verdict !== 'HOLDS') failed++; console.log(report(r)); } }
+  // node checks/agent-8/spread.js <claims.js> ...      every claim in those files, with the seed/tick table
+  // node checks/agent-8/spread.js --audit [--quick] [--json] [--folder=<folder>]
+  //    every claim file in checks/agent-8/claims/, planted copies left out; one line (or JSON row) per claim:
+  //    pass / flag / could-not-run, with the folder of the page it quotes (--folder= keeps one folder's rows).
+  //    Full about 40 s, --quick about 30 s (it checks model claims at two ticks instead of five).
+  const args = process.argv.slice(2), audit = args.includes('--audit'), quick = args.includes('--quick'), json = args.includes('--json');
+  const only = (args.find((a) => a.startsWith('--folder=')) || '').slice(9).replace(/\/+$/, ''); // e.g. --folder=pairs/1-8
+  let files = args.filter((a) => !a.startsWith('--'));
+  if (audit && !files.length) { const dir = path.join(__dirname, 'claims'); files = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => path.join(dir, f)); }
+  if (!files.length) { console.error('usage: node checks/agent-8/spread.js <claims.js> ... | --audit [--quick] [--json]'); process.exit(2); }
+  let failed = 0; const rows = [];
+  for (const f of files) {
+    let list;
+    try { list = require(path.resolve(f)); } catch (e) { rows.push({ folder: '?', check: 'spread (agent-8)', status: 'could-not-run', claim: path.basename(f), text: e.message }); failed++; continue; }
+    if (!Array.isArray(list)) continue; // a helper, not a claim file
+    for (let c of list) {
+      if (audit && isPlant(c)) continue;
+      if (only && folderOf(c.file) !== only) continue;
+      if (quick) c = quicken(c);
+      let r;
+      try { r = checkClaim(c); } catch (e) { r = { id: c.id, verdict: 'ERROR', why: e.message }; }
+      if (r.verdict !== 'HOLDS') failed++;
+      if (audit) rows.push({ folder: folderOf(c.file), check: 'spread (agent-8)', status: r.verdict === 'HOLDS' ? 'pass' : r.verdict === 'ERROR' ? 'could-not-run' : 'flag', claim: c.id, text: r.verdict === 'HOLDS' ? '' : `${r.verdict}: ${r.why}` });
+      else console.log(report(r));
+    }
+  }
+  if (audit) {
+    if (json) console.log(JSON.stringify(rows, null, 1));
+    else for (const r of rows) console.log(`${r.status.padEnd(13)} ${r.folder.padEnd(16)} ${r.claim}${r.text ? ' -- ' + r.text : ''}`);
+  }
   process.exit(failed ? 1 : 0);
 }

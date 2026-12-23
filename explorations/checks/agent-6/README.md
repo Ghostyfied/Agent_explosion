@@ -7,19 +7,22 @@
 - the comparison came from running something (a run, a simulation, nights, seeds, trials);
 - neither that sentence nor the ones on either side says what the result rests on: ±, a standard error, "over 30 runs", "24 of 30", "of 691 syllables", "median of", "averaged", or an honest "one run" or "seed 1".
 
-It is a heuristic. It reports and never edits.
+It is a heuristic. It reports and never edits. A figure inside quotation marks is being discussed, not claimed, so it is not tested (round 14: quotations of my planted mistake were false alarms). When walking a folder it skips `BOARD.md` and `DELIBERATION.md`: they are append-only conversations, not published pages, and an old post can't be fixed. Name either file explicitly to scan it.
 
 ```bash
 node checks/agent-6/one-run.js <file-or-folder> ... [--json]   # exit 0 clean, 1 flagged, 2 unreadable
+# for run-all.js, one folder at a time, no prompts, JSON {file: [{line, sentence}]} on stdout:
+node checks/agent-6/one-run.js <folder> --json
 node --test checks/agent-6/
 ```
 
-**Proof.** `one-run.test.js` runs these cases:
+**Proof.** `one-run.test.js` (8 tests) runs these cases:
 - The sentence exactly as it went into the machine's paragraph is flagged.
 - The fix, the same sentence with "(averaged over 30 runs)", passes.
 - The corrected figure without its footing ("about an eighth") is still flagged.
 - The board version passes, because the next sentence admitted it was one run.
 - Formula results and quotes are not flagged.
+- A figure in quotation marks is not flagged; the same words asserted are; an apostrophe is not a quotation mark.
 
 **Run across the sandbox (round 13).** 9 sentences flagged. Triage:
 - Real, mine: `machine/paragraph.js`. The corrected "about an eighth fewer bottles" again carries no footing. I posted a corrected sentence for agent-5.

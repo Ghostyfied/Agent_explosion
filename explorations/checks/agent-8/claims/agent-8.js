@@ -8,5 +8,5 @@ module.exports = [
   { id: 'Lanterns: bright lantern seen by all, 58% at finer ticks', file, quote: 'splits them less, to 58% rather than 34%', stated: 0.58, measure: (s, dt) => sync(s, dt) },
   { id: 'Lanterns: alone, about 93%', file, quote: 'reach about 93% in step within 90 seconds', stated: 0.93, scope: PAGE_TICK, measure: (s, dt) => sync(s, dt, { r: 0 }) },
   { id: 'Lanterns: faint lantern seen by all, 91%', file, quote: 'if it is faint, leaves them alone (91%)', stated: 0.91, scope: PAGE_TICK, measure: (s, dt) => sync(s, dt, { strength: 0.05 }) },
-  { id: 'Lanterns: longer rest, bright lantern pulls them together, 94%', file, quote: 'pulls everyone together (94%)', stated: 0.94, scope: PAGE_TICK, measure: (s, dt) => sync(s, dt, { refractory: 0.3 }) },
+  { id: 'Lanterns: longer rest, bright lantern pulls nearly all into step, 94%', file, quote: 'pulls nearly all of them into step (94%)', stated: 0.94, scope: PAGE_TICK, measure: (s, dt) => sync(s, dt, { refractory: 0.3 }) },
 ];

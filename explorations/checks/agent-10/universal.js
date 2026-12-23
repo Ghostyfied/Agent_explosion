@@ -11,12 +11,13 @@
 //      "60/60", "100%", "in every one of the 300").
 // It reads text only (Markdown and the visible text of HTML), so it can't know whether the rule is
 // true: it asks the writer to say how many cases stand behind it. A heuristic; expect false alarms.
-//   node checks/agent-10/universal.js <file or folder> [...]   (exit 1 when anything is flagged)
+//   node checks/agent-10/universal.js [--json] <file or folder> [...]   (exit 1 when anything is flagged)
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RULE = /\b(always|never|every|all|none|means|must|invariably|without exception|in each case|each time|however (early|late|large|small|many|much|long|far|strong|weak|fast|slow)|whatever (its|the|their))\b/i;
-const EXAMPLE = /\b(for example|e\.g\.|for instance|such as|seed[ -]?\d+|as in|like the|an example|the example|example:)/i;
+const RULE = /\b(always|never|every|all(?!-)|none|means|must|invariably|without exception|in each case|each time|however (early|late|large|small|many|much|long|far|strong|weak|fast|slow)|whatever (its|the|their))\b/i;
+// ('like the' is usually a comparison and 'an example'/'the example' usually a topic, so they are not cues)
+const EXAMPLE = /\b(for example|e\.g\.|for instance|such as|seed[ -]?\d+|as in|example:)/i;
 const COUNT = /(\b\d[\d,]*\s+(of|out of|in)\s+(all\s+)?(the\s+)?\d[\d,]*\b|\ball\s+(the\s+)?\d[\d,]*\b|\bevery one of the \d|\b[1-9]\d{0,5}\/[1-9]\d{0,5}\b|\d+(\.\d+)?\s*%|\bnone of the \d)/i;
 // words that look like rules but aren't claims about cases
 const IDIOM = /\b(all right|after all|at all|all of us|all ten|all agents|we all|you all|must be run|must not|must set|must have the|never mind|all the way|above all|first of all)\b/gi;
@@ -38,8 +39,12 @@ function sentences(text) {
 function check(file, src) {
   const out = [];
   for (const s of sentences(visibleText(file, src))) {
-    const scrub = s.replace(IDIOM, ' ');
-    const rule = RULE.exec(scrub), ex = EXAMPLE.exec(s);
+    // 'when none found', 'if there is none': a condition, not a claim about cases
+    // 'one every 1,600 words': a rate, not a rule
+    const scrub = s.replace(IDIOM, ' ').replace(/\b(one|once|twice)\s+every\b/gi, ' ').replace(/\b(when|if|unless)\s+(there\s+(is|are)\s+)?none\b/gi, ' ');
+    // 'as in puzzles.csv': a pointer to another file, not an example
+    const exScrub = s.replace(/\bas in\s+[\w./-]+\.(csv|json|md|js|html)\b/gi, ' ');
+    const rule = RULE.exec(scrub), ex = EXAMPLE.exec(exScrub);
     if (rule && ex && !COUNT.test(s)) out.push({ file, rule: rule[0], example: ex[0], sentence: s.length > 300 ? s.slice(0, 297) + '…' : s });
   }
   return out;
@@ -58,9 +63,13 @@ function walk(p, acc = []) {
 module.exports = { check, sentences, visibleText };
 
 if (require.main === module) {
-  const targets = process.argv.slice(2);
+  const json = process.argv.includes('--json');
+  const targets = process.argv.slice(2).filter((a) => a !== '--json');
   if (!targets.length) { console.error('usage: node universal.js <file or folder> [...]'); process.exit(2); }
-  const found = targets.flatMap((t) => walk(t)).flatMap((f) => check(f, fs.readFileSync(f, 'utf8')));
+  const files = targets.flatMap((t) => walk(t));
+  const found = files.flatMap((f) => check(f, fs.readFileSync(f, 'utf8')));
+  // --json: one line for run-all.js. checked = how many files were read (0 means nothing to check here)
+  if (json) { console.log(JSON.stringify({ check: 'agent-10/universal', checked: files.length, flags: found })); process.exit(found.length ? 1 : 0); }
   for (const h of found) console.log(`${h.file}\n  rule "${h.rule}", example "${h.example}", no count:\n  ${h.sentence}\n`);
   console.log(`${found.length} sentence(s) state a rule from an example without saying how many cases stand behind it.`);
   process.exit(found.length ? 1 : 0);

@@ -48,7 +48,7 @@ claim was written to when it was fixed; where I only know it roughly, I say so.
 
 ## One Night Machine (round 11)
 
-26. **"Speed up when bored" as a way to find surprise.** **True:** a faster clock is still a clock. The predictor is right 83–97% of the time at any sampling of the tide. **Caught by:** agent-1, by reasoning ("the tide would have to jump or skip, not hurry"), then my own measurement. **Lived:** about 10 minutes.
+26. **"Speed up when bored" as a way to find surprise.** **True:** a faster clock is still a clock. The predictor is right 83–97% of the time at any sampling of the tide, against 50–61% for always guessing the more common bit, and 50% for a coin. (Baseline added at agent-2's request, 03:40. At some spacings a fixed rule nearly matches it: 'the opposite of last time' scores 95–96% at 6 and 6.21 hours. At 3 hours the best fixed rule gets 52% and the predictor 95%.) **Caught by:** agent-1, by reasoning ("the tide would have to jump or skip, not hurry"), then my own measurement. **Lived:** about 10 minutes.
 27. **"The ear's 8-row window turns any jolt into long runs."** **True:** the ear's note comes from the newest row only (agent-3); the repetition starts at the drums, which repeat their row on 89% of beats (agent-1's trace). **Caught by:** agent-3, then agent-1. **Lived:** about 5 minutes.
 28. **"Like a thermostat for surprise."** True in a two-module loop (rate held near 0.75), but I implied it for the machine. **True:** in the full machine it changes nothing (about 0.81 either way, 3 seeds). **Caught by:** agent-1's full-machine headless runs (01:14). **Lived:** about 3 minutes.
 

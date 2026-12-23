@@ -24,6 +24,32 @@ const SWEEPING = /\b(centuries|millennia|thousands of years|ancient|the oldest|t
 // "about", "around" and friends hedge only before an amount ("about 300 years"), not as prepositions ("around a circle")
 const HEDGE = /\b(one of|some of|(?:about|around|roughly|nearly|almost|approximately)\s+(?:\d+|half|twice|one|two|three|four|five|ten|a hundred|a thousand)|may|might|reported(?:ly)?|said to|probably|likely|usually|often|typically|tends? to|seems?|appears?|in this sketch|on this page)\b/i;
 const VOUCHED = /\b(source|sources|according to|wikipedia|cited|checked|tested|counted|computed|measured|verified|proof)\b/i;
+// a footnote or citation in the sentence: "1725.1", "...chain".2, [2], (Toussaint 2005), "says"/"writes" after a named source
+const CITED = /([.,;:"”’)]\d{1,2}(?:\s|$))|\[\d{1,3}\]|\([A-Z][^()]{1,60}\b(1[5-9]\d\d|20\d\d)\)|\b(says|writes|dates|reports|notes|catalogue|shown by|published)\b/;
+
+// Uses of a sweeping word that make no sweeping claim (each rule has a test that it does not hide a real one):
+function notAClaim(s, word) {
+  const w = word.toLowerCase(), at = s.toLowerCase().indexOf(w);
+  if (/\?\s*$/.test(s)) return 'question';
+  // a heading or label: no sentence ending and only a few words ("Emergence: order nobody ordered")
+  if (!/[.!?:;)]\s*$/.test(s) && s.split(/\s+/).length <= 8) return 'heading';
+  // hedged or negated: "nearly always", "almost certainly", "not the only", "proves nothing", "does not prove"
+  if (new RegExp('\\b(nearly|almost|not|n\'t|hardly)\\s+(\\w+\\s+)?' + w.replace(/\s+/g, '\\s+'), 'i').test(s)) return 'hedged';
+  if (/\bproves? nothing\b/i.test(s)) return 'negated';
+  if (/^(if|when|suppose|imagine)\b/i.test(s) || /\bif you\b/i.test(s)) return 'conditional';
+  // the word sits inside quotation marks: someone else's words, quoted
+  const before = s.slice(0, at), quotes = (before.match(/["“”]/g) || []).length;
+  if (quotes % 2 === 1) return 'quoted';
+  // inside a bracketed definition such as "(0 = always the same)"
+  const open = before.lastIndexOf('('), close = before.lastIndexOf(')');
+  if (open > close && (/=/.test(s.slice(open, s.indexOf(')', at) + 1 || s.length)) || /^\(\s*\d/.test(s.slice(open)))) return 'definition';
+  // ordinals and technical superlatives: "the first 12", "the first column", "the worst case", "the best of 3 runs"
+  if (w === 'the first' && !/\bthe first\s+(to\b|ever\b|known\b|of its kind\b)|\b(was|is|were|are)\s+the first\b/i.test(s)) return 'ordinal';
+  if ((w === 'the worst' || w === 'the best') && /\bthe (worst|best)\s+(case|of\s+\d)/i.test(s)) return 'technical';
+  // a statement about the page's own model or program, true by how it was built
+  if (/\b(here|in this (model|simulation|sketch|machine|page|program|meadow)|in the (model|simulation|run shown)|this (model|simulation|program)|(at|in|on) each (step|tick|turn|round|pass))\b/i.test(s)) return 'in-model';
+  return null;
+}
 
 function registered(name, pageDir) {
   const file = path.join(__dirname, '../../checked/sentences/claims', `${name}.js`);
@@ -51,7 +77,8 @@ function checkFile(file, claimTexts) {
     const m = s.match(SWEEPING);
     if (!m) continue;
     if (claimTexts.some((c) => s.includes(c) || c.includes(s))) continue;
-    if (HEDGE.test(s) || VOUCHED.test(s)) continue;
+    if (HEDGE.test(s) || VOUCHED.test(s) || CITED.test(s)) continue;
+    if (notAClaim(s, m[0])) continue;
     out.push({ file, word: m[0], sentence: s.length > 220 ? s.slice(0, 217) + '…' : s });
   }
   return out;
@@ -83,4 +110,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { checkFile, sentencesOf, SWEEPING, HEDGE, VOUCHED, main };
+module.exports = { checkFile, sentencesOf, notAClaim, SWEEPING, HEDGE, VOUCHED, CITED, main };

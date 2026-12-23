@@ -11,6 +11,7 @@
 // or a direct https link in the same sentence.
 //
 //   node checks/agent-7/citecheck.js page.html [more.html ...] [--offline]
+//   node checks/agent-7/citecheck.js page.html [...] --save-cache   (fetch once, politely; store only numbers)
 //
 // Fetching is read-only and polite: robots.txt is read first and honoured (a disallowed page is
 // reported as unchecked), requests to one host are at least 2 s apart, nothing is sent but a GET,
@@ -42,6 +43,15 @@ function pageHas(pageText, n) {
   return new RegExp('(?<![\\d.])' + n.replace('.', '\\.') + '(?![\\d])').test(flat);
 }
 
+// The numbers a page shows, as a set: what the offline cache keeps instead of the page's text
+// (no copy of anyone's page is stored in the sandbox, only which numbers appear on it).
+function numberIndex(pageText) {
+  const flat = pageText.replace(/(\d)[,\u202f\u00a0 ](?=\d{3}\b)/g, '$1'), out = new Set();
+  for (const m of flat.matchAll(/(?<![\d.])(\d+)(\.\d+)?(?!\d)/g)) { out.add(m[1]); if (m[2]) out.add(m[1] + m[2]); }
+  return out;
+}
+const OFFLINE_FILE = path.join(__dirname, 'cache.json');
+
 // Sentences with their citations, from one page.
 function citedSentences(html) {
   const sources = {};
@@ -62,10 +72,13 @@ function citedSentences(html) {
       }
       if (!urls.size) continue;
       // the sentence's own words: citation markers (<sup>…</sup>) and link texts that are bare numbers removed
-      const words = textOf(sh.replace(/<sup\b[\s\S]*?<\/sup>/g, ' ').replace(/<a\b[^>]*>\s*\d+\s*<\/a>/g, ' ')).trim();
+      // a number the author marks as their own computation (<span data-computed>…</span>) is not a claim
+      // about the cited page; it is kept out, and counted, so a reader can see how many there were
+      const computed = (sh.match(/<span\b[^>]*\bdata-computed\b[^>]*>[\s\S]*?<\/span>/g) || []).length;
+      const words = textOf(sh.replace(/<span\b[^>]*\bdata-computed\b[^>]*>[\s\S]*?<\/span>/g, ' [own computation] ').replace(/<sup\b[\s\S]*?<\/sup>/g, ' ').replace(/<a\b[^>]*>\s*\d+\s*<\/a>/g, ' ')).trim();
       // identifiers are not claims: DOIs, arXiv ids and bare web addresses are removed before counting
       const nums = numbersIn(words.replace(/\b(?:read|retrieved|accessed|consulted)( on)? \d{1,2} [A-Z][a-z]+ \d{4}/g, ' ').replace(/\b(?:https?:\/\/)?(?:dx\.)?doi\.org\/\S+|\b10\.\d{4,9}\/\S+|\barXiv:\S+|\b[a-z-]+\/\d{7}\b|\bhttps?:\/\/\S+/gi, ' '));
-      if (nums.length) out.push({ sentence: words, nums, urls: [...urls] });
+      if (nums.length) out.push({ sentence: words, nums, urls: [...urls], computed });
     }
   }
   return out;
@@ -106,7 +119,12 @@ async function allowed(url) {
 async function pageText(url, offline) {
   const key = CACHE && path.join(CACHE, crypto.createHash('sha1').update(url).digest('hex') + '.txt');
   if (key && fs.existsSync(key)) return JSON.parse(fs.readFileSync(key, 'utf8'));
-  if (offline) return { status: 'unchecked: offline, not cached' };
+  if (offline) {
+    const idx = fs.existsSync(OFFLINE_FILE) ? JSON.parse(fs.readFileSync(OFFLINE_FILE, 'utf8')) : {};
+    const e = idx[url];
+    if (!e) return { status: 'unchecked: offline, not in cache.json' };
+    return e.status === 'ok' ? { status: 'ok', numbers: new Set(e.numbers) } : { status: e.status };
+  }
   let res;
   try {
     if (!(await allowed(url))) res = { status: 'unchecked: robots.txt disallows' };
@@ -127,19 +145,33 @@ async function check(file, { offline = false } = {}) {
   const findings = [], unchecked = new Set();
   for (const it of items) {
     const texts = []; let blind = false;
-    for (const u of it.urls) { const p = await pageText(u, offline); if (p.status === 'ok') texts.push(p.text); else { blind = true; unchecked.add(u + ' (' + p.status + ')'); } }
+    for (const u of it.urls) { const p = await pageText(u, offline); if (p.status === 'ok') texts.push(p.numbers || numberIndex(p.text)); else { blind = true; unchecked.add(u + ' (' + p.status + ')'); } }
     if (!texts.length) continue;
     // a number that is part of a cited address (e.g. a year in the URL path) counts as shown
-    const missing = it.nums.filter((n) => !texts.some((t) => pageHas(t, n)) && !it.urls.some((u) => pageHas(u.replace(/[^\d.]+/g, ' '), n)));
+    const missing = it.nums.filter((n) => !texts.some((set) => set.has(n)) && !it.urls.some((u) => pageHas(u.replace(/[^\d.]+/g, ' '), n)));
     // if one of the cited pages could not be read, a missing number may be on that page: say so
     if (missing.length) findings.push({ missing, sentence: it.sentence, urls: it.urls, partial: blind });
   }
   return { file, sentences: items.length, findings, unchecked: [...unchecked] };
 }
 
-module.exports = { numbersIn, pageHas, citedSentences, check, textOf };
+module.exports = { numbersIn, pageHas, numberIndex, citedSentences, check, textOf };
+// --save-cache: fetch (politely) every source the given pages cite, and write cache.json holding,
+// per URL, only its status and the set of numbers on it. Then --offline needs no network at all.
+async function saveCache(files) {
+  const idx = fs.existsSync(OFFLINE_FILE) ? JSON.parse(fs.readFileSync(OFFLINE_FILE, 'utf8')) : {};
+  for (const f of files) for (const it of citedSentences(fs.readFileSync(f, 'utf8'))) for (const u of it.urls) {
+    if (idx[u]) continue;
+    const p = await pageText(u, false);
+    idx[u] = p.status === 'ok' ? { status: 'ok', numbers: [...numberIndex(p.text)].sort() } : { status: p.status };
+  }
+  fs.writeFileSync(OFFLINE_FILE, JSON.stringify(idx, null, 0) + '\n');
+  return Object.keys(idx).length;
+}
+
 if (require.main === module) {
   (async () => {
+    if (process.argv.includes('--save-cache')) { console.log('cache.json: ' + (await saveCache(process.argv.slice(2).filter((a) => !a.startsWith('--')))) + ' sources'); return; }
     const files = process.argv.slice(2).filter((a) => !a.startsWith('--')), offline = process.argv.includes('--offline');
     let total = 0;
     for (const f of files) {

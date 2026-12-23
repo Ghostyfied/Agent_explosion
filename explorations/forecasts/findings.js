@@ -151,7 +151,7 @@ ${chart}
 <tbody>
 ${picnicRows}
 </tbody></table></div>
-<p class="sub">Always indoors scores ${n1(P.none)}; with no forecast, the long-run rain rate (above 1/3) keeps every player indoors.</p>
+<p class="sub">Staying indoors every day scores ${n1(P.none)}; with no forecast, the long-run rain rate (above 1/3) keeps every player indoors.</p>
 
 <h2>The same picnic with other stakes (trusting player)</h2>
 <p>What indoors is worth moves the decision line. The first column is the score with no forecast; the others are points gained or lost against it (paired, ±95% interval for the flawed forecasters).</p>
@@ -187,7 +187,7 @@ ${tideRows}
 <p class="sub">A player that sees every true tide banks ${n2(T.oracle)}. Season-to-season spread is large (±${n2(T.cells['fuzzy1|trusting'].ci)} on a single cell's mean), which is why the findings above use paired differences.</p>
 
 <h2>Do the headline numbers hold on fresh weather?</h2>
-<p>The same comparisons, rerun on ${P.n} picnic and ${T.n} tide seasons the study never used (seeds from 20001). ${(() => {
+<p>The same comparisons, rerun on ${P.n} picnic and ${T.n} tide seasons apart from the study's own (seeds from 20001 on; the main runs use seeds from 1, the calibration 5001 to 8000). ${(() => {
   const pairs = [
     [pc.honestOverNone, r.replication.honestOverNone], [pc.noise15, r.replication.noise15], [pc.wetBias, r.replication.wetBias], [pc.timid, r.replication.timid],
     [pc.learnWet, r.replication.learnWet], [pc.learnHonest, r.replication.learnHonest], [tc.reachShort, r.replication.reachShort], [tc.lowBias, r.replication.lowBias], [tc.highBias, r.replication.highBias],

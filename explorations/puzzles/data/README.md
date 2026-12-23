@@ -10,7 +10,7 @@ Written by the scripts in `../measurements/` (how: `../measurements/METHOD.md`; 
 | `loops.csv` | `loops.js` | every ambiguous puzzle without a corner swap, with its shortest single loop |
 | `guessing.json` | `guessing.js` | 300,000 random 10×10 pictures: the "one answer, line logic stalls" class |
 | `blobs.json`, `random-ambiguity.json` | `blobs.js` | larger runs: how ambiguity splits into corner swaps, longer loops and the rest |
-| `examples.json` | `examples.js` | seven small example puzzles, one of each kind, with clues and solutions |
+| `examples.json` | `examples.js` | seven small example puzzles, one of each kind, with clues and solutions (seeds: `seed * 31 + size`, or the raw seed when `seedIsRaw` is true; not puzzles.csv's `* 7919`) |
 | `run.log` | `run.js` | progress log of the main run |
 | `regen.log` | the full pipeline | output of the last complete regeneration (run, summarize, loops, guessing, blobs, examples, findings) |
 | `puzzles-quick.csv`, `summary-quick.json` | `run.js --quick` | a 64-puzzle check run |
@@ -22,7 +22,7 @@ Written by the scripts in `../measurements/` (how: `../measurements/METHOD.md`; 
 | `gen` | `random` (independent cells) or `blob` (noise smoothed by a majority rule) |
 | `size` | the grid is size × size |
 | `p` | starting density; for blobs the final one differs |
-| `seed` | regenerate with `generate(gen, size, p, seed * 7919 + size)` from `run.js` |
+| `seed` | regenerate with `generate(gen, size, p, seed * 7919 + size)` from `run.js` (this file's formula; examples.json uses `seed * 31 + size`, see the seed table in METHOD.md) |
 | `density`, `filled` | final share and count of filled cells |
 | `cls` | `fair`, `probe`, `deep`, `ambiguous`, `unknown` or `empty` (see METHOD.md) |
 | `passes` | sweeps of line logic before it finished or stalled |

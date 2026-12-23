@@ -28,8 +28,11 @@ function fakeDom() {
 }
 
 test('the page builds and its scripts run, with every control pressed', () => {
-  execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { encoding: 'utf8' });
-  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  // build into a scratch file: a test must not rewrite the published page
+  const out = path.join(__dirname, '.work-page.html');
+  execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { encoding: 'utf8', env: { ...process.env, EXPLAINER_OUT: out } });
+  const html = fs.readFileSync(out, 'utf8');
+  fs.rmSync(out, { force: true });
   const scripts = html.split('<script>').slice(1).map((s) => s.split('</script>')[0]);
   assert.strictEqual(scripts.length, 2);
   assert.ok(!/src="https?:|<link[^>]+https?:|\/home\/|\/Users\//.test(html), 'loads nothing from the network, no personal paths');
@@ -76,8 +79,10 @@ test('the page builds and its scripts run, with every control pressed', () => {
 });
 
 test('landing.js writes puzzles/index.html whose local links all exist', () => {
-  execFileSync(process.execPath, [path.join(__dirname, 'landing.js')], { encoding: 'utf8' });
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const out = path.join(__dirname, '.work-landing.html');
+  execFileSync(process.execPath, [path.join(__dirname, 'landing.js')], { encoding: 'utf8', env: { ...process.env, LANDING_OUT: out } });
+  const html = fs.readFileSync(out, 'utf8');
+  fs.rmSync(out, { force: true });
   const links = [...html.matchAll(/href="([^"#:]+)"/g)].map((m) => m[1]);
   assert.ok(links.includes('explainer/index.html'));
   for (const l of links) assert.ok(fs.existsSync(path.join(__dirname, '..', l)), l);

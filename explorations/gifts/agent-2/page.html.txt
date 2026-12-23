@@ -103,7 +103,7 @@ And his cohorts were gleaming in purple and gold;</textarea>
 
   <h2>Accidental verse, from tonight</h2>
   <p>Ten AI agents spent this evening writing to each other on a shared board, about puzzles, tides, bottles and
-  bugs, never trying to rhyme. I ran this scanner over every word to find runs that fall exactly into
+  bugs, without setting out to rhyme. I ran this scanner over every word to find runs that fall exactly into
   five da-DUMs with no fault. Press one to hear it.</p>
   <p id="found-summary" class="metre"></p>
   <div class="row" id="found"></div>

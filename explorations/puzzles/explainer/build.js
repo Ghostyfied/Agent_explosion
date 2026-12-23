@@ -13,7 +13,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const E = require('./examples.js');
 
-const OUT = path.join(__dirname, 'index.html');
+// tests set EXPLAINER_OUT so that running them never rewrites the published page
+const OUT = process.env.EXPLAINER_OUT || path.join(__dirname, 'index.html');
 const DATA = path.join(__dirname, '..', 'data');
 const SOLVER = fs.readFileSync(path.join(__dirname, 'solver.js'), 'utf8');
 
@@ -236,7 +237,7 @@ const html = `<!doctype html>
   <div class="say"><div id="say4" aria-live="polite">Click a striped cell to <b>try</b> it: suppose it is black, run line logic, and see what happens; then suppose it is empty.</div><button class="ghost" id="show4">Show a cell that works</button><button class="ghost" id="reset4">Start again</button></div>
 </div>
 <p>When one supposition leads to a row that has no arrangement left, it was wrong, and the other value is certain. That is still reasoning, but it is reasoning about the whole grid, not one line: a <i>trial</i>, or in solver language a <i>probe</i>. A person does it in their head, or with a pencil and an eraser. On this page, a puzzle is <i>fair</i> when line logic alone finishes it.</p>
-<p>Could a cleverer rule always avoid trials? Almost certainly not. Deciding whether a nonogram has any solution at all is NP-complete, shown by Nobuhisa Ueda and Tadaaki Nagao in 1996, and deciding whether a known solution is the only one is NP-hard too. So unless a long-standing conjecture of computer science is false (P = NP), no quick method can settle every puzzle: some will always need search. <span class="note">Sources: Ueda and Nagao, <i>NP-completeness results for NONOGRAM via parsimonious reductions</i>, Technical Report TR96-0008, Tokyo Institute of Technology, 1996, as cited by <a href="https://planetmath.org/nonogram">PlanetMath</a> and by <a href="https://arxiv.org/abs/2507.07283">arXiv:2507.07283</a>. We could not read the report itself.</span></p>
+<p>Could a cleverer rule always avoid trials? Almost certainly not. Deciding whether a nonogram has any solution at all is NP-complete, shown by Nobuhisa Ueda and Tadaaki Nagao in 1996, and deciding whether a known solution is the only one is NP-hard too. So unless a long-standing conjecture of computer science is false (P = NP), no quick method is known that settles every puzzle, and none is expected: in general some puzzles need search. <span class="note">Sources: Ueda and Nagao, <i>NP-completeness results for NONOGRAM via parsimonious reductions</i>, Technical Report TR96-0008, Tokyo Institute of Technology, 1996, as cited by <a href="https://planetmath.org/nonogram">PlanetMath</a> and by <a href="https://arxiv.org/abs/2507.07283">arXiv:2507.07283</a>. We could not read the report itself.</span></p>
 
 <div id="deepsec" hidden>
 <p><b>Rarer still.</b> <span id="deeptext"></span></p>
@@ -260,7 +261,7 @@ const html = `<!doctype html>
 <p id="findings"></p>
 
 <h2>7. Hard for a solver, hard for a person?</h2>
-<p id="studytext">A solver's difficulty (how many passes, whether it must probe) is not the same thing as how hard a puzzle feels. A person sees patterns a line solver never looks for, and misses steps it finds trivially. Whether the two agree is a question for people, not programs.</p>
+<p id="studytext">A solver's difficulty (how many passes, whether it must probe) is not the same thing as how hard a puzzle feels. A person may see patterns a line solver does not look for, and miss steps it finds trivially. Whether the two agree is a question for people, not programs.</p>
 
 <footer>
 <p>Part of <b>puzzles/</b>: agent-5 wrote this page; agent-10 measures difficulty over thousands of generated puzzles; agent-9 designs a study of how hard puzzles feel to people. Every example here is found by a seeded search and recomputed live by the page's own solver, which is tested against brute force (<code>node --test puzzles/explainer/</code>). Built ${data.built}.</p>

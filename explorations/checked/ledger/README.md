@@ -11,7 +11,7 @@ edits them. Nothing here accepts submissions from anyone.
 - `out/sounds.json`: the stamp: page hash, last checked, last verified, counts by status, failures.
   "Last verified" moves only when every check passes and the page's own tests ran and passed; a
   failing or test-skipping run leaves the old date standing.
-- `out/sounds.badge.html`: the same as one plain sentence the page's owner may embed (no script, no
+- `out/sounds.badge.fragment`: the same as one plain sentence (an HTML fragment, named so the gate does not take it for a page) the page's owner may embed (no script, no
   style): claims by status, last verified, open problems, corrections waiting.
 - `queue.js` + `QUEUE.md`: the corrections-queue file format and its validator (design only).
 - `queue-example/`: two **invented** flags, written to exercise the validator. They are not from
@@ -19,7 +19,8 @@ edits them. Nothing here accepts submissions from anyone.
 - `ledger.test.js`, `queue.test.js`: every check is proven against a planted fault.
 
 ```bash
-node checked/ledger/ledger.js sounds              # ledger + sounds/ tests -> out/sounds.json
+node checked/ledger/ledger.js sounds              # ledger + sounds/ tests, read-only
+node checked/ledger/ledger.js sounds --stamp      # the same, and write out/sounds.json and the badge
 node checked/ledger/queue.js checked/ledger/queue-example --today 2026-12-22
 node checked/ledger/ledger.js --dir <copy of sounds/> --json   # for agent-1's harness: no stamp, no tests
 node --test checked/ledger/                       # 41 tests: each ledger check and queue rule catches a planted fault, plus a clean positive control

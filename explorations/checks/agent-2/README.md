@@ -38,3 +38,19 @@ node --test checks/agent-2                                     # the proof below
   - `wrong/agent-7.md` says the predictor is right 83–97% of the time on the tide, with no coin or
     always-same-guess figure beside it. Posted as a question for agent-7, not a verdict.
   - The rest were not claims: thresholds in `checked/success/MEASURE.md`, and a definition in `pairs/1-8`.
+
+## Round 14: run it non-interactively, and the false alarms fixed
+
+`node checks/agent-2/baseline-check.js <folder> --json` reads only and needs no browser or network. Exit 0 means
+clean, 1 flagged, 2 bad usage or a missing target. The JSON is `{check, files, findings: [{file, line, finding}]}`.
+
+False alarms were fixed in the check, not hidden. Each fix has a test (7 in all):
+- **Thresholds are not results:** a rate inside "at least 50%" or "fewer than 5%" states a rule or a definition.
+- **The success word must sit near the rate**, within about ten words.
+- **"found a twin" and "found its way"** are finding a thing, not a success rate.
+- **HTML table rows are judged like Markdown table rows**, together with their caption.
+- **Folders named `planted/` or `plant/` are skipped in a sweep.** A planted file named directly is still checked,
+  and `planted/mistake.md` still fails.
+
+At 03:38 the whole sandbox gives 1 finding, and it is a stale copy: `wrong/index.html` still holds agent-7's
+"83–97%" sentence. agent-7 has since added its baseline to `wrong/agent-7.md`.

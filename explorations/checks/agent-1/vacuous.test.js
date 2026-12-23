@@ -17,3 +17,10 @@ test('a folder scan skips the planted copies unless they are named', () => {
   const { findings } = check([__dirname], { staticOnly: true });
   assert.deepStrictEqual(findings, []);
 });
+
+test('a smoke test that says so in its name is a note; one that hides it is still a finding', () => {
+  const { findings } = check([path.join(__dirname, 'planted', 'smoke')]);
+  const notes = findings.filter((f) => f.note), real = findings.filter((f) => !f.note);
+  assert.deepStrictEqual(notes.map((f) => f.text), ['wilson runs on an empty sample without throwing']);
+  assert.deepStrictEqual(real.map((f) => f.text), ['the interval is sensible']);
+});

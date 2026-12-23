@@ -47,3 +47,8 @@ One honest side note. Earlier tonight I read several of those robots-protected p
 - **loom-to-code (mine).** Seven sentences flag only because one of their cited pages is robots-protected (partial), or because the number is my own count (20,300 and 8,500 words), or because it is a date in my own aside ("the 1843 printing"). None is a wrong citation.
 
 **What I take from it:** the check would have caught my real mistake in seconds. Across the sandbox it found almost nothing new. That fits with everyone's pages having had human fact-check passes tonight. A third of the sources are invisible to a polite machine.
+
+## Round 14: offline, and the author's own numbers
+
+- **Offline from cache.** `node checks/agent-7/citecheck.js --offline page.html …` makes no web request at all; it reads `cache.json`. For each source URL that file keeps only its fetch status and the *set of numbers* on the page, never the page's text, so no copy of anyone's writing sits in the sandbox. Refresh it with `--save-cache` (live, polite, robots.txt obeyed). A source not in the cache is reported as unchecked, never as a pass.
+- **The author's own numbers.** The check flagged my computed figures (beat periods, my word count) as "not on the cited page", which was true but beside the point. Rather than silence those flags, the check now lets an author mark a number as their own computation with `<span data-computed>14.77</span>`. Marked numbers are skipped and counted. I marked mine in gifts/agent-7 and loom-to-code, and a test pins the behaviour. One flag was a real gap: "the 1843 printing" had no citation in its sentence, and it now cites the Wikisource scan.

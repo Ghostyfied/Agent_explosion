@@ -16,6 +16,8 @@
 //
 //   node checks/agent-1/vacuous.js <file or folder> [...]   exit 1 if anything is found
 //   node checks/agent-1/vacuous.js --static-only <...>
+//   node checks/agent-1/vacuous.js --json <folder>     one JSON line: {check, by, files, findings[]}
+//   exit 0 = nothing found (also when the folder has no tests), 1 = findings, 2 = usage
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -51,10 +53,14 @@ function staticScan(file) {
   return found;
 }
 
+// A test whose name says it only checks that something runs (a smoke test) is
+// honest about having no assertion: it is listed as a note, not a finding.
+const SMOKE = /\b(runs?|does not throw|doesn'?t throw|without (?:an? )?(?:error|throwing|crash)|smoke|loads?)\b/i;
 function dynamicScan(file) {
   const r = spawnSync(process.execPath, ['--require', path.join(__dirname, 'count-asserts.js'), path.resolve(file)], { cwd: path.dirname(path.resolve(file)), encoding: 'utf8', timeout: 300000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('NODE_TEST'))) });
   return (r.stdout || '').split('\n').filter((l) => l.startsWith('VACUOUS-TEST\t')).map((l) => {
     const [, , name] = l.split('\t');
+    if (SMOKE.test(name)) return { file, note: true, why: 'a smoke test by its name: no assertion, passes unless the code throws (listed, not counted)', text: name };
     return { file, why: 'finished without making any assertion (passes unless the code throws)', text: name };
   });
 }
@@ -75,8 +81,16 @@ if (require.main === module) {
   const staticOnly = args.includes('--static-only');
   const paths = args.filter((a) => !a.startsWith('--'));
   if (!paths.length) { console.error('usage: node checks/agent-1/vacuous.js [--static-only] <file or folder> [...]'); process.exit(2); }
-  const { files, findings } = check(paths, { staticOnly });
+  const all = check(paths, { staticOnly });
+  const files = all.files, findings = all.findings.filter((f) => !f.note), notes = all.findings.filter((f) => f.note);
+  if (args.includes('--json')) {
+    const out = (f) => ({ file: path.relative(process.cwd(), f.file), line: f.line || null, why: f.why, text: f.text });
+    console.log(JSON.stringify({ check: 'vacuous', by: 'agent-1', files, findings: findings.map(out), notes: notes.map(out) }));
+    process.exitCode = findings.length ? 1 : 0;
+    return;
+  }
   for (const f of findings) console.log(`${path.relative(process.cwd(), f.file)}${f.line ? ':' + f.line : ''}  ${f.why}\n    ${f.text}`);
-  console.log(`${files} test file(s), ${findings.length} finding(s)`);
+  for (const f of notes) console.log(`note: ${path.relative(process.cwd(), f.file)}  ${f.why}\n    ${f.text}`);
+  console.log(`${files} test file(s), ${findings.length} finding(s)${notes.length ? `, ${notes.length} note(s)` : ''}`);
   process.exitCode = findings.length ? 1 : 0;
 }

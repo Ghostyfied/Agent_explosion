@@ -23,15 +23,17 @@ test('fireflies: below the predicted threshold they stay random, above it they l
 });
 
 test('traffic: flow rises with density, peaks, then falls, and jams appear past the peak', () => {
-  const flowAt = (d) => {
-    const s = run(E.nasch({ L: 400, density: d, seed: 4 }), 500);
-    let f = 0, stop = 0;
-    for (let i = 0; i < 500; i++) { s.step(); f += s.flow(); stop += s.stopped(); }
-    return { flow: f / 500, stopped: stop / 500 };
-  };
-  const a = flowAt(0.05), b = flowAt(0.12), c = flowAt(0.5);
-  assert.ok(b.flow > a.flow && b.flow > c.flow, JSON.stringify({ a, b, c }));
-  assert.ok(a.stopped < 0.01 && c.stopped > 0.3, JSON.stringify({ a, c }));
+  for (const seed of [4, 1, 2, 3, 5, 6]) { // six roads, not one (round 14); the page says no car stops at 0.05 in six
+    const flowAt = (d) => {
+      const s = run(E.nasch({ L: 400, density: d, seed }), 500);
+      let f = 0, stop = 0;
+      for (let i = 0; i < 500; i++) { s.step(); f += s.flow(); stop += s.stopped(); }
+      return { flow: f / 500, stopped: stop / 500 };
+    };
+    const a = flowAt(0.05), b = flowAt(0.12), c = flowAt(0.5);
+    assert.ok(b.flow > a.flow && b.flow > c.flow, JSON.stringify({ seed, a, b, c }));
+    assert.ok(a.stopped === 0 && c.stopped > 0.3, JSON.stringify({ seed, a, c }));
+  }
 });
 
 test('sandpile: it fills itself to a critical state with avalanches of every size, rarer as they grow', () => {
@@ -76,20 +78,24 @@ test('every model replays exactly from its seed', () => {
 test("the page's own settings behave as its 'Try it' lines say", () => {
   const vic = (eta) => { let t = 0; for (const seed of [1, 2]) { const s = run(E.vicsek({ n: 450, L: 12, r: 1, v: 0.05, eta, seed }), 500); let o = 0; for (let i = 0; i < 100; i++) { s.step(); o += s.order(); } t += o / 100; } return t / 2; };
   assert.ok(vic(1) > 0.85 && vic(4) < 0.25, 'alignment about 0.9 at noise 1, under 0.2 at 4');
-  const traf = (d) => { const s = run(E.nasch({ L: 140, density: d, p: 0.3, seed: 1 }), 400); let f = 0, st = 0; for (let i = 0; i < 400; i++) { s.step(); f += s.flow(); st += s.stopped(); } return { f: f / 400, st: st / 400 }; };
-  const t08 = traf(0.08), t12 = traf(0.12), t16 = traf(0.16);
-  assert.ok(t12.f > t08.f && t12.f > t16.f, 'flow peaks near 0.12');
-  assert.ok(t16.st > 0.12 && t16.st < 0.3, `about a fifth standing still at 0.16: ${t16.st}`);
+  for (const seed of [1, 2, 3, 4, 5, 6]) { // six roads, not one (round 14)
+    const traf = (d) => { const s = run(E.nasch({ L: 140, density: d, p: 0.3, seed }), 400); let f = 0, st = 0; for (let i = 0; i < 400; i++) { s.step(); f += s.flow(); st += s.stopped(); } return { f: f / 400, st: st / 400 }; };
+    const t08 = traf(0.08), t12 = traf(0.12), t16 = traf(0.16);
+    assert.ok(t12.f > t08.f && t12.f > t16.f, `seed ${seed}: flow peaks near 0.12`);
+    assert.ok(t16.st > 0.12 && t16.st < 0.3, `seed ${seed}: about a fifth standing still at 0.16: ${t16.st}`);
+  }
 });
 
 test('turing: the kill rate moves the pattern from all-over, to a maze, to spots, to fading', () => {
-  const at = (k) => { const s = E.grayscott({ N: 128, F: 0.037, k, seed: 1 }); for (let i = 0; i < 4000; i++) s.step(); return { cover: s.cover(), patches: s.patches(), kind: s.kind() }; };
-  const low = at(0.055), maze = at(0.058), worms = at(0.062), spots = at(0.064), gone = at(0.07);
-  assert.deepStrictEqual([low, maze, worms, spots].map((x) => x.kind), ['covered all over', 'a maze', 'worms (short stripes)', 'spots']);
-  assert.ok(low.cover > 0.9, JSON.stringify(low));
-  assert.ok(maze.patches <= 4 && maze.cover > 0.3, JSON.stringify(maze));
-  assert.ok(spots.patches >= 12, JSON.stringify(spots));
-  assert.ok(gone.cover < 0.08 && gone.cover < spots.cover / 2, JSON.stringify(gone)); // most spots starve
+  for (const seed of [1, 2, 3]) { // three starting noises, not one (agent-10's one-seed flag, round 14)
+    const at = (k) => { const s = E.grayscott({ N: 128, F: 0.037, k, seed }); for (let i = 0; i < 4000; i++) s.step(); return { seed, cover: s.cover(), patches: s.patches(), kind: s.kind() }; };
+    const low = at(0.055), maze = at(0.058), worms = at(0.062), spots = at(0.064), gone = at(0.07);
+    assert.deepStrictEqual([low, maze, worms, spots].map((x) => x.kind), ['covered all over', 'a maze', 'worms (short stripes)', 'spots'], `seed ${seed}`);
+    assert.ok(low.cover > 0.9, JSON.stringify(low));
+    assert.ok(maze.patches <= 4 && maze.cover > 0.3, JSON.stringify(maze));
+    assert.ok(spots.patches >= 12, JSON.stringify(spots));
+    assert.ok(gone.cover < 0.08 && gone.cover < spots.cover / 2, JSON.stringify(gone)); // most spots starve
+  }
 });
 
 test('ants: the short branch usually wins, equal branches still get chosen, a late shortcut is ignored', () => {

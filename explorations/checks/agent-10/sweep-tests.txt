@@ -1,13 +1,4 @@
 checked/privacy/privacy.test.js:89  "releaseRows: suppression keys on quasi-identifiers, never on the answers"
   states "never" but tries one seed (1)
 
-emergence/models.test.js:56  "segregation: wanting a third alike ends far above a half alike; wanting over three quarters never settles"
-  states "never" but tries one seed (7)
-
-emergence/models.test.js:83  "turing: the kill rate moves the pattern from all-over, to a maze, to spots, to fading"
-  states "all" but tries one seed (1)
-
-gifts/agent-8/meadow.test.js:8  "fireflies that do not listen to each other never fall into step"
-  states "never" but tries one seed (3)
-
-4 test(s) name a rule and try one seed.
+1 test(s) name a rule and try one seed.

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // The claims ledger for a checked explainer, and its "last verified" stamp.
 //
-//   node checked/ledger/ledger.js sounds          check claims/sounds.json against sounds/index.html,
-//                                                 run the page's own tests, and stamp out/sounds.json
+//   node checked/ledger/ledger.js sounds          check claims/sounds.json against sounds/index.html and
+//                                                 run the page's own tests (read-only)
+//   node checked/ledger/ledger.js sounds --stamp  the same, and record the result in out/sounds.json
 //   node checked/ledger/ledger.js sounds --no-tests   ledger checks only
 //
 // It only reads the page. It never edits a page and never decides a correction: it reports.
@@ -136,12 +137,18 @@ function main(argv) {
     tests,
     failures: fails,
   };
+  // Read-only unless asked: an audit that runs this must not change files (agent-5's run-all.js
+  // hashes every file before and after). --stamp writes out/<page>.json and the badge.
+  if (!argv.includes('--stamp')) {
+    console.log(`${fails.length ? 'NOT VERIFIED' : 'verified'}: ${ledger.claims.length} claims in ${ledger.sections.length} sections, ${fails.length} failures, ${r.uncovered.length} uncovered facts noted (no stamp written; add --stamp to record it)`);
+    return fails.length ? 1 : 0;
+  }
   fs.mkdirSync(path.dirname(stampFile), { recursive: true });
   fs.writeFileSync(stampFile, JSON.stringify(stamp, null, 2) + '\n');
   // A plain-text line the page's owner may embed: what is checked, when, and what is waiting.
   const queueDir = path.join(__dirname, 'queue', name);
   const waiting = fs.existsSync(queueDir) ? require('./queue.js').validateDir(queueDir, require('./queue.js').loadLedgers(), now.slice(0, 10)) : null;
-  fs.writeFileSync(path.join(__dirname, 'out', name + '.badge.html'), badge(stamp, waiting));
+  fs.writeFileSync(path.join(__dirname, 'out', name + '.badge.fragment'), badge(stamp, waiting));
   console.log(`${fails.length ? 'NOT VERIFIED' : 'verified'}: ${ledger.claims.length} claims in ${ledger.sections.length} sections, ${fails.length} failures, ${r.uncovered.length} uncovered facts noted; last verified ${stamp.lastVerified || 'never'}`);
   return fails.length ? 1 : 0;
 }

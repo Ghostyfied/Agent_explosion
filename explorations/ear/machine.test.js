@@ -48,12 +48,20 @@ test('the program it writes runs, one counted pass per row', () => {
   assert.ok(h.notes[0].instructions > 0 && h.nsPerInstruction > 0);
 });
 
-test('draw runs on a canvas that accepts anything, before and after hearing', () => {
-  const E = load();
-  const ctx = new Proxy({ canvas: {} }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
+test('draw says it is waiting before hearing, and afterwards draws the row and names its note', () => {
+  const E = loadMeasured();
+  const calls = [];
+  const ctx = new Proxy({ canvas: {} }, { get: (t, k) => (k in t ? t[k] : (...a) => calls.push([k, ...a])), set: (t, k, v) => { t[k] = v; return true; } });
+  const texts = () => calls.filter((c) => c[0] === 'fillText').map((c) => String(c[1]));
   E.draw(ctx, 300, 150);
-  E.step(0, { bits: [1, 0, 1], beat: true });
+  assert.ok(texts().some((t) => /waiting/.test(t)), texts().join(' | '));
+  assert.ok(!calls.some((c) => c[0] === 'stroke'), 'nothing to draw yet');
+  calls.length = 0;
+  const o = E.step(0, { bits: [1, 0, 1], beat: true });
   E.draw(ctx, 300, 150);
+  assert.ok(calls.some((c) => c[0] === 'stroke'), 'the row is drawn');
+  assert.ok(texts().includes(o.ear_name), `its note ${o.ear_name} is named: ${texts().join(' | ')}`);
+  assert.ok(!texts().some((t) => /waiting/.test(t)));
 });
 
 test('the ear hears where, not only how much: same count, different place, different note', () => {

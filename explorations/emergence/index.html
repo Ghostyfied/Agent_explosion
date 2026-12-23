@@ -92,7 +92,7 @@
       <p class="watch">"Measure the whole curve" runs fresh flocks at thirteen noise levels and plots where each settles: the transition in one picture. Try it: start at 1, scatter, and watch clusters form and merge. Then push the slider past about 3.5: with these settings alignment falls from about 0.9 to under 0.2 between 1 and 4.</p>
       <div class="leaves"><h3>What the model leaves out</h3><ul>
         <li>Real starlings track about six or seven nearest neighbours whatever the distance, not everyone within a fixed radius [2]. That is why a real flock can thin out without breaking apart.</li>
-        <li>No bodies or collisions, no attraction to the group, no predators, no turning limits. Everyone has the same speed.</li>
+        <li>No bodies or collisions, no attraction to the group, no predators, no turning limits. All of them move at the same speed.</li>
         <li>Two dimensions and a wrap-around square, where real flocks are three-dimensional and have edges.</li>
       </ul></div>
       <div class="sources"><h3>Sources</h3><ol>
@@ -152,7 +152,7 @@
     </figure>
     <div>
       <p><b>The rule.</b> Cars on a ring road. Each step every driver speeds up by one if they can, slows to the gap ahead if they must, and now and then, at random, eases off a little for no reason. Then all move. This is the Nagel–Schreckenberg model [5].</p>
-      <p><b>What emerges.</b> With few cars everyone cruises. Past a certain density, one random easing-off makes the car behind brake harder, and the one behind that harder still. A jam is born from nothing and drifts <i>backwards</i> against the traffic. You can see it in the lower picture: time runs downward, and jams are the red stripes leaning the other way. Flow rises with density, then falls: past the peak, more cars means fewer get through. Traffic engineers call that curve the fundamental diagram; the button below the road measures it.</p>
+      <p><b>What emerges.</b> With few cars nobody has to stop: at a density of 0.05, no car stood still on any of six tested roads. Past a certain density, one random easing-off makes the car behind brake harder, and the one behind that harder still. A jam is born from nothing and drifts <i>backwards</i> against the traffic. You can see it in the lower picture: time runs downward, and jams are the red stripes leaning the other way. Flow rises with density, then falls: past the peak, more cars means fewer get through. Traffic engineers call that curve the fundamental diagram; the button below the road measures it.</p>
       <p class="watch">Try it: start at 0.08 and move slowly up. With these settings flow peaks near 0.12; by 0.16 about a fifth of the cars are standing still at any moment.</p>
       <div class="leaves"><h3>What the model leaves out</h3><ul>
         <li>One lane, identical cars and drivers, whole-cell positions and speeds. There is no overtaking, no on-ramps, no anticipation of the car two ahead.</li>
@@ -181,7 +181,7 @@
     </figure>
     <div>
       <p><b>The rule.</b> Drop grains one at a time on a table of cells. A cell holding four grains topples: it passes one to each neighbour, which may topple in turn. Grains that fall off the edge are gone. This is the Bak–Tang–Wiesenfeld sandpile [7].</p>
-      <p><b>What emerges.</b> Nobody tunes anything, yet the pile drives itself to a critical state. After that, the same single grain can do nothing, or move a few grains, or sweep across the whole table. The chart shows how often each avalanche size happens, on logarithmic axes. Dots falling along a straight line mean a power law: no typical size, small ones common, huge ones rare but never impossible. This "self-organised criticality" was proposed as a reason why power laws turn up so often in nature.</p>
+      <p><b>What emerges.</b> Nobody tunes anything, yet the pile drives itself to a critical state [7]. After that, the same single grain can do nothing, or move a few grains, or sweep across the whole table. The chart shows how often each avalanche size happens, on logarithmic axes. Dots falling along a straight line mean a power law: no typical size, small ones common, huge ones rare but possible at any size up to the table. This "self-organised criticality" was proposed as a reason why power laws turn up so often in nature.</p>
       <p class="watch">Try it: the table starts already at its critical state, with blue marking the cells that just toppled. Press "Empty the table" and watch: the large avalanches only begin once it has filled back up.</p>
       <div class="leaves"><h3>What the model leaves out</h3><ul>
         <li>Real sand has friction, inertia and grain shape. In experiments, only small piles of sand behaved like the model; for larger piles its scaling broke down [8].</li>
@@ -243,8 +243,8 @@
     </figure>
     <div>
       <p><b>The rule.</b> Two kinds of households on a grid with some empty plots. Each one is content as long as at least a certain share of its neighbours are like itself. If not, it moves to a random empty plot. This is Thomas Schelling's model [12], which he first worked through by hand on a checkerboard.</p>
-      <p><b>What emerges.</b> Even when every household would happily be in the minority, wanting only a third of its neighbours to be like it, the grid sorts itself into large clusters. A random mix starts at about one half alike, and ends far above anything anyone asked for. Nobody wants a segregated city, yet small, individually reasonable moves produce one. Push the demand above about three quarters and the opposite happens: hardly anyone can be satisfied, and the grid never settles.</p>
-      <p class="watch">Try it: set 30%, mix them, and compare where "like neighbours" ends with what each household asked for. "Measure the whole curve" settles a fresh grid at each demand: every dot above the dashed line is segregation beyond what anyone wanted; a grey dot is a grid that never settled.</p>
+      <p><b>What emerges.</b> Even when every household would happily be in the minority, wanting only a third of its neighbours to be like it, the grid sorts itself into large clusters. A random mix starts at about one half alike, and ends far above anything anyone asked for. The households here want only a third of their neighbours alike, yet small, individually reasonable moves produce a segregated city. Push the demand above about three quarters and the opposite happens: hardly anyone can be satisfied, and the grid never settles.</p>
+      <p class="watch">Try it: set 30%, mix them, and compare where "like neighbours" ends with what each household asked for. "Measure the whole curve" settles a fresh grid at each demand: every dot above the dashed line is segregation beyond what anyone wanted; a grey dot is a grid that had not settled when the run stopped.</p>
       <div class="leaves"><h3>What the model leaves out</h3><ul>
         <li>Real residential segregation has many causes this model does not have: income and prices, discrimination in housing and lending, laws and history, where jobs and schools are. Schelling's point was that preference alone is <i>enough</i> to produce it, not that it is the cause.</li>
         <li>Moves here are free, instant and to random empty plots. People here have only one trait and only two kinds.</li>
@@ -304,7 +304,7 @@
       </div>
     </figure>
     <div>
-      <p><b>The rule.</b> Ants walk from the nest to food over a bridge that forks into two branches. At each fork an ant picks a branch with a probability that grows with the scent already there, and it marks the branch where it enters and again where it comes out. Nobody measures the branches. This is the double-bridge experiment of Goss, Aron, Deneubourg and Pasteels with Argentine ants, and the choice rule Deneubourg's group fitted to it [17, 18].</p>
+      <p><b>The rule.</b> Ants walk from the nest to food over a bridge that forks into two branches. At each fork an ant picks a branch with a probability that grows with the scent already there, and it marks the branch where it enters and again where it comes out. No ant measures the branches. This is the double-bridge experiment of Goss, Aron, Deneubourg and Pasteels with Argentine ants, and the choice rule Deneubourg's group fitted to it [17, 18].</p>
       <p><b>What emerges.</b> Ants that happen to take the short branch get to the food and back sooner, so they mark it again sooner. The short branch gets ahead, attracts more ants, and pulls further ahead: the colony "finds" the shorter path though no ant compared them. Set the branches equal and something stranger shows: the colony still settles on one branch, chosen by early chance. That is symmetry breaking, the same thing that picks the direction of a flock.</p>
       <p class="watch">Try it: run twenty colonies at 2, then at 1. At 2 the short branch wins in most colonies (in a hundred test runs, 86 short, 14 long), but not all: an early lucky run on the long branch can lock it in. At 1 it is close to a coin toss.</p>
       <div class="leaves"><h3>What the model leaves out</h3><ul>

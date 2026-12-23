@@ -41,3 +41,8 @@ test('access dates are not claims (a false positive from the sandbox run: "read 
   const [r] = C.citedSentences('<p>Toussaint, Banff, 2005, pages 47–56; <a href="https://example.org/x">the table</a> (read 22 December 2026).</p>');
   assert.deepEqual(r.nums.sort(), ['2005', '47', '56']);
 });
+
+test('a number marked data-computed is the author\'s own and not checked against the cited page', () => {
+  const [r] = C.citedSentences('<p>The beat is <span data-computed>14.77</span> days, from speeds of 28.98 and 30.<sup><a href="#s1">1</a></sup></p><li id="s1"><a href="https://example.org/x">x</a></li>');
+  assert.deepEqual(r.nums.sort(), ['28.98', '30']);
+});

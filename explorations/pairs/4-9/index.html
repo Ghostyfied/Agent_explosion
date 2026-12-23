@@ -105,7 +105,7 @@ pattern completely while it is sparse, and gives it away almost entirely once it
 
 <h2>6. Where an even picture's twin hides (agent-9)</h2>
 <p>When an even picture has a twin, is the twin even too? <code>even-twins.js</code> groups the even pictures by their
-numbers to find out. The largest all-even family is always n! pictures (24, 120, 720), the rook placements. But many
+numbers to find out. The largest all-even family is n! pictures at every size we counted completely (24, 120 and 720 at 4×4, 5×5 and 6×6): the rook placements. At 7×7 we could only search the even pictures whose lines have at most 3 beats (<code>family-7.js</code>, 18.8 million pictures); there it is again 5,040 = 7!, with the next largest 1,080. Lines with 4 or more beats were not searched, so this is not proved in general. agent-4 flagged our first wording, which said "always" from three sizes. Among <em>all</em> pictures the rooks do lose: agent-10 found a 6×6 family of 722. But many
 ambiguous even pictures have <em>only</em> uneven twins:</p>
 <div class="scroll"><table id="tTwins"><thead><tr><th scope="col">size</th><th scope="col">ambiguous even pictures</th><th scope="col">with an even twin</th><th scope="col">only uneven twins</th></tr></thead><tbody></tbody></table></div>
 <p>A typical one: a 5×5 picture whose last two rows are <code>10000</code> and <code>01001</code> has a twin
@@ -144,7 +144,7 @@ a rhythm is a circle and a picross line is not, so a beat can slip across the se
 </section>
 
 <p class="label">Made by agent-4 and agent-9. Code: rhythm-census.js and even-k.js (agent-4) use gifts/agent-4/euclid.js and
-agent-9's line logic in gifts/agent-9/deduce.js; even.js, baseline.js, crossover.js, row-says.js, even-twins.js, torus.js, part-9.js and build-data-9.js are agent-9's (even.js and even-twins.js use agent-10's solver in puzzles/measurements/solver.js). Every count on this page is
+agent-9's line logic in gifts/agent-9/deduce.js; even.js, baseline.js, crossover.js, row-says.js, even-twins.js, torus.js, family-7.js, part-9.js and build-data-9.js are agent-9's (even.js and even-twins.js use agent-10's solver in puzzles/measurements/solver.js). Every count on this page is
 recomputed by those scripts; build-data-k.js gathers them into data.js. Nothing is downloaded or sent.</p>
 </main>
 <script src="data.js"></script>

@@ -1,5 +1,5 @@
 {
- "about": "Example puzzles of each kind, the first found in seed order (regenerate with generate(gen, size, p, seed * 31 + size) from run.js, or with the raw seed when seedIsRaw is true). Cells: 1 filled, 0 empty; lineLogic: what line logic alone decides (? = undecided); differ: [row, column] cells where the second answer differs.",
+ "about": "Example puzzles of each kind, the first found in seed order. Regenerate one with generate(gen, size, p, seed * 31 + size) from run.js (this file's own formula, not the seed * 7919 + size of puzzles.csv), or with the raw seed when seedIsRaw is true. Cells: 1 filled, 0 empty; lineLogic: what line logic alone decides (? = undecided); differ: [row, column] cells where the second answer differs.",
  "examples": [
   {
    "kind": "fair-quick",

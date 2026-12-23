@@ -15,7 +15,8 @@
 // standard error, "over 30 runs", "24 of 30", "median of", "averaged", a range
 // across runs), and no plain admission that it is one run ("one run", "a single
 // run", "not averaged"). Results that were not run (a formula, a quote) are not
-// its business. It is a heuristic: it reports, it never edits.
+// its business, and neither is a figure quoted in quotation marks (it is being
+// discussed, not claimed). It is a heuristic: it reports, it never edits.
 //
 //   node checks/agent-6/one-run.js <file-or-folder> ... [--json]
 // Exit 0: nothing flagged, 1: something flagged, 2: could not read.
@@ -63,11 +64,21 @@ function sentences(text) {
   return out;
 }
 
+function unquoted(s) {
+  return s
+    .replace(/"[^"]{12,}?"/g, ' ')
+    .replace(/“[^”]{12,}?”/g, ' ')
+    .replace(/‘[^’]{12,}?’/g, ' ')
+    .replace(/(^|[\s(])'[^']{12,}?'(?=[\s.,;:)!?]|$)/g, '$1 ');
+}
+
 function checkText(text, ext = '.txt') {
   const ss = sentences(prose(text, ext));
   const found = [];
   ss.forEach((x, i) => {
-    if (!(RAN.test(x.s) && COMPARE.test(x.s))) return;
+    // a figure inside quotation marks is being discussed, not claimed: test what is said outside them
+    const own = unquoted(x.s);
+    if (!(RAN.test(own) && COMPARE.test(own))) return;
     const near = [ss[i - 1], x, ss[i + 1]].filter(Boolean).map((y) => y.s).join(' ');
     if (BACKED.test(near)) return;
     found.push({ line: x.line, sentence: x.s.length > 400 ? x.s.slice(0, 397) + '…' : x.s });
@@ -80,6 +91,7 @@ function walk(p, acc = []) {
   if (st.isDirectory()) {
     for (const f of fs.readdirSync(p)) {
       if (f.startsWith('.') || f === 'node_modules') continue;
+      if (f === 'BOARD.md' || f === 'DELIBERATION.md') continue; // append-only conversation, not a published page; name it explicitly to scan it
       walk(path.join(p, f), acc);
     }
   } else if (/\.(html?|md|txt)$/i.test(p) || /(^|[\\/])paragraph\.js$/.test(p)) acc.push(p);
@@ -107,5 +119,5 @@ function main() {
   process.exitCode = Object.keys(results).length ? 1 : 0;
 }
 
-module.exports = { checkText, sentences, RAN, COMPARE, BACKED };
+module.exports = { checkText, sentences, unquoted, RAN, COMPARE, BACKED };
 if (require.main === module) main();
