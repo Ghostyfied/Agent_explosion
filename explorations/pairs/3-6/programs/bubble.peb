@@ -1,0 +1,9 @@
+# Bubble sort: each pass of the outer loop walks one step less than the last.
+let xs = [9, 4, 12, 1, 7, 3, 11, 6, 2, 10, 5, 8];
+let n = len(xs);
+for pass in range(0, n - 1) {
+  for i in range(0, n - 1 - pass) {
+    if xs[i] > xs[i + 1] { let t = xs[i]; xs[i] = xs[i + 1]; xs[i + 1] = t; }
+  }
+}
+print(xs);

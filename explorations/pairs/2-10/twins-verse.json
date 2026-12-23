@@ -1,0 +1,1240 @@
+[
+ {
+  "label": "Hiawatha, 4-line blocks, word stresses",
+  "pictures": 1382,
+  "counts": {
+   "fair": 844,
+   "twin": 501,
+   "unique-by-trial": 37
+  },
+  "lineSwaps": 143,
+  "invents": 358,
+  "inventedRows": 792,
+  "inventedStillVerse": 406,
+  "baseline": 0.36068181818181816,
+  "examples": [
+   {
+    "text": [
+     "Should you ask where Nawadaha",
+     "Found these songs so wild and wayward,",
+     "Found these legends and traditions,",
+     "I should answer, I should tell you,"
+    ],
+    "g": [
+     "00100100",
+     "10101010",
+     "10100010",
+     "00100010"
+    ],
+    "twin": [
+     "00100010",
+     "10101010",
+     "10100010",
+     "00100100"
+    ],
+    "changedRows": 2,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "“All the wild-fowl sang them to him,",
+     "In the moorlands and the fen-lands,",
+     "In the melancholy marshes;",
+     "Chetowaik, the plover, sang them,"
+    ],
+    "g": [
+     "00111000",
+     "00100011",
+     "00100110",
+     "10001010"
+    ],
+    "twin": [
+     "00111000",
+     "00100110",
+     "00100011",
+     "10001010"
+    ],
+    "changedRows": 2,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "Mahng, the loon, the wild-goose, Wawa,",
+     "The blue heron, the Shuh-shuh-gah,",
+     "And the grouse, the Mushkodasa!”",
+     "If still further you should ask me,"
+    ],
+    "g": [
+     "10101110",
+     "01100111",
+     "00100100",
+     "01100010"
+    ],
+    "twin": [
+     "10100111",
+     "01101110",
+     "00100100",
+     "01100010"
+    ],
+    "changedRows": 2,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "10100111",
+     "01101110"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 1
+   },
+   {
+    "text": [
+     "Saying, “Who was Nawadaha?",
+     "Tell us of this Nawadaha,”",
+     "I should answer your inquiries",
+     "Straightway in such words as follow."
+    ],
+    "g": [
+     "10000100",
+     "10000100",
+     "00100010",
+     "10001010"
+    ],
+    "twin": [
+     "10000100",
+     "10000100",
+     "00001010",
+     "10100010"
+    ],
+    "changedRows": 2,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "00001010",
+     "10100010"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "That the tribes of men might prosper,",
+     "That he might advance his people!”",
+     "Ye who love the haunts of Nature,",
+     "Love the sunshine of the meadow,"
+    ],
+    "g": [
+     "00101010",
+     "00001010",
+     "00101010",
+     "10100010"
+    ],
+    "twin": [
+     "10100010",
+     "00001010",
+     "00101010",
+     "00101010"
+    ],
+    "changedRows": 2,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "Through their palisades of pine-trees,",
+     "And the thunder in the mountains,",
+     "Whose innumerable echoes",
+     "Flap like eagles in their eyries;--"
+    ],
+    "g": [
+     "00001011",
+     "00100010",
+     "00010001",
+     "11100001"
+    ],
+    "twin": [
+     "00100011",
+     "00001010",
+     "10000001",
+     "01110001"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "00100011",
+     "00001010",
+     "10000001",
+     "01110001"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 3
+   },
+   {
+    "text": [
+     "Listen to these wild traditions,",
+     "To this Song of Hiawatha!",
+     "Ye who love a nation’s legends,",
+     "Love the ballads of a people,"
+    ],
+    "g": [
+     "10001010",
+     "00100100",
+     "00101010",
+     "10100010"
+    ],
+    "twin": [
+     "10001010",
+     "00100100",
+     "10100010",
+     "00101010"
+    ],
+    "changedRows": 2,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "Whether they are sung or spoken;--",
+     "Listen to this Indian Legend,",
+     "To this Song of Hiawatha!",
+     "Ye whose hearts are fresh and simple,"
+    ],
+    "g": [
+     "100010100",
+     "100010010",
+     "001001000",
+     "001010100"
+    ],
+    "twin": [
+     "001010100",
+     "001010010",
+     "100001000",
+     "100010100"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "001010010",
+     "100001000"
+    ],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 0
+   }
+  ]
+ },
+ {
+  "label": "Sonnets (14x10), word stresses",
+  "pictures": 18,
+  "counts": {
+   "twin": 14,
+   "fair": 2,
+   "unique-by-trial": 2
+  },
+  "lineSwaps": 1,
+  "invents": 13,
+  "inventedRows": 34,
+  "inventedStillVerse": 34,
+  "baseline": 0.6802941176470588,
+  "examples": [
+   {
+    "text": [
+     "When forty winters shall besiege thy brow,",
+     "And dig deep trenches in thy beauty’s field,",
+     "Thy youth’s proud livery so gazed on now,",
+     "Will be a tatter’d weed of small worth held:",
+     "Then being asked, where all thy beauty lies,",
+     "Where all the treasure of thy lusty days;",
+     "To say, within thine own deep sunken eyes,",
+     "Were an all-eating shame, and thriftless praise.",
+     "How much more praise deserv’d thy beauty’s use,",
+     "If thou couldst answer ‘This fair child of mine",
+     "Shall sum my count, and make my old excuse,’",
+     "Proving his beauty by succession thine!",
+     "This were to be new made when thou art old,",
+     "And see thy blood warm when thou feel’st it cold."
+    ],
+    "g": [
+     "0101000101",
+     "0111000101",
+     "0111000100",
+     "0001010111",
+     "0101000101",
+     "0001000101",
+     "0101111101",
+     "0001010101",
+     "0111010101",
+     "0011001101",
+     "0101010101",
+     "1001000101",
+     "0000110001",
+     "0101100101"
+    ],
+    "twin": [
+     "0101000101",
+     "0111000101",
+     "0111000100",
+     "0001010111",
+     "0101000101",
+     "0001000101",
+     "0101111101",
+     "0001010101",
+     "0111010101",
+     "0011001101",
+     "1001010101",
+     "0101000101",
+     "0000110001",
+     "0101100101"
+    ],
+    "changedRows": 2,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "1001010101"
+    ],
+    "inventedStillVerse": 1,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "O! that you were your self; but, love you are",
+     "No longer yours, than you yourself here live:",
+     "Against this coming end you should prepare,",
+     "And your sweet semblance to some other give:",
+     "So should that beauty which you hold in lease",
+     "Find no determination; then you were",
+     "Yourself again, after yourself’s decease,",
+     "When your sweet issue your sweet form should bear.",
+     "Who lets so fair a house fall to decay,",
+     "Which husbandry in honour might uphold,",
+     "Against the stormy gusts of winter’s day",
+     "And barren rage of death’s eternal cold?",
+     "O! none but unthrifts. Dear my love, you know,",
+     "You had a father: let your son say so."
+    ],
+    "g": [
+     "0000010100",
+     "0101000101",
+     "0101010001",
+     "0011000101",
+     "0001000101",
+     "1001010000",
+     "0101100101",
+     "0011001101",
+     "0101011001",
+     "0100010001",
+     "0101010101",
+     "0101010101",
+     "0100110101",
+     "0001010110"
+    ],
+    "twin": [
+     "0000010100",
+     "0101000101",
+     "0101010001",
+     "0011000101",
+     "0001000101",
+     "0101010000",
+     "1011000101",
+     "0001101101",
+     "0101011001",
+     "0100010001",
+     "0101010101",
+     "0101010101",
+     "0100110101",
+     "0001010110"
+    ],
+    "changedRows": 3,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "0101010000",
+     "1011000101",
+     "0001101101"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 3
+   },
+   {
+    "text": [
+     "Not from the stars do I my judgement pluck;",
+     "And yet methinks I have astronomy,",
+     "But not to tell of good or evil luck,",
+     "Of plagues, of dearths, or seasons’ quality;",
+     "Nor can I fortune to brief minutes tell,",
+     "Pointing to each his thunder, rain and wind,",
+     "Or say with princes if it shall go well",
+     "By oft predict that I in heaven find:",
+     "But from thine eyes my knowledge I derive,",
+     "And constant stars in them I read such art",
+     "As ‘Truth and beauty shall together thrive,",
+     "If from thyself, to store thou wouldst convert’;",
+     "Or else of thee this I prognosticate:",
+     "‘Thy end is truth’s and beauty’s doom and date.’"
+    ],
+    "g": [
+     "0001000101",
+     "0001000100",
+     "0001010101",
+     "0101010100",
+     "0001001101",
+     "1000010101",
+     "0101000011",
+     "0101000101",
+     "0011010001",
+     "0101000100",
+     "0101000101",
+     "0001010101",
+     "0100000100",
+     "0101010101"
+    ],
+    "twin": [
+     "0001000101",
+     "0001000100",
+     "0001010101",
+     "0101010100",
+     "0001001101",
+     "0100010101",
+     "0101000011",
+     "1001000101",
+     "0011010001",
+     "0101000100",
+     "0101000101",
+     "0001010101",
+     "0100000100",
+     "0101010101"
+    ],
+    "changedRows": 2,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "0100010101",
+     "1001000101"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "As an unperfect actor on the stage,",
+     "Who with his fear is put beside his part,",
+     "Or some fierce thing replete with too much rage,",
+     "Whose strength’s abundance weakens his own heart;",
+     "So I, for fear of trust, forget to say",
+     "The perfect ceremony of love’s rite,",
+     "And in mine own love’s strength seem to decay,",
+     "O’ercharg’d with burthen of mine own love’s might.",
+     "O! let my looks be then the eloquence",
+     "And dumb presagers of my speaking breast,",
+     "Who plead for love, and look for recompense,",
+     "More than that tongue that more hath more express’d.",
+     "O! learn to read what silent love hath writ:",
+     "To hear with eyes belongs to love’s fine wit."
+    ],
+    "g": [
+     "0001010001",
+     "0001010101",
+     "0011010011",
+     "0101010011",
+     "0001010101",
+     "0101001011",
+     "0011111001",
+     "1001001110",
+     "0101000100",
+     "0101000101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010111"
+    ],
+    "twin": [
+     "0001010001",
+     "0001010101",
+     "0011010011",
+     "0101010011",
+     "0001010101",
+     "0101001011",
+     "0011111001",
+     "0101001110",
+     "0101000100",
+     "0101000101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "1001010111"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "0101001110",
+     "1001010111"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "Against that time, if ever that time come,",
+     "When I shall see thee frown on my defects,",
+     "When as thy love hath cast his utmost sum,",
+     "Call’d to that audit by advis’d respects;",
+     "Against that time when thou shalt strangely pass,",
+     "And scarcely greet me with that sun, thine eye,",
+     "When love, converted from the thing it was,",
+     "Shall reasons find of settled gravity;",
+     "Against that time do I ensconce me here,",
+     "Within the knowledge of mine own desert,",
+     "And this my hand, against my self uprear,",
+     "To guard the lawful reasons on thy part:",
+     "To leave poor me thou hast the strength of laws,",
+     "Since why to love I can allege no cause."
+    ],
+    "g": [
+     "0101010011",
+     "0001010010",
+     "0001010101",
+     "1001000101",
+     "0101000101",
+     "0101000111",
+     "0101000100",
+     "0101010100",
+     "0101000100",
+     "0101001110",
+     "0001010101",
+     "0101010001",
+     "0110000101",
+     "0001000101"
+    ],
+    "twin": [
+     "0101010011",
+     "0001010010",
+     "0001010101",
+     "0101000101",
+     "0101000101",
+     "0101000111",
+     "0101000100",
+     "0101010100",
+     "0101000100",
+     "0001010111",
+     "0001010101",
+     "0101001001",
+     "0110000101",
+     "1001000100"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "0001010111",
+     "0101001001",
+     "1001000100"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "Sin of self-love possesseth all mine eye",
+     "And all my soul, and all my every part;",
+     "And for this sin there is no remedy,",
+     "It is so grounded inward in my heart.",
+     "Methinks no face so gracious is as mine,",
+     "No shape so true, no truth of such account;",
+     "And for myself mine own worth do define,",
+     "As I all other in all worths surmount.",
+     "But when my glass shows me myself indeed",
+     "Beated and chopp’d with tanned antiquity,",
+     "Mine own self-love quite contrary I read;",
+     "Self so self-loving were iniquity.",
+     "’Tis thee, myself, that for myself I praise,",
+     "Painting my age with beauty of thy days."
+    ],
+    "g": [
+     "1011100011",
+     "0001000101",
+     "0001000100",
+     "0001010001",
+     "0101010001",
+     "0101010001",
+     "0001111001",
+     "0001000101",
+     "0001100101",
+     "1001010100",
+     "1111110001",
+     "1011000100",
+     "0001000101",
+     "1001010001"
+    ],
+    "twin": [
+     "1011100011",
+     "0101000001",
+     "0101000000",
+     "0001010001",
+     "0001010101",
+     "0001010101",
+     "0001111001",
+     "0001000101",
+     "0001100101",
+     "1001010100",
+     "1111110001",
+     "1011000100",
+     "0001000101",
+     "1001010001"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "0101000001",
+     "0101000000",
+     "0001010101",
+     "0001010101"
+    ],
+    "inventedStillVerse": 4,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "Why is my verse so barren of new pride,",
+     "So far from variation or quick change?",
+     "Why with the time do I not glance aside",
+     "To new-found methods, and to compounds strange?",
+     "Why write I still all one, ever the same,",
+     "And keep invention in a noted weed,",
+     "That every word doth almost tell my name,",
+     "Showing their birth, and where they did proceed?",
+     "O! know sweet love I always write of you,",
+     "And you and love are still my argument;",
+     "So all my best is dressing old words new,",
+     "Spending again what is already spent:",
+     "For as the sun is daily new and old,",
+     "So is my love still telling what is told."
+    ],
+    "g": [
+     "0001010011",
+     "0100010011",
+     "0001000101",
+     "0111000011",
+     "0101011001",
+     "0101000101",
+     "0101010101",
+     "1001000001",
+     "0111010100",
+     "0001010100",
+     "0001010111",
+     "1001000101",
+     "0001010101",
+     "0001110001"
+    ],
+    "twin": [
+     "0001010011",
+     "1000010011",
+     "0001000101",
+     "0111000011",
+     "1001011001",
+     "0101000101",
+     "0101010101",
+     "0101000001",
+     "0111010100",
+     "0001010100",
+     "0001010111",
+     "0101000101",
+     "0001010101",
+     "0001110001"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "1000010011",
+     "1001011001",
+     "0101000001"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "Say that thou didst forsake me for some fault,",
+     "And I will comment upon that offence:",
+     "Speak of my lameness, and I straight will halt,",
+     "Against thy reasons making no defence.",
+     "Thou canst not love disgrace me half so ill,",
+     "To set a form upon desired change,",
+     "As I’ll myself disgrace; knowing thy will,",
+     "I will acquaintance strangle, and look strange;",
+     "Be absent from thy walks; and in my tongue",
+     "Thy sweet beloved name no more shall dwell,",
+     "Lest I, too much profane, should do it wrong,",
+     "And haply of our old acquaintance tell.",
+     "For thee, against my self I’ll vow debate,",
+     "For I must ne’er love him whom thou dost hate."
+    ],
+    "g": [
+     "1001010001",
+     "0001001010",
+     "1001000101",
+     "0101010001",
+     "0101010101",
+     "0101010101",
+     "0101011000",
+     "0001010011",
+     "0100010001",
+     "0101010101",
+     "1001010001",
+     "0100010101",
+     "0001011101",
+     "0000100001"
+    ],
+    "twin": [
+     "1001000101",
+     "0001010010",
+     "0101001001",
+     "0101010001",
+     "0101010101",
+     "0101010101",
+     "1001011000",
+     "0001010011",
+     "0100010001",
+     "0101010101",
+     "1001010001",
+     "0100010101",
+     "0001011101",
+     "0000100001"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "0001010010",
+     "0101001001",
+     "1001011000"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 3
+   }
+  ]
+ },
+ {
+  "label": "Sonnets (14x10), metre beats",
+  "pictures": 18,
+  "counts": {
+   "fair": 14,
+   "unique-by-trial": 1,
+   "twin": 3
+  },
+  "lineSwaps": 3,
+  "invents": 0,
+  "inventedRows": 0,
+  "inventedStillVerse": 0,
+  "baseline": null,
+  "examples": [
+   {
+    "text": [
+     "Say that thou didst forsake me for some fault,",
+     "And I will comment upon that offence:",
+     "Speak of my lameness, and I straight will halt,",
+     "Against thy reasons making no defence.",
+     "Thou canst not love disgrace me half so ill,",
+     "To set a form upon desired change,",
+     "As I’ll myself disgrace; knowing thy will,",
+     "I will acquaintance strangle, and look strange;",
+     "Be absent from thy walks; and in my tongue",
+     "Thy sweet beloved name no more shall dwell,",
+     "Lest I, too much profane, should do it wrong,",
+     "And haply of our old acquaintance tell.",
+     "For thee, against my self I’ll vow debate,",
+     "For I must ne’er love him whom thou dost hate."
+    ],
+    "g": [
+     "1001010101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101"
+    ],
+    "twin": [
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101"
+    ],
+    "changedRows": 6,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 6
+   },
+   {
+    "text": [
+     "Lo, as a careful housewife runs to catch",
+     "One of her feather’d creatures broke away,",
+     "Sets down her babe, and makes all swift dispatch",
+     "In pursuit of the thing she would have stay;",
+     "Whilst her neglected child holds her in chase,",
+     "Cries to catch her whose busy care is bent",
+     "To follow that which flies before her face,",
+     "Not prizing her poor infant’s discontent;",
+     "So runn’st thou after that which flies from thee,",
+     "Whilst I thy babe chase thee afar behind;",
+     "But if thou catch thy hope, turn back to me,",
+     "And play the mother’s part, kiss me, be kind;",
+     "So will I pray that thou mayst have thy ‘Will,’",
+     "If thou turn back and my loud crying still."
+    ],
+    "g": [
+     "1001010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101"
+    ],
+    "twin": [
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101"
+    ],
+    "changedRows": 6,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 6
+   },
+   {
+    "text": [
+     "Canst thou, O cruel! say I love thee not,",
+     "When I against myself with thee partake?",
+     "Do I not think on thee, when I forgot",
+     "Am of my self, all tyrant, for thy sake?",
+     "Who hateth thee that I do call my friend,",
+     "On whom frown’st thou that I do fawn upon,",
+     "Nay, if thou lour’st on me, do I not spend",
+     "Revenge upon myself with present moan?",
+     "What merit do I in my self respect,",
+     "That is so proud thy service to despise,",
+     "When all my best doth worship thy defect,",
+     "Commanded by the motion of thine eyes?",
+     "But, love, hate on, for now I know thy mind;",
+     "Those that can see thou lov’st, and I am blind."
+    ],
+    "g": [
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101"
+    ],
+    "twin": [
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "0101010101",
+     "1001010101"
+    ],
+    "changedRows": 4,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 4
+   }
+  ]
+ },
+ {
+  "label": "Hiawatha, 8x8 blocks, word stresses",
+  "pictures": 423,
+  "counts": {
+   "fair": 279,
+   "twin": 135,
+   "unique-by-trial": 9
+  },
+  "lineSwaps": 30,
+  "invents": 105,
+  "inventedRows": 227,
+  "inventedStillVerse": 207,
+  "baseline": 0.6311894273127753,
+  "examples": [
+   {
+    "text": [
+     "“In the bird’s-nests of the forest,",
+     "In the lodges of the beaver,",
+     "In the hoofprint of the bison,",
+     "In the eyry of the eagle!",
+     "“All the wild-fowl sang them to him,",
+     "In the moorlands and the fen-lands,",
+     "In the melancholy marshes;",
+     "Chetowaik, the plover, sang them,"
+    ],
+    "g": [
+     "00110010",
+     "00100010",
+     "00100010",
+     "00010010",
+     "00111000",
+     "00100011",
+     "00100110",
+     "10001010"
+    ],
+    "twin": [
+     "00110010",
+     "00100010",
+     "00100010",
+     "00010010",
+     "00111000",
+     "00100110",
+     "00100011",
+     "10001010"
+    ],
+    "changedRows": 2,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "Mahng, the loon, the wild-goose, Wawa,",
+     "The blue heron, the Shuh-shuh-gah,",
+     "And the grouse, the Mushkodasa!”",
+     "If still further you should ask me,",
+     "Saying, “Who was Nawadaha?",
+     "Tell us of this Nawadaha,”",
+     "I should answer your inquiries",
+     "Straightway in such words as follow."
+    ],
+    "g": [
+     "10101110",
+     "01100111",
+     "00100100",
+     "01100010",
+     "10000100",
+     "10000100",
+     "00100010",
+     "10001010"
+    ],
+    "twin": [
+     "10101110",
+     "01100111",
+     "00100100",
+     "01100010",
+     "10000100",
+     "10000100",
+     "00001010",
+     "10100010"
+    ],
+    "changedRows": 2,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "00001010",
+     "10100010"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "By the alders in the Summer,",
+     "By the white fog in the Autumn,",
+     "By the black line in the Winter;",
+     "And beside them dwelt the singer,",
+     "In the vale of Tawasentha,",
+     "In the green and silent valley.",
+     "“There he sang of Hiawatha,",
+     "Sang the Song of Hiawatha,"
+    ],
+    "g": [
+     "00100010",
+     "00110010",
+     "00110010",
+     "00101010",
+     "00100100",
+     "00101010",
+     "00100100",
+     "10100100"
+    ],
+    "twin": [
+     "00100100",
+     "00110010",
+     "00110010",
+     "00101010",
+     "00100010",
+     "10100100",
+     "00100100",
+     "00101010"
+    ],
+    "changedRows": 4,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "Sang his wondrous birth and being,",
+     "How he prayed and how he fasted,",
+     "How he lived, and toiled, and suffered,",
+     "That the tribes of men might prosper,",
+     "That he might advance his people!”",
+     "Ye who love the haunts of Nature,",
+     "Love the sunshine of the meadow,",
+     "Love the shadow of the forest,"
+    ],
+    "g": [
+     "10101010",
+     "00100010",
+     "00101010",
+     "00101010",
+     "00001010",
+     "00101010",
+     "10100010",
+     "10100010"
+    ],
+    "twin": [
+     "10101010",
+     "00100010",
+     "10100010",
+     "10100010",
+     "00001010",
+     "00101010",
+     "00101010",
+     "00101010"
+    ],
+    "changedRows": 4,
+    "kind": "line swap",
+    "inventedRows": [],
+    "inventedStillVerse": 0,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "And the rushing of great rivers",
+     "Through their palisades of pine-trees,",
+     "And the thunder in the mountains,",
+     "Flap like eagles in their eyries;--",
+     "Listen to these wild traditions,",
+     "To this Song of Hiawatha!",
+     "Ye who love a nation’s legends,",
+     "Love the ballads of a people,"
+    ],
+    "g": [
+     "00100110",
+     "00001011",
+     "00100010",
+     "11100001",
+     "10001010",
+     "00100100",
+     "00101010",
+     "10100010"
+    ],
+    "twin": [
+     "00100110",
+     "00001011",
+     "00100010",
+     "11100100",
+     "10001010",
+     "00100001",
+     "10100010",
+     "00101010"
+    ],
+    "changedRows": 4,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "11100100",
+     "00100001"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 4
+   },
+   {
+    "text": [
+     "Homely phrases, but each letter",
+     "Full of hope and yet of heart-break,",
+     "Full of all the tender pathos",
+     "Of the Here and the Hereafter;",
+     "Stay and read this rude inscription,",
+     "Read this Song of Hiawatha!",
+     "On the Mountains of the Prairie,",
+     "On the great Red Pipe-stone Quarry,"
+    ],
+    "g": [
+     "10100010",
+     "10100011",
+     "10001010",
+     "00000010",
+     "10101010",
+     "10100100",
+     "00100010",
+     "00111110"
+    ],
+    "twin": [
+     "10100010",
+     "10100110",
+     "10001010",
+     "00000010",
+     "10101010",
+     "10100001",
+     "00100010",
+     "00111110"
+    ],
+    "changedRows": 2,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "10100110",
+     "10100001"
+    ],
+    "inventedStillVerse": 2,
+    "originalRowsVerse": 2
+   },
+   {
+    "text": [
+     "Gleamed like Ishkoodah, the comet.",
+     "And the Spirit, stooping earthward,",
+     "With his finger on the meadow",
+     "Traced a winding pathway for it,",
+     "Saying to it, “Run in this way!”",
+     "From the red stone of the quarry",
+     "With his hand he broke a fragment,",
+     "Moulded it into a pipe-head,"
+    ],
+    "g": [
+     "11100010",
+     "00101010",
+     "00100010",
+     "10101000",
+     "10001001",
+     "00110010",
+     "00101010",
+     "10010011"
+    ],
+    "twin": [
+     "00111010",
+     "10100010",
+     "00100010",
+     "10101000",
+     "10001001",
+     "01100010",
+     "00101010",
+     "10010011"
+    ],
+    "changedRows": 3,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "00111010",
+     "10100010",
+     "01100010"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 3
+   },
+   {
+    "text": [
+     "The creator of the nations,",
+     "Looked upon them with compassion,",
+     "With paternal love and pity;",
+     "Looked upon their wrath and wrangling",
+     "But as quarrels among children,",
+     "But as feuds and fights of children!",
+     "Over them he stretched his right hand,",
+     "To subdue their stubborn natures,"
+    ],
+    "g": [
+     "01000010",
+     "10100010",
+     "00101010",
+     "10101010",
+     "00100110",
+     "00101010",
+     "10001011",
+     "00101010"
+    ],
+    "twin": [
+     "00100010",
+     "10100010",
+     "00101010",
+     "10101010",
+     "00100110",
+     "10001010",
+     "01001011",
+     "00101010"
+    ],
+    "changedRows": 3,
+    "kind": "invents a rhythm",
+    "inventedRows": [
+     "00100010",
+     "10001010",
+     "01001011"
+    ],
+    "inventedStillVerse": 3,
+    "originalRowsVerse": 3
+   }
+  ]
+ },
+ {
+  "label": "Hiawatha, 8x8 blocks, metre beats",
+  "pictures": 418,
+  "counts": {
+   "fair": 418
+  },
+  "lineSwaps": 0,
+  "invents": 0,
+  "inventedRows": 0,
+  "inventedStillVerse": 0,
+  "baseline": null,
+  "examples": []
+ }
+]

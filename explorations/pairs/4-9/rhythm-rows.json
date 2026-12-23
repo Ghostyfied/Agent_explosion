@@ -1,0 +1,172 @@
+[
+ {
+  "n": 2,
+  "k": 1,
+  "rhythm": "x.",
+  "turns": 2,
+  "rows": 2,
+  "euclid": {
+   "fair": 2,
+   "of": 4,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 2,
+   "of": 4,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 3,
+  "k": 1,
+  "rhythm": "x..",
+  "turns": 3,
+  "rows": 3,
+  "euclid": {
+   "fair": 9,
+   "of": 27,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 9,
+   "of": 27,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 3,
+  "k": 2,
+  "rhythm": "xx.",
+  "turns": 3,
+  "rows": 3,
+  "euclid": {
+   "fair": 21,
+   "of": 27,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 21,
+   "of": 27,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 4,
+  "k": 1,
+  "rhythm": "x...",
+  "turns": 4,
+  "rows": 4,
+  "euclid": {
+   "fair": 28,
+   "of": 256,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 28,
+   "of": 256,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 4,
+  "k": 2,
+  "rhythm": "x.x.",
+  "turns": 2,
+  "rows": 6,
+  "euclid": {
+   "fair": 6,
+   "of": 16,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 794,
+   "of": 1296,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 4,
+  "k": 3,
+  "rhythm": "xxx.",
+  "turns": 4,
+  "rows": 4,
+  "euclid": {
+   "fair": 238,
+   "of": 256,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 238,
+   "of": 256,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 5,
+  "k": 1,
+  "rhythm": "x....",
+  "turns": 5,
+  "rows": 5,
+  "euclid": {
+   "fair": 125,
+   "of": 3125,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 125,
+   "of": 3125,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 5,
+  "k": 2,
+  "rhythm": "x.x..",
+  "turns": 5,
+  "rows": 10,
+  "euclid": {
+   "fair": 517,
+   "of": 3125,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 26846,
+   "of": 100000,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 5,
+  "k": 3,
+  "rhythm": "x.x.x",
+  "turns": 5,
+  "rows": 10,
+  "euclid": {
+   "fair": 3033,
+   "of": 3125,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 91140,
+   "of": 100000,
+   "exhaustive": true
+  }
+ },
+ {
+  "n": 5,
+  "k": 4,
+  "rhythm": "xxxx.",
+  "turns": 5,
+  "rows": 5,
+  "euclid": {
+   "fair": 3023,
+   "of": 3125,
+   "exhaustive": true
+  },
+  "all": {
+   "fair": 3023,
+   "of": 3125,
+   "exhaustive": true
+  }
+ }
+]

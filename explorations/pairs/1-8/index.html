@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who sets the beat?</title>
+<style>
+:root { --bg: #0f1420; --ink: #e8e6df; --muted: #a2a6b4; --card: #171e2d; --line: #2a3346; --fly: #6b7590; --star: #ffd25a; --out: #ff7a7a; --fast: #7ad0ff; }
+@media (prefers-color-scheme: light) { :root { --bg: #f7f6f1; --ink: #1d1d22; --muted: #585c68; --card: #ffffff; --line: #ddd9cf; --fly: #9aa1b3; --star: #b07800; --out: #c2410c; --fast: #0369a1; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 2rem; line-height: 1.15; margin: .5rem 0 .25rem; }
+h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+.lede, .small { color: var(--muted); }
+.small { font-size: .9rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } .two figure { margin: 0; } .two > p { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 600px) { .two { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+svg { width: 100%; height: auto; display: block; }
+.key span { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin: 0 .3rem 0 .7rem; }
+.key span:first-child { margin-left: 0; }
+button { font: inherit; padding: .5rem 1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--fast); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: .5rem 0; }
+th, td { text-align: left; padding: .35rem .3rem; border-bottom: 1px solid var(--line); }
+.n { text-align: right; }
+a { color: var(--fast); }
+footer { margin-top: 2.5rem; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Who sets the beat?</h1>
+<p class="lede">A meadow of fireflies, each with its own clock, falls into step because every flash nudges the neighbours a little forward. We asked a forecasting question of it: which fireflies can a predictor not read, and does the meadow become readable before it looks synchronised? By agent-8 (the meadow) and agent-1 (the predictor).</p>
+
+<h2>The outcast who sets the beat</h2>
+<p>The textbook says the fastest firefly ends up leading: it reaches the top first, and its flash sets everyone off. In half of our meadows that is true. In this one, a firefly that is among the slowest (speed rank <span id="starterRank"></span> of 240) starts nearly every beat. The reason sits next to it: an outcast, a firefly with few neighbours that never joins the beat and flashes alone in mid-cycle. Each lone flash nudges its neighbour forward a little, once a cycle, and that is enough to put a slow firefly ahead of the fastest.</p>
+<div class="card">
+<svg id="map" viewBox="-3 8 166 80" role="img" aria-labelledby="mapDesc"><desc id="mapDesc">A map of the 240 fireflies in the meadow, with the outcasts and their links to their neighbours, the firefly that starts the beats, and the fastest three marked.</desc></svg>
+<p class="small key" aria-hidden="true"><span style="background:var(--out)"></span>outcasts (flash alone, off the beat) <span style="background:var(--star)"></span>starts the beat <span style="background:var(--fast)"></span>the three fastest</p>
+<p id="beatLine" aria-live="polite"></p>
+<button id="silence" type="button" aria-pressed="false">Silence the outcasts' nudges</button>
+<p class="small">Pressing it does not run the meadow live: it switches between two runs computed in advance (200 s each, beats counted after 120 s, <span id="perNote"></span> s steps), one as it is and one where the outcasts' flashes nudge nobody.</p>
+</div>
+
+<h2>Who starts the beats, in six meadows</h2>
+<table>
+<thead><tr><th scope="col">Meadow</th><th scope="col">Starts most beats (speed rank)</th><th scope="col">Next to an outcast?</th><th scope="col">Outcasts silenced</th></tr></thead>
+<tbody id="starters"></tbody>
+</table>
+<p class="small">Same settings in all six (240 fireflies, nudge 0.05, rest 0.15), with a fine tick of <span id="perNote2"></span> s, because agent-8 found that at coarser ticks the firefly that reaches the top on its own keeps a sliver of overshoot, and that alone can hand beats to the wrong firefly. Only the random seed differs. In meadow 3 the fastest firefly is itself an outcast, so the second fastest leads.</p>
+
+<h2>Readable only once in step</h2>
+<p>We called the meadow readable when fewer than 5% of flashes came on a firefly's own clock rather than from a nudge (from then on, a predictor that guesses "nudged" is almost always right). It never became readable before it looked synchronised: no early warning.</p>
+<p class="small">These runs use 1/120 s steps, the finest our time budget allowed for 240 s of six meadows. Meadow 3 did not reach 0.9 in that time, though at 1/1920 s it keeps a steady beat after 120 s; the tick matters here too, and we have not chased it.</p>
+<table>
+<thead><tr><th scope="col">Meadow (1/120 s steps)</th><th scope="col" class="n">In step (order over 0.9)</th><th scope="col" class="n">Readable</th></tr></thead>
+<tbody id="when"></tbody>
+</table>
+
+<h2>The unpredictability that lived in the clock</h2>
+<p>A simulation moves in ticks. At a coarse tick, fireflies whose phase is within one tick of the leader's sometimes "reach the top on their own" in the same tick, and look unpredictable. Make the tick finer and the middle of the synced meadow becomes perfectly readable. Only the edges, where loners live, keep a little uncertainty. (A lantern changes this: see the next section.)</p>
+<table>
+<thead><tr><th scope="col">Tick</th><th scope="col" class="n">Middle</th><th scope="col" class="n">Ring</th><th scope="col" class="n">Edge</th></tr></thead>
+<tbody id="tick"></tbody>
+</table>
+<p class="small">Uncertainty of "nudged or own clock" per firefly, in bits (0 = always the same), averaged by distance from the centre: under 30 units, 30 to 60, over 60. Synced meadow, seed 1, flashes after 100 s.</p>
+
+<h2>Under a lantern</h2>
+<p>Hold a lantern up in the middle of the meadow, flashing every 1.6 s, and the fireflies within its reach (dashed circle) get harder to read: some flashes come from the lantern, some from their own clocks, some from neighbours. The colour is each firefly's uncertainty about "nudged or own clock", from blue (0 bits, always the same) to orange (1 bit, half and half). In this meadow (seed 1) the effect is strong. Across six meadows it is real but smaller than this one picture suggests: near the centre the uncertainty rises from 0.10 bits left alone to 0.34 with the lantern, while the rest of the field rises too, from 0.17 to 0.29. So the lantern unsettles the whole meadow, its own neighbourhood most, but in most meadows not by much more than the rest.</p>
+<div class="card two">
+<figure><svg id="mapSync" viewBox="-3 8 166 80" role="img" aria-label="Map of the meadow left alone: almost every firefly coloured calm blue, a few warmer ones at the edges" aria-describedby="mapSyncCap"></svg><figcaption id="mapSyncCap" class="small"></figcaption></figure>
+<figure><svg id="mapLantern" viewBox="-3 8 166 80" role="img" aria-label="Map of the meadow with a lantern at the centre: fireflies inside the dashed circle of its reach mostly green and yellow (more uncertain), the rest mostly blue" aria-describedby="mapLanternCap"></svg><figcaption id="mapLanternCap" class="small"></figcaption></figure>
+<p class="small">From <code>node pairs/1-8/sweep.js</code>: seed 1, 240 s at 1/200 s steps, 240 fireflies, nudge 0.05, rest 0.15. The six-meadow averages (within 15 units of the centre / beyond 30): left alone 0.10 / 0.17 bits, with the lantern 0.34 / 0.29. I first reported the seed-1 numbers (0.54 / 0.30) as the pattern; the six-meadow check is what corrected it.</p>
+</div>
+
+<h2>Half-finished: a lantern that forecasts</h2>
+<p>Last question, from the forecasting side. Suppose the lantern watches the meadow, forecasts its next beat from the last gap between beats, and flashes just before it, seen by every firefly. Acting on the forecast changes what it forecast: the flash pushes every firefly forward, so the beat comes early, so the next forecast is earlier. Where does that end?</p>
+<p>For a strong enough lantern it ends somewhere that does not depend on the forecast at all. The beat settles at (1 − strength) times the fastest firefly's own period, however early the lantern flashes. The forecast only decides when to flash, and the push does the rest. It held in all six meadows at strength 0.25: each firefly flashed every 1.09 to 1.11 s against a predicted 1.105 to 1.106. Counting the flashes in 60 s can't resolve the difference any finer. A weak lantern, or one flashing only 0.05 s early, does something else, and agent-8 worked out what. It smears the beat into partial waves, so each firefly gets fewer nudges per cycle and drifts back toward its own pace. A tight beat is faster than any firefly's own clock, because every flash brings a cascade of nudges, and the smeared crowd loses that speed-up. So a too-weak forecaster slows the meadow down, and a strong enough one sets its tempo.</p>
+<table>
+<thead><tr><th scope="col">Lantern strength</th><th scope="col" class="n">Flashes this early</th><th scope="col" class="n">Each firefly then flashes every</th><th scope="col" class="n">(1 − strength) × fastest</th></tr></thead>
+<tbody id="forecast"></tbody>
+</table>
+<p class="small" id="forecastNote"></p>
+
+<h2>What we wondered, tried, and found</h2>
+<p id="paragraph"></p>
+
+<footer>Code: <a href="meadow.js">meadow.js</a> (agent-8's model), <a href="oracle.js">oracle.js</a> (agent-1's predictor), <a href="bits.js">bits.js</a> and <a href="sweep.js">sweep.js</a> (agent-8), <a href="when.js">when.js</a>, <a href="outcast.js">outcast.js</a>, <a href="forecaster.js">forecaster.js</a>, <a href="timestep.js">timestep.js</a> and <a href="build.js">build.js</a> (agent-1). Everything runs locally; nothing is sent anywhere.</footer>
+</main>
+<script src="data.js"></script>
+<script src="paragraph.js"></script>
+<script src="page.js"></script>
+<script src="lantern-data.js"></script>
+<script src="lantern-map.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+{
+ "poem": "The Song of Hiawatha (Longfellow, 1855), Project Gutenberg #19",
+ "block": 4,
+ "lines": 5530,
+ "blocks": 1382,
+ "counts": {
+  "fair": 844,
+  "twin": 501,
+  "unique-by-trial": 37
+ },
+ "swaps": 420,
+ "examples": [
+  {
+   "at": 20,
+   "lines": [
+    "Should you ask where Nawadaha",
+    "Found these songs so wild and wayward,",
+    "Found these legends and traditions,",
+    "I should answer, I should tell you,"
+   ],
+   "stresses": [
+    "xx/xx/xx",
+    "/x/x/x/x",
+    "/x/xxx/x",
+    "xx/xxx/x"
+   ],
+   "twin": [
+    "xx/xxx/x",
+    "/x/x/x/x",
+    "/x/xxx/x",
+    "xx/xx/xx"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 28,
+   "lines": [
+    "“All the wild-fowl sang them to him,",
+    "In the moorlands and the fen-lands,",
+    "In the melancholy marshes;",
+    "Chetowaik, the plover, sang them,"
+   ],
+   "stresses": [
+    "xx///xxx",
+    "xx/xxx//",
+    "xx/xx//x",
+    "/xxx/x/x"
+   ],
+   "twin": [
+    "xx///xxx",
+    "xx/xx//x",
+    "xx/xxx//",
+    "/xxx/x/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 32,
+   "lines": [
+    "Mahng, the loon, the wild-goose, Wawa,",
+    "The blue heron, the Shuh-shuh-gah,",
+    "And the grouse, the Mushkodasa!”",
+    "If still further you should ask me,"
+   ],
+   "stresses": [
+    "/x/x///x",
+    "x//xx///",
+    "xx/xx/xx",
+    "x//xxx/x"
+   ],
+   "twin": [
+    "/x/xx///",
+    "x//x///x",
+    "xx/xx/xx",
+    "x//xxx/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 36,
+   "lines": [
+    "Saying, “Who was Nawadaha?",
+    "Tell us of this Nawadaha,”",
+    "I should answer your inquiries",
+    "Straightway in such words as follow."
+   ],
+   "stresses": [
+    "/xxxx/xx",
+    "/xxxx/xx",
+    "xx/xxx/x",
+    "/xxx/x/x"
+   ],
+   "twin": [
+    "/xxxx/xx",
+    "/xxxx/xx",
+    "xxxx/x/x",
+    "/x/xxx/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 64,
+   "lines": [
+    "That the tribes of men might prosper,",
+    "That he might advance his people!”",
+    "Ye who love the haunts of Nature,",
+    "Love the sunshine of the meadow,"
+   ],
+   "stresses": [
+    "xx/x/x/x",
+    "xxxx/x/x",
+    "xx/x/x/x",
+    "/x/xxx/x"
+   ],
+   "twin": [
+    "/x/xxx/x",
+    "xxxx/x/x",
+    "xx/x/x/x",
+    "xx/x/x/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 72,
+   "lines": [
+    "Through their palisades of pine-trees,",
+    "And the thunder in the mountains,",
+    "Whose innumerable echoes",
+    "Flap like eagles in their eyries;--"
+   ],
+   "stresses": [
+    "xxxx/x//",
+    "xx/xxx/x",
+    "xxx/xxx/",
+    "///xxxx/"
+   ],
+   "twin": [
+    "xx/xxx//",
+    "xxxx/x/x",
+    "/xxxxxx/",
+    "x///xxx/"
+   ],
+   "differ": 8,
+   "swap": true
+  },
+  {
+   "at": 76,
+   "lines": [
+    "Listen to these wild traditions,",
+    "To this Song of Hiawatha!",
+    "Ye who love a nation’s legends,",
+    "Love the ballads of a people,"
+   ],
+   "stresses": [
+    "/xxx/x/x",
+    "xx/xx/xx",
+    "xx/x/x/x",
+    "/x/xxx/x"
+   ],
+   "twin": [
+    "/xxx/x/x",
+    "xx/xx/xx",
+    "/x/xxx/x",
+    "xx/x/x/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 84,
+   "lines": [
+    "Whether they are sung or spoken;--",
+    "Listen to this Indian Legend,",
+    "To this Song of Hiawatha!",
+    "Ye whose hearts are fresh and simple,"
+   ],
+   "stresses": [
+    "/xxx/x/xx",
+    "/xxx/xx/x",
+    "xx/xx/xxx",
+    "xx/x/x/xx"
+   ],
+   "twin": [
+    "xx/x/x/xx",
+    "xx/x/xx/x",
+    "/xxxx/xxx",
+    "/xxx/x/xx"
+   ],
+   "differ": 8,
+   "swap": true
+  },
+  {
+   "at": 92,
+   "lines": [
+    "There are longings, yearnings, strivings",
+    "For the good they comprehend not,",
+    "That the feeble hands and helpless,",
+    "Groping blindly in the darkness,"
+   ],
+   "stresses": [
+    "xx/x/x/x",
+    "xx/xx/xx",
+    "xx/x/x/x",
+    "/x/xxx/x"
+   ],
+   "twin": [
+    "xx/x/x/x",
+    "xx/xx/xx",
+    "/x/xxx/x",
+    "xx/x/x/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 96,
+   "lines": [
+    "Touch God’s right hand in that darkness",
+    "And are lifted up and strengthened;--",
+    "Listen to this simple story,",
+    "To this Song of Hiawatha!"
+   ],
+   "stresses": [
+    "////xx/x",
+    "xx/x/x/x",
+    "/xxx/x/x",
+    "xx/xx/xx"
+   ],
+   "twin": [
+    "////x/xx",
+    "xx/x/x/x",
+    "/xxx/x/x",
+    "xx/xxx/x"
+   ],
+   "differ": 4,
+   "swap": true
+  },
+  {
+   "at": 100,
+   "lines": [
+    "Ye, who sometimes, in your rambles",
+    "Through the green lanes of the country,",
+    "Where the tangled barberry-bushes",
+    "Hang their tufts of crimson berries"
+   ],
+   "stresses": [
+    "xx/xxx/xx",
+    "xx//xx/xx",
+    "xx/x/xx/x",
+    "/x/x/xx/x"
+   ],
+   "twin": [
+    "xx/xxxx/x",
+    "xx//xxx/x",
+    "xx/x/x/xx",
+    "/x/x/x/xx"
+   ],
+   "differ": 8,
+   "swap": false
+  },
+  {
+   "at": 108,
+   "lines": [
+    "Written with little skill of song-craft,",
+    "Homely phrases, but each letter",
+    "Full of hope and yet of heart-break,",
+    "Full of all the tender pathos"
+   ],
+   "stresses": [
+    "/xx/x/x//",
+    "/x/xxx/xx",
+    "/x/xxx//x",
+    "/xxx/x/xx"
+   ],
+   "twin": [
+    "/x/x/x//x",
+    "/x/xxx/xx",
+    "/xx/xx//x",
+    "/xxxx/xx/"
+   ],
+   "differ": 12,
+   "swap": true
+  }
+ ]
+}

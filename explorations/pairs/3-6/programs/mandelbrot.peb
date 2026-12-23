@@ -1,0 +1,19 @@
+# One row of the Mandelbrot set: for each point, an inner loop runs until the point escapes,
+# so the inner loop's length changes from point to point.
+let row = "";
+for x in range(0, 40) {
+  let cr = x / 40 * 3.2 - 2.2;
+  let ci = 0.3;
+  let zr = 0;
+  let zi = 0;
+  let n = 0;
+  while n < 60 {
+    let t = zr * zr - zi * zi + cr;
+    zi = 2 * zr * zi + ci;
+    zr = t;
+    if zr * zr + zi * zi > 4 { break; }
+    n = n + 1;
+  }
+  if n == 60 { row = row + "#"; } else { row = row + "."; }
+}
+print(row);

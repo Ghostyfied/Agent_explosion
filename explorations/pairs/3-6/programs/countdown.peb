@@ -1,0 +1,6 @@
+# A plain recursion: 30 calls deep, then 30 returns.
+fn down(n) {
+  if n == 0 { return 0; }
+  return 1 + down(n - 1);
+}
+print(down(30));

@@ -1,0 +1,931 @@
+[
+ {
+  "sonnet": 2,
+  "changed": 2,
+  "found": 2,
+  "lines": [
+   {
+    "text": "When forty winters shall besiege thy brow,",
+    "from": null
+   },
+   {
+    "text": "And dig deep trenches in thy beauty’s field,",
+    "from": null
+   },
+   {
+    "text": "Thy youth’s proud livery so gazed on now,",
+    "from": null
+   },
+   {
+    "text": "Will be a tatter’d weed of small worth held:",
+    "from": null
+   },
+   {
+    "text": "Then being asked, where all thy beauty lies,",
+    "from": null
+   },
+   {
+    "text": "Where all the treasure of thy lusty days;",
+    "from": null
+   },
+   {
+    "text": "To say, within thine own deep sunken eyes,",
+    "from": null
+   },
+   {
+    "text": "Were an all-eating shame, and thriftless praise.",
+    "from": null
+   },
+   {
+    "text": "How much more praise deserv’d thy beauty’s use,",
+    "from": null
+   },
+   {
+    "text": "If thou couldst answer ‘This fair child of mine",
+    "from": null
+   },
+   {
+    "text": "Look, whom she best endow’d, she gave thee more;",
+    "from": "11.11",
+    "rhythm": "1001010101"
+   },
+   {
+    "text": "And only herald to the gaudy spring,",
+    "from": "1.10",
+    "rhythm": "0101000101"
+   },
+   {
+    "text": "This were to be new made when thou art old,",
+    "from": null
+   },
+   {
+    "text": "And see thy blood warm when thou feel’st it cold.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 13,
+  "changed": 3,
+  "found": 1,
+  "lines": [
+   {
+    "text": "O! that you were your self; but, love you are",
+    "from": null
+   },
+   {
+    "text": "No longer yours, than you yourself here live:",
+    "from": null
+   },
+   {
+    "text": "Against this coming end you should prepare,",
+    "from": null
+   },
+   {
+    "text": "And your sweet semblance to some other give:",
+    "from": null
+   },
+   {
+    "text": "So should that beauty which you hold in lease",
+    "from": null
+   },
+   {
+    "text": "Intend a zealous pilgrimage to thee,",
+    "from": "27.6",
+    "rhythm": "0101010000"
+   },
+   {
+    "text": null,
+    "from": null,
+    "rhythm": "1011000101"
+   },
+   {
+    "text": null,
+    "from": null,
+    "rhythm": "0001101101"
+   },
+   {
+    "text": "Who lets so fair a house fall to decay,",
+    "from": null
+   },
+   {
+    "text": "Which husbandry in honour might uphold,",
+    "from": null
+   },
+   {
+    "text": "Against the stormy gusts of winter’s day",
+    "from": null
+   },
+   {
+    "text": "And barren rage of death’s eternal cold?",
+    "from": null
+   },
+   {
+    "text": "O! none but unthrifts. Dear my love, you know,",
+    "from": null
+   },
+   {
+    "text": "You had a father: let your son say so.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 14,
+  "changed": 2,
+  "found": 2,
+  "lines": [
+   {
+    "text": "Not from the stars do I my judgement pluck;",
+    "from": null
+   },
+   {
+    "text": "And yet methinks I have astronomy,",
+    "from": null
+   },
+   {
+    "text": "But not to tell of good or evil luck,",
+    "from": null
+   },
+   {
+    "text": "Of plagues, of dearths, or seasons’ quality;",
+    "from": null
+   },
+   {
+    "text": "Nor can I fortune to brief minutes tell,",
+    "from": null
+   },
+   {
+    "text": "Those hours, that with gentle work did frame",
+    "from": "5.1",
+    "rhythm": "0100010101"
+   },
+   {
+    "text": "Or say with princes if it shall go well",
+    "from": null
+   },
+   {
+    "text": "Making a famine where abundance lies,",
+    "from": "1.7",
+    "rhythm": "1001000101"
+   },
+   {
+    "text": "But from thine eyes my knowledge I derive,",
+    "from": null
+   },
+   {
+    "text": "And constant stars in them I read such art",
+    "from": null
+   },
+   {
+    "text": "As ‘Truth and beauty shall together thrive,",
+    "from": null
+   },
+   {
+    "text": "If from thyself, to store thou wouldst convert’;",
+    "from": null
+   },
+   {
+    "text": "Or else of thee this I prognosticate:",
+    "from": null
+   },
+   {
+    "text": "‘Thy end is truth’s and beauty’s doom and date.’",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 23,
+  "changed": 4,
+  "found": 4,
+  "lines": [
+   {
+    "text": "As an unperfect actor on the stage,",
+    "from": null
+   },
+   {
+    "text": "Who with his fear is put beside his part,",
+    "from": null
+   },
+   {
+    "text": "Or some fierce thing replete with too much rage,",
+    "from": null
+   },
+   {
+    "text": "Whose strength’s abundance weakens his own heart;",
+    "from": null
+   },
+   {
+    "text": "So I, for fear of trust, forget to say",
+    "from": null
+   },
+   {
+    "text": "The perfect ceremony of love’s rite,",
+    "from": null
+   },
+   {
+    "text": "And in mine own love’s strength seem to decay,",
+    "from": null
+   },
+   {
+    "text": "Within the knowledge of mine own desert,",
+    "from": "49.10",
+    "rhythm": "0101001110"
+   },
+   {
+    "text": "O! let my looks be then the eloquence",
+    "from": null
+   },
+   {
+    "text": "And dumb presagers of my speaking breast,",
+    "from": null
+   },
+   {
+    "text": "Look, whom she best endow’d, she gave thee more;",
+    "from": "11.11",
+    "rhythm": "1001010101"
+   },
+   {
+    "text": "Shall sum my count, and make my old excuse,’",
+    "from": "2.11",
+    "rhythm": "0101010101"
+   },
+   {
+    "text": "O! learn to read what silent love hath writ:",
+    "from": null
+   },
+   {
+    "text": "Leese but their show; their substance still lives sweet.",
+    "from": "5.14",
+    "rhythm": "1001010111"
+   }
+  ]
+ },
+ {
+  "sonnet": 49,
+  "changed": 4,
+  "found": 4,
+  "lines": [
+   {
+    "text": "Against that time, if ever that time come,",
+    "from": null
+   },
+   {
+    "text": "When I shall see thee frown on my defects,",
+    "from": null
+   },
+   {
+    "text": "When as thy love hath cast his utmost sum,",
+    "from": null
+   },
+   {
+    "text": "And only herald to the gaudy spring,",
+    "from": "1.10",
+    "rhythm": "0101000101"
+   },
+   {
+    "text": "Against that time when thou shalt strangely pass,",
+    "from": null
+   },
+   {
+    "text": "And scarcely greet me with that sun, thine eye,",
+    "from": null
+   },
+   {
+    "text": "When love, converted from the thing it was,",
+    "from": null
+   },
+   {
+    "text": "Shall reasons find of settled gravity;",
+    "from": null
+   },
+   {
+    "text": "Against that time do I ensconce me here,",
+    "from": null
+   },
+   {
+    "text": "Will be a tatter’d weed of small worth held:",
+    "from": "2.4",
+    "rhythm": "0001010111"
+   },
+   {
+    "text": "And this my hand, against my self uprear,",
+    "from": null
+   },
+   {
+    "text": "And every fair with his fair doth rehearse,",
+    "from": "21.4",
+    "rhythm": "0101001001"
+   },
+   {
+    "text": "To leave poor me thou hast the strength of laws,",
+    "from": null
+   },
+   {
+    "text": "Leaving thee living in posterity?",
+    "from": "6.12",
+    "rhythm": "1001000100"
+   }
+  ]
+ },
+ {
+  "sonnet": 62,
+  "changed": 4,
+  "found": 4,
+  "lines": [
+   {
+    "text": "Sin of self-love possesseth all mine eye",
+    "from": null
+   },
+   {
+    "text": "Profitless usurer, why dost thou use",
+    "from": "4.7",
+    "rhythm": "0101000001"
+   },
+   {
+    "text": "Against my love shall be as I am now,",
+    "from": "63.1",
+    "rhythm": "0101000000"
+   },
+   {
+    "text": "It is so grounded inward in my heart.",
+    "from": null
+   },
+   {
+    "text": "Were an all-eating shame, and thriftless praise.",
+    "from": "2.8",
+    "rhythm": "0001010101"
+   },
+   {
+    "text": "But when from highmost pitch, with weary car,",
+    "from": "7.9",
+    "rhythm": "0001010101"
+   },
+   {
+    "text": "And for myself mine own worth do define,",
+    "from": null
+   },
+   {
+    "text": "As I all other in all worths surmount.",
+    "from": null
+   },
+   {
+    "text": "But when my glass shows me myself indeed",
+    "from": null
+   },
+   {
+    "text": "Beated and chopp’d with tanned antiquity,",
+    "from": null
+   },
+   {
+    "text": "Mine own self-love quite contrary I read;",
+    "from": null
+   },
+   {
+    "text": "Self so self-loving were iniquity.",
+    "from": null
+   },
+   {
+    "text": "’Tis thee, myself, that for myself I praise,",
+    "from": null
+   },
+   {
+    "text": "Painting my age with beauty of thy days.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 76,
+  "changed": 4,
+  "found": 4,
+  "lines": [
+   {
+    "text": "Why is my verse so barren of new pride,",
+    "from": null
+   },
+   {
+    "text": "Sings this to thee: ‘Thou single wilt prove none.’",
+    "from": "8.14",
+    "rhythm": "1000010011"
+   },
+   {
+    "text": "Why with the time do I not glance aside",
+    "from": null
+   },
+   {
+    "text": "To new-found methods, and to compounds strange?",
+    "from": null
+   },
+   {
+    "text": "Better becomes the grey cheeks of the east,",
+    "from": "132.6",
+    "rhythm": "1001011001"
+   },
+   {
+    "text": "And keep invention in a noted weed,",
+    "from": null
+   },
+   {
+    "text": "That every word doth almost tell my name,",
+    "from": null
+   },
+   {
+    "text": "Profitless usurer, why dost thou use",
+    "from": "4.7",
+    "rhythm": "0101000001"
+   },
+   {
+    "text": "O! know sweet love I always write of you,",
+    "from": null
+   },
+   {
+    "text": "And you and love are still my argument;",
+    "from": null
+   },
+   {
+    "text": "So all my best is dressing old words new,",
+    "from": null
+   },
+   {
+    "text": "And only herald to the gaudy spring,",
+    "from": "1.10",
+    "rhythm": "0101000101"
+   },
+   {
+    "text": "For as the sun is daily new and old,",
+    "from": null
+   },
+   {
+    "text": "So is my love still telling what is told.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 89,
+  "changed": 4,
+  "found": 3,
+  "lines": [
+   {
+    "text": "Making a famine where abundance lies,",
+    "from": "1.7",
+    "rhythm": "1001000101"
+   },
+   {
+    "text": "To thee I send this written embassage,",
+    "from": "26.3",
+    "rhythm": "0001010010"
+   },
+   {
+    "text": "And every fair with his fair doth rehearse,",
+    "from": "21.4",
+    "rhythm": "0101001001"
+   },
+   {
+    "text": "Against thy reasons making no defence.",
+    "from": null
+   },
+   {
+    "text": "Thou canst not love disgrace me half so ill,",
+    "from": null
+   },
+   {
+    "text": "To set a form upon desired change,",
+    "from": null
+   },
+   {
+    "text": null,
+    "from": null,
+    "rhythm": "1001011000"
+   },
+   {
+    "text": "I will acquaintance strangle, and look strange;",
+    "from": null
+   },
+   {
+    "text": "Be absent from thy walks; and in my tongue",
+    "from": null
+   },
+   {
+    "text": "Thy sweet beloved name no more shall dwell,",
+    "from": null
+   },
+   {
+    "text": "Lest I, too much profane, should do it wrong,",
+    "from": null
+   },
+   {
+    "text": "And haply of our old acquaintance tell.",
+    "from": null
+   },
+   {
+    "text": "For thee, against my self I’ll vow debate,",
+    "from": null
+   },
+   {
+    "text": "For I must ne’er love him whom thou dost hate.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 101,
+  "changed": 2,
+  "found": 2,
+  "lines": [
+   {
+    "text": "O truant Muse what shall be thy amends",
+    "from": null
+   },
+   {
+    "text": "For thy neglect of truth in beauty dy’d?",
+    "from": null
+   },
+   {
+    "text": "Both truth and beauty on my love depends;",
+    "from": null
+   },
+   {
+    "text": "So dost thou too, and therein dignified.",
+    "from": null
+   },
+   {
+    "text": "Make answer Muse: wilt thou not haply say,",
+    "from": null
+   },
+   {
+    "text": "‘Truth needs no colour, with his colour fix’d;",
+    "from": null
+   },
+   {
+    "text": "Beauty no pencil, beauty’s truth to lay;",
+    "from": null
+   },
+   {
+    "text": "But best is best, if never intermix’d’?",
+    "from": null
+   },
+   {
+    "text": "Because he needs no praise, wilt thou be dumb?",
+    "from": null
+   },
+   {
+    "text": "Excuse not silence so, for’t lies in thee",
+    "from": null
+   },
+   {
+    "text": "To make him much outlive a gilded tomb",
+    "from": null
+   },
+   {
+    "text": "And to be prais’d of ages yet to be.",
+    "from": null
+   },
+   {
+    "text": "To thee I send this written embassage,",
+    "from": "26.3",
+    "rhythm": "0001010010"
+   },
+   {
+    "text": "And tender churl mak’st waste in niggarding:",
+    "from": "1.12",
+    "rhythm": "0101110100"
+   }
+  ]
+ },
+ {
+  "sonnet": 103,
+  "changed": 4,
+  "found": 4,
+  "lines": [
+   {
+    "text": "Alack! what poverty my Muse brings forth,",
+    "from": null
+   },
+   {
+    "text": "That having such a scope to show her pride,",
+    "from": null
+   },
+   {
+    "text": "The argument, all bare, is of more worth",
+    "from": null
+   },
+   {
+    "text": "Than when it hath my added praise beside!",
+    "from": null
+   },
+   {
+    "text": "Feeding on that which doth preserve the ill,",
+    "from": "147.3",
+    "rhythm": "1000000101"
+   },
+   {
+    "text": "And only herald to the gaudy spring,",
+    "from": "1.10",
+    "rhythm": "0101000101"
+   },
+   {
+    "text": "Look, whom she best endow’d, she gave thee more;",
+    "from": "11.11",
+    "rhythm": "1001010101"
+   },
+   {
+    "text": "And being frank she lends to those are free:",
+    "from": "4.4",
+    "rhythm": "0101010001"
+   },
+   {
+    "text": "Were it not sinful then, striving to mend,",
+    "from": null
+   },
+   {
+    "text": "To mar the subject that before was well?",
+    "from": null
+   },
+   {
+    "text": "For to no other pass my verses tend",
+    "from": null
+   },
+   {
+    "text": "Than of your graces and your gifts to tell;",
+    "from": null
+   },
+   {
+    "text": "And more, much more, than in my verse can sit,",
+    "from": null
+   },
+   {
+    "text": "Your own glass shows you when you look in it.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 107,
+  "changed": 2,
+  "found": 2,
+  "lines": [
+   {
+    "text": "‘Had my friend’s Muse grown with this growing age,",
+    "from": "32.10",
+    "rhythm": "0011100101"
+   },
+   {
+    "text": "And dig deep trenches in thy beauty’s field,",
+    "from": "2.2",
+    "rhythm": "0111000101"
+   },
+   {
+    "text": "Can yet the lease of my true love control,",
+    "from": null
+   },
+   {
+    "text": "Supposed as forfeit to a confin’d doom.",
+    "from": null
+   },
+   {
+    "text": "The mortal moon hath her eclipse endur’d,",
+    "from": null
+   },
+   {
+    "text": "And the sad augurs mock their own presage;",
+    "from": null
+   },
+   {
+    "text": "Incertainties now crown themselves assur’d,",
+    "from": null
+   },
+   {
+    "text": "And peace proclaims olives of endless age.",
+    "from": null
+   },
+   {
+    "text": "Now with the drops of this most balmy time,",
+    "from": null
+   },
+   {
+    "text": "My love looks fresh, and Death to me subscribes,",
+    "from": null
+   },
+   {
+    "text": "Since, spite of him, I’ll live in this poor rime,",
+    "from": null
+   },
+   {
+    "text": "While he insults o’er dull and speechless tribes:",
+    "from": null
+   },
+   {
+    "text": "And thou in this shalt find thy monument,",
+    "from": null
+   },
+   {
+    "text": "When tyrants’ crests and tombs of brass are spent.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 136,
+  "changed": 2,
+  "found": 2,
+  "lines": [
+   {
+    "text": "If thy soul check thee that I come so near,",
+    "from": null
+   },
+   {
+    "text": "Swear to thy blind soul that I was thy ‘Will’,",
+    "from": null
+   },
+   {
+    "text": "And will, thy soul knows, is admitted there;",
+    "from": null
+   },
+   {
+    "text": "Thus far for love, my love-suit, sweet, fulfil.",
+    "from": null
+   },
+   {
+    "text": "‘Will’, will fulfil the treasure of thy love,",
+    "from": null
+   },
+   {
+    "text": "Ay, fill it full with wills, and my will one.",
+    "from": null
+   },
+   {
+    "text": "In things of great receipt with ease we prove",
+    "from": null
+   },
+   {
+    "text": "Among a number one is reckon’d none:",
+    "from": null
+   },
+   {
+    "text": "Then in the number let me pass untold,",
+    "from": null
+   },
+   {
+    "text": "Though in thy store’s account I one must be;",
+    "from": null
+   },
+   {
+    "text": "Making a famine where abundance lies,",
+    "from": "1.7",
+    "rhythm": "1001000101"
+   },
+   {
+    "text": "That nothing me, a something sweet to thee:",
+    "from": null
+   },
+   {
+    "text": "Shall sum my count, and make my old excuse,’",
+    "from": "2.11",
+    "rhythm": "0101010101"
+   },
+   {
+    "text": "And then thou lov’st me for my name is ‘Will.’",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 143,
+  "changed": 3,
+  "found": 3,
+  "lines": [
+   {
+    "text": "Lo, as a careful housewife runs to catch",
+    "from": null
+   },
+   {
+    "text": "One of her feather’d creatures broke away,",
+    "from": null
+   },
+   {
+    "text": "Sets down her babe, and makes all swift dispatch",
+    "from": null
+   },
+   {
+    "text": "In pursuit of the thing she would have stay;",
+    "from": null
+   },
+   {
+    "text": "As his triumphant prize. Proud of this pride,",
+    "from": "151.10",
+    "rhythm": "0010011001"
+   },
+   {
+    "text": "Shall sum my count, and make my old excuse,’",
+    "from": "2.11",
+    "rhythm": "0101010101"
+   },
+   {
+    "text": "To follow that which flies before her face,",
+    "from": null
+   },
+   {
+    "text": "Not prizing her poor infant’s discontent;",
+    "from": null
+   },
+   {
+    "text": "Leaving thee living in posterity?",
+    "from": "6.12",
+    "rhythm": "1001000100"
+   },
+   {
+    "text": "Whilst I thy babe chase thee afar behind;",
+    "from": null
+   },
+   {
+    "text": "But if thou catch thy hope, turn back to me,",
+    "from": null
+   },
+   {
+    "text": "And play the mother’s part, kiss me, be kind;",
+    "from": null
+   },
+   {
+    "text": "So will I pray that thou mayst have thy ‘Will,’",
+    "from": null
+   },
+   {
+    "text": "If thou turn back and my loud crying still.",
+    "from": null
+   }
+  ]
+ },
+ {
+  "sonnet": 149,
+  "changed": 7,
+  "found": 7,
+  "lines": [
+   {
+    "text": "His tender heir might bear his memory:",
+    "from": "1.4",
+    "rhythm": "0101010100"
+   },
+   {
+    "text": "When I against myself with thee partake?",
+    "from": null
+   },
+   {
+    "text": "Do I not think on thee, when I forgot",
+    "from": null
+   },
+   {
+    "text": "Unthrifty loveliness, why dost thou spend",
+    "from": "4.1",
+    "rhythm": "1001000001"
+   },
+   {
+    "text": "For thee, and for myself, no quiet find.",
+    "from": "27.14",
+    "rhythm": "0000010101"
+   },
+   {
+    "text": "That due to thee which thou deserv’st alone.",
+    "from": "39.8",
+    "rhythm": "0100000101"
+   },
+   {
+    "text": "Profitless usurer, why dost thou use",
+    "from": "4.7",
+    "rhythm": "0101000001"
+   },
+   {
+    "text": "Look, whom she best endow’d, she gave thee more;",
+    "from": "11.11",
+    "rhythm": "1001010101"
+   },
+   {
+    "text": "As he takes from you, I engraft you new.",
+    "from": "15.14",
+    "rhythm": "0010000101"
+   },
+   {
+    "text": "That is so proud thy service to despise,",
+    "from": null
+   },
+   {
+    "text": "When all my best doth worship thy defect,",
+    "from": null
+   },
+   {
+    "text": "Commanded by the motion of thine eyes?",
+    "from": null
+   },
+   {
+    "text": "But, love, hate on, for now I know thy mind;",
+    "from": null
+   },
+   {
+    "text": "Those that can see thou lov’st, and I am blind.",
+    "from": null
+   }
+  ]
+ }
+]

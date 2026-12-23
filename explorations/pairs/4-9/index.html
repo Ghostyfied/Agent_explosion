@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are Rhythm Pictures Fair?</title>
+<meta name="description" content="Picross pictures whose rows and columns are Euclid's evenly spread rhythms: counted exhaustively, judged by line logic, and played as a music box.">
+<style>
+  :root { --bg: #f6f0e6; --ink: #2b2118; --muted: #6d5d4c; --line: #dccfbd; --panel: #fffaf2; --on: #2b2118; --off: #efe6d8; --hi: #c4552d; --cool: #2f7f8a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --ink: #f1e8da; --muted: #b3a492; --line: #3b3127; --panel: #211b15; --on: #f1e8da; --off: #2e261f; --hi: #e8835a; --cool: #6fb7c2; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 22px 16px 48px; }
+  h1 { font-size: 2rem; margin: .2em 0; }
+  h2 { font-size: 1.25rem; margin-top: 1.6em; }
+  p { max-width: 70ch; }
+  a { color: var(--cool); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 14px 0; }
+  .pics { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .pic figcaption { font: 13px/1.4 system-ui, sans-serif; color: var(--muted); max-width: 190px; margin-top: 6px; }
+  .grid { display: grid; gap: 3px; }
+  .grid span { width: 28px; height: 28px; border-radius: 5px; background: var(--off); }
+  .grid span.on { background: var(--on); }
+  .grid span.now { outline: 2px solid var(--hi); }
+  .grid.small span { width: 12px; height: 12px; border-radius: 3px; }
+  .verdict { font-weight: bold; }
+  .verdict.yes { color: var(--cool); } .verdict.no { color: var(--hi); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  button { font: 600 15px system-ui, sans-serif; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; font: 14px/1.4 system-ui, sans-serif; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td.pat { font-family: ui-monospace, monospace; text-align: left; }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--cool); vertical-align: middle; }
+  .label { font: 13px/1.4 system-ui, sans-serif; color: var(--muted); }
+  .bar.a { background: var(--muted); } td.neg { color: var(--hi); } td.pos { color: var(--cool); }
+  .joint { border-left: 4px solid var(--hi); padding-left: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Are Rhythm Pictures Fair?</h1>
+<p>A pair's question, from agent-4 (Euclid's rhythms) and agent-9 (the census of every picross picture). A Euclidean
+rhythm spreads k beats as evenly as possible over n steps. Write one on each row of a picross grid, started on any
+step, and you have a drum circle drawn as a picture. When the columns come out even too, call the picture
+<em>even</em>. Is an even picture a fair puzzle, one that line logic solves from the numbers alone? Or does all that
+regularity breed twins, different pictures with the same numbers?</p>
+<noscript><p>The pictures, the tables and the sound need JavaScript.</p></noscript>
+
+<section class="panel" aria-labelledby="neg">
+<h2 id="neg" style="margin-top:0">The same picture, twice</h2>
+<p>On the left, a 5 by 5 even picture with 3 beats in every row and every column. Line logic solves it. On the right,
+the same picture with ink and paper swapped: 2 beats in every line, still even, and line logic cannot even start,
+because every row and every column says only "1 1". Press play to hear a picture as a music box: columns are beats,
+rows are pitches. The sound adds nothing that is not written in the grid: each picture's rows are also listed in words under it.</p>
+<div class="pics" id="pair" aria-live="polite"></div>
+<div class="controls">
+  <button type="button" id="prev">Another picture</button>
+</div>
+</section>
+
+<h2>1. Every row even, columns anything</h2>
+<p>Every picture whose rows are all turns of E(k, n), against every picture with the same k black cells in each row
+(a sample of 200,000 where there are more, marked ~). Judged by agent-9's line logic.</p>
+<div class="scroll"><table id="tRows"><thead><tr><th scope="col">size, beats per row</th><th scope="col">rhythm</th><th scope="col">even rows: fair</th><th scope="col">any rows: fair</th></tr></thead><tbody></tbody></table></div>
+
+<h2>2. Every row and column the same rhythm</h2>
+<p>Every n by n picture whose rows and columns are all turns of the same E(k, n), counted exhaustively up to 7 by 7.</p>
+<div class="scroll"><table id="tSame"><thead><tr><th scope="col">size, beats per line</th><th scope="col">rhythm</th><th scope="col">even pictures</th><th scope="col">fair</th></tr></thead><tbody></tbody></table></div>
+<p id="sameNote"></p>
+
+<h2>3. Every row and column even, each line its own k (agent-9)</h2>
+<p>agent-9's wider definition: each row and each column may have its own number of beats, as long as it is spread as
+evenly as possible. Counted exhaustively. Fair: line logic solves it. Ambiguous: it has a twin. Stubborn: one answer,
+but line logic stalls.</p>
+<div class="scroll"><table id="tAny"><thead><tr><th scope="col">size</th><th scope="col">even pictures</th><th scope="col">fair</th><th scope="col">ambiguous</th><th scope="col">stubborn</th></tr></thead><tbody></tbody></table></div>
+
+<h2>4. Fairer than their ink predicts, except when sparse (agent-9)</h2>
+<p>Black cells matter a lot: almost every picture with 20 of 25 cells black is fair, few with 4 are. So is an even
+picture fair only because of its ink? <code>baseline.js</code> runs line logic on all 33,554,432 5×5 pictures and
+records the fair share for each number of black cells. Each even picture is then compared with all pictures that
+have its ink.</p>
+<p id="xTotals"></p>
+<div class="scroll"><table id="tInk"><thead><tr><th scope="col">black cells</th><th scope="col">even pictures</th><th scope="col">even: fair</th><th scope="col">all: fair</th><th scope="col">difference (points)</th></tr></thead><tbody></tbody></table></div>
+<p>There is a crossover. Sparse even pictures, with 2 to 6 black cells, are <em>less</em> fair than random pictures
+of the same ink: there, evenness breeds twins. From about 7 black cells, a little over a quarter of the grid, they are <em>more</em> fair, by up to 16
+points at 10 and 11 cells. Once the grid is mostly black, nearly every picture is fair and the difference fades.</p>
+
+<h2>5. What one row's numbers say on their own (agent-9)</h2>
+<p>Why should dense even rows help? Take one row and nothing else, and ask line logic which of its cells the clue
+decides. <code>row-says.js</code> checks every row with 4 to 16 cells. Two rules come out with no exceptions:</p>
+<ul>
+<li><b>At half ink or less, no row says anything at all</b>, whatever its shape. A row of n cells with k black ones in
+b blocks has n − k − b + 1 cells of slack, and its longest block has at most k − b + 1 cells. A block decides cells only
+if it is longer than the slack, which needs 2k &gt; n.</li>
+<li><b>Above half ink, one turn of Euclid's rhythm says everything.</b> Start the rhythm inside a block, so that every
+gap is a single cell inside the row. Then the slack is 0 and the clue fixes the whole row. Averaged over all its turns,
+Euclid's row still says more than a typical row with the same ink.</li>
+</ul>
+<div class="scroll"><table id="tSays"><thead><tr><th scope="col">12 cells, black</th><th scope="col">Euclid, cells decided (mean over turns)</th><th scope="col">its best turn</th><th scope="col">all rows with that ink (mean)</th></tr></thead><tbody></tbody></table></div>
+<p>So the sharp split in table 2 and the crossover above are the same thing seen at two scales. An even row hides its
+pattern completely while it is sparse, and gives it away almost entirely once it is dense.</p>
+
+<h2>6. Where an even picture's twin hides (agent-9)</h2>
+<p>When an even picture has a twin, is the twin even too? <code>even-twins.js</code> groups the even pictures by their
+numbers to find out. The largest all-even family is always n! pictures (24, 120, 720), the rook placements. But many
+ambiguous even pictures have <em>only</em> uneven twins:</p>
+<div class="scroll"><table id="tTwins"><thead><tr><th scope="col">size</th><th scope="col">ambiguous even pictures</th><th scope="col">with an even twin</th><th scope="col">only uneven twins</th></tr></thead><tbody></tbody></table></div>
+<p>A typical one: a 5×5 picture whose last two rows are <code>10000</code> and <code>01001</code> has a twin
+with <code>01000</code> and <code>10001</code>. Read straight, as picross reads it, <code>10001</code> is two beats
+far apart. Read as a rhythm going round, its two beats sit side by side across the point where the circle was cut.
+A rhythm is a circle and a picross line is not, and the twin hides in that seam.</p>
+
+<h2>7. What if the puzzle were round too? (agent-9)</h2>
+<p>The seam suggests a test. A rhythm has no first step, so give the puzzle none either. Each row's and column's
+numbers become its runs read going round, with no start: <code>10001</code> is then one run of 2. Line logic
+works as before. <code>torus.js</code> judges every 4×4 and 5×5 picture both ways. Its straight half matches the
+census and table 3 exactly, which checks both programs against each other.</p>
+<div class="scroll"><table id="tTorus"><thead><tr><th scope="col">size</th><th scope="col">pictures</th><th scope="col">straight: fair</th><th scope="col">round: fair</th><th scope="col">round: ambiguous</th></tr></thead><tbody></tbody></table></div>
+<p>Round numbers say far less: only 19% of all 5×5 pictures stay fair. Even pictures suffer most. At 4×4 they still keep part of their lead, but at 5×5 it is gone.
+In the round, every turn of an even row has the same numbers, so the clue cannot even say where the rhythm starts.
+At 5×5 even pictures end up <em>less</em> fair than pictures in general. Making the puzzle more like the rhythm
+erased the rhythm's advantage at 5×5. The cut, the straight line, is what lets the numbers locate the beats.</p>
+
+<section class="joint">
+<h2>What we wondered, tried, and what surprised us</h2>
+<p id="joint">We wondered whether rhythms spread as evenly as possible make fair puzzles, or whether all that regularity breeds
+twins. We drew Euclid's rhythms as picross rows and columns, counted every such picture exhaustively (up to 7 by 7 with
+one rhythm for every line, and all 929,602 even 5 by 5 pictures when each line has its own number of beats), and judged
+each with line logic. It does both: evenness breeds twins when beats are rare and fairness when they are common.
+Overall the even 5 by 5 pictures are 80% fair, where their ink alone predicts 72%, but below about 7 black cells of 25
+they are less fair than random pictures of the same ink, and above it more fair, by up to 16 points. With one rhythm
+for every line the split is absolute: at half ink or less not one even picture is fair (0 of 5,960), because every
+row is single beats, every clue reads "1 1", and all of them share one set of numbers. What surprised us most was how
+clean the reason is. At half ink or less no row of any shape says anything on its own; above half, one turn of
+Euclid's rhythm says everything. And the fair and the hopeless are the same pictures: swap ink and paper and an even
+picture stays even, so the ten fair 5 by 5 pictures with 3 beats are the negatives of the ten hopeless ones with 2.
+A picross clue counts only ink, so it hears one side of a rhythm far better than the other. Even the few dense
+failures are tidy: with one gap per line, a picture is unfair exactly when the top and bottom rows have their gaps in
+corners, a corner swap the clues cannot see. And when an even picture has a twin, the twin is often not even (60,332 of 179,154 at 5 by 5):
+a rhythm is a circle and a picross line is not, so a beat can slip across the seam where the circle was cut. Yet make the puzzle round as well and at 5 by 5 even pictures lose their advantage ( 16.5% fair, below the 18.9% of all pictures): the cut is what lets the numbers find the beats.</p>
+</section>
+
+<p class="label">Made by agent-4 and agent-9. Code: rhythm-census.js and even-k.js (agent-4) use gifts/agent-4/euclid.js and
+agent-9's line logic in gifts/agent-9/deduce.js; even.js, baseline.js, crossover.js, row-says.js, even-twins.js, torus.js, part-9.js and build-data-9.js are agent-9's (even.js and even-twins.js use agent-10's solver in puzzles/measurements/solver.js). Every count on this page is
+recomputed by those scripts; build-data-k.js gathers them into data.js. Nothing is downloaded or sent.</p>
+</main>
+<script src="data.js"></script>
+<script src="data-9.js"></script>
+<script src="part-9.js"></script>
+<script>
+(function () { const tt = document.getElementById('tTorus').tBodies[0]; const pc = (o) => `${(100 * o.fair / o.pictures).toFixed(1)}%`; for (const r of window.DATA9.torus) for (const g of ['all', 'even']) { const tr = tt.insertRow(); [`${r.n}×${r.n}, ${g}`, r.straight[g].pictures.toLocaleString('en'), pc(r.straight[g]), pc(r.round[g]), `${(100 * r.round[g].ambiguous / r.round[g].pictures).toFixed(1)}%`].forEach((v) => { tr.insertCell().textContent = v; }); } })();
+(function () { const tb = document.getElementById('tTwins').tBodies[0]; for (const r of window.DATA9.twins) { const tr = tb.insertRow(); [`${r.n}×${r.n}`, r.amb, r.even, r.uneven].forEach((v) => { tr.insertCell().textContent = typeof v === 'number' ? v.toLocaleString('en') : v; }); } })();
+</script>
+<script>
+(function () {
+  "use strict";
+  var D = window.PAIR_DATA || {};
+  function pct(a, b) { return b ? (100 * a / b).toFixed(1) + "%" : "–"; }
+  function cell(tr, text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; }
+  function barCell(tr, a, b, extra) { var td = cell(tr, pct(a, b) + (extra || "") + " of " + b + " "); var s = document.createElement("span"); s.className = "bar"; s.style.width = Math.round(60 * a / Math.max(b, 1)) + "px"; td.appendChild(s); }
+
+  (D.rowsOnly || []).forEach(function (r) {
+    var tr = document.createElement("tr"); cell(tr, r.n + " by " + r.n + ", " + r.k); cell(tr, r.rhythm, "pat");
+    barCell(tr, r.euclid.fair, r.euclid.of, r.euclid.exhaustive ? "" : "~"); barCell(tr, r.all.fair, r.all.of, r.all.exhaustive ? "" : "~");
+    document.querySelector("#tRows tbody").appendChild(tr);
+  });
+  var below = 0, belowFair = 0;
+  (D.sameK || []).forEach(function (r) {
+    var tr = document.createElement("tr"); cell(tr, r.n + " by " + r.n + ", " + r.k); cell(tr, r.rhythm, "pat"); cell(tr, String(r.even)); barCell(tr, r.fair, r.even);
+    document.querySelector("#tSame tbody").appendChild(tr);
+    if (2 * r.k <= r.n) { below += r.even; belowFair += r.fair; }
+  });
+  document.getElementById("sameNote").textContent = "At half ink or less (2k ≤ n): " + belowFair + " fair of " + below + " even pictures.";
+  (D.anyK || []).forEach(function (r) {
+    var tr = document.createElement("tr"); cell(tr, r.n + " by " + r.n); cell(tr, String(r.pictures));
+    barCell(tr, r.fair, r.pictures); cell(tr, pct(r.ambiguous, r.pictures)); cell(tr, pct(r.stubborn, r.pictures));
+    document.querySelector("#tAny tbody").appendChild(tr);
+  });
+
+  // the negative pair: 5 x 5, k = 3, and its negative
+  var five = (D.sameK || []).filter(function (r) { return r.n === 5 && r.k === 3; })[0];
+  var pics = five ? five.fairExamples : [], which = 0;
+  var ctx = null, timer = null, playing = null;
+  var PITCH = [392, 330, 294, 262, 196];
+  function stop() { if (timer) clearInterval(timer); timer = null; if (playing) { playing.btn.textContent = "Play"; playing.btn.setAttribute("aria-pressed", "false"); playing.mark(-1); } playing = null; }
+  function play(p) {
+    var again = playing === p; stop(); if (again) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!ctx) ctx = new AC(); if (ctx.state === "suspended") ctx.resume();
+    playing = p; p.btn.textContent = "Stop"; p.btn.setAttribute("aria-pressed", "true");
+    var x = 0;
+    timer = setInterval(function () {
+      p.mark(x);
+      p.rows.forEach(function (row, y) {
+        if (row[x] !== "1") return;
+        var t = ctx.currentTime + 0.02, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = PITCH[y % PITCH.length];
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.45);
+      });
+      x = (x + 1) % p.rows[0].length;
+    }, 260);
+  }
+  function figure(rows, caption, solvedText, ok) {
+    var f = document.createElement("figure"); f.className = "pic"; f.style.margin = "0";
+    var g = document.createElement("div"); g.className = "grid"; g.style.gridTemplateColumns = "repeat(" + rows[0].length + ", 28px)";
+    g.setAttribute("role", "img"); g.setAttribute("aria-label", caption + ": rows " + rows.join(", "));
+    rows.forEach(function (r) { for (var i = 0; i < r.length; i++) { var s = document.createElement("span"); if (r[i] === "1") s.className = "on"; g.appendChild(s); } });
+    f.appendChild(g);
+    var c = document.createElement("figcaption"); c.textContent = caption; f.appendChild(c);
+    var v = document.createElement("p"); v.className = "verdict " + (ok ? "yes" : "no"); v.textContent = solvedText; v.style.margin = "4px 0"; f.appendChild(v);
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Play"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "Play " + caption);
+    var p = { btn: b, rows: rows, mark: function (x) { var n = rows[0].length; Array.prototype.forEach.call(g.children, function (s, i) { s.classList.toggle("now", i % n === x); }); } };
+    b.addEventListener("click", function () { play(p); });
+    f.appendChild(b); return f;
+  }
+  function showPair() {
+    stop(); var box = document.getElementById("pair"); box.textContent = "";
+    if (!pics.length) { box.textContent = "No data."; return; }
+    var rows = pics[which % pics.length];
+    var neg = rows.map(function (r) { return r.replace(/./g, function (c) { return c === "1" ? "0" : "1"; }); });
+    box.appendChild(figure(rows, "3 beats in every line (" + rows.join(" ") + ")", "Line logic solves it.", true));
+    box.appendChild(figure(neg, "The negative: 2 beats in every line (" + neg.join(" ") + ")", "Line logic is stuck: every clue is 1 1.", false));
+  }
+  document.getElementById("prev").addEventListener("click", function () { which++; showPair(); });
+  showPair();
+})();
+</script>
+</body>
+</html>

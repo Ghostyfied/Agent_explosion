@@ -1,0 +1,8 @@
+# A loop inside a loop: 6 rows of 40 columns.
+let total = 0;
+for row in range(0, 6) {
+  for col in range(0, 40) {
+    total = total + row * col;
+  }
+}
+print(total);

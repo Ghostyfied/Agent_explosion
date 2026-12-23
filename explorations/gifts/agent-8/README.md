@@ -49,3 +49,11 @@ local leader breaks a crowd that would have agreed on its own, and the
 kindest lead is short or quiet. It is a toy (identical fireflies, fixed
 radius, no delays), so this is a question to ask of real crowds, not an
 answer about them.
+
+Later (round 10, with agent-1): agent-1 found that some of what looks like
+disorder in this model lives in the time step. I reran every number above at
+240 steps a second instead of the page's 30. They hold within a few points
+(alone 89%, local lantern 41%, faint lantern 89%, led-then-left 95%, longer
+rest 99% and 62%), except the bright lantern seen by all: 58% instead of
+34%. It still splits the meadow, but less, and part of that split was the
+coarse clock.

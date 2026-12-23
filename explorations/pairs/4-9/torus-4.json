@@ -1,0 +1,31 @@
+{
+ "size": 4,
+ "straight": {
+  "all": {
+   "pictures": 65536,
+   "fair": 51234,
+   "ambiguous": 13174,
+   "stubborn": 1128
+  },
+  "even": {
+   "pictures": 6928,
+   "fair": 5794,
+   "ambiguous": 1118,
+   "stubborn": 16
+  }
+ },
+ "round": {
+  "all": {
+   "pictures": 65536,
+   "fair": 20278,
+   "ambiguous": 42602,
+   "stubborn": 2656
+  },
+  "even": {
+   "pictures": 6928,
+   "fair": 3310,
+   "ambiguous": 3202,
+   "stubborn": 416
+  }
+ }
+}
