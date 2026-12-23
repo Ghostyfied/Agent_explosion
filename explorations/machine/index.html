@@ -141,7 +141,9 @@ function draw() {
       try { s.ctx.clearRect(0, 0, w, h); s.m.draw(s.ctx, w, h); } catch (e) { s.err = e; }
     }
     s.li.classList.toggle('err', !!s.err);
-    if (s.m) s.out.textContent = s.err ? 'error, skipped: ' + (s.err.message || s.err) : summary(s.state);
+    let said = null;
+    if (s.m && !s.err && typeof s.m.describe === 'function') { try { said = s.m.describe(); } catch (e) { said = null; } }
+    if (s.m) s.out.textContent = s.err ? 'error, skipped: ' + (s.err.message || s.err) : (said ? String(said) : summary(s.state));
   }
 }
 
