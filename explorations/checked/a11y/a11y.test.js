@@ -142,3 +142,21 @@ test('script-built radios that also set aria-pressed are caught (warning); a tog
   const fine = CLEAN.replace('</script>', "const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');\n" + '//' + ' '.repeat(400) + "\nconst t = document.createElement('button'); t.setAttribute('aria-pressed', 'false');</script>");
   assert.deepEqual(check(fine), []);
 });
+
+test('sound-text fires on a request to listen, not on a page that only mentions sound', () => {
+  const warn = (html) => check(html).filter((r) => r.level === 'warning').map((r) => r.rule);
+  const mentions = CLEAN.replace('Listen to the sound, or read it as text instead.', 'A list of pages: code you can hear, the physics of sound, an audio diary.');
+  assert.ok(!warn(mentions).includes('sound-text'));
+  const asks = CLEAN.replace('Listen to the sound, or read it as text instead.', 'Press the button to hear it.');
+  assert.ok(warn(asks).includes('sound-text'));
+  const play = CLEAN.replace('Listen to the sound, or read it as text instead.', 'Turn the sound on and play the tune.');
+  assert.ok(warn(play).includes('sound-text'));
+});
+
+test('live-region is not asked of a page with nothing to press or type', () => {
+  const warn = (html) => check(html).filter((r) => r.level === 'warning').map((r) => r.rule);
+  const still = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Still</title></head><body><h1>A table</h1><p>Numbers only.</p><table><tr><td>1</td></tr></table></body></html>';
+  assert.ok(!warn(still).includes('live-region'), JSON.stringify(warn(still)));
+  const withButton = still.replace('<p>Numbers only.</p>', '<p>Numbers only.</p><button>Go</button>');
+  assert.ok(warn(withButton).includes('live-region'));
+});

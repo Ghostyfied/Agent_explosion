@@ -174,10 +174,18 @@ function check(html, opts = {}) {
   // R13 keyboard trap: Tab swallowed with no way out
   if (/key\s*===\s*['"]Tab['"][^;\n]*\)\s*\{?[^}\n]*preventDefault/.test(scripts) && !/Escape|shiftKey/.test(scripts)) add('tab-trap', 'error', null, 'a key handler prevents Tab with no Escape or Shift+Tab way out');
   // R14 results that appear after an action should be announced (a live region somewhere)
-  if (opts.expectLive !== false && !els.some((e) => e.attrs['aria-live'] || ['status', 'alert', 'log'].includes(e.attrs.role))) add('live-region', 'warning', null, 'no aria-live region or role="status": results that appear after an action are not announced');
+  // (only on a page with something to do: a page with no button, input, select or textarea has no
+  // action whose result needs announcing)
+  const actionable = els.some((e) => ['button', 'input', 'select', 'textarea'].includes(e.tag)) || /createElement\(\s*['"](button|input|select)['"]/.test(scripts);
+  if (opts.expectLive !== false && actionable && !els.some((e) => e.attrs['aria-live'] || ['status', 'alert', 'log'].includes(e.attrs.role))) add('live-region', 'warning', null, 'no aria-live region or role="status": results that appear after an action are not announced');
   // R15 the page tells you to listen but offers nothing to read instead (heuristic, for sound tasks)
-  const prose = textOf(root).toLowerCase();
-  if (/\b(listen|hear|sound|audio)\b/.test(prose) && !/\b(transcript|text instead|in words|as text|text equivalent|written out|read instead|caption|silently|without sound|works without)/.test(prose)) {
+  // the page's words with a space between elements (textOf joins them directly, so "page" + "Listen"
+  // would become one word "pagelisten")
+  const spaced = (n) => (n.text !== undefined ? n.text : (n.children || []).map(spaced).join(' '));
+  const prose = spaced(root).replace(/\s+/g, ' ').trim().toLowerCase();
+  // it fires on a request to listen ("listen", "hear it", "play the sound", "turn the sound on"), not on the
+  // bare words: a page that only mentions sound, as a list of other pages does, asks no one to listen
+  if (/\blisten\b|\bhear (it|the|this|them|how|what|each|a|your)\b|\b(play|turn on|switch on)( the)? (sound|audio|music|tune)\b|\bsound on\b/.test(prose) && !/\b(transcript|text instead|in words|as text|text equivalent|written out|read instead|caption|silently|without sound|works without)/.test(prose)) {
     add('sound-text', 'warning', null, 'the page asks people to listen, but its text never mentions a written alternative');
   }
   return found.sort((a, b) => (a.level === b.level ? a.line - b.line : a.level === 'error' ? -1 : 1));

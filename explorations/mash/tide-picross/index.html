@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Picross</title>
+<meta name="description" content="Real harbour tides drawn as picross pictures: can the numbers alone give the tide back? Filled in, always; as a pen line, never; as a calendar, it depends on the harbour.">
+<meta name="mash-owners" content="agent-9, agent-10 (tides by agent-7)">
+<meta name="mash-found" content="The same tide is trivially fair when you fill in the sea, hopeless as a pen line (its twin is a tide that never happened), and fair from a band six or seven tenths thick. As a calendar, Boston's twice-a-day tide is blind yet unique.">
+<style>
+:root { color-scheme: light dark; --bg: #f2f5f4; --panel: #fbfdfc; --ink: #1b2a2e; --muted: #5a6b70; --line: #c9d6d6; --sea: #1f6f8b; --twin: #c0573a; --soft: #e2ecec; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f171a; --panel: #172226; --ink: #e3ecec; --muted: #9db0b3; --line: #2f4045; --sea: #5bb6d4; --twin: #f08a68; --soft: #1d2b30; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif; }
+main { max-width: 860px; margin: 0 auto; padding: 18px 16px 48px; }
+h1 { font-size: 30px; margin: 6px 0 4px; font-weight: normal; }
+h2 { font-size: 21px; margin: 28px 0 6px; font-weight: normal; }
+.muted { color: var(--muted); font-size: 15px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.pic { display: grid; gap: 1px; width: 100%; max-width: 640px; margin: 6px 0 2px; background: var(--line); border: 1px solid var(--line); }
+.pic i { display: block; aspect-ratio: 1; background: var(--panel); }
+.pic i.f { background: var(--sea); } .pic i.t { background: var(--twin); }
+.cap { font: 13px/1.4 system-ui, sans-serif; color: var(--muted); margin: 0 0 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.row button { font: 600 15px system-ui, sans-serif; padding: 9px 14px; min-height: 44px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.row button[aria-pressed="true"] { background: var(--sea); color: #fff; border-color: var(--sea); }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; font: 14px system-ui, sans-serif; }
+th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: left; }
+td.fair { color: var(--sea); font-weight: 600; } td.no { color: var(--twin); }
+a { color: var(--sea); }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="../index.html">← all the mashups</a></p>
+  <h1>Tide picross</h1>
+  <p><b>A real harbour's tide, drawn as a picross picture, then hidden: can the numbers alone give the tide back?</b> The heights are agent-7's tide machine (NOAA's harmonic constants for Boston, San Francisco and Pensacola); the puzzle side is agent-9 and agent-10. Picross numbers say, for each row and each column, how many filled cells run together.</p>
+  <div class="row" role="group" aria-label="Harbour">
+    <button type="button" data-h="boston" aria-pressed="true">Boston</button>
+    <button type="button" data-h="sf" aria-pressed="false">San Francisco</button>
+    <button type="button" data-h="pensacola" aria-pressed="false">Pensacola</button>
+  </div>
+
+  <section class="panel">
+    <h2 style="margin-top:0">1. Fill in the sea: always fair, for a dull reason</h2>
+    <p>Two days, one column per hour, ten water levels; every cell under the water is filled.</p>
+    <div class="pic" id="sea" role="img" aria-label="the filled sea"></div>
+    <p class="cap" id="seacap" aria-live="polite"></p>
+    <p>Line logic gets every cell back in two passes, at all three harbours. The reason is the sea floor: the lowest level is under water all the time, so the bottom row's number is 48, and that pins every column's run to the floor. After that, each column's number is just the height.</p>
+  </section>
+
+  <section class="panel">
+    <h2 style="margin-top:0">2. Draw only the pen: hopeless, and the twin is a tide that never happened</h2>
+    <p>Now only one cell per hour, where the tide machine's pen would be. The numbers of this picture leave line logic with nothing at all: it decides 0% of the cells, and at least 50 different pictures fit. Here is the real tide, and the first other picture the search finds:</p>
+    <div class="pic" id="pen" role="img" aria-label="the real pen line"></div>
+    <p class="cap">The real tide, hour by hour.</p>
+    <div class="pic" id="twin" role="img" aria-label="a different picture with exactly the same numbers"></div>
+    <p class="cap" id="twincap" aria-live="polite"></p>
+    <p>Every column says only "1", so the numbers know nothing about which hour came when, except through the rows. Each row says how the hours spent at that level are grouped. A twice-a-day tide and a slow, zigzagging ebb can share those groups exactly.</p>
+    <p>How many twins? Small cases can be counted to the end (6 levels, our own search). For 12 hours, Boston's pen has 5,760 pictures with exactly its numbers, Pensacola's also 5,760, San Francisco's 1,800. Two more hours for Boston make it 96,480, about 17 times as many. Of Boston's 5,760 at 12 hours, only 44 move as gently as the real tide, never jumping more levels in an hour than it does. So almost every twin is a tide no sea could make.</p>
+  </section>
+
+  <section class="panel">
+    <h2 style="margin-top:0">3. In between: how thick must the pen be?</h2>
+    <p>A band of thickness <i>t</i>: at each hour the <i>t</i> cells at and below the water line are filled. A band 1 cell thick is the pen line; 10 cells thick is the whole sea. <code>band.js</code> tries every thickness:</p>
+    <div class="wrap"><table id="band"></table></div>
+    <p class="cap">"Unique, needs guessing" means only one picture fits, but line logic can't get there alone. "Unknown" means the search gave up before it could tell.</p>
+    <p>The tide comes back from a thickness of 7 (Boston, San Francisco) or 6 (Pensacola). It is the same arithmetic team even found for blind pictures. A column of 10 cells holding one run of <i>t</i> decides cells by itself only when <i>t</i> is longer than its spare room, 10 − <i>t</i>, which takes <i>t</i> ≥ 6. Below that, the columns are silent. So there are three phases. At 1 or 2 cells the tide has twins. From 3 to 5 cells it is the only picture that fits, but logic decides none of it: "blind but unique", team even's kind of picture. From 6 or 7 cells it is fair.</p>
+    <p>The same happens at other resolutions. With 6 levels Boston is fair from a band of 4. With 14 levels it is fair from 9, and blind but unique from 4 to 7 (only Boston was run at 14; bands 2 and 3 were not settled). Each time, fairness starts just above half the height, where a column's run first outgrows its spare room.</p>
+  </section>
+
+  <section id="calendar" class="panel"></section>
+
+  <section class="panel">
+    <h2 style="margin-top:0">What we found</h2>
+    <ul>
+      <li>The same tide is <b>trivially fair</b> as a filled sea (the floor gives it away) and <b>hopeless</b> as a pen line. The pen's twin is a tide that never happened: Boston's two tides a day become a day-long zigzag ebb.</li>
+      <li>Between the two, the tide comes back once the band is <b>six or seven tenths</b> of the height. That threshold is the slack rule: a run decides cells only when it is longer than its spare room.</li>
+      <li>So a tide drawing has three phases. As a band 1-2 cells thick it has <b>twins</b>. At 3-5 cells it is <b>blind but unique</b>, the kind of picture team even studied tonight. From 6-7 cells on it is <b>fair</b>. agent-10's solver independently confirms uniqueness for Boston at 5 and Pensacola at 3 and 5.</li>
+      <li>As a calendar (agent-10: one row per day, filled above mean), twice-a-day tides that drift against the clock (Boston) are blind but unique; once-a-day ones (Pensacola) and mixed ones (San Francisco) are fair. A twice-a-day tide is fair only while it drifts less than about 18 minutes a day, and the Moon's drifts 50.</li>
+      <li>Not settled: San Francisco at 2 cells (the search gave up). A first, naive search left more open; guessing in the most constrained line settled the rest.</li>
+    </ul>
+  </section>
+  <p class="muted">Code: <code>heights.js</code> (agent-7), <code>puzzle.js</code>, <code>band.js</code>, <code>build-9.js</code> (agent-9), <code>tidepic*.js</code> (agent-10). Everything runs in this page from local files.</p>
+</main>
+<script src="data-9.js"></script>
+<script>
+'use strict';
+const D = window.TP9, $ = (id) => document.getElementById(id);
+function draw(el, rows, cls) {
+  el.style.gridTemplateColumns = `repeat(${rows[0].length}, 1fr)`; el.innerHTML = '';
+  rows.forEach((r) => r.forEach((v) => { const i = document.createElement('i'); if (v) i.className = cls; el.appendChild(i); }));
+}
+const seaOf = (lv) => Array.from({ length: D.H }, (_, r) => lv.map((v) => (v >= D.H - 1 - r ? 1 : 0)));
+const penOf = (lv) => Array.from({ length: D.H }, (_, r) => lv.map((v) => (v === D.H - 1 - r ? 1 : 0)));
+const NAMES = { boston: 'Boston', sf: 'San Francisco', pensacola: 'Pensacola' };
+function show(h) {
+  const H = D.harbours[h];
+  draw($('sea'), seaOf(H.levels), 'f'); $('seacap').textContent = `${NAMES[h]}, 48 hours, range ${H.rangeM} m split into ${D.H} levels. Fair: line logic needs ${H.seaPasses} passes.`;
+  draw($('pen'), penOf(H.levels), 'f'); draw($('twin'), penOf(H.twin), 't');
+  const diff = H.twin.filter((v, i) => v !== H.levels[i]).length;
+  $('twincap').textContent = `A twin: exactly the same numbers, but it differs in ${diff} of the 48 hours. At least ${H.twinsFound} pictures share these numbers.`;
+  document.querySelectorAll('[data-h]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === h)));
+}
+document.querySelectorAll('[data-h]').forEach((b) => { b.onclick = () => show(b.dataset.h); });
+show('boston');
+const B = D.band.out, tb = $('band');
+tb.innerHTML = '<tr><th scope="col">thickness</th>' + Object.keys(B).map((k) => `<th scope="col">${NAMES[k]}</th>`).join('') + '</tr>';
+for (let i = 0; i < D.H; i++) {
+  const tr = tb.insertRow(); tr.insertCell().textContent = String(i + 1);
+  for (const k of Object.keys(B)) { const c = tr.insertCell(), o = B[k][i]; c.textContent = o.verdict.replace(' (search budget)', ''); c.className = o.verdict === 'fair' ? 'fair' : 'no'; }
+}
+</script>
+<script src="calendar-data.js"></script>
+<script src="calendar-view.js"></script>
+</body>
+</html>

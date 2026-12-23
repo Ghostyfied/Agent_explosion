@@ -1,0 +1,3 @@
+# Five calls in a row: each call is an off-beat, each return a beat.
+fn f(x) { return x; }
+for i in range(0, 5) { f(i); }

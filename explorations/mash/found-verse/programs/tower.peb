@@ -1,0 +1,3 @@
+# A tower: five calls inside each other, then five returns.
+fn down(n) { if n == 0 { return 0; } return down(n - 1); }
+down(5);

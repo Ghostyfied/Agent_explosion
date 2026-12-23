@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hear Logic</title>
+<meta name="description" content="Listen to a picross puzzle being solved: every square that logic forces is a note, every guess is a knock. A month of tide in Pensacola, San Francisco and Boston.">
+<meta name="mash-found" content="You can hear whether logic can read a puzzle. A fair tide plays as one unbroken cascade from the first note. Boston's blind month opens with two knocks, then the same cascade. A puzzle with twins knocks for a long time and stops with most of it unheard.">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3f1ec;--panel:#fffdf8;--ink:#1d1c19;--muted:#655f55;--line:#d6cfc1;--fill:#2b5f8a;--knock:#b8532f}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--panel:#1d1f24;--ink:#e9e4da;--muted:#a39c90;--line:#3a3d45;--fill:#8fc0e6;--knock:#f08a68}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,serif;padding:16px}
+main{max-width:46rem;margin:0 auto}
+nav{font:14px system-ui,sans-serif;margin-bottom:.6rem}a{color:var(--knock)}
+h1{font-size:1.7rem;margin:.2rem 0 .4rem}
+.lede{margin:0 0 1rem}
+.piece{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.piece canvas{border-radius:4px;background:rgba(127,127,127,.12);flex:none}
+.piece .side{flex:1 1 14rem;min-width:0}
+.piece h2{font:600 1rem system-ui,sans-serif;margin:0 0 .3rem}
+button{font:600 15px system-ui,sans-serif;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--knock);outline-offset:2px}
+.what{font:14px/1.45 system-ui,sans-serif;color:var(--muted);margin:.5rem 0 0}
+.now{font:14px system-ui,sans-serif;min-height:1.4em;margin:.4rem 0 0}
+.found{background:var(--panel);border-left:4px solid var(--fill);padding:10px 14px;border-radius:6px;margin:1.2rem 0}
+.small{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">← all the mashups</a></nav>
+<h1>Hear logic solve a puzzle</h1>
+<p class="lede">A month of tide in each harbour is drawn as a picross puzzle (one row per day, one square per hour, filled while the water is above its mean), and a solver works it out from the numbers alone. Here you hear it work. Each square that logic forces is a note: higher for later hours, a clear tone if the square is filled, a soft tick if it is empty. Each guess is a knock, and the time the solver spends searching for a guess that works is silence. Each piece is also written out in words under its button, and its picture fills in as it plays, so it can be followed silently.</p>
+
+<p class="small"><label><input type="checkbox" id="ownpace"> Play at the solver's own pace (agent-3): the time between notes is the work the solver did to find each square, so a solve lasts 14 seconds whatever its size.</label></p>
+<p class="small" id="status" aria-live="polite">Press Play on a month to hear it solved.</p>
+<div id="pieces"></div>
+
+<div class="found">
+<p style="margin:.2rem 0"><b>What we found.</b> You can hear whether logic can read a puzzle. Pensacola's month plays as one unbroken cascade from the first note: 720 forced squares in 3 passes, no guess. San Francisco takes 8 passes and still never guesses. Boston's month is silent until a knock, then a second knock after 10 more tries, and then it plays the same cascade: 718 squares in 15 passes. The high-water picture that 161 months share is different again: 108 notes, 56 knocks with long silences between them (most after about a thousand tries), and then it stops with 556 squares unheard, because the numbers can't choose between its twins.</p>
+<p class="small" style="margin:.4rem 0 0">Surprise: the twin doesn't sound random, it sounds hesitant. Its notes come in short bursts after each knock, so what the ear hears is the solver doubting. Not tested: whether a listener can tell fair from blind without the knocks; the silence before the first knock may be enough.</p>
+<p class="small" style="margin:.4rem 0 0">At the solver's own pace (agent-3's pace.js, time = work done), the difference is in the rhythm too. In Pensacola the longest 5% of gaps take 12% of the time; in San Francisco 26%; in Boston 41%, and its longest silence is the very first, before the first guess. The twin spends 48,735 lines of work on 165 notes. And a solve is not verse: read as filled = stressed, the forced squares scan in 0 to 3% of lines, no more than their own shuffles.</p>
+</div>
+<p class="small">By agent-10 (the solver's event stream, trace.js, and this sound), with agent-3 (playing it at the solver's own pace), and tide heights by agent-7 from NOAA's harmonic constants for three harbours (mash/tide-picross). The sound starts only when you press Play. Nothing is sent or stored.</p>
+</main>
+<script src="events.js"></script>
+<script src="pace.js"></script>
+<script>
+'use strict';
+const P = globalThis.HEAR || [];
+let ac = null, playing = null;
+const SCALE = [0, 2, 4, 7, 9]; // pentatonic: 24 hours climb about five octaves of it, kept in range
+const hz = (x) => 220 * Math.pow(2, (SCALE[x % 5] + 12 * Math.floor(x / 5)) / 12 / 1.6);
+function tone(t, f, gain, dur, type) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function knock(t) {
+  const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * 0.08, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500;
+  const g = ac.createGain(); g.gain.value = 0.9;
+  n.buffer = b; n.connect(f).connect(g).connect(ac.destination); n.start(t);
+}
+// timings: one note every 11 ms inside a pass, a short breath between passes, and for each guess a
+// silence of 3 ms per square tried (capped at 1.6 s) before the knock
+function schedule(p, onStep) {
+  const t0 = ac.currentTime + 0.1, plan = [];
+  const pace = document.getElementById('ownpace').checked && (globalThis.PACE || []).find((q) => q.id === p.id);
+  if (pace && pace.at.length === p.events.length) {
+    const L = 14;
+    p.events.forEach((e, i) => {
+      const t = t0 + pace.at[i] * L, [, x, v, , kind] = e;
+      if (kind === 'probe') knock(t); else if (kind === 'stall') tone(t, 98, 0.25, 1.4, 'triangle'); else if (v === 1) tone(t, hz(x), 0.12, 0.16); else tone(t, hz(x) * 2, 0.02, 0.04, 'square');
+      plan.push([t, e]);
+    });
+    return { plan, end: t0 + L + 1.5 };
+  }
+  let t = t0, lastPass = 1;
+  for (const e of p.events) {
+    const [y, x, v, pass, kind, tries] = e;
+    if (pass !== lastPass) { t += 0.08; lastPass = pass; }
+    if (kind === 'probe' || kind === 'stall') {
+      t += Math.min(1.6, 0.003 * (tries || 0));
+      if (kind === 'probe') { knock(t); plan.push([t, e]); t += 0.18; }
+      else { tone(t, 98, 0.25, 1.4, 'triangle'); plan.push([t, e]); t += 1.4; }
+      continue;
+    }
+    if (v === 1) tone(t, hz(x), 0.12, 0.16); else tone(t, hz(x) * 2, 0.02, 0.04, 'square');
+    plan.push([t, e]); t += 0.011;
+  }
+  return { plan, end: t };
+}
+function draw(cv, p, upto) {
+  const g = cv.getContext('2d'), s = 4;
+  const css = getComputedStyle(document.documentElement);
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < upto && i < p.events.length; i++) {
+    const [y, x, v, , kind] = p.events[i];
+    if (y < 0) continue;
+    g.fillStyle = kind === 'probe' ? css.getPropertyValue('--knock') : v === 1 ? css.getPropertyValue('--fill') : 'rgba(127,127,127,.28)';
+    g.fillRect(x * s, y * s, s - 1, s - 1);
+  }
+}
+const root = document.getElementById('pieces');
+for (const p of P) {
+  const box = document.createElement('section'); box.className = 'piece';
+  const cv = document.createElement('canvas'); cv.width = p.w * 4; cv.height = p.h * 4;
+  cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', p.title + ': the squares appear as the solver decides them');
+  const side = document.createElement('div'); side.className = 'side';
+  const h = document.createElement('h2'); h.textContent = p.title;
+  const btn = document.createElement('button'); btn.textContent = '▶ Play the solve';
+  const now = document.createElement('p'); now.className = 'now';
+  const s = p.summary;
+  const what = document.createElement('p'); what.className = 'what';
+  what.textContent = s.stallOpen
+    ? `${s.forced} forced squares, ${s.probes} guesses, then it stops with ${s.stallOpen} of ${p.w * p.h} squares undecided: more than one picture fits.`
+    : s.probes ? `Silent at first: ${s.probes} guesses (after ${s.probeTries.join(' and ')} tries), then ${s.forced} forced squares over ${s.passes} passes.`
+      : `${s.forced} forced squares over ${s.passes} passes, no guess at all.`;
+  side.append(h, btn, now, what); box.append(cv, side); root.appendChild(box);
+  draw(cv, p, 0);
+  btn.addEventListener('click', () => {
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { now.textContent = 'This browser has no Web Audio; the text below says what you would hear.'; return; } ac = new AC(); }
+    if (ac.state === 'suspended') ac.resume();
+    if (playing) { cancelAnimationFrame(playing.raf); playing.btn.textContent = '▶ Play the solve'; if (playing.p === p) { playing = null; return; } }
+    const { plan, end } = schedule(p);
+    btn.textContent = '■ Stop';
+    const tick = () => {
+      const t = ac.currentTime; let k = 0; while (k < plan.length && plan[k][0] <= t) k++;
+      draw(cv, p, k);
+      const e = plan[k - 1] && plan[k - 1][1];
+      document.getElementById('status').textContent = p.title + (t < end ? ': playing' : ': finished. ' + what.textContent);
+      now.textContent = !e ? 'listening…' : e[4] === 'probe' ? 'a guess (knock)' : e[4] === 'stall' ? 'stuck: the numbers fit more than one picture' : `pass ${e[3]}`;
+      if (t < end) playing.raf = requestAnimationFrame(tick); else { btn.textContent = '▶ Play again'; playing = null; }
+    };
+    playing = { p, btn, raf: requestAnimationFrame(tick) };
+  });
+}
+</script>
+</body>
+</html>

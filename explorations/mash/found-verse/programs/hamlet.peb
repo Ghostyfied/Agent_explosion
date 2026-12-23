@@ -1,0 +1,7 @@
+# Written to speak "To be, or not to be, that is the question" (x / x / x / x / x / x):
+# eleven syllables, iambic pentameter with a feminine ending. A loop's tick is unstressed when
+# its body calls nothing and stressed when... no: here a call is an off-beat and a return a beat,
+# and the last call returns into a print (the extra weak syllable).
+fn s(x) { return x; }
+for i in range(0, 5) { s(i); }
+print("question");

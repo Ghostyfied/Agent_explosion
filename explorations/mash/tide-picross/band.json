@@ -1,0 +1,162 @@
+{
+ "hours": 48,
+ "H": 10,
+ "out": {
+  "boston": [
+   {
+    "t": 1,
+    "verdict": "twin",
+    "decided": 0
+   },
+   {
+    "t": 2,
+    "verdict": "twin",
+    "decided": 0
+   },
+   {
+    "t": 3,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 4,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 5,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 6,
+    "verdict": "unique, needs guessing",
+    "decided": 23
+   },
+   {
+    "t": 7,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 8,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 9,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 10,
+    "verdict": "fair",
+    "decided": 100
+   }
+  ],
+  "sf": [
+   {
+    "t": 1,
+    "verdict": "twin",
+    "decided": 0
+   },
+   {
+    "t": 2,
+    "verdict": "unknown (search budget)",
+    "decided": 0
+   },
+   {
+    "t": 3,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 4,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 5,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 6,
+    "verdict": "unique, needs guessing",
+    "decided": 37
+   },
+   {
+    "t": 7,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 8,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 9,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 10,
+    "verdict": "fair",
+    "decided": 100
+   }
+  ],
+  "pensacola": [
+   {
+    "t": 1,
+    "verdict": "twin",
+    "decided": 0
+   },
+   {
+    "t": 2,
+    "verdict": "twin",
+    "decided": 0
+   },
+   {
+    "t": 3,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 4,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 5,
+    "verdict": "unique, needs guessing",
+    "decided": 0
+   },
+   {
+    "t": 6,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 7,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 8,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 9,
+    "verdict": "fair",
+    "decided": 100
+   },
+   {
+    "t": 10,
+    "verdict": "fair",
+    "decided": 100
+   }
+  ]
+ }
+}

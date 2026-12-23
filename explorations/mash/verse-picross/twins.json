@@ -1,0 +1,537 @@
+[
+ {
+  "name": "Gray, Elegy",
+  "metre": "iambic",
+  "lines": [
+   "The curfew tolls the knell of parting day,",
+   "The lowing herd wind slowly o'er the lea,",
+   "The ploughman homeward plods his weary way,",
+   "And leaves the world to darkness and to me."
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/",
+   "x/x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Blake, The Tyger",
+  "metre": "trochaic/iambic",
+  "lines": [
+   "Tyger Tyger, burning bright,",
+   "In the forests of the night;",
+   "What immortal hand or eye,",
+   "Could frame thy fearful symmetry?"
+  ],
+  "poem": [
+   "/x/x/x/",
+   "/x/x/x/",
+   "/x/x/x/",
+   "x/x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "x/x/x/x/",
+   "/x/x/x/x",
+   "/x/x/x/x",
+   "/x/x/x/x"
+  ]
+ },
+ {
+  "name": "Wordsworth, Daffodils",
+  "metre": "iambic",
+  "lines": [
+   "I wandered lonely as a cloud",
+   "That floats on high o'er vales and hills,",
+   "When all at once I saw a crowd,",
+   "A host, of golden daffodils;",
+   "Beside the lake, beneath the trees,",
+   "Fluttering and dancing in the breeze."
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "/xx/x/x/"
+  ],
+  "width": 8,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "/xx/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/"
+  ]
+ },
+ {
+  "name": "Byron, She Walks in Beauty",
+  "metre": "iambic",
+  "lines": [
+   "She walks in beauty, like the night",
+   "Of cloudless climes and starry skies;",
+   "And all that's best of dark and bright",
+   "Meet in her aspect and her eyes:"
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "/xx/x/x/"
+  ],
+  "width": 8,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "/xx/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/"
+  ]
+ },
+ {
+  "name": "Coleridge, Kubla Khan",
+  "metre": "iambic",
+  "lines": [
+   "In Xanadu did Kubla Khan",
+   "A stately pleasure-dome decree:",
+   "Where Alph, the sacred river, ran",
+   "Through caverns measureless to man"
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Marlowe, Doctor Faustus",
+  "metre": "iambic",
+  "lines": [
+   "Was this the face that launched a thousand ships,",
+   "And burnt the topless towers of Ilium?"
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Shakespeare, Portia",
+  "metre": "iambic",
+  "lines": [
+   "The quality of mercy is not strained;",
+   "It droppeth as the gentle rain from heaven",
+   "Upon the place beneath. It is twice blest;"
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Dickinson, Because I could not stop",
+  "metre": "iambic",
+  "lines": [
+   "Because I could not stop for Death,",
+   "He kindly stopped for me;",
+   "The carriage held but just ourselves",
+   "And Immortality."
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Tennyson, Light Brigade",
+  "metre": "dactylic",
+  "lines": [
+   "Half a league, half a league,",
+   "Half a league onward,"
+  ],
+  "poem": [
+   "/xx/xx",
+   "/xx/x"
+  ],
+  "width": 6,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Byron, Sennacherib",
+  "metre": "anapestic",
+  "lines": [
+   "The Assyrian came down like the wolf on the fold,",
+   "And his cohorts were gleaming in purple and gold;"
+  ],
+  "poem": [
+   "xx/xx/xx/xx/",
+   "xx/xx/xx/xx/"
+  ],
+  "width": 12,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Moore, Night before Christmas",
+  "metre": "anapestic",
+  "lines": [
+   "'Twas the night before Christmas, when all through the house",
+   "Not a creature was stirring, not even a mouse;"
+  ],
+  "poem": [
+   "xx/xx/xx/xx/",
+   "xx/xx/xx/xx/"
+  ],
+  "width": 12,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Marvell, To His Coy Mistress",
+  "metre": "iambic",
+  "lines": [
+   "Had we but world enough and time,",
+   "This coyness, lady, were no crime."
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Herrick, Rosebuds",
+  "metre": "iambic",
+  "lines": [
+   "Gather ye rosebuds while ye may,",
+   "Old time is still a-flying;"
+  ],
+  "poem": [
+   "/xx/x/x/",
+   "x/x/x/x"
+  ],
+  "width": 8,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "x/x/x/x/",
+   "/xx/x/xx"
+  ]
+ },
+ {
+  "name": "Marlowe, Passionate Shepherd",
+  "metre": "iambic",
+  "lines": [
+   "Come live with me and be my love,",
+   "And we will all the pleasures prove,"
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Keats, Chapman’s Homer",
+  "metre": "iambic",
+  "lines": [
+   "Much have I travelled in the realms of gold,",
+   "And many goodly states and kingdoms seen;"
+  ],
+  "poem": [
+   "/xx/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "x/x/x/x/x/",
+   "/xx/x/x/x/"
+  ]
+ },
+ {
+  "name": "Keats, Endymion",
+  "metre": "iambic",
+  "lines": [
+   "A thing of beauty is a joy for ever:",
+   "Its loveliness increases; it will never"
+  ],
+  "poem": [
+   "x/x/x/x/x/x",
+   "x/x/x/x/x/x"
+  ],
+  "width": 11,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Keats, To Autumn",
+  "metre": "iambic",
+  "lines": [
+   "Season of mists and mellow fruitfulness,",
+   "Close bosom-friend of the maturing sun;"
+  ],
+  "poem": [
+   "/xx/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "x/x/x/x/x/",
+   "/xx/x/x/x/"
+  ]
+ },
+ {
+  "name": "Shelley, Ozymandias",
+  "metre": "iambic",
+  "lines": [
+   "I met a traveller from an antique land",
+   "Who said: Two vast and trunkless legs of stone",
+   "Stand in the desert. Near them, on the sand,",
+   "Half sunk, a shattered visage lies, whose frown,"
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/",
+   "/xx/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Coleridge, Ancient Mariner",
+  "metre": "trochaic/iambic",
+  "lines": [
+   "Water, water, every where,",
+   "Nor any drop to drink.",
+   "It is an ancient Mariner,",
+   "And he stoppeth one of three."
+  ],
+  "poem": [
+   "/x/x/x/",
+   "x/x/x/",
+   "x/x/x/x/",
+   "/x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 1,
+  "logic": false,
+  "twin": null
+ },
+ {
+  "name": "Milton, On His Blindness",
+  "metre": "iambic",
+  "lines": [
+   "When I consider how my light is spent,",
+   "Ere half my days, in this dark world and wide,",
+   "They also serve who only stand and wait."
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Tennyson, Ulysses",
+  "metre": "iambic",
+  "lines": [
+   "It little profits that an idle king,",
+   "By this still hearth, among these barren crags,",
+   "To strive, to seek, to find, and not to yield."
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Browning, My Last Duchess",
+  "metre": "iambic",
+  "lines": [
+   "That's my last Duchess painted on the wall,",
+   "Looking as if she were alive. I call"
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "/xx/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "/xx/x/x/x/",
+   "x/x/x/x/x/"
+  ]
+ },
+ {
+  "name": "Arnold, Dover Beach",
+  "metre": "iambic",
+  "lines": [
+   "The sea is calm tonight.",
+   "The tide is full, the moon lies fair",
+   "Upon the straits; on the French coast the light"
+  ],
+  "poem": [
+   "x/x/x/",
+   "x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Pope, Essay on Criticism",
+  "metre": "iambic",
+  "lines": [
+   "A little learning is a dangerous thing;",
+   "Drink deep, or taste not the Pierian spring:"
+  ],
+  "poem": [
+   "x/x/x/x/x/",
+   "x/x/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Donne, Holy Sonnets",
+  "metre": "iambic",
+  "lines": [
+   "Death, be not proud, though some have called thee",
+   "Mighty and dreadful, for thou art not so;",
+   "Batter my heart, three-personed God; for you"
+  ],
+  "poem": [
+   "/xx/x/x/x",
+   "/xx/x/x/x/",
+   "/xx/x/x/x/"
+  ],
+  "width": 10,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Longfellow, A Psalm of Life",
+  "metre": "trochaic/iambic",
+  "lines": [
+   "Tell me not, in mournful numbers,",
+   "Life is but an empty dream!",
+   "For the soul is dead that slumbers,",
+   "And things are not what they seem."
+  ],
+  "poem": [
+   "/x/x/x/x",
+   "/x/x/x/",
+   "/x/x/x/x",
+   "x/x/xx/"
+  ],
+  "width": 8,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ },
+ {
+  "name": "Longfellow, The Village Blacksmith",
+  "metre": "iambic",
+  "lines": [
+   "Under the spreading chestnut tree",
+   "The village smithy stands;",
+   "That's newly sprung in June;"
+  ],
+  "poem": [
+   "/xx/x/x/",
+   "x/x/x/",
+   "x/x/x/"
+  ],
+  "width": 8,
+  "solutions": 2,
+  "logic": false,
+  "twin": [
+   "x/x/x/x/",
+   "x/x/x/xx",
+   "/xx/x/xx"
+  ]
+ },
+ {
+  "name": "Tennyson, The Princess",
+  "metre": "iambic",
+  "lines": [
+   "The splendour falls on castle walls",
+   "And snowy summits old in story:",
+   "Ring out, wild bells, to the wild sky,"
+  ],
+  "poem": [
+   "x/x/x/x/",
+   "x/x/x/x/x",
+   "x/x/x/x/"
+  ],
+  "width": 9,
+  "solutions": 1,
+  "logic": true,
+  "twin": null
+ }
+]

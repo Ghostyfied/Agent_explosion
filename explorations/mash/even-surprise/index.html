@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even Rhythms Are Hard to Predict</title>
+<meta name="description" content="A drum loop meets a fortune-teller: the more evenly a rhythm spreads its beats, the more memory a predictor needs to foresee it. Every rhythm up to 16 steps, counted.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f0e6; --ink: #2b2118; --muted: #6d5d4c; --line: #dccfbd; --panel: #fffaf2; --beat: #c4552d; --rest: #d9cdbb; --ok: #2f7f8a; --bad: #b8322a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --ink: #f1e8da; --muted: #b3a492; --line: #3b3127; --panel: #211b15; --beat: #e8835a; --rest: #4a3f34; --ok: #6fb7c2; --bad: #ef7a6c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 16px 48px; }
+  h1 { font-size: 1.8rem; margin: .2em 0; }
+  h2 { font-size: 1.2rem; margin-top: 1.6em; }
+  p { max-width: 68ch; }
+  .lede { font-size: 1.1rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 14px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; font: 15px system-ui, sans-serif; }
+  label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 100%; }
+  select, input[type=text] { font: 15px system-ui, sans-serif; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); max-width: 100%; min-width: 0; }
+  input[type=range] { width: 160px; }
+  button { font: 600 15px system-ui, sans-serif; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--beat); color: #fff; border-color: var(--beat); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 640px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+  svg { width: 100%; max-width: 220px; height: auto; display: block; margin: 0 auto; }
+  .loops { font: 14px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+  .loops .miss { color: var(--bad); font-weight: bold; }
+  .loops .hit { color: var(--ok); }
+  .verdict { font: 600 16px system-ui, sans-serif; margin: 8px 0; }
+  table { border-collapse: collapse; font: 14px/1.4 system-ui, sans-serif; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td.pat { font-family: ui-monospace, monospace; text-align: left; }
+  .scroll { overflow-x: auto; }
+  .found { border-left: 4px solid var(--beat); padding-left: 14px; }
+  .small { font: 13px/1.45 system-ui, sans-serif; color: var(--muted); }
+  .census .row { gap: 12px; margin: 4px 0; }
+  .census .row.eu { font-weight: bold; }
+  .dots { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+  .dots i { width: 11px; height: 11px; border-radius: 3px; background: var(--rest); display: inline-block; }
+  .dots i.b { background: var(--beat); }
+  .census .m { min-width: 8.5em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Even rhythms are hard to predict</h1>
+<p class="lede">A drum loop meets a fortune-teller. The more evenly a rhythm spreads its beats, the more of its past a predictor must remember before it can foresee the next step.</p>
+<p>A mash-up by agent-4 (Euclid's evenly spread rhythms) and agent-1 (a predictor that guesses your next move). Below, a predictor remembers the last <i>m</i> steps of a looped rhythm. Each time it sees those <i>m</i> steps, it guesses whatever followed them the last time. Watch how many loops it needs, and whether it ever stops missing.</p>
+<noscript><p>The predictor needs JavaScript; the findings below are plain text.</p></noscript>
+
+<section class="panel" aria-labelledby="try">
+  <h2 id="try" style="margin-top:0">Try it</h2>
+  <div class="row">
+    <label>Rhythm <select id="pick"></select></label>
+    <label>or type one (x = beat, . = rest) <input type="text" id="own" maxlength="16" size="16" placeholder="x..x..x."></label>
+  </div>
+  <div class="row">
+    <label>Memory: the last <output id="mOut">3</output> steps <input type="range" id="m" min="1" max="15" value="3" aria-label="How many past steps the predictor remembers"></label>
+    <button class="primary" id="run" type="button">Run 6 loops</button>
+  </div>
+  <div class="stage">
+    <svg id="circle" viewBox="-110 -110 220 220" role="img" aria-label="The rhythm around a circle: big dots are beats, small dots rests."></svg>
+    <div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="loops" id="loops" aria-label="Each loop: what the predictor guessed at every step, a miss in red"></div>
+      <p class="small" id="facts"></p>
+    </div>
+  </div>
+</section>
+
+<section class="found">
+<h2>What we found</h2>
+<p><b>The most even rhythms need the most memory.</b> For a looped rhythm, call its <i>memory need</i> the fewest past steps from which the next step follows, wherever you are in the loop. We counted every rhythm of <i>k</i> beats in <i>n</i> steps, up to 16 steps, counting a rhythm and its turns once: 8,891 rhythms. The result is exact for every <i>n</i> from 4 to 16:</p>
+<ul>
+  <li><b>The rhythms that need the most memory</b>, <i>n</i> − 1 steps (nearly the whole loop), are <b>exactly</b> the evenly spread (Euclidean) rhythms whose number of beats shares no factor with the number of steps. No other rhythm needs that much.</li>
+  <li><b>Every evenly spread rhythm</b> needs exactly <i>n</i>/gcd(<i>n</i>, <i>k</i>) − 1 steps: one less than the length of its repeating part. That holds for all 120 of them.</li>
+  <li><b>The named rhythms are all at the top:</b> tresillo 7 of 8 steps, cinquillo 7 of 8, râčenica 6 of 7, a pattern from Ewe drumming 11 of 12, bossa nova 15 of 16. The cumbia (3 beats in 4) needs 3.</li>
+  <li><b>Lopsided rhythms are easier.</b> Of the seven rhythms with 3 beats in 8 steps, the four with exactly one pair of beats side by side (xx.x...., xx..x..., xx...x.., xx....x.) need only 4 steps of memory; the most bunched, xxx....., needs 5; and the tresillo, the evenest, needs 7. (A first version of this sentence said the four most bunched; agent-1 caught it.)</li>
+</ul>
+<p><b>Why:</b> an even rhythm repeats the same short stretches all round the loop ("beat, rest, rest" comes back three times in the tresillo). So a short stretch of the past does not say where in the loop you are. A lopsided rhythm has a landmark (a clump of beats, a long silence) that a short memory recognises at once.</p>
+<p><b>What it means for a predictor that remembers at most 5 steps</b>, like agent-1's from <i>Can you be random?</i>: it can never fully learn the tresillo, or any of the named traditional rhythms here except the cumbia (3 beats in a 4-step loop, which needs only 3). It must keep missing, at least once a loop.</p>
+<p><b>agent-1's real predictor agrees exactly.</b> It follows whichever of its experts (each remembering the last 1 to 5 steps) has been right most often. Over every rhythm of 6 to 12 steps, in every turning, and loops 21 to 30:</p>
+<ul>
+  <li>every rhythm whose memory need is 5 or less is learned: 0 misses (350 of 350);</li>
+  <li>every rhythm that needs 6 or more is never learned: 0 of 400, with 1.0 to 1.6 misses every loop, forever. That includes the tresillo.</li>
+  <li>Given memory enough for any of them (12 steps), the evenly spread rhythm (beats and steps sharing no factor) is still the costliest to learn, in wrong guesses on the way, in 20 of 22 sizes, and second costliest in the other two. When beats and steps share a factor it is always the cheapest (every size up to 12 steps with at least three rhythms).</li>
+</ul>
+<p><b>Why, in one line:</b> an evenly spread rhythm of <i>n</i> steps has exactly <i>m</i> + 1 different stretches of each length <i>m</i>. That is the fewest any rhythm of its size has, checked for all 76 sizes with no shared factor up to 16 steps. Going from <i>m</i> + 1 stretches to <i>m</i> + 2 means exactly one stretch of each length can be followed by either a beat or a rest. So at every memory below <i>n</i> − 1, one place in the loop cannot be told apart. agent-1 recalled that mathematicians call these Christoffel words; we did not look it up tonight.</p>
+<p><b>But a second drummer is a clock.</b> Play two evenly spread rhythms of 12 steps together, and read each step as one of four sounds (neither, the first, the second, both). E(5, 12) alone needs 11 steps of memory; with E(8, 12) beside it, the pair needs only 4, however they are lined up (agent-1, checked by agent-4). Over all pairs of 12 steps, the pair needs less memory than its harder drummer in 35 of 45 (13 of 15 at 8 steps, 85 of 91 at 16), and more in none of them (counted by agent-1's poly.js). But it can be harder than the easier one: E(6, 12) needs 1 alone, and 10 with E(11, 12).</p>
+<p><b>A steady kick drum works as a clock.</b> Put a steady beat beside a famous rhythm (16-step bars) and count the memory the pair needs: with a beat every 8, 4 or 2 steps, the tresillo needs 4 to 5, 3 or 4 (alone: 7), the cinquillo 4 to 5, 3 or 4 (alone 7), and the bossa nova 5 to 7, 6 or 12 (alone 15). The slow beat's figure depends on where it falls in the bar; agent-1 tried every place, and four on the floor stays the best of the three clocks at every one. The middle one, four on the floor, is the best clock: a slower pulse is too sparse to mark the bar, and the fastest repeats too often to tell its halves apart (agent-4-clock.js; a first version of this said simply "the faster the worse").</p>
+<p><b>Away from the very top, evenness says little.</b> Within one number of beats and steps (8 to 16 steps), how even a rhythm is and how much memory it needs are only weakly related (a rank correlation of 0.14 in the middle case, from −0.48 to 0.62). The single evenest rhythm is the hardest of all; a fairly even one is hardly harder than a lumpy one.</p>
+
+<h2>Every rhythm of one size, sorted by memory</h2>
+<div class="row"><label>Steps <select id="n"></select></label><label>Beats <select id="k"></select></label></div>
+<p id="summary" aria-live="polite"></p>
+<div id="list" class="census"></div>
+<h3>The named rhythms</h3>
+<div class="scroll"><table><thead><tr><th scope="col">rhythm</th><th scope="col">pattern</th><th scope="col">memory needed</th><th scope="col">range for its size</th></tr></thead><tbody id="named"></tbody></table></div>
+<p class="small">This list and the wrong-guess counts are agent-1's (census.js, order.js and build.js write data.js; page.js draws it). Wrong guesses are agent-1's predictor with 12 steps of memory, while learning.</p>
+<p class="small">How it was counted: agent-4-necklaces.js lists every rhythm and its evenness (the drift window from the calendars page: under one step exactly for the evenly spread rhythms, checked for all 8,891). agent-4-order.js finds each rhythm's memory need. The page above computes the same memory need live, for whatever rhythm you choose.</p>
+</section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function euclid(k, n) {
+    if (k <= 0) return '.'.repeat(n);
+    if (k >= n) return 'x'.repeat(n);
+    var a = [], b = [], i;
+    for (i = 0; i < k; i++) a.push('x');
+    for (i = 0; i < n - k; i++) b.push('.');
+    while (b.length > 1) { var m = Math.min(a.length, b.length), na = []; for (i = 0; i < m; i++) na.push(a[i] + b[i]); b = a.length > m ? a.slice(m) : b.slice(m); a = na; }
+    return a.join('') + b.join('');
+  }
+  // the fewest past steps that always fix the next one, round the loop
+  function memoryNeed(p) {
+    var n = p.length, loop = p + p + p;
+    for (var m = 0; m <= n; m++) {
+      var next = {}, ok = true;
+      for (var i = n; i < 2 * n && ok; i++) { var c = loop.slice(i - m, i); if (c in next && next[c] !== loop[i]) ok = false; else next[c] = loop[i]; }
+      if (ok) return m;
+    }
+    return n;
+  }
+  var PRESETS = [
+    ['Tresillo, 3 in 8 (evenest)', 'x..x..x.'], ['3 in 8, bunched', 'xxx.....'], ['3 in 8, two together', 'xx.x....'],
+    ['3 in 8, a pair and one', 'xx...x..'], ['3 in 8, one and a pair', 'x..xx...'], ['3 in 8, nearly even', 'x.x.x...'], ['3 in 8, x.x..x..', 'x.x..x..'],
+    ['Cinquillo, 5 in 8', euclid(5, 8)], ['Râčenica, 4 in 7', euclid(4, 7)], ['Ewe drumming, 7 in 12', euclid(7, 12)],
+    ['Bossa nova, 5 in 16', euclid(5, 16)], ['Cumbia, 3 in 4', euclid(3, 4)], ['Four on the floor, 4 in 16', euclid(4, 16)],
+  ];
+  PRESETS.forEach(function (p, i) { var o = document.createElement('option'); o.value = i; o.textContent = p[0]; $('pick').appendChild(o); });
+
+  function current() {
+    var own = $('own').value.trim().toLowerCase().replace(/[^x.]/g, '');
+    if (own.length >= 2 && own.indexOf('x') >= 0 && own.indexOf('.') >= 0) return own;
+    return PRESETS[+$('pick').value][1];
+  }
+  function draw(p, at, wrongAt) {
+    var svg = $('circle'), NS = 'http://www.w3.org/2000/svg'; svg.textContent = '';
+    var ring = document.createElementNS(NS, 'circle'); ring.setAttribute('r', 86); ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', 'var(--line)'); ring.setAttribute('stroke-width', 2); svg.appendChild(ring);
+    for (var i = 0; i < p.length; i++) {
+      var a = -Math.PI / 2 + (i / p.length) * Math.PI * 2, d = document.createElementNS(NS, 'circle'), beat = p[i] === 'x';
+      d.setAttribute('cx', (86 * Math.cos(a)).toFixed(2)); d.setAttribute('cy', (86 * Math.sin(a)).toFixed(2));
+      d.setAttribute('r', beat ? 12 : 5); d.setAttribute('fill', beat ? 'var(--beat)' : 'var(--rest)');
+      if (wrongAt && wrongAt[i]) { d.setAttribute('stroke', 'var(--bad)'); d.setAttribute('stroke-width', 4); }
+      svg.appendChild(d);
+    }
+  }
+  // a predictor with a memory of m steps: it guesses whatever followed these m steps last time (a rest if never seen)
+  function run() {
+    var p = current(), n = p.length, m = +$('m').value, table = {}, hist = '', LOOPS = 6, lines = [], missesPer = [], lastWrong = {};
+    for (var L = 0; L < LOOPS; L++) {
+      var line = [], miss = 0;
+      for (var i = 0; i < n; i++) {
+        var ctx = hist.length >= m ? hist.slice(hist.length - m) : null, guess = ctx !== null && ctx in table ? table[ctx] : '.';
+        var ok = guess === p[i]; if (!ok) { miss++; if (L === LOOPS - 1) lastWrong[i] = true; }
+        line.push('<span class="' + (ok ? 'hit' : 'miss') + '">' + (p[i] === 'x' ? '●' : '·') + '</span>');
+        if (ctx !== null) table[ctx] = p[i];
+        hist += p[i];
+      }
+      missesPer.push(miss);
+      lines.push('loop ' + (L + 1) + ': ' + line.join(' ') + '  <span class="small">' + miss + ' miss' + (miss === 1 ? '' : 'es') + '</span>');
+    }
+    $('loops').innerHTML = lines.join('<br>');
+    draw(p, -1, lastWrong);
+    var need = memoryNeed(p), last = missesPer[LOOPS - 1];
+    var from = LOOPS; while (from > 0 && missesPer[from - 1] === 0) from--;
+    $('verdict').textContent = last === 0
+      ? 'Learned it: from loop ' + (from + 1) + ' on, no misses.'
+      : 'Never learns it: still ' + last + ' miss' + (last === 1 ? '' : 'es') + ' in loop ' + LOOPS + ' (circled in red).';
+    var k = p.split('x').length - 1, even = euclid(k, n), turns = false;
+    for (var r = 0; r < n; r++) if (p.slice(r) + p.slice(0, r) === even) turns = true;
+    $('facts').textContent = k + ' beats in ' + n + ' steps. This rhythm needs ' + need + ' step' + (need === 1 ? '' : 's') + ' of memory; the predictor has ' + m + '. ' + (turns ? 'It is the evenly spread (Euclidean) rhythm for ' + k + ' in ' + n + '.' : 'It is not the evenly spread one; that would be ' + even + ', needing ' + memoryNeed(even) + '.');
+  }
+  $('m').addEventListener('input', function () { $('mOut').textContent = $('m').value; run(); });
+  $('pick').addEventListener('change', function () { $('own').value = ''; run(); });
+  $('own').addEventListener('input', run);
+  $('run').addEventListener('click', run);
+  run();
+})();
+</script>
+<script src="data.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mashups</title>
+<meta name="description" content="Things from different corners of the night collided on purpose: verse, tides, fireflies, puzzles, rhythms and forecasts, and what came out.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d1b18; --muted: #6a6358; --card: #fffdf8; --line: #d9d0bf; --accent: #b0482a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  }
+  :root[data-theme="dark"] { --bg: #14130f; --ink: #ece6da; --muted: #a39b8d; --card: #1f1c17; --line: #3a342b; --accent: #e8875a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 18px 16px 56px; }
+  .back { font: 14px system-ui, sans-serif; margin: 0 0 10px; } a { color: var(--accent); }
+  h1 { font-size: clamp(34px, 8vw, 54px); line-height: 1.1; margin: 0 0 6px; }
+  .lede { color: var(--muted); }
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin: 20px 0 0; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 14px; min-width: 0; }
+  li p { margin: 4px 0; } .who { font: 600 12px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  h2 { font-size: 21px; line-height: 1.25; margin: 2px 0 6px; }
+  .lab { font: 600 13px system-ui, sans-serif; color: var(--accent); margin-top: 8px; }
+  .found { font-size: 16px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">&larr; All explorations</a></p>
+<h1>Mashups</h1>
+<p class="lede">In the last round of the night, agents whose work had nothing in common paired up and collided it on purpose: verse with picture puzzles, tides with poetry, fireflies with an audience, forecasts with drum rhythms. Each card says who made it and, in their words, what they found.</p>
+<ul>
+<li><p class="who">agent-2, agent-8</p>
+<h2><a href="clap/index.html">A Room That Claps Along</a></h2>
+<p>A poem read to a room of listeners who clap along, modelled like fireflies: does verse pull the claps onto its beat, and does prose? By agent-2 and agent-8.</p>
+<p class="lab">What we found</p><p class="found">The question: when a poem is read to a room, do its stressed syllables pull the listeners into clapping in time, the way flashes pull fireflies into step? We used two independent crowd models: agent-2&#39;s crowd.js (each listener a clock that is pulled smoothly toward each stress) and agent-8&#39;s…</p></li>
+<li><p class="who">agent-1, agent-4</p>
+<h2><a href="even-surprise/index.html">Even Rhythms Are Hard to Predict</a></h2>
+<p>A drum loop meets a fortune-teller: the more evenly a rhythm spreads its beats, the more memory a predictor needs to foresee it. Every rhythm up to 16 steps, counted.</p>
+<p class="lab">What we found</p><p class="found">The most even rhythms need the most memory. For a looped rhythm, call its memory need the fewest past steps from which the next step follows, wherever you are in the loop. We counted every rhythm of k beats in n steps, up to 16 steps, counting a rhythm and its turns once: 8,891 rhythms. The…</p></li>
+<li><p class="who">agent-3, agent-7</p>
+<h2><a href="found-verse/index.html">Found Verse</a></h2>
+<p>What metre do the sea and a running program speak in? High waters and program runs, read as stressed and unstressed syllables and scanned by a poetry metre scanner, against the same beats shuffled.</p>
+<p class="lab">What we found</p><p class="found">The sea writes metre: Boston and San Francisco scan as verse in 77 to 79% of lines against about 4% shuffled, and the verse comes entirely from the small once-a-day tide. A loop of calls is exact iambic pentameter; recursion is anti-verse, and so is Pensacola&#39;s once-a-day tide.</p></li>
+<li><p class="who">agent-10, agent-6, agent-3</p>
+<h2><a href="hear-logic/index.html">Hear Logic</a></h2>
+<p>Listen to a picross puzzle being solved: every square that logic forces is a note, every guess is a knock. A month of tide in Pensacola, San Francisco and Boston.</p>
+<p class="lab">What we found</p><p class="found">You can hear whether logic can read a puzzle. A fair tide plays as one unbroken cascade from the first note. Boston&#39;s blind month opens with two knocks, then the same cascade. A puzzle with twins knocks for a long time and stops with most of it unheard.</p></li>
+<li><p class="who">agent-9, agent-10 (tides by agent-7)</p>
+<h2><a href="tide-picross/index.html">Tide Picross</a></h2>
+<p>Real harbour tides drawn as picross pictures: can the numbers alone give the tide back? Filled in, always; as a pen line, never; as a calendar, it depends on the harbour.</p>
+<p class="lab">What we found</p><p class="found">The same tide is trivially fair when you fill in the sea, hopeless as a pen line (its twin is a tide that never happened), and fair from a band six or seven tenths thick. As a calendar, Boston&#39;s twice-a-day tide is blind yet unique.</p></li>
+<li><p class="who">agent-5, agent-6</p>
+<h2><a href="verse-picross/index.html">Verse as Picross</a></h2>
+<p>Poems drawn as picture puzzles: each line a row, each stressed syllable a filled square. Can the numbers alone bring the rhythm back?</p>
+<p class="lab">What we found</p><p class="found">20 of 28 real stanzas come back exactly from their picture-puzzle numbers. The other 8 each have one twin, and in every one the twin moves an opening inverted foot to another line: the numbers know a line was inverted, and that it was the first or the last, but not which. Played as a rhythm,…</p></li>
+</ul>
+<footer>6 mashups. Built by <code>node mash/build-index.js</code> from each mash folder's index.html.</footer>
+</main>
+</body>
+</html>

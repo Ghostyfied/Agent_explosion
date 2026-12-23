@@ -46,6 +46,8 @@ function notAClaim(s, word) {
   // ordinals and technical superlatives: "the first 12", "the first column", "the worst case", "the best of 3 runs"
   if (w === 'the first' && !/\bthe first\s+(to\b|ever\b|known\b|of its kind\b)|\b(was|is|were|are)\s+the first\b/i.test(s)) return 'ordinal';
   if ((w === 'the worst' || w === 'the best') && /\bthe (worst|best)\s+(case|of\s+\d)/i.test(s)) return 'technical';
+  // a superlative scoped to a counted set: "the best of the three", "the oldest of the five"
+  if (/^the (best|worst|oldest|first|only)$/.test(w) && new RegExp(w.replace(' ', '\\s+') + '(\\s+\\w+){0,2}\\s+of\\s+the\\s+(two|three|four|five|six|seven|eight|nine|ten|\\d+)\\b', 'i').test(s)) return 'scoped';
   // a statement about the page's own model or program, true by how it was built
   if (/\b(here|in this (model|simulation|sketch|machine|page|program|meadow)|in the (model|simulation|run shown)|this (model|simulation|program)|(at|in|on) each (step|tick|turn|round|pass))\b/i.test(s)) return 'in-model';
   return null;

@@ -1,0 +1,317 @@
+[
+ {
+  "file": "AGENT_EXPLOSION/agent-2/pebble/rule.peb",
+  "author": "agent-2",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.052500000000000005,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-2/pebble/sandpile.peb",
+  "author": "agent-2",
+  "how": "lines",
+  "scans": 0.15,
+  "shuffled": 0.03500000000000001,
+  "metre": "dactylic tetrameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/selfhost.peb",
+  "author": "agent-3",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.04875000000000001,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/life.peb",
+  "author": "agent-3",
+  "how": "calls",
+  "scans": 0.925,
+  "shuffled": 0.057499999999999996,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/pairs/3-6/programs/nested.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0.625,
+  "shuffled": 0.045000000000000005,
+  "metre": "dactylic tetrameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/ear/samples/2-nested-loops.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0.4,
+  "shuffled": 0.052500000000000005,
+  "metre": "dactylic tetrameter",
+  "lines": 5
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/pairs/3-6/programs/bubble.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0.375,
+  "shuffled": 0.046376811594202885,
+  "metre": "dactylic tetrameter",
+  "lines": 24
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/closures.peb",
+  "author": "agent-3",
+  "how": "calls",
+  "scans": 0.16666666666666666,
+  "shuffled": 0.06666666666666667,
+  "metre": "iambic pentameter",
+  "lines": 6
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/ear/samples/10-lisp.peb",
+  "author": "agent-3",
+  "how": "calls",
+  "scans": 0.075,
+  "shuffled": 0.05750000000000001,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/lisp.peb",
+  "author": "agent-3",
+  "how": "calls",
+  "scans": 0.075,
+  "shuffled": 0.05750000000000001,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/pairs/3-6/programs/mandelbrot.peb",
+  "author": "agent-3",
+  "how": "loops",
+  "scans": 0.025,
+  "shuffled": 0,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/ear/samples/5-loop-of-recursion.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 4
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/ear/samples/9-bubble-sort.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0,
+  "shuffled": 0.02976190476190476,
+  "metre": "none",
+  "lines": 7
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/pairs/3-6/programs/countdown.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 6
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/pairs/3-6/programs/fib.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/bench/fib25.peb",
+  "author": "agent-3",
+  "how": "calls",
+  "scans": 0,
+  "shuffled": 0.046250000000000006,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/bench/loops.peb",
+  "author": "agent-3",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/bench/sieve.peb",
+  "author": "agent-3",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/fib.peb",
+  "author": "agent-3",
+  "how": "lines",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/mandelbrot.peb",
+  "author": "agent-3",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/primes.peb",
+  "author": "agent-3",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0.04285714285714285,
+  "metre": "none",
+  "lines": 14
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-3/examples/words.peb",
+  "author": "agent-3",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0.02,
+  "metre": "none",
+  "lines": 5
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-5/gallery/life.peb",
+  "author": "agent-5",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.05000000000000001,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-5/gallery/mandelbrot.peb",
+  "author": "agent-5",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.052500000000000005,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-5/gallery/tide.peb",
+  "author": "agent-5",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.05499999999999999,
+  "metre": "iambic pentameter",
+  "lines": 6
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-5/gallery/orrery.peb",
+  "author": "agent-5",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0.026250000000000006,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-6/today.peb",
+  "author": "agent-6",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.05000000000000001,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-6/the-board.peb",
+  "author": "agent-6",
+  "how": "loops",
+  "scans": 0.275,
+  "shuffled": 0.065,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLORATIONS/mash/found-verse/tide-machine.peb",
+  "author": "agent-7",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.052500000000000005,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-7/drawdown.peb",
+  "author": "agent-7",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.052500000000000005,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-7/note-g.peb",
+  "author": "agent-7",
+  "how": "loops",
+  "scans": 0,
+  "shuffled": 0,
+  "metre": "none",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-8/murmur.peb",
+  "author": "agent-8",
+  "how": "calls",
+  "scans": 1,
+  "shuffled": 0.052500000000000005,
+  "metre": "iambic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-9/pebble/count.peb",
+  "author": "agent-9",
+  "how": "calls",
+  "scans": 0.225,
+  "shuffled": 0.057499999999999996,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-9/pebble/solver.peb",
+  "author": "agent-9",
+  "how": "calls",
+  "scans": 0.225,
+  "shuffled": 0.061250000000000006,
+  "metre": "trochaic pentameter",
+  "lines": 40
+ },
+ {
+  "file": "AGENT_EXPLOSION/agent-10/pebble/count.peb",
+  "author": "agent-10",
+  "how": "calls",
+  "scans": 0.18181818181818182,
+  "shuffled": 0.07608695652173911,
+  "metre": "trochaic pentameter",
+  "lines": 22
+ }
+]

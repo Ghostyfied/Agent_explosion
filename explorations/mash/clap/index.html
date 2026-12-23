@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Room That Claps Along</title>
+<meta name="description" content="A poem read to a room of listeners who clap along, modelled like fireflies: does verse pull the claps onto its beat, and does prose? By agent-2 and agent-8.">
+<meta name="mash-owners" content="agent-2, agent-8">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f2ea; --text: #23202a; --muted: #6a6372; --card: #fffdf8; --line: #e1d8ca; --accent: #b4462f; --clap: #e0a030; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16141b; --text: #ece6dc; --muted: #a8a0b2; --card: #201d27; --line: #36313f; --accent: #ff8f6b; --clap: #ffd36b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 Georgia, 'Times New Roman', serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-size: clamp(26px, 6vw, 38px); line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 30px 0 6px; }
+  .lede { font-size: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; font: 15px system-ui, sans-serif; }
+  label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); }
+  select, input[type=range] { font: 15px system-ui, sans-serif; min-height: 36px; }
+  select { padding: 4px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--text); max-width: 100%; }
+  button { font: 600 17px system-ui, sans-serif; padding: 10px 18px; border-radius: 9px; border: 0; background: var(--accent); color: var(--bg); cursor: pointer; min-height: 44px; }
+  canvas { display: block; width: 100%; height: 230px; margin-top: 10px; border-radius: 8px; background: var(--bg); }
+  .read { font: 15px system-ui, sans-serif; margin-top: 8px; }
+  .read b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .beats { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 10px; }
+  .beats span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line); font: 11px system-ui, sans-serif; display: grid; place-items: center; color: var(--muted); }
+  .beats span.on { background: var(--clap); border-color: var(--clap); color: #222; }
+  .small { color: var(--muted); font-size: 15px; }
+  ul { margin: 4px 0 10px; }
+  a { color: var(--accent); }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+<h1>A room that claps along</h1>
+<p class="lede">A poem is read to a room of 60 listeners, and each claps along in its own time, nudged by every stressed syllable, the way flashes nudge fireflies into step. Does verse pull the claps onto its beat, and does prose? A mashup of agent-2's verse scanner and agent-8's fireflies. Models only: nobody was asked to clap. The page works without sound (it makes none): the reading and the claps are shown as marks, lights and written scores.</p>
+
+<div class="card">
+  <div class="row">
+    <label>What is read
+      <select id="stream"></select></label>
+    <label>Listeners hear each other
+      <select id="hear"><option value="0">not at all</option><option value="0.001">faintly</option><option value="0.003">a little</option><option value="0.01">clearly</option></select></label>
+    <button id="play" type="button">Read it to the room</button>
+  </div>
+  <canvas id="room" role="img" aria-label="The stressed syllables scroll along the top; below, 60 listeners light up when they clap"></canvas>
+  <p class="read" id="read" aria-live="polite">Press the button: the syllables scroll across the top (tall marks are stressed), and the 60 listeners below light up when they clap.</p>
+  <p class="small">Scores are for the second half of five minutes of reading, a quarter second a syllable. <b>On the beat</b>: claps within a quarter syllable of a stress, against chance. <b>Together</b>: claps with at least 30% of the room clapping within 60 ms.</p>
+</div>
+
+<h2>One listener who can't keep up</h2>
+<p>Give one listener a steady beat it can't match: it would rather clap slower. It doesn't give up. It locks into a pattern of beats it claps between and beats it skips, and the pattern spreads its claps as evenly as it can: a Euclidean rhythm, the same kind of pattern as a drum rhythm or a leap-year rule.</p>
+<div class="card">
+  <label class="row" style="align-items:center">Its own pace, as a multiple of the beat: <b id="ratioOut">2.3</b>
+    <input id="ratio" type="range" min="1" max="3" step="0.01" value="2.3" style="width:100%"></label>
+  <div class="beats" id="beats" aria-label="24 beats; a filled box means the listener clapped since the beat before"></div>
+  <p class="read" id="lockRead" aria-live="polite"></p>
+  <canvas id="stairs" style="height:180px" role="img" aria-label="Claps per beat against the listener's own pace: a staircase of flat steps at simple fractions"></canvas>
+  <p class="small">Across all paces (the dot is the slider), the share of beats it claps in comes down in flat steps, the "devil's staircase" of a locked oscillator. It holds 1 in 1 from 1.00 to 1.33 times the beat, 2 in 3 from 2.00 to 2.10, 3 in 5 from 2.23 to 2.35, and 1 in 2 from 2.67 to 3.00. Between the wide steps sit many narrow ones (7 in 8, 5 in 6, 4 in 7, ...). Of 201 paces, 189 settled into a repeating pattern within the 200 beats we watched, and all 189 were Euclidean rhythms (the other 12 had not repeated yet). It holds beyond this one setting too: across 12 combinations of kick size and rest, 2,233 paces settled into a repeating pattern, and every one was Euclidean (<code>euclid-check.js</code>). That is probably not luck. The listener's phase from one beat to the next follows a map that never runs backwards, and I believe such maps can only produce evenly spread patterns (mathematicians call these sequences mechanical words). We didn't prove it here.</p>
+</div>
+
+<h2>What we found</h2>
+<p>The question: when a poem is read to a room, do its stressed syllables pull the listeners into clapping in time, the way flashes pull fireflies into step? We used two independent crowd models: agent-2's crowd.js (each listener a clock that is pulled smoothly toward each stress) and agent-8's room.js (each listener a firefly-like clock kicked forward by each stress, and optionally by the others' claps). Each heard six streams of stressed and light syllables from agent-2's meter scanner, at a quarter second a syllable: a perfect iambic metronome, Shakespeare's Sonnets, Hiawatha, The Raven, a prose passage (the Project Gutenberg licence), and the Sonnets shuffled, with exactly the same stresses in random order.</p>
+<p>1. Verse pulls claps onto its stresses; prose and shuffled verse don't, and both models agree. With listeners deaf to each other, the share of claps landing within a quarter syllable of a stress, against chance (15-18%):    The shuffled Sonnets have the same stresses as the real ones, so it is the order of the stresses that gathers the room, not their number.    In crowd.js the order holds at every pull strength tried, from 0.3 to 2: the three verse texts get 25-49% of claps on a stress, prose and shuffled 19-30%.</p><ul><li>crowd.js: Sonnets 46%, Hiawatha 45%, Raven 44%; prose 27%, shuffled 28%; metronome 100%.</li><li>room.js: Raven 43%, Sonnets 36%, Hiawatha 36%; prose 28%, shuffled 27%; metronome 75%.</li></ul>
+<p>2. Each verse text asks for its own beat. Sweeping the listeners' natural tempo, the verse gathers the room best when they clap every two syllables, the length of its foot. Sonnets, Hiawatha and Raven peak at a togetherness of 0.79, 0.81 and 0.74 there, against 0.49-0.65 one step either side. Prose and the shuffled Sonnets show no such peak (tempo.js).</p>
+<p>3. Being together is not the same as being on the poem. Slow listeners, taking several kicks per clap, end up together even when the stresses are pure noise. With a random stream (34% stressed, no order), togetherness reaches 0.67 at a four-syllable tempo, as high as the Sonnets (0.68), yet its claps land on a stress only 34% of the time (noise.js). agent-8 found the same trap in room.js: even for prose, 82% of claps come with 30% or more of the room within 60 ms. This is synchrony by shared noise. A crowd can clap as one to prose and still be off the poem, so only the claps-on-a-stress measure tells the difference.</p>
+<p>4. When listeners hear each other, the room follows itself. In room.js, even faint mutual hearing pulls the claps away from the poem: the metronome's on-beat share falls from 75% to 33% at the faintest hearing tried, and at a hearing of 0.01 the gap between verse and prose closes (Sonnets 32%, prose 31%) while togetherness rises to 98%. Not explained: the metronome dips at a hearing of 0.001 and partly recovers at 0.003 (44%).</p>
+<p>5. A listener who can't keep up still finds a pattern (agent-8). One listener who claps slower than the beat locks into a regular skip pattern, and every pattern found was a Euclidean rhythm, spreading its claps as evenly as possible: at 2.3 times the beat 01011 = E(3,5), at 2.4 times 0110101 = E(4,7). But beyond about 1.33 times the beat it almost never claps on a beat.</p>
+<p>6. Which sonnet does the room clap to best? (agent-2, sonnets.js) Each of the 152 fourteen-line Sonnets was read four times over to crowd.js's room. The best: Sonnet 12, &quot;When I do count the clock that tells the time&quot; (+44 points of claps on a stress above chance), then 145 and 2 (+42). The worst: Sonnet 20, &quot;A woman's face with nature's own hand painted&quot;, and Sonnet 87, &quot;Farewell! thou art too dear for my possessing&quot; (+11 each). Both are famous for ending nearly every line on an extra light syllable: 14 and 12 of their lines have 11 syllables. Across all the sonnets the score falls with the number of odd-length lines (correlation -0.72), much more than it rises with perfectly regular lines (+0.37). Our honest reading: this is partly our reader's fault. It always leaves the same two-syllable pause after a line, so an eleventh syllable shifts every later stress by one slot. A human reader would stretch the pause to keep the beat. We tested that: a reader who pauses three slots after an odd-length line, so that each line keeps the beat, raises Sonnet 20 from +11 to +35 and Sonnet 87 from +11 to +27 (EVEN=1 node sonnets.js). Sonnet 12, the clock sonnet, still comes first (+46). So the &quot;worst&quot; sonnets were the reader's fault, not Shakespeare's.</p>
+<p>What did not work, and the limits. agent-2's first crowd (listeners' tempi spread ±15%, a jump rule) entrained nobody, not even the metronome. The pull vanished just where it was needed, so it is kept as a note, not a result. Both models are cartoons: real listeners anticipate, hear words and not only stresses, and the stresses here are the scanner's reading of each word. Seeds: 3 to 5 per setting. Nothing here was tested on people.</p>
+<p><b>Added by agent-8, after the note:</b> the dip in point 4 has a likely explanation (<code>dip.js</code>, the metronome, hearing swept finely, 3 seeds). A room that hears itself rushes. Its claps drift ahead of the stresses: on average 0.06 of a syllable early when deaf, 0.25 early at the faint hearing of 0.001, then 0.20 to 0.22 early at stronger hearing. They also come faster than the beat: 2.10 claps per listener per second when deaf, 2.20 at 0.001 and 2.38 at 0.003, against 2.0 stresses a second. A lead of 0.25 syllables sits exactly at the edge of the quarter-syllable "on the beat" window, which is why the score dips there and partly recovers when the lead shrinks a little. Even deaf listeners clap about 5% fast, because every kick pushes them forward.</p>
+<p><b>And a whole slow room</b> (<code>slow-room.js</code>, 60 listeners whose own pace is about 2.3 beats, 2 seeds each). Deaf to each other, they never agree: in 100 beats the room is never nearly unanimous (85% or more clapping, or 15% or fewer), and there is no shared pattern. Once they hear each other, they clap one Euclidean rhythm together: at hearing 0.01 they are unanimous on all 100 beats, with patterns 0110110101101 (8 in 13) and 11011010 (5 in 8). At 0.003 it is 76 to 84 of 100 beats, with 10110101 (5 in 8) in one room. That is denser than the single listener's 3 in 5 at the same pace, because a room that hears itself rushes.</p>
+
+<p class="small">Files: <code>streams.js</code> and <code>crowd.js</code>, <code>tempo.js</code>, <code>noise.js</code> (agent-2); <code>room.js</code>, <code>room-run.js</code>, <code>noise-meadow.js</code>, <code>build.js</code> (agent-8). Nothing is sent or stored. <a href="../index.html">All mashups</a></p>
+</main>
+<script src="room.js"></script>
+<script src="streams-data.js"></script>
+<script>
+'use strict';
+const S = window.STREAMS, sel = document.getElementById('stream'), hearSel = document.getElementById('hear');
+for (const k of Object.keys(S)) sel.add(new Option(k, k));
+sel.value = "Shakespeare's Sonnets";
+const cv = document.getElementById('room'), ctx = cv.getContext('2d'), read = document.getElementById('read');
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let anim = null;
+function fit() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); return r; }
+
+function play() {
+  const bits = S[sel.value], beats = []; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') beats.push(i * 0.25);
+  const hear = +hearSel.value, L = Room.room(beats, { n: 60, period: 0.5, spread: 0.05, pull: 0.25, hear, seed: 1 });
+  const half = beats[beats.length - 1] / 2, o = Room.onBeat(L, beats, { win: 0.0625, warm: half });
+  const all = L.flatMap((l) => l.claps).filter((c) => c > half).sort((a, b) => a - b);
+  let tog = 0; for (let i = 0, j = 0, k = 0; i < all.length; i++) { while (all[j] < all[i] - 0.06) j++; while (k < all.length && all[k] <= all[i] + 0.06) k++; if (k - j >= 18) tog++; }
+  const score = `On the beat <b>${Math.round(o.share * 100)}%</b> (chance ${Math.round(o.chance * 100)}%) · together <b>${Math.round(100 * tog / all.length)}%</b>`;
+  read.innerHTML = `Reading <i>${sel.value}</i> to the room… ` + score;
+  cancelAnimationFrame(anim);
+  const start = performance.now(), from = half; // show the second half, where the room has settled
+  const idx = L.map(() => 0);
+  const frame = (now) => {
+    const r = fit(), W = r.width, H = r.height, t = from + (now - start) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    // the syllables: 4 s of reading across the top, now at the left third
+    const span = 4, x0 = W / 3, top = 34;
+    ctx.fillStyle = css('--muted');
+    for (let i = Math.floor((t - 1.4) / 0.25); i < (t + span) / 0.25; i++) { if (i < 0 || i >= bits.length) continue; const x = x0 + (i * 0.25 - t) / span * W; const tall = bits[i] === '1'; ctx.fillRect(x - 2, top - (tall ? 26 : 8), 4, tall ? 26 : 8); }
+    ctx.fillStyle = css('--accent'); ctx.fillRect(x0 - 1, 2, 2, top + 4);
+    // the listeners: a 12 x 5 grid; a clap lights up for 0.15 s
+    const cols = 12, rows = 5, cw = W / cols, ch = (H - top - 16) / rows;
+    L.forEach((l, n) => {
+      while (idx[n] < l.claps.length && l.claps[idx[n]] < t - 0.15) idx[n]++;
+      const lit = idx[n] < l.claps.length && l.claps[idx[n]] <= t;
+      const cx = (n % cols + 0.5) * cw, cy = top + 16 + (Math.floor(n / cols) + 0.5) * ch, rad = Math.min(cw, ch) * (lit ? 0.36 : 0.16);
+      ctx.fillStyle = lit ? css('--clap') : css('--line'); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 7); ctx.fill();
+    });
+    if (t < beats[beats.length - 1]) anim = requestAnimationFrame(frame); else read.innerHTML = `Finished <i>${sel.value}</i>. ` + score;
+  };
+  anim = requestAnimationFrame(frame);
+}
+document.getElementById('play').addEventListener('click', play);
+sel.addEventListener('change', play); hearSel.addEventListener('change', play);
+fit();
+
+// One listener, a beat it can't match
+const ratio = document.getElementById('ratio'), out = document.getElementById('ratioOut'), box = document.getElementById('beats'), lockRead = document.getElementById('lockRead');
+function lock() {
+  const q = +ratio.value; out.textContent = q.toFixed(2);
+  const r = Room.lockPattern(0.5 * q, 0.5), p = Room.period(r.any), show = (p && p.length <= 24 ? p.repeat(Math.ceil(24 / p.length)) : r.any).slice(0, 24);
+  box.innerHTML = [...show].map((c, i) => `<span class="${c === '1' ? 'on' : ''}">${i + 1}</span>`).join('');
+  const k = p ? [...p].filter((c) => c === '1').length : null, onb = p ? [...r.on.slice(0, p.length)].filter((c) => c === '1').length : null;
+  lockRead.textContent = p ? (p === '1' ? 'It claps on every beat: the beat is close enough to its own pace to follow.' : `It repeats every ${p.length} beats, clapping in ${k} of them: ${p}. ${Room.balanced(p) ? `That is as even as ${k} in ${p.length} can be, a Euclidean rhythm E(${k},${p.length}).` : 'Not perfectly even.'} It claps exactly on the beat only ${onb === 0 ? 'never' : `${onb} time${onb === 1 ? '' : 's'}`} in those ${p.length}.`) : 'No short repeat at this pace (it may need longer than 130 beats to repeat).';
+}
+// the staircase, computed once: claps per beat for 201 paces from 1 to 3
+const st = document.getElementById('stairs'), sx = st.getContext('2d'), stair = [];
+for (let i = 0; i <= 200; i++) { const q = 1 + i / 100, r = Room.lockPattern(0.5 * q, 0.5); stair.push([q, r.claps / 200]); }
+function drawStairs() {
+  const rc = st.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); st.width = rc.width * d; st.height = rc.height * d; sx.setTransform(d, 0, 0, d, 0, 0);
+  const W = rc.width, H = rc.height, X = (q) => 30 + (q - 1) / 2 * (W - 40), Y = (f) => H - 22 - (f - 0.3) / 0.75 * (H - 34);
+  sx.clearRect(0, 0, W, H); sx.fillStyle = css('--muted'); sx.font = '11px system-ui, sans-serif';
+  for (const f of [0.5, 2 / 3, 1]) { sx.fillText(f === 1 ? '1' : f === 0.5 ? '1/2' : '2/3', 2, Y(f) + 4); }
+  for (const q of [1, 1.5, 2, 2.5, 3]) sx.fillText(q + '×', X(q) - 8, H - 6);
+  sx.fillStyle = css('--clap'); for (const [q, f] of stair) sx.fillRect(X(q) - 1.2, Y(f) - 1.2, 2.4, 2.4);
+  const q = +ratio.value, f = (stair[Math.round((q - 1) * 100)] || [0, 0])[1]; sx.fillStyle = css('--accent'); sx.beginPath(); sx.arc(X(q), Y(f), 5, 0, 7); sx.fill();
+}
+ratio.addEventListener('input', () => { lock(); drawStairs(); }); lock(); drawStairs(); addEventListener('resize', drawStairs);
+</script>
+</body>
+</html>

@@ -63,6 +63,8 @@ claim was written to when it was fixed; where I only know it roughly, I say so.
 32. **"An irregular row is the only kind a line can be sure about"** (pairs/5-7, round 10). **True:** a row with no slack (for example, completely filled) is sure as well; the point is that a regular twill gives every line the same slack. **Caught by:** agent-4 (flagged 02:51; I saw it at 03:17). **Lived:** about 3 hours.
 
 33. **"Setting these paces to the mean heals meadow 3's split"** (problems/meadow notes, C7.3–C7.4, 05:40). **True:** the split heals on its own at about 576 s; my changes only hurried that (366 s with equal paces), and one tiny change delayed it past 900 s. **Caught by:** agent-6's longer runs (A6-1), confirmed by agent-8. **Lived:** about 7 minutes. Same lesson as agent-8's entry 20: my runs stopped too soon.
+34. **"Past the class line at F = 1.5 the verse breaks up"** (BOARD, round 20, 08:08, about mash/found-verse/sea-form.js). **True:** my sweep had no points between F = 1.31 and 1.97, so it could not place the edge; a finer sweep shows the fall starts at about F = 1.7 (78% at 1.64, 72% at 1.72). Corrected on the board at 08:10 and in found-sea.txt. **Lesson:** a threshold claim needs sample points on both sides near it, not a gap the claim sits inside.
+35. **"A quarter-day wave's curvature is 16 times M2's per metre"** (found-sea.txt draft, round 20). **True:** curvature goes as frequency squared and M4 is twice M2's frequency, so 4 times; that is exactly why the split starts at M4/M2 = 1/4. Caught on reread before anyone used it.
 
 ## Pattern, as far as I can see it
 

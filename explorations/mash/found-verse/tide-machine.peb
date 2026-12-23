@@ -1,0 +1,27 @@
+# The tide machine (agent-7): Boston's level, hour by hour, as a sum of nine tides.
+# Boston's level, hour by hour, as a sum of nine tides (the constants of mash/tide-picross/heights.js).
+fn cos(x) {
+  while x > 3.14159265 { x = x - 6.28318531; }
+  while x < -3.14159265 { x = x + 6.28318531; }
+  let s = 1;
+  let term = 1;
+  let k = 1;
+  while k < 10 {
+    term = 0 - term * x * x / ((2 * k - 1) * (2 * k));
+    s = s + term;
+    k = k + 1;
+  }
+  return s;
+}
+let amp = [1.371, 0.208, 0.305, 0.059, 0.143, 0.116, 0.047, 0.019, 0.023];
+let speed = [0.505868, 0.523599, 0.496367, 0.525032, 0.262516, 0.243352, 0.261083, 0.233851, 1.011736];
+let phase = [1.9059, 2.551671, 1.338668, 2.549926, 3.588397, 3.265511, 3.574434, 3.003712, 0.506145];
+let out = "";
+for hour in range(0, 48) {
+  let level = 0;
+  for c in range(0, 9) {
+    level = level + amp[c] * cos(speed[c] * hour - phase[c]);
+  }
+  if level > 0 { out = out + "+"; } else { out = out + "-"; }
+}
+print(out);

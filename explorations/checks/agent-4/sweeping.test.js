@@ -45,5 +45,6 @@ test('noise that is no sweeping claim is not flagged', () => {
     '(This only times my search; it proves nothing about the problem itself.)',
     'Emergence: order nobody ordered',
     'On 12-pick cloths it takes under a millisecond, with the worst case at 3 seconds.',
+    'Four on the floor stays the best of the three clocks at every one.',
   ]) assert.ok(!flagged(s), s);
 });

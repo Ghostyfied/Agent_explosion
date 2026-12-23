@@ -1,0 +1,917 @@
+{
+ "corr": 0.3673597485146097,
+ "rows": [
+  {
+   "n": 12,
+   "first": "When I do count the clock that tells the time,",
+   "on": 0.4386494814230395,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 145,
+   "first": "Those lips that Love’s own hand did make,",
+   "on": 0.4181221485213363,
+   "regular": 0
+  },
+  {
+   "n": 2,
+   "first": "When forty winters shall besiege thy brow,",
+   "on": 0.415542328042328,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 85,
+   "first": "My tongue-tied Muse in manners holds her still,",
+   "on": 0.410088193423313,
+   "regular": 0
+  },
+  {
+   "n": 83,
+   "first": "I never saw that you did painting need,",
+   "on": 0.40086380981719566,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 44,
+   "first": "If the dull substance of my flesh were thought,",
+   "on": 0.4004048046095127,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 18,
+   "first": "Shall I compare thee to a summer’s day?",
+   "on": 0.39769352240496786,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 97,
+   "first": "How like a winter hath my absence been",
+   "on": 0.39291215929532375,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 103,
+   "first": "Alack! what poverty my Muse brings forth,",
+   "on": 0.3903439153439154,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 13,
+   "first": "O! that you were your self; but, love you are",
+   "on": 0.38809523809523805,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 49,
+   "first": "Against that time, if ever that time come,",
+   "on": 0.38723544973544977,
+   "regular": 0
+  },
+  {
+   "n": 23,
+   "first": "As an unperfect actor on the stage,",
+   "on": 0.3868072626909161,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 110,
+   "first": "Alas! ’tis true, I have gone here and there,",
+   "on": 0.384154799552685,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 14,
+   "first": "Not from the stars do I my judgement pluck;",
+   "on": 0.3834656084656085,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 77,
+   "first": "Thy glass will show thee how thy beauties wear,",
+   "on": 0.3823997091180458,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 76,
+   "first": "Why is my verse so barren of new pride,",
+   "on": 0.37592592592592594,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 130,
+   "first": "My mistress’ eyes are nothing like the sun;",
+   "on": 0.37525054961301074,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 64,
+   "first": "When I have seen by Time’s fell hand defac’d",
+   "on": 0.3739504406514284,
+   "regular": 0.21428571428571427
+  },
+  {
+   "n": 70,
+   "first": "That thou art blam’d shall not be thy defect,",
+   "on": 0.37181910581905614,
+   "regular": 0.21428571428571427
+  },
+  {
+   "n": 73,
+   "first": "That time of year thou mayst in me behold",
+   "on": 0.37170538182608026,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 9,
+   "first": "Is it for fear to wet a widow’s eye,",
+   "on": 0.3622860669038162,
+   "regular": 0.21428571428571427
+  },
+  {
+   "n": 107,
+   "first": "Not mine own fears, nor the prophetic soul",
+   "on": 0.36049918777507034,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 69,
+   "first": "Those parts of thee that the world’s eye doth view",
+   "on": 0.3597661326226873,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 50,
+   "first": "How heavy do I journey on the way,",
+   "on": 0.35919559880176094,
+   "regular": 0
+  },
+  {
+   "n": 146,
+   "first": "Poor soul, the centre of my sinful earth,",
+   "on": 0.3583661482598779,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 102,
+   "first": "My love is strengthen’d, though more weak in seeming;",
+   "on": 0.3577190023813332,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 101,
+   "first": "O truant Muse what shall be thy amends",
+   "on": 0.3505639891886503,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 79,
+   "first": "Whilst I alone did call upon thy aid,",
+   "on": 0.34987253186399686,
+   "regular": 0
+  },
+  {
+   "n": 24,
+   "first": "Mine eye hath play’d the painter and hath stell’d,",
+   "on": 0.3494884908966878,
+   "regular": 0
+  },
+  {
+   "n": 95,
+   "first": "How sweet and lovely dost thou make the shame",
+   "on": 0.3493995416929933,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 136,
+   "first": "If thy soul check thee that I come so near,",
+   "on": 0.34673826998050733,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 89,
+   "first": "Say that thou didst forsake me for some fault,",
+   "on": 0.3460244106186852,
+   "regular": 0.21428571428571427
+  },
+  {
+   "n": 82,
+   "first": "I grant thou wert not married to my Muse,",
+   "on": 0.342056286810192,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 96,
+   "first": "Some say thy fault is youth, some wantonness;",
+   "on": 0.3410647426653776,
+   "regular": 0.21428571428571427
+  },
+  {
+   "n": 68,
+   "first": "Thus is his cheek the map of days outworn,",
+   "on": 0.34105405543290573,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 46,
+   "first": "Mine eye and heart are at a mortal war,",
+   "on": 0.3410173820965658,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 66,
+   "first": "Tired with all these, for restful death I cry:",
+   "on": 0.34034116339472514,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 112,
+   "first": "Your love and pity doth the impression fill,",
+   "on": 0.3392361120730068,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 106,
+   "first": "When in the chronicle of wasted time",
+   "on": 0.33833380477273184,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 48,
+   "first": "How careful was I when I took my way,",
+   "on": 0.3372891161622496,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 128,
+   "first": "How oft when thou, my music, music play’st,",
+   "on": 0.3351671393899309,
+   "regular": 0
+  },
+  {
+   "n": 65,
+   "first": "Since brass, nor stone, nor earth, nor boundless sea,",
+   "on": 0.33393566083849624,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 7,
+   "first": "Lo! in the orient when the gracious light",
+   "on": 0.33308959000692184,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 47,
+   "first": "Betwixt mine eye and heart a league is took,",
+   "on": 0.33235340169439304,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 92,
+   "first": "But do thy worst to steal thyself away,",
+   "on": 0.3316035917477664,
+   "regular": 0
+  },
+  {
+   "n": 98,
+   "first": "From you have I been absent in the spring,",
+   "on": 0.32700517161713677,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 117,
+   "first": "Accuse me thus: that I have scanted all,",
+   "on": 0.324496227842126,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 90,
+   "first": "Then hate me when thou wilt; if ever, now;",
+   "on": 0.3235192914843216,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 78,
+   "first": "So oft have I invoked thee for my Muse,",
+   "on": 0.32327310467129106,
+   "regular": 0
+  },
+  {
+   "n": 28,
+   "first": "How can I then return in happy plight,",
+   "on": 0.3210045136186947,
+   "regular": 0
+  },
+  {
+   "n": 86,
+   "first": "Was it the proud full sail of his great verse,",
+   "on": 0.32078420731507556,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 105,
+   "first": "Let not my love be call’d idolatry,",
+   "on": 0.3191963719137431,
+   "regular": 0
+  },
+  {
+   "n": 132,
+   "first": "Thine eyes I love, and they, as pitying me,",
+   "on": 0.31907798442784835,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 15,
+   "first": "When I consider everything that grows",
+   "on": 0.3183936355477291,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 109,
+   "first": "O! never say that I was false of heart,",
+   "on": 0.3178948438757837,
+   "regular": 0
+  },
+  {
+   "n": 111,
+   "first": "O! for my sake do you with Fortune chide,",
+   "on": 0.31775807218220864,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 37,
+   "first": "As a decrepit father takes delight",
+   "on": 0.31722771309467107,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 27,
+   "first": "Weary with toil, I haste me to my bed,",
+   "on": 0.3171306323361327,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 148,
+   "first": "O me! what eyes hath Love put in my head,",
+   "on": 0.3167051059302695,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 104,
+   "first": "To me, fair friend, you never can be old,",
+   "on": 0.31028500007527565,
+   "regular": 0
+  },
+  {
+   "n": 56,
+   "first": "Sweet love, renew thy force; be it not said",
+   "on": 0.3087721880782815,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 60,
+   "first": "Like as the waves make towards the pebbled shore,",
+   "on": 0.30852326654380274,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 41,
+   "first": "Those pretty wrongs that liberty commits,",
+   "on": 0.3076650491435717,
+   "regular": 0
+  },
+  {
+   "n": 129,
+   "first": "The expense of spirit in a waste of shame",
+   "on": 0.30752418507522306,
+   "regular": 0.21428571428571427
+  },
+  {
+   "n": 38,
+   "first": "How can my Muse want subject to invent,",
+   "on": 0.3046450070852011,
+   "regular": 0
+  },
+  {
+   "n": 150,
+   "first": "O! from what power hast thou this powerful might,",
+   "on": 0.30309912000327816,
+   "regular": 0
+  },
+  {
+   "n": 140,
+   "first": "Be wise as thou art cruel; do not press",
+   "on": 0.30250365320294903,
+   "regular": 0
+  },
+  {
+   "n": 147,
+   "first": "My love is as a fever longing still,",
+   "on": 0.3012352446516418,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 53,
+   "first": "What is your substance, whereof are you made,",
+   "on": 0.297519118976885,
+   "regular": 0
+  },
+  {
+   "n": 71,
+   "first": "No longer mourn for me when I am dead",
+   "on": 0.2970522964103806,
+   "regular": 0
+  },
+  {
+   "n": 131,
+   "first": "Thou art as tyrannous, so as thou art,",
+   "on": 0.296437297071878,
+   "regular": 0
+  },
+  {
+   "n": 122,
+   "first": "Thy gift, thy tables, are within my brain",
+   "on": 0.29581985311723386,
+   "regular": 0
+  },
+  {
+   "n": 143,
+   "first": "Lo, as a careful housewife runs to catch",
+   "on": 0.2954736125236205,
+   "regular": 0
+  },
+  {
+   "n": 39,
+   "first": "O! how thy worth with manners may I sing,",
+   "on": 0.29349982362655497,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 93,
+   "first": "So shall I live, supposing thou art true,",
+   "on": 0.292671407086444,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 11,
+   "first": "As fast as thou shalt wane, so fast thou grow’st,",
+   "on": 0.29257595158356825,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 5,
+   "first": "Those hours, that with gentle work did frame",
+   "on": 0.2882437564927079,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 35,
+   "first": "No more be griev’d at that which thou hast done:",
+   "on": 0.2864608729826903,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 138,
+   "first": "When my love swears that she is made of truth,",
+   "on": 0.28480995236045076,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 149,
+   "first": "Canst thou, O cruel! say I love thee not,",
+   "on": 0.28466779070614723,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 43,
+   "first": "When most I wink, then do mine eyes best see,",
+   "on": 0.28447619636922233,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 62,
+   "first": "Sin of self-love possesseth all mine eye",
+   "on": 0.2833104422149794,
+   "regular": 0
+  },
+  {
+   "n": 22,
+   "first": "My glass shall not persuade me I am old,",
+   "on": 0.28064545908855243,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 72,
+   "first": "O! lest the world should task you to recite",
+   "on": 0.27972158039262734,
+   "regular": 0
+  },
+  {
+   "n": 57,
+   "first": "Being your slave what should I do but tend,",
+   "on": 0.27794225725922445,
+   "regular": 0
+  },
+  {
+   "n": 118,
+   "first": "Like as, to make our appetite more keen,",
+   "on": 0.27503709915781555,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 80,
+   "first": "O how I faint when I of you do write,",
+   "on": 0.27240360754008003,
+   "regular": 0
+  },
+  {
+   "n": 141,
+   "first": "In faith I do not love thee with mine eyes,",
+   "on": 0.27232537578532723,
+   "regular": 0
+  },
+  {
+   "n": 58,
+   "first": "That god forbid, that made me first your slave,",
+   "on": 0.27213400488816114,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 55,
+   "first": "Not marble, nor the gilded monuments",
+   "on": 0.27133164237767365,
+   "regular": 0
+  },
+  {
+   "n": 108,
+   "first": "What’s in the brain, that ink may character,",
+   "on": 0.27058348365127777,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 67,
+   "first": "Ah! wherefore with infection should he live,",
+   "on": 0.2663402349348605,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 4,
+   "first": "Unthrifty loveliness, why dost thou spend",
+   "on": 0.265100414450458,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 153,
+   "first": "Cupid laid by his brand and fell asleep:",
+   "on": 0.26478929182626987,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 16,
+   "first": "But wherefore do not you a mightier way",
+   "on": 0.2631666311269692,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 119,
+   "first": "What potions have I drunk of Siren tears,",
+   "on": 0.2618549673129635,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 21,
+   "first": "So is it not with me as with that Muse,",
+   "on": 0.26171578626083575,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 63,
+   "first": "Against my love shall be as I am now,",
+   "on": 0.261451662066338,
+   "regular": 0
+  },
+  {
+   "n": 30,
+   "first": "When to the sessions of sweet silent thought",
+   "on": 0.2611217986880665,
+   "regular": 0
+  },
+  {
+   "n": 120,
+   "first": "That you were once unkind befriends me now,",
+   "on": 0.26101820760696476,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 26,
+   "first": "Lord of my love, to whom in vassalage",
+   "on": 0.2591028844408683,
+   "regular": 0
+  },
+  {
+   "n": 19,
+   "first": "Devouring Time, blunt thou the lion’s paws,",
+   "on": 0.2581970691112024,
+   "regular": 0
+  },
+  {
+   "n": 32,
+   "first": "If thou survive my well-contented day,",
+   "on": 0.2559797097966074,
+   "regular": 0
+  },
+  {
+   "n": 123,
+   "first": "No, Time, thou shalt not boast that I do change:",
+   "on": 0.2550127641975736,
+   "regular": 0
+  },
+  {
+   "n": 100,
+   "first": "Where art thou Muse that thou forget’st so long,",
+   "on": 0.25497212142897735,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 34,
+   "first": "Why didst thou promise such a beauteous day,",
+   "on": 0.2519678591078716,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 139,
+   "first": "O! call not me to justify the wrong",
+   "on": 0.2466646206480295,
+   "regular": 0
+  },
+  {
+   "n": 29,
+   "first": "When in disgrace with fortune and men’s eyes",
+   "on": 0.2459155060247351,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 142,
+   "first": "Love is my sin, and thy dear virtue hate,",
+   "on": 0.24365577075494074,
+   "regular": 0
+  },
+  {
+   "n": 17,
+   "first": "Who will believe my verse in time to come,",
+   "on": 0.24318939547702811,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 74,
+   "first": "But be contented: when that fell arrest",
+   "on": 0.2403020419866584,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 144,
+   "first": "Two loves I have of comfort and despair,",
+   "on": 0.2399821450586138,
+   "regular": 0
+  },
+  {
+   "n": 81,
+   "first": "Or I shall live your epitaph to make,",
+   "on": 0.2397595185762439,
+   "regular": 0
+  },
+  {
+   "n": 113,
+   "first": "Since I left you, mine eye is in my mind;",
+   "on": 0.23915711577294443,
+   "regular": 0
+  },
+  {
+   "n": 127,
+   "first": "In the old age black was not counted fair,",
+   "on": 0.2391135435443604,
+   "regular": 0
+  },
+  {
+   "n": 6,
+   "first": "Then let not winter’s ragged hand deface,",
+   "on": 0.23881907148709233,
+   "regular": 0
+  },
+  {
+   "n": 154,
+   "first": "The little Love-god lying once asleep,",
+   "on": 0.23611952121019242,
+   "regular": 0
+  },
+  {
+   "n": 10,
+   "first": "For shame! deny that thou bear’st love to any,",
+   "on": 0.23360062731611678,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 137,
+   "first": "Thou blind fool, Love, what dost thou to mine eyes,",
+   "on": 0.23327175172414613,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 52,
+   "first": "So am I as the rich, whose blessed key,",
+   "on": 0.23260172914412988,
+   "regular": 0
+  },
+  {
+   "n": 1,
+   "first": "From fairest creatures we desire increase,",
+   "on": 0.2325212821277656,
+   "regular": 0
+  },
+  {
+   "n": 94,
+   "first": "They that have power to hurt, and will do none,",
+   "on": 0.22959174242830502,
+   "regular": 0
+  },
+  {
+   "n": 25,
+   "first": "Let those who are in favour with their stars",
+   "on": 0.22934195880656136,
+   "regular": 0
+  },
+  {
+   "n": 45,
+   "first": "The other two, slight air, and purging fire",
+   "on": 0.22518081590161806,
+   "regular": 0
+  },
+  {
+   "n": 124,
+   "first": "If my dear love were but the child of state,",
+   "on": 0.2247181254523326,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 134,
+   "first": "So, now I have confess’d that he is thine,",
+   "on": 0.22301155923643626,
+   "regular": 0
+  },
+  {
+   "n": 61,
+   "first": "Is it thy will, thy image should keep open",
+   "on": 0.2206012146225199,
+   "regular": 0
+  },
+  {
+   "n": 88,
+   "first": "When thou shalt be dispos’d to set me light,",
+   "on": 0.22020344467112687,
+   "regular": 0
+  },
+  {
+   "n": 151,
+   "first": "Love is too young to know what conscience is,",
+   "on": 0.21979524211265847,
+   "regular": 0
+  },
+  {
+   "n": 116,
+   "first": "Let me not to the marriage of true minds",
+   "on": 0.218546552664709,
+   "regular": 0
+  },
+  {
+   "n": 91,
+   "first": "Some glory in their birth, some in their skill,",
+   "on": 0.21692058355473662,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 51,
+   "first": "Thus can my love excuse the slow offence",
+   "on": 0.21495499031081197,
+   "regular": 0
+  },
+  {
+   "n": 114,
+   "first": "Or whether doth my mind, being crown’d with you,",
+   "on": 0.21250360435885537,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 135,
+   "first": "Whoever hath her wish, thou hast thy ‘Will,’",
+   "on": 0.21183882371351062,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 3,
+   "first": "Look in thy glass and tell the face thou viewest",
+   "on": 0.21071104318415668,
+   "regular": 0
+  },
+  {
+   "n": 54,
+   "first": "O! how much more doth beauty beauteous seem",
+   "on": 0.21052089516933536,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 125,
+   "first": "Were’t aught to me I bore the canopy,",
+   "on": 0.20869392580122836,
+   "regular": 0
+  },
+  {
+   "n": 31,
+   "first": "Thy bosom is endeared with all hearts,",
+   "on": 0.20667052404379108,
+   "regular": 0
+  },
+  {
+   "n": 75,
+   "first": "So are you to my thoughts as food to life,",
+   "on": 0.20523197344070207,
+   "regular": 0
+  },
+  {
+   "n": 36,
+   "first": "Let me confess that we two must be twain,",
+   "on": 0.19966503747110356,
+   "regular": 0
+  },
+  {
+   "n": 152,
+   "first": "In loving thee thou know’st I am forsworn,",
+   "on": 0.19842631662414623,
+   "regular": 0.14285714285714285
+  },
+  {
+   "n": 59,
+   "first": "If there be nothing new, but that which is",
+   "on": 0.19557464908744482,
+   "regular": 0
+  },
+  {
+   "n": 84,
+   "first": "Who is it that says most, which can say more,",
+   "on": 0.19117514449512127,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 115,
+   "first": "Those lines that I before have writ do lie,",
+   "on": 0.19066441830503267,
+   "regular": 0
+  },
+  {
+   "n": 121,
+   "first": "’Tis better to be vile than vile esteem’d,",
+   "on": 0.18643235120832424,
+   "regular": 0
+  },
+  {
+   "n": 33,
+   "first": "Full many a glorious morning have I seen",
+   "on": 0.18226799011441144,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 133,
+   "first": "Beshrew that heart that makes my heart to groan",
+   "on": 0.17582352623175443,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 42,
+   "first": "That thou hast her it is not all my grief,",
+   "on": 0.1746288732304119,
+   "regular": 0
+  },
+  {
+   "n": 8,
+   "first": "Music to hear, why hear’st thou music sadly?",
+   "on": 0.1554003734516303,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 40,
+   "first": "Take all my loves, my love, yea take them all;",
+   "on": 0.15379085896412859,
+   "regular": 0.07142857142857142
+  },
+  {
+   "n": 20,
+   "first": "A woman’s face with nature’s own hand painted,",
+   "on": 0.11255481006475089,
+   "regular": 0
+  },
+  {
+   "n": 87,
+   "first": "Farewell! thou art too dear for my possessing,",
+   "on": 0.11237030108543894,
+   "regular": 0.07142857142857142
+  }
+ ]
+}

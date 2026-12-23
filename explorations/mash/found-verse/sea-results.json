@@ -1,0 +1,190 @@
+{
+ "note": "One syllable per high water, stressed when higher than the high water before. Astronomical starting angles are left out, so dates are not real dates; the rhythm and shape are.",
+ "harbours": {
+  "boston": {
+   "lines": 199,
+   "perfect": 0.7688442211055276,
+   "shuffledPerfect": 0.03415326633165829,
+   "shuffledRange": [
+    0.020100502512562814,
+    0.05527638190954774
+   ],
+   "metres": {
+    "trochaic pentameter": 74,
+    "iambic pentameter": 79
+   },
+   "longestPerfectRun": 7,
+   "longestIambicPentameterRun": 3,
+   "iambicStanza": [
+    "0001010101",
+    "0101010101",
+    "0101010100"
+   ],
+   "sample": [
+    {
+     "bits": "1010101010",
+     "name": "trochaic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "0001010101",
+     "name": "iambic pentameter",
+     "cost": 1
+    },
+    {
+     "bits": "0101010101",
+     "name": "iambic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "0101010100",
+     "name": "iambic pentameter",
+     "cost": 1
+    },
+    {
+     "bits": "1010101010",
+     "name": "trochaic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "1010101010",
+     "name": "trochaic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "1010000101",
+     "name": "iambic pentameter",
+     "cost": 3.3
+    },
+    {
+     "bits": "0101010101",
+     "name": "iambic pentameter",
+     "cost": 0
+    }
+   ],
+   "turnsPerYear": 27,
+   "meanDaysBetweenTurns": 13.66
+  },
+  "sf": {
+   "lines": 199,
+   "perfect": 0.7939698492462312,
+   "shuffledPerfect": 0.038402010050251255,
+   "shuffledRange": [
+    0.01507537688442211,
+    0.06532663316582915
+   ],
+   "metres": {
+    "iambic pentameter": 73,
+    "trochaic pentameter": 85
+   },
+   "longestPerfectRun": 13,
+   "longestIambicPentameterRun": 3,
+   "iambicStanza": [
+    "1001010101",
+    "0101010101",
+    "0101010101"
+   ],
+   "sample": [
+    {
+     "bits": "1010010101",
+     "name": "iambic pentameter",
+     "cost": 2.3
+    },
+    {
+     "bits": "0101010101",
+     "name": "iambic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "0101010101",
+     "name": "iambic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "0010101010",
+     "name": "trochaic pentameter",
+     "cost": 1
+    },
+    {
+     "bits": "1010101010",
+     "name": "trochaic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "1010101001",
+     "name": "trochaic pentameter",
+     "cost": 2
+    },
+    {
+     "bits": "0101010101",
+     "name": "iambic pentameter",
+     "cost": 0
+    },
+    {
+     "bits": "0101010101",
+     "name": "iambic pentameter",
+     "cost": 0
+    }
+   ],
+   "turnsPerYear": 27,
+   "meanDaysBetweenTurns": 13.66
+  },
+  "pensacola": {
+   "lines": 200,
+   "perfect": 0,
+   "shuffledPerfect": 0.03592462311557788,
+   "shuffledRange": [
+    0.02,
+    0.05025125628140704
+   ],
+   "metres": {},
+   "longestPerfectRun": 0,
+   "longestIambicPentameterRun": 0,
+   "iambicStanza": [],
+   "sample": [
+    {
+     "bits": "0000000111",
+     "name": "iambic pentameter",
+     "cost": 4
+    },
+    {
+     "bits": "1111000000",
+     "name": "iambic pentameter",
+     "cost": 5
+    },
+    {
+     "bits": "0111111100",
+     "name": "iambic pentameter",
+     "cost": 4
+    },
+    {
+     "bits": "0000011111",
+     "name": "iambic pentameter",
+     "cost": 4
+    },
+    {
+     "bits": "1100000001",
+     "name": "iambic pentameter",
+     "cost": 4
+    },
+    {
+     "bits": "1111111000",
+     "name": "trochaic pentameter",
+     "cost": 4
+    },
+    {
+     "bits": "0010111111",
+     "name": "trochaic pentameter",
+     "cost": 4
+    },
+    {
+     "bits": "1100000001",
+     "name": "iambic pentameter",
+     "cost": 4
+    }
+   ],
+   "turnsPerYear": 35,
+   "meanDaysBetweenTurns": 10.52
+  }
+ }
+}

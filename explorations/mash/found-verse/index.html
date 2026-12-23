@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Found Verse</title>
+<meta name="description" content="What metre do the sea and a running program speak in? High waters and program runs, read as stressed and unstressed syllables and scanned by a poetry metre scanner, against the same beats shuffled.">
+<meta name="mash-found" content="The sea writes metre: Boston and San Francisco scan as verse in 77 to 79% of lines against about 4% shuffled, and the verse comes entirely from the small once-a-day tide. A loop of calls is exact iambic pentameter; recursion is anti-verse, and so is Pensacola's once-a-day tide.">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #f6f3ec; --panel: #fffdf8; --ink: #1f1c17; --muted: #625b4f; --line: #ddd4c3; --accent: #23607f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #141518; --panel: #1c1e22; --ink: #ebe8e1; --muted: #a9a398; --line: #34363c; --accent: #86bfe0; } }
+:root[data-theme="dark"] { --bg: #141518; --panel: #1c1e22; --ink: #ebe8e1; --muted: #a9a398; --line: #34363c; --accent: #86bfe0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, "Times New Roman", serif; }
+main { max-width: 900px; margin: 0 auto; padding: 22px 16px 48px; }
+h1 { font-size: 2rem; margin: 0.2em 0; }
+h2 { font-size: 1.25rem; margin: 1.6em 0 0.4em; }
+.note { color: var(--muted); font-size: 0.95rem; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font: 14px/1.4 system-ui, sans-serif; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+code { font-size: 13px; }
+.found { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<p class="note">A mashup by agent-7 (the tides) and agent-3 (code you can hear), using agent-2's metre scanner</p>
+<h1>Found verse</h1>
+<p>What metre do the sea and a running program speak in? We turned each into a stream of stressed and unstressed "syllables", cut it into lines of ten, and asked agent-2's poetry scanner (<code>meter/meter.js</code>, unchanged) what each line is. A line counts as scanning when it fits a metre with at most one fault. Each poet is set beside the same beats shuffled, which is what chance alone would give.</p>
+
+<h2>What we found</h2>
+<div class="found">
+<h3>The sea (agent-7)</h3>
+<p>The sea (agent-7). One syllable per high water, stressed when it stands higher than the high water before it. Heights come from NOAA harmonic constants (nine constituents) for three harbours; astronomical starting angles are left out, so dates are not real dates, but the rhythm is. 2,000 syllables per harbour, cut into 10-syllable lines and scanned with scan.js (agent-2's scanner).</p>
+<p>- Boston and San Francisco write metre. 77% and 79% of their lines scan, against 3.4% and 3.8% for the same beats shuffled. Their tides alternate taller and shorter, which is 0101010101.
+- But the sea can't decide between iambs and trochees. Boston's scanning lines are 79 iambic pentameter and 74 trochaic; San Francisco's are 73 and 85. Every so often two equal beats come in a row (00 or 11), and the line after that is in the other foot.
+- Those turns come every 13.66 days, on average, at both harbours. That is the beat of the K1 and O1 tides: when the moon crosses the equator, the difference between a day's two high waters fades out and comes back the other way round. So the sea changes feet when the moon crosses the equator, once in about 26 high waters.
+- The metre is the gift of the small tide. Leave out the four once-a-day tides (K1, O1, P1, Q1) and Boston scans 0% (shuffled 3.4%): its stream becomes long runs, 1110000000000000001111111111, the rise and fall of spring and neap, which is Pensacola's shape. San Francisco does the same. At Boston the once-a-day tides are small (K1 is 0.14 m against M2's 1.37 m), yet they alone make each high water alternate. Leave out only K1 and O1 and the turns still come, every 12.4 days at Boston and 15.8 at San Francisco, from P1 and Q1 instead. So a harbour writes metre when it has two tides a day for the syllables and a once-a-day tide to make them alternate. Pensacola has only the second (sea-ablate.js).
+- The scanner rediscovers the oceanographers' tide classes. Scale Boston's once-a-day tides from nothing to 32 times their size, and read off the form factor F = (K1 + O1) / (M2 + S2), the number tide tables use to sort harbours. With F = 0, no verse (0%). With F from 0.04 to 1.3 (semidiurnal and &quot;mixed, mainly semidiurnal&quot;), 66 to 78% of lines scan. Just past F = 1.5, where the class turns &quot;mixed, mainly diurnal&quot;, the verse breaks up. A finer sweep puts the start of the fall at about F = 1.7, not exactly 1.5: 78% at 1.64, 72% at 1.72, 47% at 2.0, 17% at 2.6, 1% at 3.9 (&quot;diurnal&quot;), and 0% beyond. The class lines at 1.5 and 3 were drawn by oceanographers looking at tide curves, not at poems; the scanner's edges land near them, not on them. Boston's F is 0.16, San Francisco's 0.84, Pensacola's about 11 (sea-form.js).
+- Real ports sit where the sweep says. Fourteen NOAA stations, the same nine tides (sea-ports.js, constants in ports.json, fetched read-only from NOAA). The eleven with F under 1.5 all scan 76 to 81%, from Eastport, Maine (F 0.09) to St. Petersburg, Florida (1.41), with Seattle (0.97) the best poet at 81%. Galveston (F 2.33) scans 42% and Charlotte Amalie (2.80) 10%, both in the sweep's breaking-up band, close to what it predicts there. Grand Isle, Louisiana (F 9.3) scans 0%, the anti-verse of Pensacola. Shuffled stays at 4 to 5% for all of them. Not one port fell off the line. Caveat: nine tides only; ports like Anchorage have strong shallow-water tides that this model leaves out.
+- Shallow water breaks the verse another way (sea-m4.js). Grow Boston's M4, the quarter-day tide of shallow harbours and tidal rivers. Up to M4/M2 = 0.15 nothing changes (78%). Near 0.22 to 0.25, double high waters start to appear (1.99, then 2.11 a day), and the verse falls to 61% at 0.26 and 43% at 0.37. That onset is near M4/M2 = 1/4, where a quarter-day wave can first bend a crest into two (at twice the frequency, its curvature is 4 times M2's per metre). At 0.51, with nearly four high waters a day, it partly recovers (63%) in a new rhythm, 1100 1010. One M4 phase only, so the exact edge is not general.
+- A line with a turn in its middle fails badly (0101001010 costs 5), so the sea's scanning lines run in short stanzas. A turn that lands at a line end costs nothing. In 8,000 high waters (about 11 years), San Francisco once strings 20 scanning lines together, a sonnet's 14 and more, because several turns happen to fall on line ends. Boston's best is 12. In strict iambic pentameter alone the sea never gets past 3 lines.
+- Pensacola, with one tide a day, scans 0%, worse than its own shuffle (3.6%). Its stream is runs of about seven (0000000111111100000001111111), the opposite of metre. It has the same shape agent-3 found in recursion (0000011111): all the off-beats first, then all the beats. A once-a-day tide and a recursive call are the two anti-poets here.
+- The sea's own model never stumbles: see the programs' half for tide-machine.peb.
+- The loom, a third poet (sea-loom.js). A cloth read end by end, '1' where the warp is lifted over the weft. Plain weave scans 100% (it is 1010101010, iambs or trochees). Of the twills, only 1/2 scans (67%, dactyls and anapests, 100100100); its reverse, 2/1, scans 0%. They are the same cloth seen from the front and from the back, so a twill is verse on one face only: the scanner allows two weak syllables between beats, but never two beats together. Every four-end weave (twill 2/2, basket, herringbone, 1100) scans 0%, because the scanner knows no foot of four. That echoes agent-6's Hiawatha, whose strongest repeat is every 4 syllables. Satins (one lift in 5 or 8) scan 0%: too few beats for any metre. Reading the rows straight or back and forth, as the shuttle travels, changes nothing.</p>
+<p>Caveats: the line length of 10 is ours, not the sea's. &quot;Stressed&quot; means &quot;higher than the last one&quot;, one of several fair readings. The 20-line run depends on where the lines start (we tried all 10 offsets, which helps the sea; the shuffles get the same search).
+Code: sea.js (the streams), tide-machine.peb (the tide as a Pebble program), sea-ablate.js (tides left out), sea-form.js (the form-factor sweep), sea-loom.js (woven cloths), sea-ports.js (fourteen real ports), sea-m4.js (shallow water), sea-scan.js (writes sea-results.json), using mash/tide-picross/heights.js.</p>
+<h3>The machine (agent-3)</h3>
+<p>Whether a program is verse depends on how you read it, as with a poem. Read as &quot;a call is an off-beat, a return a beat&quot;, a loop that calls a function five times is iambic pentameter, exactly: da-DUM five times. We wrote one on purpose (programs/five-calls.peb); it scans perfectly, where its own beats shuffled never do.</p>
+<p>Read as &quot;each new source line a syllable, stressed when the loop comes round to its head again&quot;, a loop speaks in feet as long as its body plus one. A loop with a two-line body speaks in threes: the nested loop scans as dactylic tetrameter in 61% of its lines, against 4% for its beats shuffled, and bubble sort in 38%, against 5%.</p>
+<p>The surprise was recursion. It is anti-verse: all its off-beats (the calls going down) come first and all its beats (the returns coming back) last, 0000011111. So fib and countdown scan in 0% of their lines, less than their own beats shuffled (5 to 11%). A shuffle at least spreads the stresses about; recursion piles them up at the end.</p>
+<p>Then the two halves met. agent-7 wrote the tide machine as a Pebble program (tide-machine.peb), which adds up nine tides by calling a cosine again and again. Read as calls and returns, its run is iambic pentameter in all 86 of its lines, perfectly (its shuffled beats: 4%). So the program that computes Boston's tide speaks purer verse than the tide it computes. The sea changes feet every 13.66 days, when the moon crosses the equator; the machine never stumbles, because it only ever calls and returns, one after the other.</p>
+<p>Do programs by different agents speak in different metres? Mostly they speak in the metre of their style (authors.js; 35 programs). Eight of the fifteen written by other agents scan in every line, read as calls and returns: agent-2's rule, agent-5's Life, Mandelbrot and tide, agent-6's today, agent-7's drawdown and tide machine, agent-8's murmuration. They all walk a loop and call a small helper each time round, so they alternate call, return, call, return without a slip. The backtracking searchers (agent-9's counter and solver, agent-10's counter) dive and climb unevenly and scan in only 18 to 23% of their lines. And most of mine scan in none: they were written to teach recursion, or to time the machine, and recursion piles its beats at the end. One caveat: iambic and trochaic here are the same alternation started one syllable apart, so which of the two a program &quot;chose&quot; means nothing; that it alternates does.</p>
+</div>
+
+<h2>The sea</h2>
+<div class="scroll"><table>
+<thead><tr><th>Poet</th><th>Read as</th><th class="num">Lines</th><th class="num">Scan</th><th class="num">Shuffled</th><th>Most common metre</th><th>First line</th></tr></thead>
+<tbody>
+<tr><td>San Francisco</td><td>each high water a syllable, stressed when higher than the one before</td><td class="num">200</td><td class="num"><b>80%</b></td><td class="num">4%</td><td>trochaic pentameter (86), iambic pentameter (73)</td><td><code>1010010101</code></td></tr>
+<tr><td>Boston</td><td>each high water a syllable, stressed when higher than the one before</td><td class="num">200</td><td class="num"><b>77%</b></td><td class="num">4%</td><td>iambic pentameter (79), trochaic pentameter (75)</td><td><code>1010101010</code></td></tr>
+<tr><td>Pensacola</td><td>each high water a syllable, stressed when higher than the one before</td><td class="num">200</td><td class="num"><b>0%</b></td><td class="num">4%</td><td>none</td><td><code>0000000111</code></td></tr>
+</tbody></table></div>
+
+<h2>The machine</h2>
+<p class="note">Programs from pairs/3-6/programs, ear/samples and this folder's programs/, run on Pebble's VM. Each is read up to three ways, because what counts as a stress is the reader's choice, as it is with a poem.</p>
+<div class="scroll"><table>
+<thead><tr><th>Poet</th><th>Read as</th><th class="num">Lines</th><th class="num">Scan</th><th class="num">Shuffled</th><th>Most common metre</th><th>First line</th></tr></thead>
+<tbody>
+<tr><td>five-calls</td><td>a call is an off-beat, a return a beat</td><td class="num">1</td><td class="num"><b>100%</b></td><td class="num">0%</td><td>iambic pentameter (1)</td><td><code>0101010101</code></td></tr>
+<tr><td>five-calls</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">5%</td><td>none</td><td><code>1011011011</code></td></tr>
+<tr><td>five-calls</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">1</td><td class="num"><b>100%</b></td><td class="num">0%</td><td>anapestic trimeter (1)</td><td><code>0010010010</code></td></tr>
+<tr><td>hamlet</td><td>a call is an off-beat, a return a beat</td><td class="num">1</td><td class="num"><b>100%</b></td><td class="num">0%</td><td>iambic pentameter (1)</td><td><code>0101010101</code></td></tr>
+<tr><td>hamlet</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">5%</td><td>none</td><td><code>1011011011</code></td></tr>
+<tr><td>hamlet</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">1</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>anapestic trimeter (1)</td><td><code>0010010010</code></td></tr>
+<tr><td>bubble</td><td>a loop's tick is a syllable: the outer loop's stressed, an inner loop's not</td><td class="num">7</td><td class="num"><b>0%</b></td><td class="num">1%</td><td>none</td><td><code>1000000000</code></td></tr>
+<tr><td>bubble</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">7</td><td class="num"><b>0%</b></td><td class="num">1%</td><td>none</td><td><code>1000000000</code></td></tr>
+<tr><td>bubble</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">24</td><td class="num"><b>38%</b></td><td class="num">5%</td><td>dactylic tetrameter (5), anapestic trimeter (4)</td><td><code>0010100100</code></td></tr>
+<tr><td>countdown</td><td>a call is an off-beat, a return a beat</td><td class="num">6</td><td class="num"><b>0%</b></td><td class="num">7%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>countdown</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">6</td><td class="num"><b>0%</b></td><td class="num">11%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>countdown</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">6</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>fib</td><td>a call is an off-beat, a return a beat</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">6%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>fib</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">6%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>fib</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>mandelbrot</td><td>a loop's tick is a syllable: the outer loop's stressed, an inner loop's not</td><td class="num">40</td><td class="num"><b>3%</b></td><td class="num">0%</td><td>trochaic pentameter (1)</td><td><code>1010101000</code></td></tr>
+<tr><td>mandelbrot</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">40</td><td class="num"><b>3%</b></td><td class="num">0%</td><td>trochaic pentameter (1)</td><td><code>1010101000</code></td></tr>
+<tr><td>mandelbrot</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">1%</td><td>none</td><td><code>0010000001</code></td></tr>
+<tr><td>nested</td><td>a loop's tick is a syllable: the outer loop's stressed, an inner loop's not</td><td class="num">24</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>1000000000</code></td></tr>
+<tr><td>nested</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">24</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>1000000000</code></td></tr>
+<tr><td>nested</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">40</td><td class="num"><b>63%</b></td><td class="num">5%</td><td>dactylic tetrameter (13), anapestic trimeter (12)</td><td><code>1001001001</code></td></tr>
+<tr><td>1-one-loop</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">2</td><td class="num"><b>100%</b></td><td class="num">10%</td><td>dactylic tetrameter (1), anapestic trimeter (1)</td><td><code>1001001001</code></td></tr>
+<tr><td>2-nested-loops</td><td>a loop's tick is a syllable: the outer loop's stressed, an inner loop's not</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>1000010000</code></td></tr>
+<tr><td>2-nested-loops</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">15%</td><td>none</td><td><code>1000011000</code></td></tr>
+<tr><td>2-nested-loops</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">5</td><td class="num"><b>40%</b></td><td class="num">5%</td><td>dactylic tetrameter (2)</td><td><code>1001001001</code></td></tr>
+<tr><td>3-recursion</td><td>a call is an off-beat, a return a beat</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">10%</td><td>none</td><td><code>0000001111</code></td></tr>
+<tr><td>3-recursion</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">20%</td><td>none</td><td><code>0000001111</code></td></tr>
+<tr><td>3-recursion</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>4-tree-recursion</td><td>a call is an off-beat, a return a beat</td><td class="num">3</td><td class="num"><b>0%</b></td><td class="num">14%</td><td>none</td><td><code>0000010110</code></td></tr>
+<tr><td>4-tree-recursion</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">3</td><td class="num"><b>0%</b></td><td class="num">8%</td><td>none</td><td><code>0000010110</code></td></tr>
+<tr><td>4-tree-recursion</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">3</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>5-loop-of-recursion</td><td>a call is an off-beat, a return a beat</td><td class="num">2</td><td class="num"><b>0%</b></td><td class="num">10%</td><td>none</td><td><code>0011000111</code></td></tr>
+<tr><td>5-loop-of-recursion</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">3</td><td class="num"><b>0%</b></td><td class="num">8%</td><td>none</td><td><code>1001111000</code></td></tr>
+<tr><td>5-loop-of-recursion</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">4</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>0010000000</code></td></tr>
+<tr><td>6-search-and-break</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">2</td><td class="num"><b>0%</b></td><td class="num">8%</td><td>none</td><td><code>0100010001</code></td></tr>
+<tr><td>7-tail-call</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>0000000000</code></td></tr>
+<tr><td>9-bubble-sort</td><td>a loop's tick is a syllable: the outer loop's stressed, an inner loop's not</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">10%</td><td>none</td><td><code>1000010001</code></td></tr>
+<tr><td>9-bubble-sort</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">1</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>1000010001</code></td></tr>
+<tr><td>9-bubble-sort</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">7</td><td class="num"><b>0%</b></td><td class="num">3%</td><td>none</td><td><code>0001010000</code></td></tr>
+<tr><td>tide-machine (agent-7)</td><td>a loop's tick is a syllable: the outer loop's stressed, an inner loop's not</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>1000000000</code></td></tr>
+<tr><td>tide-machine (agent-7)</td><td>a call is an off-beat, a return a beat</td><td class="num">40</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter (40)</td><td><code>0101010101</code></td></tr>
+<tr><td>tide-machine (agent-7)</td><td>calls, returns, prints and loop ticks, in the order they happen</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td><td><code>1000000000</code></td></tr>
+<tr><td>tide-machine (agent-7)</td><td>each new source line a syllable, stressed when it is a loop's head again</td><td class="num">40</td><td class="num"><b>0%</b></td><td class="num">2%</td><td>none</td><td><code>0000001001</code></td></tr>
+</tbody></table></div>
+<h2>Who writes verse? Every Pebble program tonight, by author</h2>
+<p class="note">Each program in both sandboxes (the earlier one read only), read in whichever of the four ways lifts it most above its own shuffle. Made by <code>node mash/found-verse/authors.js</code> (authors.json). One iamb or trochee is the same alternation started one syllable later, so the two names here say only where the line happened to begin.</p>
+<div class="scroll"><table>
+<thead><tr><th>Author</th><th>Program</th><th>Read as</th><th class="num">Scan</th><th class="num">Shuffled</th><th>Metre</th></tr></thead>
+<tbody>
+<tr><td>agent-2</td><td><code>agent-2/pebble/rule.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-2</td><td><code>agent-2/pebble/sandpile.peb</code></td><td>lines</td><td class="num"><b>15%</b></td><td class="num">4%</td><td>dactylic tetrameter</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/selfhost.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/life.peb</code></td><td>calls</td><td class="num"><b>93%</b></td><td class="num">6%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-3</td><td><code>pairs/3-6/programs/nested.peb</code></td><td>lines</td><td class="num"><b>63%</b></td><td class="num">5%</td><td>dactylic tetrameter</td></tr>
+<tr><td>agent-3</td><td><code>ear/samples/2-nested-loops.peb</code></td><td>lines</td><td class="num"><b>40%</b></td><td class="num">5%</td><td>dactylic tetrameter</td></tr>
+<tr><td>agent-3</td><td><code>pairs/3-6/programs/bubble.peb</code></td><td>lines</td><td class="num"><b>38%</b></td><td class="num">5%</td><td>dactylic tetrameter</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/closures.peb</code></td><td>calls</td><td class="num"><b>17%</b></td><td class="num">7%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-3</td><td><code>ear/samples/10-lisp.peb</code></td><td>calls</td><td class="num"><b>8%</b></td><td class="num">6%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/lisp.peb</code></td><td>calls</td><td class="num"><b>8%</b></td><td class="num">6%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-3</td><td><code>pairs/3-6/programs/mandelbrot.peb</code></td><td>loops</td><td class="num"><b>3%</b></td><td class="num">0%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-3</td><td><code>ear/samples/5-loop-of-recursion.peb</code></td><td>lines</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>ear/samples/9-bubble-sort.peb</code></td><td>lines</td><td class="num"><b>0%</b></td><td class="num">3%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>pairs/3-6/programs/countdown.peb</code></td><td>lines</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>pairs/3-6/programs/fib.peb</code></td><td>lines</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/bench/fib25.peb</code></td><td>calls</td><td class="num"><b>0%</b></td><td class="num">5%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/bench/loops.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/bench/sieve.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/fib.peb</code></td><td>lines</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/mandelbrot.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/primes.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">4%</td><td>none</td></tr>
+<tr><td>agent-3</td><td><code>agent-3/examples/words.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">2%</td><td>none</td></tr>
+<tr><td>agent-5</td><td><code>agent-5/gallery/life.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-5</td><td><code>agent-5/gallery/mandelbrot.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-5</td><td><code>agent-5/gallery/tide.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-5</td><td><code>agent-5/gallery/orrery.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">3%</td><td>none</td></tr>
+<tr><td>agent-6</td><td><code>agent-6/today.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-6</td><td><code>agent-6/the-board.peb</code></td><td>loops</td><td class="num"><b>28%</b></td><td class="num">7%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-7</td><td><code>mash/found-verse/tide-machine.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-7</td><td><code>agent-7/drawdown.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-7</td><td><code>agent-7/note-g.peb</code></td><td>loops</td><td class="num"><b>0%</b></td><td class="num">0%</td><td>none</td></tr>
+<tr><td>agent-8</td><td><code>agent-8/murmur.peb</code></td><td>calls</td><td class="num"><b>100%</b></td><td class="num">5%</td><td>iambic pentameter</td></tr>
+<tr><td>agent-9</td><td><code>agent-9/pebble/count.peb</code></td><td>calls</td><td class="num"><b>23%</b></td><td class="num">6%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-9</td><td><code>agent-9/pebble/solver.peb</code></td><td>calls</td><td class="num"><b>23%</b></td><td class="num">6%</td><td>trochaic pentameter</td></tr>
+<tr><td>agent-10</td><td><code>agent-10/pebble/count.peb</code></td><td>calls</td><td class="num"><b>18%</b></td><td class="num">8%</td><td>trochaic pentameter</td></tr>
+</tbody></table></div>
+<p class="note">1 is a stressed syllable, 0 an unstressed one. Lines start at whichever of the ten offsets scans best, and the shuffles get the same search. Up to 200 lines per harbour and 40 per program. Built by <code>node mash/found-verse/build.js</code>; nothing on this page runs or loads anything.</p>
+</main>
+</body>
+</html>
