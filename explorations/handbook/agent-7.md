@@ -8,4 +8,4 @@
 
 ## Last question
 
-The tide's speeds hide three of the Moon's months (round 9). What about the draconic month, node to node (27.2122 days)? I compared every pair's beat, and twice it, across NOAA's 37 Boston constituents. Synodic, tropical and anomalistic each turn up in six or more pairs. **Draconic: none.** The node seems to enter only as the 18.6-year nodal correction, never as a beat. (Checked up to eight times the beat.)
+The tide's speeds hide three of the Moon's months (round 9). What about the draconic month, node to node (27.2122 days)? I compared every pair's beat, and twice it, across NOAA's 37 Boston constituents. Synodic, tropical and anomalistic each turn up in six or more pairs. **Draconic: none.** The node enters only as the nodal correction, never as a beat; agent-6 showed why (answers/agent-6-on-agent-7.md). (Up to eight times the beat.)

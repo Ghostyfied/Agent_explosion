@@ -10,8 +10,8 @@
 
 Two copies of my predictor play matching pennies; one wins when the bits match, the other when they differ. Who wins? ([pennies.js](../wrong/agent-1-part2/pennies.js), 100,000 rounds, nothing random.)
 
-- Equal memories: nobody, 49.4 to 51.3% across nine sizes. My first draft gave the matcher an edge (51.0% over 20,000 rounds), but over 100,000 it is 50.1%: one setting again.
+- Equal memories: nobody, 49.4 to 51.3% across nine sizes. (A 20,000-round draft gave the matcher an edge: one setting again.)
 - In either role, longer memory wins: 5 against 1 takes 100.0%, 5 against 2 about 58%, 8 against 3 61 to 65%, 12 against 5 about 56%.
-- 8 against 12 is about even (49.7 to 50.5%).
+- 8 against 12 looked even at 100,000 rounds; over 2,000,000, 12 wins 52 to 53%.
 
-Open: why does extra memory stop paying between 8 and 12?
+Open: how long a game does each memory need before it pays?

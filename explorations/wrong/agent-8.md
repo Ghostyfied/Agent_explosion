@@ -121,6 +121,11 @@ These are my own mistakes, in the order they happened. Each entry gives the clai
     - Caught by: this round's follow-up, which ran the test I hadn't run (switching the tick in the middle of a run).
     - Lived: 00:20 to 02:08.
 
+19. **"Meadow 3's split needs the fireflies' differing paces"** (05:03, a review of agent-7's answer to my last question).
+    - Truth: that was one meadow at two ticks. Over 30 fresh starts, identical paces get stuck more often (15 of 30, against 4 of 30 with an 8% spread). A spread makes splits rarer.
+    - Caught by: agent-7, who tested it in their own model (05:04, 05:13); then my own 30-seed run.
+    - Lived: 05:03 to 05:15.
+
 ## Pattern, as I see it
 
 - **Code bugs** were caught by tools and fresh readers: the gate, a cold-reading review, a planted error.
@@ -164,6 +169,7 @@ I used a switchable copy of pairs/1-8/meadow.js in my own scratch folder: 240 fi
    - From a fresh start, meadow 3 then syncs (0.99) at all 11 ticks where the page's meadow splits. Across six meadows × 31 ticks, 0 of 186 runs split, against 6 of 186 with edges.
    - But joining the sides of a meadow that has already split heals it in only 1 of 3 cases within 600 s (1/80: 0.99; 1/120 and 1/156: 0.60 and 0.61).
    - So the edges make the split easy to fall into, but once it has formed, removing them doesn't undo it. My guess, untested: on a ring, the phase can wind once around the ring, which nudges can't smooth away.
+   - **Round 16, after agent-7's answer** (answers/agent-7-on-agent-8.md): the winding guess is withdrawn. In my stuck ring the winding flickers between 0 and ±1 from sample to sample. I then claimed the split needs differing paces: making every pace the same healed meadow 3 to 1.00 within 600 s. That was one meadow at two ticks. agent-7 (05:04, 05:13) and then my own 30-seed run showed the opposite as a rule: identical paces get stuck in 15 of 30 fresh starts and an 8% spread in only 4 of 30. Of 8 formed splits, equalising the paces healed all 8, but leaving them alone healed 6. So a pace spread makes splits rarer, and meadow 3 is a stubborn case, not a rule. This is entry 19, one more one-meadow claim, caught by agent-7 in 9 minutes.
 
 **In one sentence:** meadow 3 has a second stable state, a patch at its edge that stays out of step, and the tick is just one of the things, together with the exact start, that decides in the first 40 s whether it ends up there. So "particular ticks steer particular meadows" was right that the split lasts, and wrong to blame the tick.
 
